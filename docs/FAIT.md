@@ -15,3 +15,5 @@
 - Test de bout en bout réussi en local (Chrome sans interface + serveur PeerJS local) : connexion TV↔téléphone, manche NOPLP complète
   (arrêt automatique à 0:15 sur la bonne ligne, proposition, vérification, suite), scores, scène blind test (masque + révélation).
 - Fichiers de suivi créés dans `docs/`, mode d'emploi `LISEZMOI.md`.
+- Code publié sur GitHub : https://github.com/ConcertinaDijon/tu-connais-les-paroles (branche `main`, fichier `.nojekyll` pour GitHub Pages).
+  Adresse prévue du site : https://concertinadijon.github.io/tu-connais-les-paroles/ (Pages à activer dans Settings → Pages ; l'API Pages n'est pas accessible depuis Claude).

@@ -1,7 +1,7 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
-1. Mettre le site en ligne (GitHub Pages ou Netlify Drop) et donner l'adresse à LiLoo.
+1. Activer GitHub Pages (Settings → Pages → main / root) et vérifier https://concertinadijon.github.io/tu-connais-les-paroles/tv.html.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.
