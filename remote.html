@@ -155,6 +155,9 @@
     <h2 id="dlg-title">Chanson</h2>
     <label>Lien YouTube (ou identifiant)</label>
     <input name="yt" placeholder="https://www.youtube.com/watch?v=...">
+    <label>…ou un fichier audio / vidéo à vous (MP3, M4A, MP4…)</label>
+    <div class="row" style="margin-bottom:6px"><label class="btn s" style="margin:0;color:var(--txt)">🎵 Choisir un fichier<input type="file" id="media-file" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.mp4,.webm" class="hidden"></label><span class="muted" id="media-name">aucun fichier</span><button type="button" class="btn s" id="media-clear">✕</button></div>
+    <p class="muted">Le fichier est envoyé à la TV par le Wi-Fi et reste sur vos appareils (jamais sur Internet, jamais dans l\'export JSON).</p>
     <div class="row"><div style="flex:1"><label>Titre</label><input name="title"></div><div style="flex:1"><label>Artiste</label><input name="artist"></div></div>
     <div class="row">
       <div style="flex:1"><label>Début (m:ss)</label><input name="start" placeholder="0:00"></div>
@@ -187,6 +190,7 @@
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/common.js"></script>
+<script src="js/media.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/remote.js"></script>

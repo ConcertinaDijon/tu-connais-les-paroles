@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -22,7 +22,7 @@
   const clock = { running: false, base: 0, since: 0 };
   const clockNow = () => clock.base + (clock.running ? (performance.now() - clock.since) / 1000 : 0);
 
-  for (let i = 0; i < 9; i++) { const b = document.createElement('i'); b.style.animationDelay = (i * 0.11) + 's'; $('eq').appendChild(b); }
+  for (const eqId of ['eq', 'eq2']) for (let i = 0; i < 9; i++) { const b = document.createElement('i'); b.style.animationDelay = (i * 0.11) + 's'; $(eqId).appendChild(b); }
 
   /* ---------- Code de salle et connexion ---------- */
   let code = localStorage.getItem('tclp-tv-code') || TCLP.makeCode();
@@ -90,7 +90,7 @@
     if (!m || !m.t) return;
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';
-      if (c._role === 'host') { hosts.add(c); updateConnState(); safeSend(c, { t: 'hello', status: status() }); safeSend(c, { t: 'roster', list: rosterList() }); }
+      if (c._role === 'host') { hosts.add(c); updateConnState(); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
       return;
     }
     if (!c._role) {                       // ancienne télécommande sans « hi »
@@ -98,7 +98,7 @@
       else if (m.t === 'join') c._role = 'player';
       else return;
     }
-    if (c._role === 'host') { onMsg(m); return; }
+    if (c._role === 'host') { m._c = c; onMsg(m); return; }
     onPlayerMsg(c, m);
   }
 
@@ -167,9 +167,89 @@
     });
   }
 
+  /* ---------- Fichiers audio/vidéo importés (reçus du téléphone, gardés dans IndexedDB) ---------- */
+  const mv = $('mv');
+  let mediaUrl = '';
+  const incoming = new Map();                       // id -> {name, mime, size, parts[], got}
+  const isMedia = () => !!(video && video.media);
+  mv.addEventListener('play', () => sendStatus()); mv.addEventListener('pause', () => sendStatus());
+  mv.addEventListener('ended', () => sendStatus());
+  mv.addEventListener('error', () => {
+    lastError = { code: 'media', msg: 'fichier illisible par ce navigateur', videoId: video && video.media };
+    toast('Fichier impossible à lire'); broadcast({ t: 'error', error: lastError });
+  });
+
+  async function loadMedia(v) {
+    video = v;
+    try { player && playerReady && player.stopVideo(); } catch (e) {}
+    $('yt').classList.add('hidden');
+    let blob = null;
+    try { blob = await TCLP.media.get(v.media); } catch (e) {}
+    if (video !== v) return;                        // un autre chargement est arrivé entre-temps
+    if (!blob) { video = null; toast('Fichier absent de la TV : renvoi demandé…'); broadcast({ t: 'mediaMissing', id: v.media }); return; }
+    if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+    mediaUrl = URL.createObjectURL(blob);
+    const isVid = v.kind === 'video' || /^video\//.test(blob.type);
+    mv.classList.toggle('hidden', !isVid); $('audioart').classList.toggle('hidden', isVid);
+    mv.src = mediaUrl;
+    mv.onloadedmetadata = () => { mv.currentTime = v.start || 0; sendStatus(); };
+    if (v.autoplay) { try { await mv.play(); } catch (e) { toast('Lecture bloquée : appuyez sur OK sur la TV'); } }
+    sendStatus();
+  }
+  function stopMedia() {
+    if (!mv.getAttribute('src') && !mediaUrl) return;
+    mv.pause(); mv.removeAttribute('src'); mv.load();
+    if (mediaUrl) { URL.revokeObjectURL(mediaUrl); mediaUrl = ''; }
+    mv.classList.add('hidden'); $('audioart').classList.add('hidden');
+  }
+
+  async function onMediaMsg(c, m) {
+    if (m.t === 'mediaList') {
+      let ids = []; try { ids = await TCLP.media.keys(); } catch (e) {}
+      safeSend(c, { t: 'mediaHave', ids }); return;
+    }
+    if (m.t === 'mediaDel') { try { await TCLP.media.del(String(m.id)); } catch (e) {} return; }
+    const id = String(m.id || '');
+    if (!/^[a-z0-9]{4,24}$/i.test(id)) return;
+    if (m.t === 'mediaStart') {
+      if (!(m.size > 0) || m.size > TCLP.media.MAX) { safeSend(c, { t: 'mediaErr', id, msg: 'fichier trop gros (max 300 Mo)' }); return; }
+      incoming.set(id, { name: String(m.name || ''), mime: String(m.mime || ''), size: m.size, parts: [], got: 0 });
+      toast('📥 Réception de « ' + String(m.name || '').slice(0, 40) + ' »…');
+    } else if (m.t === 'mediaChunk') {
+      const f = incoming.get(id); if (!f || !m.buf) return;
+      f.parts.push(m.buf); f.got += m.buf.byteLength || 0;
+      if (f.parts.length % 40 === 0) safeSend(c, { t: 'mediaProg', id, got: f.got });
+    } else if (m.t === 'mediaEnd') {
+      const f = incoming.get(id); incoming.delete(id); if (!f) return;
+      if (f.got !== f.size) { safeSend(c, { t: 'mediaErr', id, msg: 'réception incomplète' }); return; }
+      try {
+        await TCLP.media.put(id, new Blob(f.parts, { type: f.mime || 'application/octet-stream' }));
+        safeSend(c, { t: 'mediaDone', id }); toast('✅ « ' + f.name.slice(0, 40) + ' » reçu');
+      } catch (e) { safeSend(c, { t: 'mediaErr', id, msg: 'stockage impossible sur la TV (espace plein ?)' }); }
+    }
+  }
+
+  /* Fichiers ajoutés directement sur la TV (PC / Chromebook) : gardés ici, annoncés à l'animateur */
+  const tvFiles = () => { try { return JSON.parse(localStorage.getItem('tclp-tv-files') || '[]'); } catch (e) { return []; } };
+  $('addfile').onkeydown = e => { if (e.key === 'Enter') $('tv-file').click(); };
+  $('tv-file').onchange = async e => {
+    const list = tvFiles();
+    for (const f of e.target.files) {
+      if (f.size > TCLP.media.MAX) { toast('« ' + f.name + ' » dépasse 300 Mo'); continue; }
+      const id = TCLP.uid();
+      try { await TCLP.media.put(id, f); } catch (err) { toast('Stockage impossible : ' + f.name); continue; }
+      list.push({ id, name: f.name, kind: TCLP.media.kindOf(f), size: f.size, mime: f.type });
+      toast('✅ « ' + f.name.slice(0, 40) + ' » ajouté sur la TV');
+    }
+    localStorage.setItem('tclp-tv-files', JSON.stringify(list)); e.target.value = '';
+    broadcast({ t: 'mediaLocal', list });
+  };
+
   function load(v) {
-    // v : {id, start, end, autoplay} ou null (pas de vidéo -> horloge interne)
+    // v : {id, start, end, autoplay} (YouTube), {media, kind, start, autoplay} (fichier importé) ou null (horloge interne)
     lastError = null;
+    if (v && v.media) { loadMedia(v); return; }
+    stopMedia(); $('yt').classList.remove('hidden');
     if (!v || !v.id) {
       video = null;
       if (playerReady) { try { player.stopVideo(); } catch (e) {} }
@@ -186,24 +266,29 @@
   }
 
   function play() {
-    if (video) { playerReady && player.playVideo(); }
+    if (isMedia()) { mv.play().catch(() => {}); }
+    else if (video) { playerReady && player.playVideo(); }
     else if (!clock.running) { clock.since = performance.now(); clock.running = true; }
   }
   function pause() {
-    if (video) { playerReady && player.pauseVideo(); }
+    if (isMedia()) { mv.pause(); }
+    else if (video) { playerReady && player.pauseVideo(); }
     else if (clock.running) { clock.base = clockNow(); clock.running = false; }
   }
   function seek(s) {
     s = Math.max(0, s);
-    if (video) { playerReady && player.seekTo(s, true); }
+    if (isMedia()) { mv.currentTime = s; }
+    else if (video) { playerReady && player.seekTo(s, true); }
     else { clock.base = s; clock.since = performance.now(); }
     rearm(s);
   }
   function now() {
+    if (isMedia()) return mv.currentTime || 0;
     if (video) return playerReady && player.getCurrentTime ? (player.getCurrentTime() || 0) : 0;
     return clockNow();
   }
   function isPlaying() {
+    if (isMedia()) return !mv.paused && !mv.ended;
     if (video) return playerReady && player.getPlayerState && player.getPlayerState() === 1;
     return clock.running;
   }
@@ -219,9 +304,10 @@
       case 'toggle': isPlaying() ? pause() : play(); break;
       case 'seek': seek(m.s); break;
       case 'rel': seek(now() + m.d); break;
-      case 'volume': if (playerReady) player.setVolume(m.v); break;
+      case 'volume': mv.volume = Math.min(1, Math.max(0, m.v / 100)); if (playerReady) player.setVolume(m.v); break;
       case 'continue': armed = false; hide('stopflash'); play(); break;
       case 'ping': break;
+      case 'mediaStart': case 'mediaChunk': case 'mediaEnd': case 'mediaList': case 'mediaDel': return void onMediaMsg(m._c, m);
       case 'pstate': pstate = m.state; for (const c of players.values()) safeSend(c, { t: 'pstate', state: pstate }); break;
       case 'toPlayers': for (const c of players.values()) safeSend(c, m.msg); break;
       case 'toPlayer': safeSend(players.get(m.pid), m.msg); break;
@@ -236,8 +322,8 @@
 
   function status() {
     return {
-      time: now(), playing: isPlaying(), videoId: video ? video.id : null,
-      duration: video && playerReady && player.getDuration ? player.getDuration() : 0,
+      time: now(), playing: isPlaying(), videoId: video ? (video.media || video.id) : null,
+      duration: isMedia() ? (mv.duration || 0) : (video && playerReady && player.getDuration ? player.getDuration() : 0),
       error: lastError
     };
   }

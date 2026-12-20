@@ -39,3 +39,10 @@
 ### Session 2 (suite) — avatars et photos
 - Avatars v2 validés par LiLoo (66 caricatures dessinées, puis retrait de Dujardin = **65**) et **intégrés** : `tools/make_avatars.py` (+ `tools/avatar_parts.py`), `avatars/`, `js/avatars.js`. Les anciens identifiants sont convertis (alias).
 - **Photo du joueur** (appareil photo ou galerie) : recadrage + zoom sur le téléphone, 128×128 JPEG, affichée sur la TV, l'animateur et le classement ; exclue de l'export JSON. Test automatisé avec une vraie image (`docs/test-e2e-joueurs.mjs`).
+
+## Session 3 — 20/12/2026 (Claude, fil « Ajouter fichiers audio/vidéo et paroles synchronisées »)
+- **Fichiers audio/vidéo locaux** (MP3, M4A, WAV, OGG, MP4, WebM…, 300 Mo max) dans les 3 jeux, à la place d'un lien YouTube, avec les `.lrc` déjà gérés :
+  - Téléphone animateur : fenêtre d'édition d'une chanson → « 🎵 Choisir un fichier ». Le fichier est gardé dans IndexedDB du téléphone (`js/media.js`) puis **envoyé à la TV par PeerJS** (morceaux de 48 Ko, contrôle de débit) ; l'étiquette de la liste passe de « envoi x % » à « sur la TV ». Renvoi automatique si la TV n'a pas le fichier (après vidage du navigateur, nouvelle TV).
+  - TV : stockage IndexedDB, lecture par un élément `<video>` (audio = fond animé), mêmes commandes que YouTube (lecture, pause, ±10 s, volume, arrêt automatique NOPLP, fin d'extrait blind test).
+  - **Ajout direct sur la TV** (PC/Chromebook) : bouton « 📂 Ajouter un fichier… » dans le lobby ; le fichier apparaît chez l'animateur comme une chanson karaoké à compléter.
+- Test automatisé `docs/test-e2e-media.mjs` : import d'un WAV de 30 s + `.lrc`, envoi à la TV, lecture, ligne de paroles courante affichée. OK.

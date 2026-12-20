@@ -16,7 +16,7 @@
 
 ## Améliorations possibles
 - Lecture des fichiers **.kar / .mid** (karaoké MIDI) : synthé navigateur (ex. `html-midi-player`/`soundfont-player`) + extraction des paroles des événements *lyrics* du MIDI.
-- Import de fichiers audio locaux (MP3) avec `.lrc` pour jouer sans YouTube / sans Internet.
+- ✅ Import de fichiers audio/vidéo locaux avec `.lrc` (session 3). Reste : mode hors ligne PWA, lecture des `.kar`/`.mid`.
 - Recherche YouTube intégrée (nécessite une clé API YouTube Data gratuite).
 - Mode « buzzer » : les joueurs buzzent depuis leur téléphone (même système PeerJS).
 - Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).

@@ -8,3 +8,5 @@
 - **Réglages du dépôt via l'API GitHub** (activer Pages, changer la visibilité) : refusés par le proxy de Claude (403). → LiLoo le fait à la main dans Settings.
 - **Avatars SVG invalides** (affichés cassés) : le générateur ajoutait un attribut `stroke`/`fill` en double. → `tools/make_avatars.py` fusionne maintenant les attributs ; vérifier avec `xml.dom.minidom.parse` après toute modification.
 - **Licorne prise pour une vache** (v1) : museau rose + oreilles arrondies. → redessinée (corne dorée, crinière arc-en-ciel, museau clair).
+
+- **Fichiers locaux et export JSON** : les fichiers audio/vidéo ne sont volontairement pas exportés (trop lourds, droits d'auteur). Seules les métadonnées (`media`) le sont.
