@@ -20,3 +20,9 @@
 - `LISEZMOI.md` renommé `README.md` ; ajout de `CLAUDE.md` (consignes de reprise multi-sessions) et `docs/PROMPTS.md` (prochains prompts prêts à copier).
 - Dépôt passé en privé à la demande de LiLoo → le site GitHub Pages n'est plus en ligne (voir A_FAIRE.md n°1).
 - Ajout de `docs/A_FAIRE_LILOO.md` : liste des actions manuelles (dépôt privé, Cloudflare Pages, tests Freebox, contenu). Fin de la session 1.
+
+## Session 2 — 20/12/2026 (Claude, fil « Sessions musicales de 15 minutes »)
+- Demande de LiLoo : préciser que l'appli est pour un usage strictement privé.
+- `README.md` : nouvelle section « ⚠️ Usage strictement privé » (usage personnel, non commercial, sans diffusion publique ; l'utilisateur apporte ses contenus et reste responsable des droits d'auteur et des conditions YouTube ; tous droits réservés).
+- `CLAUDE.md` : ajout de la règle « Usage strictement privé » (pas de licence libre ni de promotion publique sans l'accord de LiLoo).
+- Aucune licence ajoutée : le dépôt n'a pas de fichier `LICENSE`, ce qui équivaut à « tous droits réservés » par défaut. Si LiLoo veut une licence explicite, la lui proposer.

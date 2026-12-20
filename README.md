@@ -6,6 +6,14 @@ Un écran (la télé) affiche, un téléphone (l'animateur) commande. Aucune ins
 > **Développeurs / sessions Claude** : lisez d'abord [`CLAUDE.md`](CLAUDE.md), puis les fichiers de suivi dans [`docs/`](docs/) :
 > [descriptif](docs/DESCRIPTIF.md) · [fait](docs/FAIT.md) · [à vérifier](docs/A_VERIFIER.md) · [échecs](docs/ECHECS.md) · [à faire](docs/A_FAIRE.md) · [**à faire par LiLoo**](docs/A_FAIRE_LILOO.md) · [prochains prompts](docs/PROMPTS.md).
 
+## ⚠️ Usage strictement privé
+
+Cette application est destinée à un **usage strictement personnel et privé** (soirées entre proches), **non commercial** et **sans diffusion publique**.
+
+- Elle ne fournit ni paroles, ni fichiers `.lrc`, ni musique : l'utilisateur apporte lui-même ses contenus (liens YouTube, fichiers `.lrc`).
+- Chaque utilisateur reste **seul responsable** du respect des droits d'auteur et des conditions d'utilisation de YouTube pour les contenus qu'il utilise.
+- Le code n'est pas publié sous licence libre : **tous droits réservés**. Il ne doit pas être redistribué, hébergé publiquement ni utilisé hors du cadre privé décrit ci-dessus sans l'accord de son auteur.
+
 ## 1. Mettre le site en ligne (une seule fois)
 
 Le site doit être ouvert depuis une **adresse web** (https://…), pas en double-cliquant sur le fichier :
