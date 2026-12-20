@@ -215,3 +215,18 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 .tv #found .fd img{width:9vw;height:9vw;border-radius:50%;object-fit:cover}
 .tv #found .fd span{color:#3ee0ff;font-weight:800;font-size:3vw}
 #a-mic.on{background:#e33;color:#fff}
+
+.remote .kbd-hint{display:none;color:var(--muted);font-size:12px;margin-top:8px}
+/* Ordinateur : télécommande en deux colonnes (lecture à gauche, onglets en haut à droite) */
+@media (min-width:1000px){
+  body.remote{max-width:1440px;padding-bottom:24px;display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:16px;align-items:start}
+  .remote header,.remote #connect-box,.remote #global-alert{grid-column:1/-1}
+  .remote #transport{grid-column:1;grid-row:4 / span 30;position:sticky;top:64px;margin:12px 0 0 12px!important}
+  .remote nav{grid-column:2;grid-row:4;position:sticky;top:50px;bottom:auto;max-width:none;margin:12px 12px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .remote nav button{padding:10px 4px}
+  .remote nav button span{font-size:20px}
+  .remote section{grid-column:2;grid-row:5;padding:12px 12px 12px 0}
+  .remote #connect-box{grid-row:2}.remote #global-alert{grid-row:3}.remote header{grid-row:1}
+  .remote .list li{font-size:16px}
+  .remote .kbd-hint{display:block}
+}

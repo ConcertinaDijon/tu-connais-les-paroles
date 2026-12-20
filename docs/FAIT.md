@@ -58,3 +58,6 @@
 - Liens YouTube « paroles » ajoutés pour 50 titres (5 karaoké/NPLP par thème + mêmes titres des blind tests), trouvés par recherche web ; non testés dans l'appli.
 
 - Bouton « 🔎 Chercher sur LRCLIB » dans la fenêtre d'une chanson : récupère le .lrc synchronisé (API publique lrclib.net, appel depuis le navigateur). **Non testé** : le sandbox n'a pas accès à lrclib.net.
+
+### Session 3 (suite) — télécommande sur ordinateur
+- `remote.html` utilisable sur PC/Chromebook/tablette (≥ 1000 px) : deux colonnes (barre de lecture collée à gauche, onglets en haut à droite, listes pleine largeur) via une media query dans `css/style.css`. Raccourcis clavier : Espace lecture/pause, ← → ∓10 s, H accueil TV (désactivés pendant la saisie ou quand une fenêtre est ouverte). Vérifié par captures d'écran 1440×900 ; le téléphone garde l'affichage d'avant.
