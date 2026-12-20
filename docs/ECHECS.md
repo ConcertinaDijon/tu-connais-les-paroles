@@ -5,3 +5,4 @@
 - **Serveur PeerJS local sur `localhost`** dans le bac à sable : `EAFNOSUPPORT` (IPv6 indisponible). → Lancer avec `host: '127.0.0.1'` (voir `docs/peer-local.mjs`).
 - **Comparaison des paroles** : « je n ai » vs « Je n'ai » comptait un nombre de mots différent. → Corrigé : découpage aussi après apostrophes et traits d'union.
 - **Verdict qui réapparaissait** après « Suite » : le minuteur du verdict n'était pas annulé. → Corrigé (`clearVerdict`).
+- **Réglages du dépôt via l'API GitHub** (activer Pages, changer la visibilité) : refusés par le proxy de Claude (403). → LiLoo le fait à la main dans Settings.
