@@ -116,6 +116,8 @@
   }
 
   function send(m) { if (conn && conn.open) { try { conn.send(m); } catch (e) {} } }
+  // Avertit si la télécommande n'est pas reliée à la TV (sinon les boutons d'écran semblent « ne rien faire »)
+  function needTv() { if (conn && conn.open) return false; alert('La télécommande n\'est pas reliée à la TV (pastille rouge en haut). Entrez le code affiché sur la TV, puis réessayez.'); return true; }
 
   function onTv(m) {
     if (!m) return;
@@ -304,7 +306,7 @@
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => send({ t: b.dataset.cmd, d: Number(b.dataset.d || 0) }));
   $('volume').oninput = e => send({ t: 'volume', v: Number(e.target.value) });
   $('btn-home').onclick = goHome;
-  function goHome() { send({ t: 'pause' }); setScene({ mode: 'home' }); $('now-label').textContent = 'Écran d\'accueil'; }
+  function goHome() { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'home' }); $('now-label').textContent = 'Écran d\'accueil'; }
   $('btn-room').onclick = () => { $('connect-box').classList.toggle('hidden'); $('room-input').value = room; };
   $('room-go').onclick = () => {
     const v = $('room-input').value.trim().toUpperCase();
@@ -750,7 +752,7 @@
       delete data.players[p.id]; send({ t: 'forget', pid: p.id }); save(); sendScene(); render();
     });
   }
-  $('p-qr').onclick = () => { send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
+  $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
   $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => p.score = 0); save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
@@ -789,7 +791,7 @@
   $('d-title').onchange = e => { data.settings.title = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-sub').onchange = e => { data.settings.sub = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-home').onclick = goHome;
-  $('d-lobby').onclick = () => { send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
+  $('d-lobby').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
 
   /* ---------- Rendu ---------- */
   function render() {
