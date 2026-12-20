@@ -387,6 +387,16 @@
     $('dlg').showModal();
   }
   /* Recherche des paroles synchronisées sur LRCLIB (base ouverte, gratuite). Nécessite Internet. */
+  // Raccourcis clavier (ordinateur) : ignorés pendant la saisie de texte ou quand une fenêtre est ouverte
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable) return;
+    if (e.key === ' ') { e.preventDefault(); send({ t: 'toggle' }); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); send({ t: 'rel', d: -10 }); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); send({ t: 'rel', d: 10 }); }
+    else if (e.key === 'h' || e.key === 'H') $('btn-home').click();
+  });
+
   $('lrc-search').onclick = async () => {
     const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
     if (!title) { st.textContent = 'Renseignez d\'abord le titre (et l\'artiste).'; return; }
