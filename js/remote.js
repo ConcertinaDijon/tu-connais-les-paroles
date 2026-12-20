@@ -144,7 +144,7 @@
   function sendScene() {
     scene.teams = data.teams;
     scene.players = scenePlayers();
-    if (scene.mode === 'blind' && scene.blind && B) { scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
+    if (scene.mode === 'blind' && scene.blind && B) { scene.blind.found = (B.found || []).map(f => ({ id: f.id, ms: f.ms })); scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
     schedulePush();
     if (scene.mode === 'home') { scene.title = data.settings.title; scene.sub = data.settings.sub; }
     send({ t: 'scene', scene });
@@ -162,7 +162,7 @@
   let pushT = null;
   const pSrc = p => avatarSrc(p.avatar, p.photo);
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
-  const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, 'karaoké'].filter(Boolean).join(' '));
+  const searchUrl = (s, g) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, g === 'karaoke' ? 'karaoké' : 'audio officiel'].filter(Boolean).join(' '));
   const isPending = s => !s.yt && !s.lrc && !s.media;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
 
   function applyRoster(list) {
@@ -208,6 +208,18 @@
       toPlayer(pid, { t: 'ackAnswer', ok: true, key: B.key });
       renderBlindPanel(); sendScene();
     }
+    if (m.t === 'voice') {                       // réponse au micro : texte entendu par le téléphone du joueur
+      if (!B || !B.open || m.key !== B.key) return;
+      const s = data.blind[data.cur.blind] || {}, text = clip(m.text, 200);
+      const a = B.answers[pid] || (B.answers[pid] = { voice: true, vt: false, va: false });
+      const ms = Date.now() - (B.t0 || Date.now());
+      a.voice = true; a.title = a.artist = text; a.at = Date.now();
+      if (!a.vt && TCLP.inText(text, s.title, false)) { a.vt = true; a.tt = ms; }
+      if (!a.va && TCLP.inText(text, s.artist, true)) { a.va = true; a.ta = ms; }
+      toPlayer(pid, { t: 'voiceAck', vt: a.vt, va: a.va || !s.artist, text });
+      if (a.vt && (a.va || !s.artist) && a.ms == null) { a.ms = Math.max(a.tt || 0, a.ta || 0); onFound(pid, a.ms); }
+      renderBlindPanel(); sendScene();
+    }
     if (m.t === 'suggest') {
       const title = clip(m.title), artist = clip(m.artist);
       const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
@@ -231,8 +243,14 @@
   /* ---------- Réponses du blind test ---------- */
   function gradeAnswers(s) {
     const g = {};
-    for (const [pid, a] of Object.entries(B.answers)) g[pid] = { t: TCLP.fuzzy(a.title, s.title, false), a: TCLP.fuzzy(a.artist, s.artist, true) };
+    for (const [pid, a] of Object.entries(B.answers)) g[pid] = a.voice ? { t: !!a.vt, a: !!a.va || !s.artist } : { t: TCLP.fuzzy(a.title, s.title, false), a: TCLP.fuzzy(a.artist, s.artist, true) };
     return g;
+  }
+  /* Premier joueur qui a trouvé titre + artiste : on laisse 2,5 s aux autres, puis révélation et saut au refrain */
+  function onFound(pid, ms) {
+    (B.found = B.found || []).push({ id: pid, ms });
+    if (B.found.length === 1) { clearTimeout(B.foundTimer); B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500); }
+    notice('🎯 ' + ((data.players[pid] || {}).pseudo || '?') + ' a trouvé en ' + (ms / 1000).toFixed(1) + ' s');
   }
   function renderBlindPanel() {
     const el = $('b-answers'); if (!el) return;
@@ -313,7 +331,7 @@
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
         <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}${s.lrc ? 'paroles · ' : ''}</small>${checkTag(s)}</div>
-        ${isPending(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : ''}
+        ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
         <button class="btn s" data-del="${i}">🗑</button>
@@ -361,6 +379,7 @@
     form.yt.value = s.yt ? 'https://youtu.be/' + s.yt : '';
     form.title.value = s.title || ''; form.artist.value = s.artist || '';
     form.start.value = s.start ? TCLP.fmt(s.start) : '';
+    form.chorus.value = s.chorus ? TCLP.fmt(s.chorus) : '';
     form.singer.value = s.singer || ''; form.duration.value = s.duration || '';
     form.lrc.value = s.lrc || '';
     mediaDraft = s.media ? { meta: s.media } : null; showMediaName();
@@ -386,7 +405,7 @@
     const prev = i == null ? { id: TCLP.uid() } : data[game][i];
     const s = Object.assign({}, prev, {
       yt, title: form.title.value.trim(), artist: form.artist.value.trim(),
-      start: TCLP.parseTime(form.start.value), singer: form.singer.value.trim(),
+      start: TCLP.parseTime(form.start.value), chorus: TCLP.parseTime(form.chorus.value), singer: form.singer.value.trim(),
       duration: Number(form.duration.value) || 0, lrc: form.lrc.value
     });
     const oldMedia = prev.media;
@@ -410,14 +429,16 @@
     let n = 0, bad = 0;
     for (const line of $('bulk-text').value.split('\n')) {
       if (!line.trim()) continue;
-      const [u, title, artist, start] = line.split('|').map(x => (x || '').trim());
-      const yt = TCLP.ytId(u);
-      if (!yt) { bad++; continue; }
-      data[bulkGame].push({ id: TCLP.uid(), yt, title: title || '', artist: artist || '', start: TCLP.parseTime(start), singer: '', duration: 0, lrc: '' });
+      const parts = line.split('|').map(x => (x || '').trim());
+      let yt = TCLP.ytId(parts[0]), title, artist, start, chorus;
+      if (yt) [, title, artist, start, chorus] = parts;          // lien | titre | artiste | début | refrain
+      else if (parts.length >= 2 && !/^https?:/i.test(parts[0])) [title, artist, chorus] = parts;   // titre | artiste | refrain (vidéo à trouver ensuite)
+      else { bad++; continue; }
+      data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '' });
       n++;
     }
     save(); render();
-    alert(n + ' chanson(s) ajoutée(s)' + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (lien non reconnu)' : '') + '.');
+    alert(n + ' chanson(s) ajoutée(s)' + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
   });
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */
@@ -510,10 +531,11 @@
   }
   function playBlind(i) {
     const s = data.blind[i]; if (!s) return;
+    if (!s.yt && !s.media) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' » : touchez 🔎 puis ✎ pour coller le lien YouTube.'); return; }
     if (B && !B.open && !B.awarded && Object.keys(B.answers).length && !confirm('Les points de la manche précédente ne sont pas attribués. Passer quand même ?')) return;
     data.cur.blind = i; save();
     const duration = s.duration || data.settings.blindDuration || 20;
-    B = { key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
+    B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
     renderBlindPanel();
     send({ t: 'load', video: videoOf(s, true) });
@@ -529,13 +551,15 @@
     send({ t: 'seek', s: scene.blind.start }); send({ t: 'play' });
   };
   $('b-more').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.duration += 10; sendScene(); send({ t: 'play' }); };
-  $('b-reveal').onclick = () => {
+  function revealBlind(toChorus) {
     if (scene.mode !== 'blind') return;
     const s = data.blind[data.cur.blind];
-    if (B && B.open) { B.open = false; B.grade = gradeAnswers(s); }
+    if (B && B.open) { B.open = false; B.grade = gradeAnswers(s); clearTimeout(B.foundTimer); }
     scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
+    if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain
     s.done = true; save(); renderList('blind'); renderBlindPanel();
-  };
+  }
+  $('b-reveal').onclick = () => revealBlind(false);
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
   $('b-next').onclick = () => {
     const c = data.cur.blind ?? -1;

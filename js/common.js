@@ -127,6 +127,22 @@ const TCLP = (() => {
       return false;
     });
   }
+  // Le texte entendu (reconnaissance vocale) contient-il le titre / l'artiste ? Mots entiers, petites fautes tolérées.
+  // partial = true (artistes) : un mot de 4+ lettres du nom suffit.
+  function inText(text, truth, partial) {
+    const tw = simplify(text).split(' ').filter(Boolean);
+    if (!tw.length) return false;
+    return String(truth || '').split(/\s*[\/;]\s*/).some(alt => {
+      const aw = simplify(alt).split(' ').filter(Boolean); if (!aw.length) return false;
+      const an = aw.join('');
+      for (let n = Math.max(1, aw.length - 1); n <= aw.length + 1; n++)
+        for (let i = 0; i + n <= tw.length; i++) {
+          const g = tw.slice(i, i + n).join('');
+          if (g === an || lev(g, an) <= Math.floor(an.length / 5)) return true;
+        }
+      return !!partial && aw.some(w => w.length >= 4 && tw.some(x => x === w || lev(x, w) <= Math.floor(w.length / 5)));
+    });
+  }
   function newId(n = 12) {
     const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; let s = '';
     for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)];
@@ -163,5 +179,5 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { simplify, fuzzy, newId, peerOptions, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, inText, newId, peerOptions, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();

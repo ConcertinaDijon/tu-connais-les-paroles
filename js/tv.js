@@ -134,7 +134,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -403,6 +403,9 @@
     const pts = new Map((b.results || []).map(r => [r.id, r.pts]));
     const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
       (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
+    const fnd = (b.found || []).filter(f => b.revealed);
+    $('found').innerHTML = fnd.map(f => { const p = pl.find(x => x.id === f.id); return p ? `<div class="fd"><img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${(f.ms / 1000).toFixed(1)} s</span></div>` : ''; }).join('');
+    $('found').classList.toggle('hidden', !fnd.length);
     const sb = $('scorebar');
     if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) { sb.innerHTML = entries.map(cell).join(''); show('scorebar'); }
     else hide('scorebar');

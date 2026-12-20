@@ -32,3 +32,9 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Bouton « 📂 Ajouter un fichier sur cette TV » : testé nulle part (sélecteur de fichiers à la télécommande Freebox ?).
 - [ ] Safari iPhone : choix de fichiers audio depuis l'appli Fichiers.
 - [ ] Le fichier n'est **pas** dans l'export JSON : après import du JSON sur un autre appareil, ré-importer les fichiers (étiquette rouge).
+
+## Ajouts session 3 (suite : micro et listes)
+- [ ] **Reconnaissance vocale réelle** : Chrome Android OK ? iPhone Safari (disponible seulement sur iOS récents, bouton masqué sinon) ? Elle nécessite Internet. Qualité sur de la musique en fond : les joueurs doivent parler près du micro, le son de la TV peut gêner.
+- [ ] Mauvais déclenchements : un joueur qui lit le titre affiché ailleurs n'est pas détecté ; un titre très court (« Words ») peut être « trouvé » par hasard.
+- [ ] Saut au refrain : renseigner le champ « Refrain à » de chaque chanson du blind test (rien n'est deviné automatiquement).
+- [ ] Les listes de `docs/listes/` : vérifier titres/artistes (rédigées de mémoire, sans accès web).

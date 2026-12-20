@@ -10,3 +10,5 @@
 - **Licorne prise pour une vache** (v1) : museau rose + oreilles arrondies. → redessinée (corne dorée, crinière arc-en-ciel, museau clair).
 
 - **Fichiers locaux et export JSON** : les fichiers audio/vidéo ne sont volontairement pas exportés (trop lourds, droits d'auteur). Seules les métadonnées (`media`) le sont.
+- **Réponses au micro invisibles** : la TV ne relayait que `answer` et `suggest` des joueurs → ajout de `voice` dans `onPlayerMsg` (tv.js). Tout nouveau message joueur doit être ajouté à cette liste.
+- **Paroles de chansons protégées** : Claude n'en écrit pas (même pour un usage privé) ; seul un outil de synchronisation des paroles fournies par LiLoo est prévu (voir A_FAIRE.md).

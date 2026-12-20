@@ -1,0 +1,16 @@
+# Listes de soirée (20 minutes par jeu et par thème)
+
+Chaque fichier contient 3 blocs à coller dans « 📋 Coller une liste » de l'onglet correspondant (une chanson par ligne : `titre | artiste | refrain`).
+Les vidéos ne sont pas incluses : chaque chanson apparaît « à trouver » avec le bouton 🔎 (recherche YouTube), puis ✎ pour coller le lien.
+Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé la vidéo. Aucune parole n'est fournie ici (droits d'auteur).
+
+- [Tubes français des années 80](01-francais-annees-80.md) : 29 blind test, 5 karaoké, 5 NPLP
+- [Variété française 90-2000](02-francais-90-2000.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Tubes internationaux des années 80](03-tubes-internationaux-80s.md) : 29 blind test, 5 karaoké, 5 NPLP
+- [Pop et rock 90s-2000s](04-pop-rock-90-2000.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Disco, funk et soul](05-disco-funk-soul.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Grands classiques de la chanson française](06-classiques-francais.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Rock légendaire](07-rock-legendaire.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Dessins animés, films et génériques](08-dessins-animes-et-films.md) : 29 blind test, 5 karaoké, 5 NPLP
+- [Hits des années 2010-2020](09-hits-2010-2020.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 NPLP

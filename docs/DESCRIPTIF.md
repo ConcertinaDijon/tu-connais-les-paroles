@@ -81,6 +81,12 @@ TV → télécommande :
 - `load` accepte `video:{media:id, kind, start, autoplay}` ; sinon comme avant (`id` YouTube ou horloge interne). Si la TV n'a pas le fichier : `{t:'mediaMissing', id}` → la télécommande l'envoie.
 - Télécommande → TV : `mediaList`, `mediaStart{id,name,mime,size}`, `mediaChunk{id,off,buf}`, `mediaEnd{id}`, `mediaDel{id}`. TV → télécommande : `mediaHave{ids}`, `mediaProg`, `mediaDone`, `mediaErr{msg}`, `mediaMissing`, `mediaLocal{list}` (fichiers ajoutés sur la TV, liste dans `localStorage['tclp-tv-files']`).
 
+## Blind test au micro (session 3)
+- Joueur → TV → animateur : `{t:'voice', key, text}` (texte entendu, envoyé à chaque résultat partiel). Animateur → joueur : `voiceAck{vt,va,text}`.
+- Réponse stockée `B.answers[pid] = {voice:true, title:text, artist:text, vt, va, tt, ta, ms}` ; `gradeAnswers` utilise `vt/va` pour ces réponses.
+- Premier joueur avec titre + artiste → `B.found[]` + minuteur 2,5 s → `revealBlind(true)` (révélation + `seek` vers `song.chorus`). `scene.blind.found = [{id, ms}]` affiché par la TV (`#found`).
+- `song.chorus` (secondes) : début du refrain, champ du formulaire blind test et 5e colonne de « Coller une liste ».
+
 ## Format de données (export JSON)
 ```json
 { "karaoke": [song], "blind": [song], "lyrics": [song],

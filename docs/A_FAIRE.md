@@ -23,3 +23,8 @@
 - Serveur TURN si la connexion 4G ↔ Wi-Fi pose problème.
 - Mode hors ligne (PWA) pour les fichiers importés.
 - Minuteur visible pour le candidat NOPLP.
+
+## Suite session 3
+1. **Outil « synchroniser des paroles »** dans la télécommande : coller un texte, écouter le morceau, toucher à chaque ligne → génère le `.lrc` (pas encore fait).
+2. Renseigner le refrain (m:ss) de chaque chanson de blind test ; liens YouTube des listes `docs/listes/`.
+3. Option : attribuer les points automatiquement quand la reconnaissance vocale trouve titre + artiste.

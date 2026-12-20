@@ -162,6 +162,7 @@
     <div class="row">
       <div style="flex:1"><label>Début (m:ss)</label><input name="start" placeholder="0:00"></div>
       <div style="flex:1" data-only="karaoke"><label>Chanteur / équipe</label><input name="singer"></div>
+      <div style="flex:1" data-only="blind"><label>Refrain à (m:ss)</label><input name="chorus" placeholder="1:05"></div>
       <div style="flex:1" data-only="blind"><label>Durée extrait (s, vide = défaut)</label><input name="duration" type="number"></div>
     </div>
     <div data-only="karaoke lyrics">
@@ -180,7 +181,7 @@
 <dialog id="dlg-bulk">
   <form method="dialog">
     <h2>Coller une liste</h2>
-    <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début</code>. Seul le lien est obligatoire.</p>
+    <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début | refrain</code>, ou sans lien : <code>titre | artiste | refrain</code> (la vidéo sera à trouver avec 🔎).</p>
     <textarea id="bulk-text" placeholder="https://youtu.be/xxxxxxxxxxx | Titre | Artiste | 0:45"></textarea>
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" value="cancel">Annuler</button><button class="btn g" value="ok">Ajouter</button></div>
   </form>
