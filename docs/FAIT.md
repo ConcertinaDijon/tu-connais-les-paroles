@@ -56,3 +56,5 @@
 ### Session 3 (fin) — sources et liens YouTube
 - `docs/SOURCES.md` : sites gratuits de .lrc (LRCLIB, LRCGET), de fichiers karaoké (.kar/.mid, répertoire du karaoké) et de musique libre.
 - Liens YouTube « paroles » ajoutés pour 50 titres (5 karaoké/NPLP par thème + mêmes titres des blind tests), trouvés par recherche web ; non testés dans l'appli.
+
+- Bouton « 🔎 Chercher sur LRCLIB » dans la fenêtre d'une chanson : récupère le .lrc synchronisé (API publique lrclib.net, appel depuis le navigateur). **Non testé** : le sandbox n'a pas accès à lrclib.net.

@@ -39,3 +39,4 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Saut au refrain : renseigner le champ « Refrain à » de chaque chanson du blind test (rien n'est deviné automatiquement).
 - [ ] Les listes de `docs/listes/` : vérifier titres/artistes (rédigées de mémoire, sans accès web).
 - [ ] Liens YouTube de `docs/listes/` : intégrables ? bonne version (paroles, bon morceau) ? « 🔍 Tester les vidéos ».
+- [ ] **Bouton LRCLIB** : fonctionne depuis le navigateur (CORS) ? trouve-t-il les chansons françaises ? la durée correspond-elle à la vidéo YouTube choisie (sinon décalage ±0,25 s ou autre version) ?

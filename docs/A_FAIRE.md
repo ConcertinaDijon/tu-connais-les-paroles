@@ -28,6 +28,6 @@
 1. **Outil « synchroniser des paroles »** dans la télécommande : coller un texte, écouter le morceau, toucher à chaque ligne → génère le `.lrc` (pas encore fait).
 2. Renseigner le refrain (m:ss) de chaque chanson de blind test ; liens YouTube des listes `docs/listes/`.
 3. Option : attribuer les points automatiquement quand la reconnaissance vocale trouve titre + artiste.
-4. **Bouton « Chercher les paroles (LRCLIB) »** dans la fenêtre d'une chanson : appel navigateur `lrclib.net/api/get` (à tester : CORS, accès depuis le sandbox impossible).
+4. ✅ Bouton LRCLIB fait (session 3), reste à tester par LiLoo.
 5. Lecture des `.kar`/`.mid` (répertoire du karaoké).
 6. Liens YouTube pour les ~300 autres titres de blind test (coûteux en recherches : ~5 000 caractères par titre).

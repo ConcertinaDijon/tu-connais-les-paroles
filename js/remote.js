@@ -386,6 +386,25 @@
     document.querySelectorAll('#dlg [data-only]').forEach(el => el.classList.toggle('hidden', !el.dataset.only.split(' ').includes(game)));
     $('dlg').showModal();
   }
+  /* Recherche des paroles synchronisées sur LRCLIB (base ouverte, gratuite). Nécessite Internet. */
+  $('lrc-search').onclick = async () => {
+    const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
+    if (!title) { st.textContent = 'Renseignez d\'abord le titre (et l\'artiste).'; return; }
+    if (form.lrc.value.trim() && !confirm('Remplacer les paroles déjà saisies ?')) return;
+    st.textContent = 'Recherche…';
+    try {
+      const q = new URLSearchParams({ track_name: title, artist_name: artist });
+      let r = artist ? await fetch('https://lrclib.net/api/get?' + q) : null, hit = r && r.ok ? await r.json() : null;
+      if (!hit || !hit.syncedLyrics) {
+        const l = await (await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: (title + ' ' + artist).trim() }))).json();
+        hit = (l || []).find(x => x.syncedLyrics) || null;
+      }
+      if (!hit || !hit.syncedLyrics) { st.textContent = 'Rien de synchronisé trouvé : essayez un autre titre ou importez un .lrc.'; return; }
+      form.lrc.value = hit.syncedLyrics;
+      if (!form.artist.value && hit.artistName) form.artist.value = hit.artistName;
+      st.textContent = '✓ Trouvé : « ' + hit.trackName + ' » — ' + hit.artistName + '. Vérifiez que cela correspond à votre version (durée ' + TCLP.fmt(hit.duration || 0) + ').';
+    } catch (e) { st.textContent = 'Recherche impossible (pas d\'Internet ?).'; }
+  };
   $('lrc-file').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     form.lrc.value = await f.text();
