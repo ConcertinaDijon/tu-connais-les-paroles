@@ -94,6 +94,45 @@ const TCLP = (() => {
     return Object.assign({ debug: 1 }, o);
   }
 
+  /* Comparaison souple pour les réponses des joueurs (blind test) : accents, majuscules, articles,
+     parenthèses et petites fautes de frappe sont ignorés. « a / b » dans la vérité = plusieurs réponses acceptées. */
+  function simplify(s) {
+    return String(s || '').toLowerCase()
+      .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft|featuring)\b.*$/, ' ')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' et ').replace(/œ/g, 'oe')
+      .replace(/[^a-z0-9 ]/g, ' ').replace(/\b(le|la|les|l|un|une|the|a|de|du|des|d)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function lev(a, b) {
+    const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  // partial = true (artistes) : le nom de famille ou un mot entier de 4+ lettres suffit
+  function fuzzy(guess, truth, partial) {
+    const g = simplify(guess).replace(/ /g, '');
+    if (!g) return false;
+    return String(truth || '').split(/\s*[\/;]\s*/).some(alt => {
+      const t = simplify(alt); const tn = t.replace(/ /g, '');
+      if (!tn) return false;
+      if (g === tn) return true;
+      if (lev(g, tn) <= Math.floor(tn.length / 5)) return true;
+      if (partial && g.length >= 4) {
+        return t.split(' ').some(w => w.length >= 4 && (w === g || lev(w, g) <= Math.floor(w.length / 5)));
+      }
+      return false;
+    });
+  }
+  function newId(n = 12) {
+    const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; let s = '';
+    for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)];
+    return s;
+  }
+
   function uid() { return Math.random().toString(36).slice(2, 10); }
 
   function esc(s) {
@@ -124,5 +163,5 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { peerOptions, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, newId, peerOptions, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();

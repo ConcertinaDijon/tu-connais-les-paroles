@@ -48,6 +48,13 @@ Pensez à **Exporter** (onglet ⚙️ Données) pour garder une sauvegarde.
 Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposent ; le format est simple :
 `[01:23.45]La ligne chantée à 1 min 23,45 s`. Le site n'en fournit pas (droits d'auteur), à part deux comptines du domaine public en démo.
 
+## 3 bis. Les joueurs avec leur smartphone
+
+Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouvre `…/player.html` et tape le code), choisit un **pseudo** et un **avatar** parmi 30 personnages dessinés, et c'est tout : Android ou iPhone, sans application.
+- **Blind test** : le joueur tape le titre et l'artiste sur son téléphone. Après la révélation, la réponse est corrigée automatiquement (vous pouvez corriger d'un toucher) : **1 point pour le titre, 1 point pour l'artiste**. Renseignez bien titre et artiste dans vos chansons de blind test.
+- **Karaoké** : chaque joueur propose des chansons (titre, artiste, lien YouTube facultatif) qui s'ajoutent à la file **dans l'ordre d'arrivée**. Si la vidéo manque, le bouton 🔎 de la télécommande ouvre la recherche YouTube, puis ✎ pour coller le lien. Bouton « Propositions » pour les fermer.
+- Sans joueurs, l'appli fonctionne comme avant avec des équipes.
+
 ## 4. Pendant le jeu
 
 - Barre du haut : ⏪ 10 s · ⏯ lecture/pause · 10 s ⏩ · 🏠 écran d'accueil · volume.

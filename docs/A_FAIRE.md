@@ -7,6 +7,13 @@
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.
 
+## Joueurs smartphones (idées après la session 2)
+- Valider/ajuster les avatars (docs/AVATARS.md), en ajouter si besoin (éditer `tools/make_avatars.py`).
+- Bonus « le plus rapide » au blind test (le premier qui répond juste).
+- Choix de l'avatar : empêcher deux joueurs d'avoir le même ?
+- Les joueurs pourraient voter pour la prochaine chanson karaoké.
+- Buzzer et NOPLP : le candidat choisi parmi les joueurs.
+
 ## Améliorations possibles
 - Lecture des fichiers **.kar / .mid** (karaoké MIDI) : synthé navigateur (ex. `html-midi-player`/`soundfont-player`) + extraction des paroles des événements *lyrics* du MIDI.
 - Import de fichiers audio locaux (MP3) avec `.lrc` pour jouer sans YouTube / sans Internet.

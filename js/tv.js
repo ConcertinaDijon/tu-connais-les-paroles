@@ -2,7 +2,11 @@
    sauf ce qui dépend du temps de lecture (arrêt automatique sur la ligne à trouver, fin d'extrait). */
 (() => {
   const $ = id => document.getElementById(id);
-  const conns = new Set();
+  const hosts = new Set();          // télécommandes de l'animateur
+  const players = new Map();        // id joueur -> connexion
+  const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
+  let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -30,13 +34,20 @@
     return u.href;
   }
 
+  function playerUrl() {
+    const u = new URL('player.html', location.href);
+    u.search = '?room=' + code;
+    return u.href;
+  }
+
   function showCode() {
     $('code').textContent = code;
     $('corner-code').textContent = 'Salle ' + code;
     const url = remoteUrl();
     $('remote-url').textContent = location.protocol.startsWith('http') ? url : '⚠ Page ouverte en fichier local : hébergez le dossier sur un site web (voir LISEZMOI).';
-    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-    $('qr').innerHTML = qr.createImgTag(8, 0);
+    const mk = u => { const q = qrcode(0, 'M'); q.addData(u); q.make(); return q.createImgTag(8, 0); };
+    const purl = playerUrl();
+    $('qr').innerHTML = mk(purl); $('qr2').innerHTML = mk(url); $('qr3').innerHTML = mk(purl);
   }
 
   function startPeer() {
@@ -45,14 +56,9 @@
     peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
     peer.on('open', () => { $('conn-state').textContent = 'En attente de la télécommande… Scannez le QR code.'; });
     peer.on('connection', c => {
-      c.on('open', () => {
-        conns.add(c);
-        updateConnState();
-        c.send({ t: 'hello', status: status() });
-      });
-      c.on('data', onMsg);
-      c.on('close', () => { conns.delete(c); updateConnState(); });
-      c.on('error', () => { conns.delete(c); updateConnState(); });
+      c.on('data', m => onConnData(c, m));
+      c.on('close', () => dropConn(c));
+      c.on('error', () => dropConn(c));
     });
     peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 1500); });
     peer.on('error', e => {
@@ -69,11 +75,67 @@
   }
 
   function updateConnState() {
-    const n = conns.size;
-    $('conn-state').textContent = n ? `📱 ${n} télécommande${n > 1 ? 's' : ''} connectée${n > 1 ? 's' : ''}` : 'En attente de la télécommande… Scannez le QR code.';
+    const n = hosts.size;
+    $('conn-state').textContent = n ? `🎛 Animateur connecté` : 'En attente de l\'animateur… (QR code de droite)';
   }
 
-  function broadcast(msg) { for (const c of conns) { try { c.open && c.send(msg); } catch (e) {} } }
+  function safeSend(c, m) { try { c && c.open && c.send(m); } catch (e) {} }
+  function broadcast(msg) { for (const c of hosts) safeSend(c, msg); }   // vers l'animateur uniquement
+  const rosterList = () => [...roster.values()];
+  const broadcastRoster = () => broadcast({ t: 'roster', list: rosterList() });
+
+  function onConnData(c, m) {
+    if (!m || !m.t) return;
+    if (m.t === 'hi') {
+      c._role = m.role === 'player' ? 'player' : 'host';
+      if (c._role === 'host') { hosts.add(c); updateConnState(); safeSend(c, { t: 'hello', status: status() }); safeSend(c, { t: 'roster', list: rosterList() }); }
+      return;
+    }
+    if (!c._role) {                       // ancienne télécommande sans « hi »
+      if (HOST_CMDS.has(m.t)) { c._role = 'host'; hosts.add(c); updateConnState(); safeSend(c, { t: 'roster', list: rosterList() }); }
+      else if (m.t === 'join') c._role = 'player';
+      else return;
+    }
+    if (c._role === 'host') { onMsg(m); return; }
+    onPlayerMsg(c, m);
+  }
+
+  function dropConn(c) {
+    if (hosts.delete(c)) updateConnState();
+    if (c._pid && players.get(c._pid) === c) {
+      players.delete(c._pid);
+      const r = roster.get(c._pid); if (r) r.online = false;
+      renderRoster(); broadcastRoster();
+    }
+  }
+
+  function onPlayerMsg(c, m) {
+    if (m.t === 'join') {
+      const id = String(m.id || ''), pseudo = String(m.pseudo || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+      if (!/^[a-z0-9]{4,20}$/.test(id) || !pseudo) { safeSend(c, { t: 'joinNack', reason: 'Pseudo invalide.' }); return; }
+      const clash = rosterList().find(p => p.id !== id && p.pseudo.toLowerCase() === pseudo.toLowerCase());
+      if (clash) { safeSend(c, { t: 'joinNack', reason: 'Ce pseudo est déjà pris, choisis-en un autre.' }); return; }
+      const avatar = TCLP_AVATARS.some(a => a.id === m.avatar) ? m.avatar : 'patate';
+      const old = players.get(id);
+      c._pid = id; players.set(id, c);
+      if (old && old !== c) { try { old.close(); } catch (e) {} }
+      roster.set(id, { id, pseudo, avatar, online: true });
+      safeSend(c, { t: 'joined', id, pseudo, avatar });
+      if (pstate) safeSend(c, { t: 'pstate', state: pstate });
+      renderRoster(); broadcastRoster();
+      return;
+    }
+    if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
+    if (m.t === 'answer' || m.t === 'suggest') broadcast({ t: 'player', pid: c._pid, msg: m });
+  }
+
+  function renderRoster() {
+    const on = rosterList().filter(p => p.online);
+    $('roster').innerHTML = on.length
+      ? `<div class="hint">${on.length} joueur${on.length > 1 ? 's' : ''} connecté${on.length > 1 ? 's' : ''}</div><div class="plist">` +
+        on.map(p => `<div class="pl"><img src="${avatarUrl(p.avatar)}" alt=""><span>${TCLP.esc(p.pseudo)}</span></div>`).join('') + '</div>'
+      : '<div class="hint">Les joueurs scannent le QR code de gauche avec leur téléphone</div>';
+  }
 
   /* ---------- Lecteur YouTube ---------- */
   function initPlayer() {
@@ -152,6 +214,14 @@
       case 'volume': if (playerReady) player.setVolume(m.v); break;
       case 'continue': armed = false; hide('stopflash'); play(); break;
       case 'ping': break;
+      case 'pstate': pstate = m.state; for (const c of players.values()) safeSend(c, { t: 'pstate', state: pstate }); break;
+      case 'toPlayers': for (const c of players.values()) safeSend(c, m.msg); break;
+      case 'toPlayer': safeSend(players.get(m.pid), m.msg); break;
+      case 'forget': {
+        const pc = players.get(m.pid); roster.delete(m.pid);
+        if (pc) { safeSend(pc, { t: 'kicked' }); players.delete(m.pid); setTimeout(() => { try { pc.close(); } catch (e) {} }, 400); }
+        renderRoster(); broadcastRoster(); break;
+      }
     }
     sendStatus();
   }
@@ -171,9 +241,10 @@
   let toastTimer = null;
   function toast(txt) { $('toast').textContent = txt; show('toast'); clearTimeout(toastTimer); toastTimer = setTimeout(() => hide('toast'), 6000); }
 
-  function setBanner(title, sub) {
+  function setBanner(title, sub, avatar) {
     if (!title && !sub) { $('banner').classList.add('out'); return; }
     $('bn-title').textContent = title || ''; $('bn-sub').textContent = sub || '';
+    $('bn-av').src = avatar ? avatarUrl(avatar) : ''; $('bn-av').classList.toggle('hidden', !avatar);
     $('banner').classList.remove('out');
   }
 
@@ -187,6 +258,7 @@
     pw.classList.remove('off', 'dim');
 
     // Écran d'accueil / carte titre
+    $('joinqr').classList.toggle('hidden', mode !== 'home');
     if (mode === 'home' || mode === 'lobby') {
       pw.classList.add('off');
       if (mode === 'lobby') { show('lobby'); hide('corner-code'); }
@@ -224,21 +296,26 @@
 
     if (scene.verdict) { $('verdict').textContent = scene.verdict === 'good' ? '🎉 BRAVO !' : '😬 PERDU…'; $('verdict').className = 'layer ' + scene.verdict; }
 
-    setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub);
+    setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar);
     renderScores();
     renderLyrics();
   }
 
   function renderScores() {
-    const teams = scene.teams || [];
+    const pl = scene.players || [], teams = scene.teams || [];
+    const entries = pl.length ? pl : teams.map(t => ({ pseudo: t.name, score: t.score }));
+    const b = scene.mode === 'blind' ? (scene.blind || {}) : {};
+    const answered = new Set(b.revealed ? [] : (b.answered || []));
+    const pts = new Map((b.results || []).map(r => [r.id, r.pts]));
+    const cell = p => `<div class="pc">${p.avatar ? `<img src="${avatarUrl(p.avatar)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
+      (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
     const sb = $('scorebar');
-    if (teams.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) {
-      sb.innerHTML = teams.map(t => `<div>${TCLP.esc(t.name)}<b>${t.score}</b></div>`).join('');
-      show('scorebar');
-    } else hide('scorebar');
+    if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) { sb.innerHTML = entries.map(cell).join(''); show('scorebar'); }
+    else hide('scorebar');
     if (scene.showScores) {
-      const sorted = [...teams].sort((a, b) => b.score - a.score);
-      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? sorted.map((t, i) => `<div class="row"><span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.name)}</span><b>${t.score}</b></div>`).join('') : '<p>Aucune équipe</p>');
+      const sorted = [...entries].sort((a, b) => b.score - a.score);
+      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? sorted.slice(0, 10).map((t, i) =>
+        `<div class="row">${t.avatar ? `<img src="${avatarUrl(t.avatar)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b></div>`).join('') : '<p>Aucun joueur</p>');
       show('scores');
     } else hide('scores');
   }
@@ -361,6 +438,7 @@
   });
 
   showCode();
+  renderRoster();
   startPeer();
   setScene({ mode: 'lobby' });
   setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 10000);

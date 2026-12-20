@@ -7,15 +7,18 @@
 
   /* ---------- Données ---------- */
   function blank() {
-    return { karaoke: [], blind: [], lyrics: [], teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }],
-      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true }, cur: { karaoke: null, blind: null, lyrics: null } };
+    return { karaoke: [], blind: [], lyrics: [], teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
+      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   let data;
   try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { data = blank(); }
   data.settings = Object.assign(blank().settings, data.settings || {});
   data.cur = Object.assign(blank().cur, data.cur || {});
   if (!localStorage.getItem(STORE)) { data.lyrics = JSON.parse(JSON.stringify(TCLP_DEMO.lyrics)); }
-  const save = () => localStorage.setItem(STORE, JSON.stringify(data));
+  if (!data.players || typeof data.players !== 'object') data.players = {};
+  const save = () => { localStorage.setItem(STORE, JSON.stringify(data)); schedulePush(); };
+  const playersArr = () => Object.values(data.players);
+  const clip = (x, n = 60) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
 
   /* ---------- Connexion à la TV ---------- */
   let peer = null, conn = null, room = '';
@@ -53,7 +56,7 @@
   function openConn() {
     if (conn) { try { conn.close(); } catch (e) {} }
     conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { setDot(true); alertMsg(''); sendScene(); });
+    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); });
     conn.on('data', onTv);
     conn.on('close', () => { setDot(false); retryTimer = setTimeout(connect, 2000); });
     conn.on('error', () => { setDot(false); });
@@ -63,6 +66,8 @@
   function onTv(m) {
     if (!m) return;
     if (m.status) { tv = m.status; onStatus(); }
+    if (m.t === 'roster') applyRoster(m.list || []);
+    if (m.t === 'player') onPlayer(m.pid, m.msg || {});
     if (m.t === 'error') {
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
       markVideo(m.error.videoId, 'ko');
@@ -78,17 +83,136 @@
 
   /* ---------- Scène envoyée à la TV ---------- */
   let scene = { mode: 'home' };
+  function scenePlayers() {
+    return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score }));
+  }
   function sendScene() {
     scene.teams = data.teams;
+    scene.players = scenePlayers();
+    if (scene.mode === 'blind' && scene.blind && B) { scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
+    schedulePush();
     if (scene.mode === 'home') { scene.title = data.settings.title; scene.sub = data.settings.sub; }
     send({ t: 'scene', scene });
   }
   function setScene(s) { scene = Object.assign({ showScores: false }, s); sendScene(); }
   let bannerTimer = null;
-  function flashBanner(title, sub, ms = 7000) {
-    scene.banner = { title, sub }; sendScene();
+  function flashBanner(title, sub, ms = 7000, avatar) {
+    scene.banner = { title, sub, avatar }; sendScene();
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => { scene.banner = null; sendScene(); }, ms);
+  }
+
+  /* ---------- Joueurs (smartphones) ---------- */
+  let B = null;                      // manche de blind test en cours : {key, n, open, answers, grade, awarded, results, resultsArr}
+  let pushT = null;
+  const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
+  const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, 'karaoké'].filter(Boolean).join(' '));
+  const isPending = s => !s.yt && !s.lrc;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
+
+  function applyRoster(list) {
+    const seen = new Set();
+    for (const r of list) {
+      seen.add(r.id);
+      const p = data.players[r.id] || (data.players[r.id] = { id: r.id, score: 0 });
+      p.pseudo = r.pseudo; p.avatar = r.avatar; p.online = r.online;
+    }
+    for (const p of playersArr()) if (!seen.has(p.id)) p.online = false;
+    save(); render(); sendScene();
+  }
+
+  function schedulePush() { clearTimeout(pushT); pushT = setTimeout(pushPlayers, 150); }
+  function pushPlayers() {
+    if (!conn || !conn.open) return;
+    let blind = null;
+    if (scene.mode === 'blind' && scene.blind && B) {
+      const s = data.blind[data.cur.blind] || {}, rev = !!scene.blind.revealed;
+      blind = { key: B.key, n: B.n, open: B.open, revealed: rev, title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
+        results: B.awarded ? B.results : null };
+    }
+    const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
+      cur: i === data.cur.karaoke, done: !!s.done, pending: isPending(s) })).filter(q => !q.done);
+    const board = playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).sort((a, b) => b.score - a.score)
+      .map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score }));
+    send({ t: 'pstate', state: { mode: scene.mode, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false } });
+  }
+
+  let noticeTimer = null;
+  function notice(txt) {
+    const a = $('global-alert'); a.textContent = txt; a.className = 'alert';
+    clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { if (a.textContent === txt) alertMsg(''); }, 6000);
+    navigator.vibrate && navigator.vibrate(60);
+  }
+
+  function onPlayer(pid, m) {
+    const p = data.players[pid]; if (!p || !p.pseudo) return;
+    if (m.t === 'answer') {
+      if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
+      B.answers[pid] = { title: clip(m.title), artist: clip(m.artist), at: Date.now() };
+      toPlayer(pid, { t: 'ackAnswer', ok: true, key: B.key });
+      renderBlindPanel(); sendScene();
+    }
+    if (m.t === 'suggest') {
+      const title = clip(m.title), artist = clip(m.artist);
+      const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
+      if (data.settings.suggestOpen === false) return nak('Les propositions sont fermées pour le moment.');
+      if (!title) return nak('Il faut au moins un titre.');
+      const raw = clip(m.yt, 200), yt = TCLP.ytId(raw);
+      if (raw && !yt) return nak('Ce lien YouTube n\'est pas reconnu (laisse vide si tu n\'en as pas).');
+      const key = TCLP.simplify(title + ' ' + artist);
+      if (data.karaoke.some(x => !x.done && TCLP.simplify((x.title || '') + ' ' + (x.artist || '')) === key)) return nak('Cette chanson est déjà dans la file.');
+      const mine = data.karaoke.filter(x => !x.done && x.suggestedBy === pid).length;
+      if (mine >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
+      data.karaoke.push({ id: TCLP.uid(), yt, title, artist, start: 0, singer: p.pseudo, suggestedBy: pid, duration: 0, lrc: '' });
+      save(); render();
+      const pos = data.karaoke.filter(x => !x.done).length;
+      toPlayer(pid, { t: 'ackSuggest', ok: true, pos });
+      notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} »` + (yt ? '' : ' (vidéo à trouver)'));
+    }
+  }
+  const MAX_PENDING = 3;
+
+  /* ---------- Réponses du blind test ---------- */
+  function gradeAnswers(s) {
+    const g = {};
+    for (const [pid, a] of Object.entries(B.answers)) g[pid] = { t: TCLP.fuzzy(a.title, s.title, false), a: TCLP.fuzzy(a.artist, s.artist, true) };
+    return g;
+  }
+  function renderBlindPanel() {
+    const el = $('b-answers'); if (!el) return;
+    const card = $('b-answers-card');
+    const online = playersArr().filter(p => p.online);
+    if (!B || (!online.length && !Object.keys(B.answers).length)) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    const av = pid => { const p = data.players[pid] || { pseudo: '?', avatar: 'patate' }; return `<img class="av" src="${avatarUrl(p.avatar)}" alt=""><b>${esc(p.pseudo)}</b>`; };
+    if (B.open) {
+      const done = Object.keys(B.answers);
+      el.innerHTML = `<div class="muted">📱 ${done.length} réponse(s) sur ${online.length} joueur(s) connecté(s)</div><div class="row" style="margin-top:6px">` +
+        online.map(p => `<span class="chip ${B.answers[p.id] ? 'ok' : ''}"><img class="av s" src="${avatarUrl(p.avatar)}" alt="">${esc(p.pseudo)}${B.answers[p.id] ? ' ✓' : ''}</span>`).join('') + '</div>';
+      return;
+    }
+    const ids = Object.keys(B.answers);
+    if (!ids.length) { el.innerHTML = '<div class="muted">Aucun joueur n\'a répondu.</div>'; return; }
+    el.innerHTML = `<div class="muted">Touchez une réponse pour la corriger (vert = point). 1 point pour le titre, 1 pour l'artiste.</div>` +
+      ids.map(pid => {
+        const a = B.answers[pid], g = B.grade[pid];
+        return `<div class="ans">${av(pid)}<div class="two">
+          <button class="chk ${g.t ? 'on' : ''}" data-pid="${pid}" data-k="t" ${B.awarded ? 'disabled' : ''}>🎵 ${esc(a.title) || '—'}</button>
+          <button class="chk ${g.a ? 'on' : ''}" data-pid="${pid}" data-k="a" ${B.awarded ? 'disabled' : ''}>🎤 ${esc(a.artist) || '—'}</button></div></div>`;
+      }).join('') +
+      `<button class="btn g" id="b-award" style="margin-top:8px;width:100%" ${B.awarded ? 'disabled' : ''}>${B.awarded ? '✔ Points attribués' : '✔ Attribuer les points'}</button>`;
+    el.querySelectorAll('.chk').forEach(b => b.onclick = () => { B.grade[b.dataset.pid][b.dataset.k] = !B.grade[b.dataset.pid][b.dataset.k]; renderBlindPanel(); });
+    const aw = $('b-award'); if (aw) aw.onclick = awardPoints;
+  }
+  function awardPoints() {
+    if (!B || B.awarded) return;
+    B.results = {}; B.resultsArr = [];
+    for (const [pid, g] of Object.entries(B.grade)) {
+      const pts = (g.t ? 1 : 0) + (g.a ? 1 : 0);
+      B.results[pid] = { t: !!g.t, a: !!g.a, pts };
+      B.resultsArr.push({ id: pid, pts });
+      if (data.players[pid]) data.players[pid].score += pts;
+    }
+    B.awarded = true; save(); sendScene(); render();
   }
 
   /* ---------- Onglets ---------- */
@@ -118,6 +242,7 @@
   /* ---------- Listes ---------- */
   function songLine(s) { return [s.title, s.artist].filter(Boolean).join(' — ') || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'); }
   function checkTag(s) {
+    if (isPending(s)) return '<span class="tag ko">vidéo à trouver</span>';
     if (!s.yt) return '<span class="tag">sans vidéo</span>';
     if (s.check === 'ok') return '<span class="tag ok">OK</span>';
     if (s.check === 'ko') return '<span class="tag ko">bloquée</span>';
@@ -130,6 +255,7 @@
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
         <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}${s.lrc ? 'paroles · ' : ''}</small>${checkTag(s)}</div>
+        ${isPending(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
         <button class="btn s" data-del="${i}">🗑</button>
@@ -270,23 +396,27 @@
   }
   function playKaraoke(i) {
     const list = data.karaoke, s = list[i]; if (!s) return;
+    if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher une version karaoké sur YouTube, puis ✎ pour coller le lien.'); return; }
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
     data.cur.karaoke = i; s.done = false; save();
     setScene(karaokeScene(s));
     send({ t: 'load', video: s.yt ? { id: s.yt, start: s.start || 0, autoplay: true } : { start: 0, autoplay: true } });
-    const nxt = list.slice(i + 1).find(x => !x.done);
-    flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''));
+    const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
+    const sp = s.suggestedBy && data.players[s.suggestedBy];
+    flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''), 7000, sp ? sp.avatar : null);
     $('now-label').innerHTML = 'Karaoké : <b>' + esc(songLine(s)) + '</b>';
     alertMsg('');
     render();
   }
   $('k-next').onclick = () => {
     const list = data.karaoke, c = data.cur.karaoke;
-    let i = list.findIndex((x, j) => j > (c ?? -1) && !x.done);
-    if (i < 0) i = list.findIndex((x, j) => j !== c && !x.done);
-    if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert('Plus de chanson dans la file 🎉'); render(); return; }
+    const ok = (x, j) => !x.done && !isPending(x);
+    let i = list.findIndex((x, j) => j > (c ?? -1) && ok(x, j));
+    if (i < 0) i = list.findIndex((x, j) => j !== c && ok(x, j));
+    if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
     playKaraoke(i);
   };
+  $('k-suggest').onclick = () => { data.settings.suggestOpen = data.settings.suggestOpen === false; save(); render(); };
   $('k-lyrics').onclick = () => {
     data.settings.kLyrics = !data.settings.kLyrics; save();
     const s = data.karaoke[data.cur.karaoke];
@@ -301,9 +431,12 @@
   }
   function playBlind(i) {
     const s = data.blind[i]; if (!s) return;
+    if (B && !B.open && !B.awarded && Object.keys(B.answers).length && !confirm('Les points de la manche précédente ne sont pas attribués. Passer quand même ?')) return;
     data.cur.blind = i; save();
     const duration = s.duration || data.settings.blindDuration || 20;
+    B = { key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
+    renderBlindPanel();
     send({ t: 'load', video: { id: s.yt, start: s.start || 0, autoplay: true } });
     $('b-now').innerHTML = '▶ Extrait ' + (i + 1) + '/' + data.blind.length + '. ' + blindLabel();
     $('now-label').innerHTML = 'Blind test : <b>titre ' + (i + 1) + '</b>';
@@ -320,8 +453,9 @@
   $('b-reveal').onclick = () => {
     if (scene.mode !== 'blind') return;
     const s = data.blind[data.cur.blind];
+    if (B && B.open) { B.open = false; B.grade = gradeAnswers(s); }
     scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
-    s.done = true; save(); renderList('blind');
+    s.done = true; save(); renderList('blind'); renderBlindPanel();
   };
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
   $('b-next').onclick = () => {
@@ -450,9 +584,30 @@
 
   /* ---------- Équipes & scores ---------- */
   function teamButtons(el) {
+    const pl = playersArr().filter(p => p.pseudo && p.online);
+    if (pl.length) {
+      el.innerHTML = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${avatarUrl(p.avatar)}" alt=""> +1 ${esc(p.pseudo)} (${p.score})</button>`).join('');
+      el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { data.players[b.dataset.pp].score++; save(); sendScene(); render(); });
+      return;
+    }
     el.innerHTML = data.teams.map((t, i) => `<button class="btn s ok" data-pt="${i}">+1 ${esc(t.name)} (${t.score})</button>`).join('');
     el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.pt)].score++; save(); sendScene(); render(); });
   }
+  function renderPlayers() {
+    const pl = playersArr().filter(p => p.pseudo).sort((a, b) => b.score - a.score);
+    $('players').innerHTML = pl.length ? pl.map(p => `
+      <div class="team"><img class="av" src="${avatarUrl(p.avatar)}" alt=""><span style="flex:1;min-width:0"><b>${esc(p.pseudo)}</b> <span class="dot ${p.online ? 'on' : ''}" style="width:8px;height:8px"></span></span>
+        <button class="btn s" data-ps="${p.id}" data-v="-1">−</button><span class="sc">${p.score}</span><button class="btn s ok" data-ps="${p.id}" data-v="1">+</button><button class="btn s" data-prm="${p.id}">🗑</button></div>`).join('')
+      : '<p class="muted">Aucun joueur pour l\'instant. Affichez le QR code sur la TV : les joueurs le scannent avec leur téléphone.</p>';
+    $('players').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { data.players[b.dataset.ps].score += Number(b.dataset.v); save(); sendScene(); render(); });
+    $('players').querySelectorAll('[data-prm]').forEach(b => b.onclick = () => {
+      const p = data.players[b.dataset.prm];
+      if (!confirm('Retirer ' + p.pseudo + ' de la partie (et son score) ?')) return;
+      delete data.players[p.id]; send({ t: 'forget', pid: p.id }); save(); sendScene(); render();
+    });
+  }
+  $('p-qr').onclick = () => { send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
+  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => p.score = 0); save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
       <div class="team"><input value="${esc(t.name)}" data-name="${i}"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${t.score}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}">🗑</button></div>`).join('') || '<p class="muted">Aucune équipe.</p>';
@@ -476,7 +631,7 @@
     try {
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.karaoke) || !Array.isArray(d.blind) || !Array.isArray(d.lyrics)) throw new Error('format inattendu');
-      data = Object.assign(blank(), d); data.settings = Object.assign(blank().settings, d.settings || {}); data.cur = blank().cur;
+      data = Object.assign(blank(), d); data.settings = Object.assign(blank().settings, d.settings || {}); data.cur = blank().cur; if (!data.players) data.players = {};
       save(); render(); alert('Import réussi ✅');
     } catch (err) { alert('Fichier invalide : ' + err.message); }
     e.target.value = '';
@@ -485,7 +640,7 @@
     for (const s of TCLP_DEMO.lyrics) if (!data.lyrics.some(x => x.id === s.id)) data.lyrics.push(JSON.parse(JSON.stringify(s)));
     save(); render(); alert('Chansons de démo ajoutées dans l\'onglet Paroles.');
   };
-  $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes et les scores ?')) return; data = blank(); save(); render(); };
+  $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); save(); render(); };
   $('d-title').value = data.settings.title; $('d-sub').value = data.settings.sub;
   $('d-title').onchange = e => { data.settings.title = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-sub').onchange = e => { data.settings.sub = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
@@ -495,9 +650,10 @@
   /* ---------- Rendu ---------- */
   function render() {
     renderList('karaoke'); renderList('blind'); renderList('lyrics');
+    $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));
-    renderTeams();
+    renderTeams(); renderPlayers(); renderBlindPanel();
     if (tab === 'lyrics') renderLyricsPanel();
   }
 

@@ -23,6 +23,10 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 |---|---|
 | `README.md` | Mode d'emploi (utilisatrice) + liens vers les docs |
 | `CLAUDE.md` | Consignes pour les sessions Claude |
+| `player.html` + `js/player.js` | Page des **joueurs** (smartphone) : pseudo + avatar, réponses du blind test, propositions karaoké, classement |
+| `js/avatars.js` | Liste des avatars (générée par `tools/make_avatars.py`) |
+| `avatars/*.svg` | 30 avatars dessinés (SVG originaux, style cartoon) |
+| `tools/make_avatars.py` | Générateur des avatars : modifier un dessin = éditer sa fonction puis relancer le script |
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
@@ -37,6 +41,21 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
   arrêt automatique sur la ligne cachée (NOPLP), fin d'extrait (blind test), animation de vérification mot à mot.
 - La **télécommande** détient les données et la logique. Plusieurs télécommandes peuvent se connecter à la même TV.
 - Code de salle TV : 4 caractères, gardé dans `localStorage['tclp-tv-code']`. Identifiant PeerJS = `tclp-v1-` + code.
+
+## Joueurs sur smartphone (session 2)
+- Trois rôles se connectent à la TV avec PeerJS : **TV** (écran), **animateur** (`remote.html`, envoie `{t:'hi',role:'host'}`), **joueurs** (`player.html`, `{t:'hi',role:'player'}`).
+- **La TV est un relais** : elle tient le *roster* (id, pseudo, avatar, online), refuse un pseudo déjà pris par un autre id, et transmet à l'animateur les messages des joueurs (`{t:'player',pid,msg}`).
+  Elle ne transmet jamais le statut de lecture (qui contient l'id de la vidéo) aux joueurs.
+- **Identité joueur** : `localStorage['tclp-player']` = `{id, pseudo, avatar}` (id aléatoire de 12 caractères) ; un joueur qui se reconnecte (même id) retrouve son score côté animateur.
+- **L'animateur détient les scores** (`data.players[id] = {id,pseudo,avatar,score,online}`, exportés dans le JSON) et envoie aux joueurs un état public `pstate` (via la TV, qui le met en cache pour les nouveaux arrivants) :
+  `{mode, blind:{key,n,open,revealed,title,artist,results}|null, queue:[…], board:[…], suggestOpen}`. `title`/`artist` ne sont renseignés qu'après la révélation.
+- **Blind test** : à chaque extrait l'animateur ouvre une manche (`B`, clé `B.key`). Les joueurs envoient `{t:'answer',key,title,artist}`. À la révélation la manche se ferme, les réponses sont corrigées automatiquement
+  (`TCLP.fuzzy` : accents/majuscules/articles/parenthèses/petites fautes ignorés ; pour l'artiste un mot de 4+ lettres suffit, ex. « Jackson » ; `a / b` dans le titre ou l'artiste = plusieurs réponses acceptées),
+  l'animateur corrige d'un toucher puis « Attribuer les points » : **1 point titre + 1 point artiste**.
+- **Karaoké** : `{t:'suggest',title,artist,yt?}` ajoute une entrée à la fin de `data.karaoke` (`suggestedBy`, `singer` = pseudo). Sans lien YouTube (ni .lrc) elle est « vidéo à trouver » : bouton 🔎 (recherche YouTube) puis ✎ pour coller le lien ; « Chanson suivante » saute ces entrées.
+  Règles : pas de doublon (titre+artiste), 3 propositions en attente maximum par joueur, bouton « Propositions » pour ouvrir/fermer.
+- Messages animateur → TV ajoutés : `pstate`, `toPlayers`, `toPlayer{pid,msg}`, `forget{pid}` ; TV → animateur : `roster{list}`, `player{pid,msg}`. TV → joueur : `joined`, `joinNack`, `pstate`, `kicked` ; animateur → joueur (via `toPlayer`) : `ackAnswer`, `ackSuggest`.
+- `scene.players` (id, pseudo, avatar, score) remplace les équipes dans la barre de scores TV dès qu'il y a des joueurs ; `scene.blind.answered/results` affichent ✓ et +N ; `scene.banner.avatar` affiche l'avatar du chanteur.
 
 ## Protocole (messages JSON)
 Télécommande → TV :
@@ -55,7 +74,7 @@ TV → télécommande :
 ```json
 { "karaoke": [song], "blind": [song], "lyrics": [song],
   "teams": [{"name":"Équipe 1","score":0}],
-  "settings": {"blindDuration":20,"title":"","sub":"","kLyrics":true},
+  "settings": {"blindDuration":20,"title":"","sub":"","kLyrics":true,"suggestOpen":true}, "players": {"id": {"id","pseudo","avatar","score","online"}},
   "cur": {"karaoke":null,"blind":null,"lyrics":null} }
 song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration (s), lrc (texte), offset (s), hideIndex, check ('ok'|'ko'), done}
 ```

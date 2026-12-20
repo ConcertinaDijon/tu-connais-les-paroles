@@ -1,0 +1,155 @@
+/* Page du joueur (smartphone) : pseudo + avatar, réponses au blind test, propositions de karaoké.
+   Elle ne reçoit jamais la réponse avant la révélation : l'animateur n'envoie que ce qui est public. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = TCLP.esc;
+  const KEY = 'tclp-player';
+  let me = null;
+  try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  let room = (new URLSearchParams(location.search).get('room') || localStorage.getItem('tclp-player-room') || '').toUpperCase();
+  let peer = null, conn = null, state = null, joined = false, wantJoin = false, retry = null;
+  let selAvatar = me && me.avatar || null;
+  let lastKey = null, answeredKey = null, tab = 'jeu';
+
+  /* ---------- Écran « rejoindre » ---------- */
+  function buildAvatars() {
+    $('avatars').innerHTML = TCLP_AVATAR_CATS.map(c => `<h3>${esc(c)}</h3><div class="agrid">` +
+      TCLP_AVATARS.filter(a => a.cat === c).map(a => `<button type="button" class="av-btn ${a.id === selAvatar ? 'sel' : ''}" data-id="${a.id}" aria-label="${esc(a.name)}">
+        <img src="${avatarUrl(a.id)}" alt=""><span>${esc(a.name)}</span></button>`).join('') + '</div>').join('');
+    $('avatars').querySelectorAll('.av-btn').forEach(b => b.onclick = () => {
+      selAvatar = b.dataset.id;
+      $('avatars').querySelectorAll('.av-btn').forEach(x => x.classList.toggle('sel', x === b));
+    });
+  }
+  function joinMsg(t) { const m = $('join-msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); }
+  function showJoin() { $('s-join').classList.remove('hidden'); $('s-game').classList.add('hidden'); $('room-box').classList.toggle('hidden', !!room); $('pseudo').value = me ? me.pseudo : ''; buildAvatars(); }
+  function showGame() { $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); render(); }
+
+  $('join-btn').onclick = () => {
+    const pseudo = $('pseudo').value.trim().replace(/\s+/g, ' ');
+    if (!room) { room = $('room-input').value.trim().toUpperCase(); }
+    if (!room) return joinMsg('Entre le code affiché sur la télé.');
+    if (!pseudo) return joinMsg('Choisis un pseudo.');
+    if (!selAvatar) return joinMsg('Choisis un avatar.');
+    joinMsg('');
+    me = { id: me && me.id || TCLP.newId(12), pseudo: pseudo.slice(0, 16), avatar: selAvatar };
+    localStorage.setItem(KEY, JSON.stringify(me)); localStorage.setItem('tclp-player-room', room);
+    wantJoin = true; $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion…';
+    connect();
+  };
+  $('change-me').onclick = () => { wantJoin = false; joined = false; try { conn && conn.close(); } catch (e) {} showJoin(); };
+
+  /* ---------- Connexion ---------- */
+  function connect() {
+    clearTimeout(retry);
+    if (!peer || peer.destroyed) {
+      peer = new Peer(TCLP.peerOptions());
+      peer.on('open', openConn);
+      peer.on('disconnected', () => setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 1500));
+      peer.on('error', e => {
+        if (e.type === 'peer-unavailable') { if (!joined) failJoin('Écran TV « ' + room + ' » introuvable. Vérifie le code et que la télé est allumée.'); }
+        setDot(false);
+        retry = setTimeout(connect, 4000);
+      });
+    } else if (peer.open) openConn();
+  }
+  function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Rejoindre la partie'; }
+  function openConn() {
+    if (conn) { try { conn.close(); } catch (e) {} }
+    conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
+    conn.on('open', () => { conn.send({ t: 'hi', role: 'player' }); conn.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar }); });
+    conn.on('data', onData);
+    conn.on('close', () => { setDot(false); if (wantJoin) retry = setTimeout(connect, 2500); });
+    conn.on('error', () => setDot(false));
+  }
+  const send = m => { if (conn && conn.open) { try { conn.send(m); return true; } catch (e) {} } return false; };
+  function setDot(on) { $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', on || !joined); }
+
+  function onData(m) {
+    if (!m) return;
+    if (m.t === 'joinNack') { wantJoin = false; failJoin(m.reason || 'Impossible de rejoindre.'); try { conn.close(); } catch (e) {} return; }
+    if (m.t === 'joined') { joined = true; me.pseudo = m.pseudo; me.avatar = m.avatar; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'pstate') { state = m.state; render(); }
+    if (m.t === 'ackAnswer') {
+      $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');
+      if (m.ok) answeredKey = m.key;
+    }
+    if (m.t === 'ackSuggest') {
+      $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
+      if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
+    }
+    if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
+  }
+
+  /* ---------- Envois ---------- */
+  $('a-send').onclick = () => {
+    const b = state && state.blind; if (!b || !b.open) return;
+    const t = $('a-title').value.trim(), a = $('a-artist').value.trim();
+    if (!t && !a) { $('a-status').textContent = 'Écris au moins le titre ou l\'artiste.'; return; }
+    $('a-status').textContent = send({ t: 'answer', key: b.key, title: t, artist: a }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
+  };
+  $('sg-send').onclick = () => {
+    const title = $('sg-title').value.trim();
+    if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
+    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim() }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
+  };
+  [$('a-title'), $('a-artist')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('a-send').click(); }));
+
+  /* ---------- Onglets ---------- */
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll('.player nav button').forEach(b => b.classList.toggle('act', b.dataset.tab === t));
+    for (const x of ['jeu', 'kara', 'board']) $('tab-' + x).classList.toggle('hidden', x !== t);
+  }
+  document.querySelectorAll('.player nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+  /* ---------- Affichage ---------- */
+  const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Karaoké !',
+    lyrics: '📝 N\'oubliez pas les paroles : regarde l\'écran !', blind: '🎧 Blind test' };
+  function render() {
+    if (!me || !joined) return;
+    $('me-av').src = avatarUrl(me.avatar); $('me-name').textContent = me.pseudo;
+    const board = (state && state.board) || [];
+    const idx = board.findIndex(p => p.id === me.id);
+    $('me-score').textContent = idx >= 0 ? board[idx].score : 0;
+    $('me-rank').textContent = idx >= 0 ? `${idx + 1}${idx === 0 ? 'er' : 'e'} sur ${board.length}` : '';
+    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${avatarUrl(p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
+
+    const b = state && state.blind;
+    $('idle').classList.toggle('hidden', !!b);
+    $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
+    $('blind-box').classList.toggle('hidden', !b);
+    if (b) {
+      $('blind-title').textContent = '🎧 Blind test — titre n°' + b.n;
+      if (b.key !== lastKey) {                                    // nouvelle manche
+        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null;
+        $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste. Tu peux modifier ta réponse tant que l\'animateur n\'a pas révélé.';
+        setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
+      }
+      const form = b.open;
+      $('blind-form').classList.toggle('hidden', !form);
+      $('blind-closed').classList.toggle('hidden', form);
+      if (!form) {
+        let h = '';
+        if (b.revealed) {
+          h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
+          const r = b.results && b.results[me.id];
+          if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔ +1' : '✘'} · 🎤 Artiste ${r.a ? '✔ +1' : '✘'}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
+          else if (b.results) h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
+          else h += '<p class="muted">L\'animateur compte les points…</p>';
+        } else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
+        $('blind-closed').innerHTML = h;
+      }
+    }
+    const open = !state || state.suggestOpen !== false;
+    $('sg-closed').classList.toggle('hidden', open);
+    $('sg-send').disabled = !open;
+    const q = (state && state.queue) || [];
+    $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
+      : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';
+  }
+
+  /* ---------- Démarrage ---------- */
+  if (me && room) { wantJoin = true; selAvatar = me.avatar; $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); $('me-av').src = avatarUrl(me.avatar); $('me-name').textContent = me.pseudo; connect(); }
+  else showJoin();
+})();

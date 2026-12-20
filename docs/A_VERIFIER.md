@@ -14,3 +14,11 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [x] Hébergement GitHub Pages : le site s'ouvre (LiLoo, 20/12/2026). À revérifier si l'hébergement change (Netlify si le dépôt passe en privé).
 - [ ] Affichage de la télécommande sur différents téléphones (Android Chrome, iPhone Safari).
 - [ ] Publicités YouTube : comportement du masque blind test pendant une pub (la pub pourrait être visible/masquée).
+
+## Ajouts session 2 (joueurs sur smartphone)
+- [ ] **Avatars à valider par LiLoo** (voir docs/AVATARS.md) : garder, remplacer ou ajouter des personnages.
+- [ ] Connexion de **plusieurs vrais téléphones** (Android + iPhone/Safari) en même temps via PeerJS public : stabilité, reconnexion quand l'écran du téléphone s'éteint.
+- [ ] Saisie sur iPhone : le clavier ne zoome pas (champs 16 px), le bouton « Envoyer » reste visible.
+- [ ] Qualité de la correction automatique sur de vraies réponses (titres longs, titres anglais, artistes avec « feat. »). Penser à renseigner titre/artiste (avec « / » pour les variantes) dans chaque chanson du blind test.
+- [ ] Nombre de joueurs maximum confortable à l'écran TV (barre de scores : testé avec 3 ; prévoir 10-15).
+- [ ] Délai entre l'envoi d'une réponse et son affichage (✓) sur la TV.

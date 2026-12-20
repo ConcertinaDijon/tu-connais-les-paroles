@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1240">
+<title>Joueur · Tu connais les paroles ?</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="player">
+
+<!-- 1. Rejoindre la partie -->
+<main id="s-join">
+  <h1>🎤 Tu connais les paroles ?</h1>
+  <div id="room-box" class="card hidden">
+    <label for="room-input">Code affiché sur la télé</label>
+    <input id="room-input" maxlength="6" placeholder="ABCD" autocapitalize="characters" style="text-transform:uppercase;font-size:24px;letter-spacing:6px;text-align:center">
+  </div>
+  <div class="card">
+    <label for="pseudo">Ton pseudo</label>
+    <input id="pseudo" maxlength="16" placeholder="Ex. Lili la Diva" autocomplete="nickname">
+    <label>Ton avatar</label>
+    <div id="avatars"></div>
+    <div id="join-msg" class="alert err hidden"></div>
+    <button class="btn p big" id="join-btn">Rejoindre la partie</button>
+  </div>
+</main>
+
+<!-- 2. En jeu -->
+<main id="s-game" class="hidden">
+  <header>
+    <img id="me-av" alt="">
+    <div class="who"><b id="me-name"></b><span id="me-rank" class="muted"></span></div>
+    <div class="score"><b id="me-score">0</b><span class="muted"> pts</span></div>
+    <span class="dot" id="dot"></span>
+  </header>
+  <div id="offline" class="alert err hidden">Connexion perdue… reconnexion en cours.</div>
+
+  <section id="tab-jeu">
+    <div id="idle" class="card center"><div class="big-emo">📺</div><p id="idle-txt">Regarde l'écran de la télé !</p></div>
+
+    <div id="blind-box" class="card hidden">
+      <h2 id="blind-title">Blind test</h2>
+      <div id="blind-form">
+        <label for="a-title">🎵 Titre de la chanson</label>
+        <input id="a-title" maxlength="60" autocomplete="off" autocorrect="off">
+        <label for="a-artist">🎤 Artiste ou groupe</label>
+        <input id="a-artist" maxlength="60" autocomplete="off" autocorrect="off">
+        <button class="btn p big" id="a-send">Envoyer ma réponse</button>
+        <p class="muted" id="a-status">1 point pour le titre, 1 point pour l'artiste. Tu peux modifier ta réponse tant que l'animateur n'a pas révélé.</p>
+      </div>
+      <div id="blind-closed" class="hidden"></div>
+    </div>
+  </section>
+
+  <section id="tab-kara" class="hidden">
+    <div class="card">
+      <h2>🎤 Proposer une chanson</h2>
+      <div id="sg-closed" class="alert hidden">Les propositions sont fermées pour le moment.</div>
+      <label for="sg-title">Titre</label>
+      <input id="sg-title" maxlength="60" autocomplete="off">
+      <label for="sg-artist">Artiste</label>
+      <input id="sg-artist" maxlength="60" autocomplete="off">
+      <label for="sg-yt">Lien YouTube karaoké (facultatif)</label>
+      <input id="sg-yt" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off">
+      <button class="btn p big" id="sg-send">Ajouter à la file</button>
+      <p class="muted" id="sg-status">Les chansons passent dans l'ordre d'arrivée. Maximum 3 en attente par personne.</p>
+    </div>
+    <div class="card"><h2>⏭ File d'attente</h2><ol id="queue" class="list"></ol></div>
+  </section>
+
+  <section id="tab-board" class="hidden">
+    <div class="card"><h2>🏆 Classement</h2><ol id="board" class="list"></ol></div>
+    <button class="btn" id="change-me" style="margin:8px 12px">Changer de pseudo ou d'avatar</button>
+  </section>
+
+  <nav>
+    <button data-tab="jeu" class="act"><span>🎮</span>Jeu</button>
+    <button data-tab="kara"><span>🎤</span>Karaoké</button>
+    <button data-tab="board"><span>🏆</span>Scores</button>
+  </nav>
+</main>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/avatars.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

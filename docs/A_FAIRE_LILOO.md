@@ -27,12 +27,15 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] **N'oubliez pas les paroles** : une chanson avec vidéo YouTube + fichier `.lrc`, vérifier que l'arrêt tombe au bon moment (régler avec « Décalage paroles »).
 - [ ] Noter tout ce qui coince et le donner à la prochaine session (prompt « Retours de test » dans docs/PROMPTS.md).
 
-## 4. Préparer le contenu
+## 4. Valider les avatars
+- [ ] Regarder la planche d'avatars (dans le fil du projet ou `avatars/*.svg` dans le dépôt) et dire lesquels garder, remplacer ou ajouter. Liste : docs/AVATARS.md.
+
+## 5. Préparer le contenu
 - [ ] Choisir les chansons karaoké. Chaînes YouTube de versions karaoké souvent citées (à vérifier : certaines vidéos refusent d'être intégrées,
       utilisez le bouton « 🔍 Tester les vidéos » de la télécommande) : **Sing King**, **KaraFun**, **Karaoke Version**, **Stingray Karaoke**.
       Les vidéos « paroles » (lyrics) classiques peuvent aussi servir en karaoké, mais avec la voix du chanteur.
 - [ ] **USDB** (base de chansons UltraStar) : fichiers texte avec paroles et notes, pas des vidéos ; pas encore lisibles par l'appli (amélioration possible).
-- [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande.
+- [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande. **Le titre et l'artiste sont indispensables** : ils servent à corriger les réponses des joueurs (variantes possibles avec « / », ex. `Daft Punk / Thomas Bangalter`).
 - [ ] Trouver ou créer les fichiers **.lrc** pour N'oubliez pas les paroles (une ligne = `[mm:ss.xx]texte`).
 - [ ] Créer les équipes dans l'onglet Scores.
 - [ ] **Exporter** les données (onglet ⚙️ Données) et garder le fichier `.json` en sauvegarde.

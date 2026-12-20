@@ -48,7 +48,7 @@
     </div>
     <p class="muted">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
   </div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Coller une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Coller une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button></div>
   <ul class="list" id="list-karaoke"></ul>
 </section>
 
@@ -69,6 +69,7 @@
     <label>Durée des extraits (secondes)</label>
     <input type="number" id="b-duration" min="5" max="120" value="20">
   </div>
+  <div class="card hidden" id="b-answers-card"><h2 style="margin-top:0">📱 Réponses des joueurs</h2><div id="b-answers"></div></div>
   <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="blind">＋ Ajouter</button><button class="btn" data-bulk="blind">📋 Coller une liste</button><button class="btn" data-test="blind">🔍 Tester les vidéos</button><button class="btn" id="b-shuffle">🔀 Mélanger</button></div>
   <ul class="list" id="list-blind"></ul>
 </section>
@@ -110,6 +111,13 @@
 <section id="tab-scores" class="hidden">
   <h2>🏆 Scores</h2>
   <div class="card">
+    <h2 style="margin-top:0">📱 Joueurs</h2>
+    <div id="players"></div>
+    <div class="row"><button class="btn p" id="p-qr">📺 QR code joueurs sur la TV</button><button class="btn" id="p-reset">Scores à 0</button></div>
+    <p class="muted">Les joueurs scannent le QR code de la TV, choisissent un pseudo et un avatar. S'il y a des joueurs, ce sont eux qui sont affichés et comptés ; sinon, les équipes ci-dessous.</p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">👥 Équipes (sans smartphones)</h2>
     <div id="teams"></div>
     <div class="row"><button class="btn g" id="t-add">＋ Équipe</button><button class="btn p" id="t-show">📺 Afficher sur la TV</button><button class="btn" id="t-reset">Remettre à 0</button></div>
   </div>
@@ -179,6 +187,7 @@
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/common.js"></script>
+<script src="js/avatars.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/remote.js"></script>
 </body>

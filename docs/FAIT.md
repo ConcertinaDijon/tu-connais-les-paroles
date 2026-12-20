@@ -26,3 +26,12 @@
 - `README.md` : nouvelle section « ⚠️ Usage strictement privé » (usage personnel, non commercial, sans diffusion publique ; l'utilisateur apporte ses contenus et reste responsable des droits d'auteur et des conditions YouTube ; tous droits réservés).
 - `CLAUDE.md` : ajout de la règle « Usage strictement privé » (pas de licence libre ni de promotion publique sans l'accord de LiLoo).
 - Aucune licence ajoutée : le dépôt n'a pas de fichier `LICENSE`, ce qui équivaut à « tous droits réservés » par défaut. Si LiLoo veut une licence explicite, la lui proposer.
+
+## Session 2 — 20/12/2026 (Claude, même fil)
+- **30 avatars** dessinés en SVG (5 catégories : chanteurs, politiques, personnages historiques, cinéma & dessins animés, avatars humoristiques), générés par `tools/make_avatars.py`. Personnages inspirés de figures connues mais dessinés de façon originale (costumes, accessoires, noms génériques, pas de portraits réalistes ni de visuels officiels). **En attente de validation par LiLoo** (planche envoyée dans le fil).
+- **Page joueur** `player.html` : connexion par QR code, pseudo (16 car., unique), choix de l'avatar, onglets Jeu / Karaoké / Scores, reconnexion automatique.
+- **Blind test sur smartphone** : réponse titre + artiste, correction automatique souple + correction manuelle, **1 point titre + 1 point artiste**, affichage TV des ✓ (a répondu) puis des +N.
+- **Karaoké** : propositions des joueurs ajoutées à la file dans l'ordre d'arrivée (titre, artiste, lien YouTube facultatif), file visible par tous, anti-doublon, 3 max en attente par joueur, ouverture/fermeture par l'animateur, bouton 🔎 pour trouver la vidéo, avatar du chanteur à l'écran.
+- TV : QR joueurs (grand) + QR animateur (petit) dans le lobby, liste des joueurs connectés, QR joueurs rappelé sur l'écran d'accueil, scores avec avatars.
+- Animateur : onglet Scores → liste des joueurs (+/−, retirer, scores à 0), panneau « Réponses des joueurs » dans le blind test.
+- Test de bout en bout automatisé avec TV + animateur + 3 joueurs (`docs/test-e2e-joueurs.mjs`) : pseudo déjà pris refusé, réponses reçues, correction préremplie, points attribués (Lili +2, Bob +1), doublon karaoké refusé, saut des propositions sans vidéo.
