@@ -2,13 +2,13 @@
 
 ## Blind test (30 titres, ~20 min avec extraits courts)
 ```
-Bohemian Rhapsody | Queen
+https://youtu.be/axAtWjn3MfI | Bohemian Rhapsody | Queen
 We Will Rock You | Queen
 Don't Stop Me Now | Queen
 Stairway to Heaven | Led Zeppelin
 Whole Lotta Love | Led Zeppelin
-Hotel California | Eagles
-Sweet Child o' Mine | Guns N' Roses
+https://youtu.be/8y7WGPWYsa0 | Hotel California | Eagles
+https://youtu.be/qoflJn7zkFM | Sweet Child o' Mine | Guns N' Roses
 Paradise City | Guns N' Roses
 Smoke on the Water | Deep Purple
 Back in Black | AC/DC
@@ -17,8 +17,8 @@ Thunderstruck | AC/DC
 (I Can't Get No) Satisfaction | The Rolling Stones
 Paint It Black | The Rolling Stones
 Angie | The Rolling Stones
-Hey Jude | The Beatles
-Let It Be | The Beatles
+https://youtu.be/E5nFPKQ1d4I | Hey Jude | The Beatles
+https://youtu.be/5AnNkJ_VK9E | Let It Be | The Beatles
 Yesterday | The Beatles
 Come Together | The Beatles
 Imagine | John Lennon
@@ -36,18 +36,18 @@ With or Without You | U2
 
 ## Karaoké (5 titres, ~20 min)
 ```
-Bohemian Rhapsody | Queen
-Hey Jude | The Beatles
-Hotel California | Eagles
-Sweet Child o' Mine | Guns N' Roses
-Let It Be | The Beatles
+https://youtu.be/axAtWjn3MfI | Bohemian Rhapsody | Queen
+https://youtu.be/E5nFPKQ1d4I | Hey Jude | The Beatles
+https://youtu.be/8y7WGPWYsa0 | Hotel California | Eagles
+https://youtu.be/qoflJn7zkFM | Sweet Child o' Mine | Guns N' Roses
+https://youtu.be/5AnNkJ_VK9E | Let It Be | The Beatles
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-Bohemian Rhapsody | Queen
-Hey Jude | The Beatles
-Hotel California | Eagles
-Sweet Child o' Mine | Guns N' Roses
-Let It Be | The Beatles
+https://youtu.be/axAtWjn3MfI | Bohemian Rhapsody | Queen
+https://youtu.be/E5nFPKQ1d4I | Hey Jude | The Beatles
+https://youtu.be/8y7WGPWYsa0 | Hotel California | Eagles
+https://youtu.be/qoflJn7zkFM | Sweet Child o' Mine | Guns N' Roses
+https://youtu.be/5AnNkJ_VK9E | Let It Be | The Beatles
 ```

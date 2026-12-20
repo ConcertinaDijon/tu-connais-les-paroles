@@ -2,14 +2,14 @@
 
 ## Blind test (30 titres, ~20 min avec extraits courts)
 ```
-Stayin' Alive | Bee Gees
+https://youtu.be/xXdu3j1bnmA | Stayin' Alive | Bee Gees
 Night Fever | Bee Gees
-I Will Survive | Gloria Gaynor
-Dancing Queen | ABBA
+https://youtu.be/ihUF8pbphbk | I Will Survive | Gloria Gaynor
+https://youtu.be/3qiMJt-JBb4 | Dancing Queen | ABBA
 Gimme! Gimme! Gimme! | ABBA
 Mamma Mia | ABBA
 Waterloo | ABBA
-September | Earth, Wind & Fire
+https://youtu.be/aqZxIL4YE2I | September | Earth, Wind & Fire
 Boogie Wonderland | Earth, Wind & Fire
 Le Freak | Chic
 Good Times | Chic
@@ -26,7 +26,7 @@ Superstition | Stevie Wonder
 Sir Duke | Stevie Wonder
 Sexual Healing | Marvin Gaye
 Let's Get It On | Marvin Gaye
-Respect | Aretha Franklin
+https://youtu.be/A134hShx_gw | Respect | Aretha Franklin
 I Got You (I Feel Good) | James Brown
 Ain't No Mountain High Enough | Marvin Gaye
 Celebration | Kool & The Gang
@@ -36,18 +36,18 @@ We Are Family | Sister Sledge
 
 ## Karaoké (5 titres, ~20 min)
 ```
-I Will Survive | Gloria Gaynor
-Dancing Queen | ABBA
-September | Earth, Wind & Fire
-Stayin' Alive | Bee Gees
-Respect | Aretha Franklin
+https://youtu.be/ihUF8pbphbk | I Will Survive | Gloria Gaynor
+https://youtu.be/3qiMJt-JBb4 | Dancing Queen | ABBA
+https://youtu.be/aqZxIL4YE2I | September | Earth, Wind & Fire
+https://youtu.be/xXdu3j1bnmA | Stayin' Alive | Bee Gees
+https://youtu.be/A134hShx_gw | Respect | Aretha Franklin
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-I Will Survive | Gloria Gaynor
-Dancing Queen | ABBA
-September | Earth, Wind & Fire
-Stayin' Alive | Bee Gees
-Respect | Aretha Franklin
+https://youtu.be/ihUF8pbphbk | I Will Survive | Gloria Gaynor
+https://youtu.be/3qiMJt-JBb4 | Dancing Queen | ABBA
+https://youtu.be/aqZxIL4YE2I | September | Earth, Wind & Fire
+https://youtu.be/xXdu3j1bnmA | Stayin' Alive | Bee Gees
+https://youtu.be/A134hShx_gw | Respect | Aretha Franklin
 ```

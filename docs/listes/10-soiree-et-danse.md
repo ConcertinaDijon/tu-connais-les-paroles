@@ -3,22 +3,22 @@
 ## Blind test (30 titres, ~20 min avec extraits courts)
 ```
 Les Sunlights des tropiques | Gilbert Montagné
-Alexandrie Alexandra | Claude François
+https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François
 Cette année-là | Claude François
 Le Lundi au soleil | Claude François
-Macarena | Los del Río
+https://youtu.be/3l-WFZki9bU | Macarena | Los del Río
 La Bamba | Ritchie Valens
 Danza Kuduro | Don Omar
 Mambo Italiano | Rosemary Clooney
 Saturday Night | Whigfield
 We Are Family | Sister Sledge
-Born This Way | Lady Gaga
+https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga
 Poker Face | Lady Gaga
 Just Dance | Lady Gaga
 Hung Up | Madonna
-Vogue | Madonna
+https://youtu.be/8HhBvBTULAI | Vogue | Madonna
 Le Temps des cerises | Yves Montand
-Les Démons de minuit | Images
+https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images
 Ça fait rire les oiseaux | Michel Sardou
 On écrit sur les murs | Demis Roussos
 Forever and Ever | Demis Roussos
@@ -35,18 +35,18 @@ Tout oublier | Angèle
 
 ## Karaoké (5 titres, ~20 min)
 ```
-Alexandrie Alexandra | Claude François
-Macarena | Los del Río
-Vogue | Madonna
-Les Démons de minuit | Images
-Born This Way | Lady Gaga
+https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François
+https://youtu.be/3l-WFZki9bU | Macarena | Los del Río
+https://youtu.be/8HhBvBTULAI | Vogue | Madonna
+https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images
+https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-Alexandrie Alexandra | Claude François
-Macarena | Los del Río
-Vogue | Madonna
-Les Démons de minuit | Images
-Born This Way | Lady Gaga
+https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François
+https://youtu.be/3l-WFZki9bU | Macarena | Los del Río
+https://youtu.be/8HhBvBTULAI | Vogue | Madonna
+https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images
+https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga
 ```

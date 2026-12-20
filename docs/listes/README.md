@@ -1,7 +1,7 @@
 # Listes de soirée (20 minutes par jeu et par thème)
 
-Chaque fichier contient 3 blocs à coller dans « 📋 Coller une liste » de l'onglet correspondant (une chanson par ligne : `titre | artiste | refrain`).
-Les vidéos ne sont pas incluses : chaque chanson apparaît « à trouver » avec le bouton 🔎 (recherche YouTube), puis ✎ pour coller le lien.
+Chaque fichier contient 3 blocs à coller dans « 📋 Coller une liste » de l'onglet correspondant (une chanson par ligne : `lien | titre | artiste | début | refrain` ou `titre | artiste | refrain`).
+Les chansons qui commencent par un lien `https://youtu.be/…` pointent vers une vidéo « paroles » (lyrics) YouTube trouvée par recherche (version originale, avec la voix du chanteur). Les autres apparaissent « à trouver » avec le bouton 🔎, puis ✎ pour coller le lien. Certaines vidéos refusent l'intégration : utiliser « 🔍 Tester les vidéos » avant la soirée.
 Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé la vidéo. Aucune parole n'est fournie ici (droits d'auteur).
 
 - [Tubes français des années 80](01-francais-annees-80.md) : 29 blind test, 5 karaoké, 5 NPLP

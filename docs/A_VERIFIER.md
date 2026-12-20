@@ -38,3 +38,4 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Mauvais déclenchements : un joueur qui lit le titre affiché ailleurs n'est pas détecté ; un titre très court (« Words ») peut être « trouvé » par hasard.
 - [ ] Saut au refrain : renseigner le champ « Refrain à » de chaque chanson du blind test (rien n'est deviné automatiquement).
 - [ ] Les listes de `docs/listes/` : vérifier titres/artistes (rédigées de mémoire, sans accès web).
+- [ ] Liens YouTube de `docs/listes/` : intégrables ? bonne version (paroles, bon morceau) ? « 🔍 Tester les vidéos ».

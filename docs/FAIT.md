@@ -52,3 +52,7 @@
 - « Coller une liste » accepte maintenant `titre | artiste | refrain` (sans lien : chanson « vidéo à trouver »). Nouveau champ **refrain** (m:ss) par chanson de blind test.
 - **Blind test au micro** : bouton « 🎤 Répondre à voix haute » sur `player.html` (Web Speech API, fr-FR). Le texte entendu est envoyé (`{t:'voice',key,text}`), l'animateur compare avec titre/artiste (`TCLP.inText`, mots entiers, petites fautes tolérées). Dès qu'un joueur a titre + artiste : 2,5 s pour les autres, puis révélation automatique, **saut au refrain** (`song.chorus`) et affichage TV de l'avatar + temps de réponse de chaque joueur (`scene.blind.found`). Points toujours validés par l'animateur.
 - Test auto `docs/test-e2e-voix.mjs` (reconnaissance vocale simulée) : OK.
+
+### Session 3 (fin) — sources et liens YouTube
+- `docs/SOURCES.md` : sites gratuits de .lrc (LRCLIB, LRCGET), de fichiers karaoké (.kar/.mid, répertoire du karaoké) et de musique libre.
+- Liens YouTube « paroles » ajoutés pour 50 titres (5 karaoké/NPLP par thème + mêmes titres des blind tests), trouvés par recherche web ; non testés dans l'appli.
