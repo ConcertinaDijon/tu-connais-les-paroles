@@ -33,6 +33,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
 | `js/media.js` | Fichiers audio/vidéo importés : stockage IndexedDB (`tclp-media`) + envoi par morceaux via PeerJS |
+| `js/listes.js` | Thèmes de chansons (karaoké/blind/NPLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Coller une liste » |
 | `js/demo.js` | Données de démo (comptines domaine public) |
 | `css/style.css` | Styles TV (unités vw/vh, 16:9) et télécommande (mobile) |
 | `vendor/` | peerjs.min.js 1.5.5, qrcode.js (qrcode-generator 1.4.4) |

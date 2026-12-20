@@ -14,3 +14,5 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Dessins animés, films et génériques](08-dessins-animes-et-films.md) : 29 blind test, 5 karaoké, 5 NPLP
 - [Hits des années 2010-2020](09-hits-2010-2020.md) : 30 blind test, 5 karaoké, 5 NPLP
 - [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 NPLP
+
+> **Après toute modification d'un fichier de cette liste, relancer `python3 tools/make_listes.py`** : il régénère `js/listes.js`, utilisé par le menu « charger un thème » de l'appli.
