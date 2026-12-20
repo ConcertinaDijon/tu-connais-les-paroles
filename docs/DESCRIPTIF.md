@@ -1,7 +1,7 @@
 # Descriptif de l'application — « Tu connais les paroles ? »
 
 > Fichiers de suivi pour reprendre le travail depuis n'importe quel compte ou session Claude :
-> `DESCRIPTIF.md` (ce fichier) · `FAIT.md` · `A_VERIFIER.md` · `ECHECS.md` · `A_FAIRE.md`.
+> `CLAUDE.md` (consignes, à la racine) · `DESCRIPTIF.md` (ce fichier) · `FAIT.md` · `A_VERIFIER.md` · `ECHECS.md` · `A_FAIRE.md` · `PROMPTS.md`.
 > Mettez-les à jour à la fin de chaque session.
 
 ## But
@@ -21,6 +21,8 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 ## Fichiers
 | Fichier | Rôle |
 |---|---|
+| `README.md` | Mode d'emploi (utilisatrice) + liens vers les docs |
+| `CLAUDE.md` | Consignes pour les sessions Claude |
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |

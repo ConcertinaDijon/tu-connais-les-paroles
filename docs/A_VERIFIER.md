@@ -1,5 +1,7 @@
 # Ce qui doit être vérifié (pas encore testé en conditions réelles)
 
+> 20/12/2026 : LiLoo indique que le site en ligne « semble fonctionner » (détail des points testés à préciser lors des prochains retours).
+
 Le bac à sable de développement n'avait accès ni à YouTube ni au serveur public PeerJS : ces points sont **à tester par LiLoo** (ou une prochaine session avec accès).
 
 - [ ] **Lecture YouTube** sur l'écran TV (chargement, lecture, pause, avance, volume, début à un temps donné). Code écrit selon la doc de l'API IFrame, jamais exécuté.
@@ -9,6 +11,6 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] **Cast d'un onglet Chrome** (PC → Freebox Pop via Chromecast intégré) : décalage son/image acceptable ?
 - [ ] Synchronisation des paroles avec une vraie vidéo YouTube et un vrai `.lrc` (le décalage ±0,25 s suffit-il ?).
 - [ ] Arrêt automatique NOPLP avec une vraie vidéo (précision ~0,15 s ; la lecture YouTube peut s'arrêter un peu après).
-- [ ] Hébergement GitHub Pages ou Netlify : chemins relatifs, QR code qui pointe vers la bonne adresse.
+- [x] Hébergement GitHub Pages : le site s'ouvre (LiLoo, 20/12/2026). À revérifier si l'hébergement change (Netlify si le dépôt passe en privé).
 - [ ] Affichage de la télécommande sur différents téléphones (Android Chrome, iPhone Safari).
 - [ ] Publicités YouTube : comportement du masque blind test pendant une pub (la pub pourrait être visible/masquée).

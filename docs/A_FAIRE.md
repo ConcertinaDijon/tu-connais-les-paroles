@@ -1,7 +1,7 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
-1. Activer GitHub Pages (Settings → Pages → main / root) et vérifier https://concertinadijon.github.io/tu-connais-les-paroles/tv.html.
+1. Dépôt à passer en privé (demande de LiLoo, 20/12/2026). GitHub Pages ne marche pas sur un dépôt privé avec un compte gratuit : héberger via Netlify (ou Cloudflare Pages) relié au dépôt, puis mettre à jour l'adresse dans README.md et docs/FAIT.md.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.

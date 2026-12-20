@@ -1,0 +1,32 @@
+# CLAUDE.md — consignes pour toute session Claude sur ce dépôt
+
+Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs sessions**. Aucune session ne se souvient des autres :
+**tout ce qu'il faut savoir doit être écrit dans ce dépôt.**
+
+## En début de session (obligatoire)
+1. Lire `docs/DESCRIPTIF.md` (architecture, protocole TV ↔ télécommande, format des données).
+2. Lire `docs/FAIT.md`, `docs/A_VERIFIER.md`, `docs/ECHECS.md`, `docs/A_FAIRE.md`.
+3. Regarder `docs/PROMPTS.md` : si LiLoo demande « le prochain prompt », exécuter le premier prompt non coché.
+
+## En fin de session (obligatoire, avant le dernier commit)
+- `docs/FAIT.md` : ajouter une section « Session N — date » avec ce qui a été fait.
+- `docs/A_VERIFIER.md` : ajouter ce qui n'a pas pu être testé ; cocher ce qui a été vérifié (et par qui : LiLoo ou test auto).
+- `docs/ECHECS.md` : noter toute impasse ou erreur rencontrée et sa solution, pour ne pas la refaire.
+- `docs/A_FAIRE.md` et `docs/PROMPTS.md` : mettre à jour la suite (cocher les prompts exécutés, en ajouter si utile).
+- `docs/DESCRIPTIF.md` : mettre à jour si l'architecture, le protocole ou le format de données changent.
+
+## Règles du projet
+- Langue : **français** (interface, commentaires, docs, messages de commit).
+- **Site statique**, sans build ni framework : HTML + CSS + JavaScript simple. Les librairies sont copiées dans `vendor/` (pas de CDN obligatoire).
+- **Tout doit rester gratuit** (hébergement, services, librairies).
+- Ne jamais ajouter de paroles protégées par le droit d'auteur dans le dépôt : l'utilisateur importe ses `.lrc`. Démo = domaine public uniquement.
+- Compatibilité des données : la clé `localStorage` `tclp-data-v1` et le format JSON d'export doivent continuer à se charger (convertir si le format change).
+- Écran TV : pensé pour une télé 16:9 (unités `vw`/`vh`), utilisable sans souris (un seul bouton « Démarrer », focus visible).
+- Télécommande : pensée pour un téléphone (gros boutons).
+- Branche : on travaille sur `main` (le site est publié depuis `main`). Petits commits clairs.
+
+## Tester
+- Serveur local : `python3 -m http.server 8080` à la racine, puis `http://localhost:8080/tv.html` et `remote.html?room=CODE`.
+- Bac à sable Claude sans accès à YouTube ni à `0.peerjs.com` : utiliser `docs/peer-local.mjs` et `docs/test-e2e.mjs` (Playwright + Chrome), voir `docs/DESCRIPTIF.md` § « Tester en local ».
+- Vérifier la syntaxe : `node -e "new Function(require('fs').readFileSync('js/remote.js','utf8'))"` (idem pour chaque fichier JS).
+- Ce qui dépend de YouTube, de PeerJS public ou de la Freebox doit être testé par LiLoo : l'écrire dans `docs/A_VERIFIER.md`.

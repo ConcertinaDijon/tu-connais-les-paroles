@@ -3,6 +3,9 @@
 Site web gratuit pour animer une soirée avec trois jeux : **Karaoké**, **Blind test** et **N'oubliez pas les paroles**.
 Un écran (la télé) affiche, un téléphone (l'animateur) commande. Aucune installation, aucun compte.
 
+> **Développeurs / sessions Claude** : lisez d'abord [`CLAUDE.md`](CLAUDE.md), puis les fichiers de suivi dans [`docs/`](docs/) :
+> [descriptif](docs/DESCRIPTIF.md) · [fait](docs/FAIT.md) · [à vérifier](docs/A_VERIFIER.md) · [échecs](docs/ECHECS.md) · [à faire](docs/A_FAIRE.md) · [prochains prompts](docs/PROMPTS.md).
+
 ## 1. Mettre le site en ligne (une seule fois)
 
 Le site doit être ouvert depuis une **adresse web** (https://…), pas en double-cliquant sur le fichier :
