@@ -44,3 +44,4 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 
 ## Session 4
 - [ ] Menu « charger un thème » dans « Coller une liste » : sur téléphone (rendu de la liste déroulante), puis « Tous les thèmes » (~300 lignes) : lenteur ?
+- [ ] Liens YouTube ajoutés en session 4 (~235) : lancer « 🔍 Tester les vidéos » après avoir chargé un thème ; remplacer à la main les liens faux ou non intégrables (corriger dans `docs/listes/*.md` puis `python3 tools/make_listes.py`, ou directement dans l'appli).

@@ -30,4 +30,4 @@
 3. Option : attribuer les points automatiquement quand la reconnaissance vocale trouve titre + artiste.
 4. ✅ Bouton LRCLIB fait (session 3), reste à tester par LiLoo.
 5. Lecture des `.kar`/`.mid` (répertoire du karaoké).
-6. Liens YouTube pour les ~300 autres titres de blind test (coûteux en recherches : ~5 000 caractères par titre).
+6. ✅ Liens YouTube des titres de blind test ajoutés (session 4) ; reste à les tester (A_VERIFIER.md).

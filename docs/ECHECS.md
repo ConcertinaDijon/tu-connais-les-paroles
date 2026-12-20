@@ -12,3 +12,6 @@
 - **Fichiers locaux et export JSON** : les fichiers audio/vidéo ne sont volontairement pas exportés (trop lourds, droits d'auteur). Seules les métadonnées (`media`) le sont.
 - **Réponses au micro invisibles** : la TV ne relayait que `answer` et `suggest` des joueurs → ajout de `voice` dans `onPlayerMsg` (tv.js). Tout nouveau message joueur doit être ajouté à cette liste.
 - **Paroles de chansons protégées** : Claude n'en écrit pas (même pour un usage privé) ; seul un outil de synchronisation des paroles fournies par LiLoo est prévu (voir A_FAIRE.md).
+
+## Session 4 — recherche des liens YouTube
+- `firecrawl_search` (youtube.com, limit 2) renvoie souvent une mauvaise chanson en premier (ex. « Words » Indochine → « L'amour fou ») : ne jamais prendre le 1er résultat sans vérifier que le titre contient titre et artiste. Lot via `firecrawl_job_create` (2 requêtes en parallèle, ~10 min pour 236).
