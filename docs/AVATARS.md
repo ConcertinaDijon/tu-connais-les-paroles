@@ -17,7 +17,8 @@ Retours de LiLoo : *(à compléter)*
 ## Proposition v2 (20/12/2026) — **en attente de validation, pas encore intégrée à l'appli**
 LiLoo préfère des **caricatures bon enfant de personnes connues, désignées par leur nom** (le style graphique des v1 lui convient ; les avatars humoristiques sont conservés).
 Planche : `docs/avatars-v2/planche-v2.png` ; générateur : `docs/avatars-v2/make_v2.py` (`cd docs/avatars-v2 && python3 make_v2.py` → `avatars/*.svg` + `avatars.json`).
-Catégories (72 avatars) : Chanteurs (14), Compositeurs classiques (10), Hommes et femmes politiques (13), Personnages historiques (15, de Jésus à Neil Armstrong), Acteurs et actrices (14), Avatars humoristiques (6).
+Catégories (66 avatars après les retours de LiLoo du 20/12) : Chanteurs (12), Compositeurs classiques (9), Hommes et femmes politiques (13), Personnages historiques (14, de Jésus à Neil Armstrong), Acteurs et actrices (12), Avatars humoristiques (6).
+Retours déjà pris en compte : supprimés David Bowie, Serge Gainsbourg, Chopin, Churchill, Audrey Hepburn, Belmondo ; Chirac et Dujardin redessinés (ne ressemblaient pas) ; Macron et Sarkozy rendus plus ridicules ; Mélenchon sur fond rouge.
 Ajout du 20/12 (demande « un peu plus de français ») : plus de chanteurs, compositeurs, politiques, personnages historiques et acteurs français.
 Une fois validée : intégrer dans `tools/make_avatars.py` (remplacer la liste `AV`, garder les ids humoristiques), régénérer `avatars/` et `js/avatars.js`, retirer les anciens SVG inutilisés, et conserver une valeur de repli dans `avatarUrl` (actuellement `patate`). Les joueurs déjà inscrits avec un ancien id retomberont sur `patate` : prévenir ou prévoir une table de correspondance.
 Retours de LiLoo sur la v2 : *(à compléter)*
