@@ -2,35 +2,35 @@
 
 ## Blind test (29 titres, ~20 min avec extraits courts)
 ```
-Billie Jean | Michael Jackson
-Beat It | Michael Jackson
-Thriller | Michael Jackson
+https://youtu.be/QRidtXn0u7k | Billie Jean | Michael Jackson
+https://youtu.be/8fO8jVZ3T9g | Beat It | Michael Jackson
+https://youtu.be/xgMb_WDypEg | Thriller | Michael Jackson
 https://youtu.be/kmDBDn8Ju6w | Take On Me | a-ha
-Sweet Dreams | Eurythmics
+https://youtu.be/bG9z-atG7gc | Sweet Dreams | Eurythmics
 https://youtu.be/9fiRtYcjhJ4 | Girls Just Want to Have Fun | Cyndi Lauper
-Time After Time | Cyndi Lauper
-Like a Virgin | Madonna
-Material Girl | Madonna
+https://youtu.be/w1G-g3MptSw | Time After Time | Cyndi Lauper
+https://youtu.be/oC-0K2Dm5XQ | Like a Virgin | Madonna
+https://youtu.be/PJ0sdXc4CmI | Material Girl | Madonna
 https://youtu.be/ohFtQIPqGSo | Livin' on a Prayer | Bon Jovi
-Eye of the Tiger | Survivor
-Don't You Want Me | The Human League
-Karma Chameleon | Culture Club
-Girls on Film | Duran Duran
-Hungry Like the Wolf | Duran Duran
+https://youtu.be/_qDML_BCju8 | Eye of the Tiger | Survivor
+https://youtu.be/iDVVI9-cRRM | Don't You Want Me | The Human League
+https://youtu.be/qSiD4RZiunU | Karma Chameleon | Culture Club
+https://youtu.be/XoUZszm0Alg | Girls on Film | Duran Duran
+https://youtu.be/SSPexYpGF3U | Hungry Like the Wolf | Duran Duran
 https://youtu.be/DWfY9GRe7SI | Africa | Toto
-Every Breath You Take | The Police
-Roxanne | The Police
-Wake Me Up Before You Go-Go | Wham!
-Last Christmas | Wham!
+https://youtu.be/rGWF3ZsZPYs | Every Breath You Take | The Police
+https://youtu.be/gD46ahbN7yo | Roxanne | The Police
+https://youtu.be/rTjpOOpSn5c | Wake Me Up Before You Go-Go | Wham!
+https://youtu.be/KhqNTjbQ71A | Last Christmas | Wham!
 https://youtu.be/-BDJgp3t5qA | Never Gonna Give You Up | Rick Astley
-Walking on Sunshine | Katrina and the Waves
-Tainted Love | Soft Cell
-Don't Stop Believin' | Journey
-Another One Bites the Dust | Queen
-I Want to Break Free | Queen
-Footloose | Kenny Loggins
-The Final Countdown | Europe
-Total Eclipse of the Heart | Bonnie Tyler
+https://youtu.be/qK5KhQG06xU | Walking on Sunshine | Katrina and the Waves
+https://youtu.be/xW78U6Gh76o | Tainted Love | Soft Cell
+https://youtu.be/Pze8Dyqiky8 | Don't Stop Believin' | Journey
+https://youtu.be/13gc5AfepJY | Another One Bites the Dust | Queen
+https://youtu.be/ZeGqQnR8cAo | I Want to Break Free | Queen
+https://youtu.be/FDMHZFJnk2s | Footloose | Kenny Loggins
+https://youtu.be/cZid3J36wH8 | The Final Countdown | Europe
+https://youtu.be/plVuZGAMrpU | Total Eclipse of the Heart | Bonnie Tyler
 ```
 
 ## Karaoké (5 titres, ~20 min)
