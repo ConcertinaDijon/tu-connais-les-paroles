@@ -68,3 +68,4 @@
 - Test auto Playwright (chargement d'un thème, 29 ajoutées, 2ᵉ chargement = 29 déjà présentes) : OK.
 - Les listes NPLP restent dans les `.md` (une chanson NPLP a besoin d'un `.lrc`, pas d'un simple lien).
 - **Liens YouTube** : 235 titres de blind test ont reçu un lien « paroles/lyrics » (recherche Firecrawl, 236 requêtes ≈ 431 crédits, choix automatique du résultat dont le titre et l'artiste correspondent le mieux, sans karaoké/cover/live). Il reste 6 titres sans lien (voir `docs/listes/README.md`). **Liens non vérifiés à la main** : certains peuvent être une mauvaise version ou refuser l'intégration.
+- QR code « Animateur » de la TV : agrandi (12vw) avec marge blanche (comme celui des joueurs), car trop petit et sans marge il était mal reconnu par les téléphones. À vérifier par LiLoo sur la vraie TV.
