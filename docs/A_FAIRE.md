@@ -1,0 +1,17 @@
+# Ce qu'il reste à faire (par priorité)
+
+## Avant la soirée (priorité haute)
+1. Mettre le site en ligne (GitHub Pages ou Netlify Drop) et donner l'adresse à LiLoo.
+2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
+3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
+4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.
+
+## Améliorations possibles
+- Lecture des fichiers **.kar / .mid** (karaoké MIDI) : synthé navigateur (ex. `html-midi-player`/`soundfont-player`) + extraction des paroles des événements *lyrics* du MIDI.
+- Import de fichiers audio locaux (MP3) avec `.lrc` pour jouer sans YouTube / sans Internet.
+- Recherche YouTube intégrée (nécessite une clé API YouTube Data gratuite).
+- Mode « buzzer » : les joueurs buzzent depuis leur téléphone (même système PeerJS).
+- Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).
+- Serveur TURN si la connexion 4G ↔ Wi-Fi pose problème.
+- Mode hors ligne (PWA) pour les fichiers importés.
+- Minuteur visible pour le candidat NOPLP.

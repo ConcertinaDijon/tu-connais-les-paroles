@@ -1,0 +1,17 @@
+# Ce qui a déjà été fait
+
+## Session 1 — 20/12/2026 (Claude, fil « Créer l'appli de soirée karaoké et quiz »)
+- Recherche rapide : pas d'appli libre qui réunit les 3 jeux avec TV + télécommande → développement de zéro (site statique).
+- Prototype v0.1 complet :
+  - Écran TV (`tv.html`) : bouton Démarrer (autorisation du son), code de salle + QR code, plein écran (touche F),
+    lecteur YouTube sans contrôles, masque animé du blind test avec compte à rebours, paroles synchronisées (ligne passée / courante / suivantes),
+    blancs pour la ligne cachée, indices, proposition, vérification mot à mot animée (vert/rouge + bon mot), verdict BRAVO/PERDU,
+    bandeau titre, barre de scores, classement plein écran, reconnexion automatique.
+  - Télécommande (`remote.html`) : 5 onglets (Karaoké, Blind test, Paroles, Scores, Données), barre de lecture (±10 s, lecture/pause, accueil, volume),
+    ajout/modif/suppression/réordonnancement de chansons, collage d'une liste, import `.lrc`/`.txt`, test des vidéos YouTube (lecteur caché sur le téléphone),
+    choix de la ligne à trouver (ou tirage automatique), décalage des paroles ±0,25 s, mode paroles non synchronisées (défilement manuel),
+    équipes et scores, export/import JSON, démo.
+  - Paroles sans vidéo : horloge interne (utile pour la démo et si la musique vient d'ailleurs).
+- Test de bout en bout réussi en local (Chrome sans interface + serveur PeerJS local) : connexion TV↔téléphone, manche NOPLP complète
+  (arrêt automatique à 0:15 sur la bonne ligne, proposition, vérification, suite), scores, scène blind test (masque + révélation).
+- Fichiers de suivi créés dans `docs/`, mode d'emploi `LISEZMOI.md`.

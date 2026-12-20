@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Écran TV · Tu connais les paroles ?</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tv">
+<div id="stage">
+  <div id="player-wrap" class="off"><div id="yt"></div></div>
+
+  <div id="lobby" class="layer">
+    <h1 class="logo">🎤 Tu connais les paroles ?</h1>
+    <div class="codebox">
+      <div><div class="hint">Code de la salle</div><div class="code" id="code">····</div></div>
+      <div id="qr"></div>
+    </div>
+    <div class="hint" id="remote-url"></div>
+    <div id="conn-state" class="hint">Connexion au service…</div>
+  </div>
+
+  <div id="titlecard" class="layer hidden"><h2 id="tc-title"></h2><p id="tc-sub"></p></div>
+
+  <div id="mask" class="layer gone">
+    <div class="label" id="mask-label">Blind test</div>
+    <div class="num" id="mask-num"></div>
+    <div class="eq paused" id="eq"></div>
+    <div id="countdown"></div>
+  </div>
+
+  <div id="lyrics" class="layer hidden"></div>
+  <div id="stopflash" class="layer hidden">⏸ À vous de chanter la suite !</div>
+  <div id="verdict" class="layer hidden"></div>
+  <div id="banner" class="out"><div><b id="bn-title"></b><span id="bn-sub"></span></div></div>
+  <div id="scorebar" class="hidden"></div>
+  <div id="scores" class="layer hidden"></div>
+  <div id="corner-code" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="start" class="layer">
+    <h1 class="logo">🎤 Tu connais les paroles ?</h1>
+    <button id="start-btn" autofocus>▶ Démarrer l'écran TV</button>
+    <p>Appuyez sur OK (ou cliquez) : le navigateur exige une action pour autoriser le son.</p>
+  </div>
+</div>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/tv.js"></script>
+</body>
+</html>

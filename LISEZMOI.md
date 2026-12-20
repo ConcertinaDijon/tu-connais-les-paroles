@@ -1,0 +1,51 @@
+# 🎤 Tu connais les paroles ?
+
+Site web gratuit pour animer une soirée avec trois jeux : **Karaoké**, **Blind test** et **N'oubliez pas les paroles**.
+Un écran (la télé) affiche, un téléphone (l'animateur) commande. Aucune installation, aucun compte.
+
+## 1. Mettre le site en ligne (une seule fois)
+
+Le site doit être ouvert depuis une **adresse web** (https://…), pas en double-cliquant sur le fichier :
+YouTube refuse de lire les vidéos sur une page ouverte en local, et le QR code ne marcherait pas.
+
+Solutions gratuites :
+- **GitHub Pages** : mettre ce dossier dans un dépôt GitHub public, puis *Settings → Pages → Deploy from branch*.
+- **Netlify Drop** : aller sur https://app.netlify.com/drop et glisser ce dossier (compte gratuit pour garder le site).
+- Pour un essai sur le réseau de la maison : `python3 -m http.server 8080` dans ce dossier, puis `http://IP-du-PC:8080`.
+
+## 2. Le jour J
+
+1. **Écran TV** : ouvrez `…/tv.html` sur l'appareil relié à la télé, puis appuyez sur **Démarrer** (le navigateur exige un clic pour le son). Touche `F` = plein écran.
+   - PC ou Chromebook branché en HDMI : le plus fiable.
+   - Freebox Pop (Android TV) : installer un navigateur depuis le Play Store (ex. TV Bro) et ouvrir l'adresse `…/tv.html`. **À tester avant la soirée.**
+   - Ou caster l'onglet Chrome d'un PC vers la Freebox Pop (Chromecast intégré) : menu ⋮ → Caster → Caster l'onglet.
+2. **Télécommande** : scannez le QR code affiché sur la télé avec votre téléphone (ou ouvrez `…/remote.html` et tapez le code à 4 caractères).
+3. Le point en haut à gauche de la télécommande devient **vert** quand c'est connecté.
+
+## 3. Préparer ses listes (avant la soirée)
+
+Tout se prépare sur la télécommande, et reste enregistré dans le navigateur du téléphone.
+Pensez à **Exporter** (onglet ⚙️ Données) pour garder une sauvegarde.
+
+- **Karaoké** : ＋ Ajouter → lien d'une vidéo YouTube « karaoké » (paroles incrustées). Champ *Chanteur* facultatif (affiché à la télé).
+  Vous pouvez aussi mettre une vidéo normale + un fichier `.lrc` : les paroles s'affichent par-dessus.
+- **Blind test** : ＋ Ajouter ou 📋 *Coller une liste* (`lien | titre | artiste | début`). Le *début* (ex. `0:45`) évite les intros trop longues.
+- **N'oubliez pas les paroles** : lien YouTube (version originale, pas karaoké) + paroles synchronisées `.lrc` (importer le fichier ou coller le texte).
+  Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
+- Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
+
+Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposent ; le format est simple :
+`[01:23.45]La ligne chantée à 1 min 23,45 s`. Le site n'en fournit pas (droits d'auteur), à part deux comptines du domaine public en démo.
+
+## 4. Pendant le jeu
+
+- Barre du haut : ⏪ 10 s · ⏯ lecture/pause · 10 s ⏩ · 🏠 écran d'accueil · volume.
+- **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.
+- **N'oubliez pas les paroles** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
+  💡 *1 mot* donne un indice. *Décalage paroles* corrige des paroles en avance ou en retard.
+- **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
+
+## Limites connues
+- Internet obligatoire (YouTube + service de connexion PeerJS gratuit).
+- Certaines vidéos YouTube interdisent l'intégration, ou affichent des pubs.
+- Les fichiers `.kar` / `.mid` ne sont pas encore pris en charge (voir `docs/A_FAIRE.md`).

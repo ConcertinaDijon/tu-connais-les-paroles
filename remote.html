@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#1a1240">
+<title>Télécommande · Tu connais les paroles ?</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="remote">
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>🎤 Télécommande</h1>
+  <span class="muted" id="room-label"></span>
+  <button class="btn s" id="btn-room">Salle</button>
+</header>
+
+<div id="connect-box" class="card hidden" style="margin:12px">
+  <h2>Se connecter à l'écran TV</h2>
+  <p class="muted">Tapez le code affiché sur la télé (ou scannez son QR code).</p>
+  <div class="row"><input id="room-input" maxlength="6" placeholder="ABCD" style="text-transform:uppercase;font-size:24px;letter-spacing:6px;flex:1"><button class="btn p" id="room-go">Connecter</button></div>
+</div>
+<div id="global-alert" class="alert hidden" style="margin:12px"></div>
+
+<!-- Barre de lecture commune -->
+<div class="card" style="margin:12px 12px 0" id="transport">
+  <div class="row" style="justify-content:space-between">
+    <div class="now" id="now-label">Rien en cours</div>
+    <div class="big-time" id="time">0:00</div>
+  </div>
+  <div class="grid" style="margin-top:8px">
+    <button class="btn" data-cmd="rel" data-d="-10">⏪ 10</button>
+    <button class="btn p" data-cmd="toggle">⏯</button>
+    <button class="btn" data-cmd="rel" data-d="10">10 ⏩</button>
+    <button class="btn" id="btn-home" title="Écran d'accueil">🏠</button>
+  </div>
+  <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
+</div>
+
+<!-- KARAOKÉ -->
+<section id="tab-karaoke">
+  <h2>🎤 Karaoké</h2>
+  <div class="card">
+    <div class="row">
+      <button class="btn p" id="k-next">⏭ Chanson suivante</button>
+      <button class="btn" id="k-lyrics">📝 Paroles à l'écran</button>
+    </div>
+    <p class="muted">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
+  </div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Coller une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button></div>
+  <ul class="list" id="list-karaoke"></ul>
+</section>
+
+<!-- BLIND TEST -->
+<section id="tab-blind" class="hidden">
+  <h2>🎧 Blind test</h2>
+  <div class="card">
+    <div class="now" id="b-now">Choisissez un morceau ou lancez le suivant.</div>
+    <div class="grid3" style="margin-top:8px">
+      <button class="btn p" id="b-play">▶ Extrait</button>
+      <button class="btn" id="b-replay">↺ Réécouter</button>
+      <button class="btn" id="b-more">+10 s</button>
+      <button class="btn g" id="b-reveal">👁 Révéler</button>
+      <button class="btn" id="b-next">⏭ Suivant</button>
+      <button class="btn" id="b-hide">🙈 Cacher</button>
+    </div>
+    <div id="b-teams" class="row" style="margin-top:10px"></div>
+    <label>Durée des extraits (secondes)</label>
+    <input type="number" id="b-duration" min="5" max="120" value="20">
+  </div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="blind">＋ Ajouter</button><button class="btn" data-bulk="blind">📋 Coller une liste</button><button class="btn" data-test="blind">🔍 Tester les vidéos</button><button class="btn" id="b-shuffle">🔀 Mélanger</button></div>
+  <ul class="list" id="list-blind"></ul>
+</section>
+
+<!-- N'OUBLIEZ PAS LES PAROLES -->
+<section id="tab-lyrics" class="hidden">
+  <h2>📝 N'oubliez pas les paroles</h2>
+  <div class="card" id="l-panel">
+    <div class="now" id="l-now">Choisissez une chanson dans la liste.</div>
+    <div class="grid3" style="margin-top:8px">
+      <button class="btn p" id="l-start">▶ Depuis le début</button>
+      <button class="btn" id="l-back">⏮ −15 s</button>
+      <button class="btn" id="l-showvid">🎬 Vidéo</button>
+    </div>
+    <div id="l-stop-alert" class="alert hidden" style="margin-top:10px">⏸ Arrêt ! Le candidat chante la suite. Tapez sa proposition.</div>
+    <label>Paroles attendues (visible par vous seul)</label>
+    <div id="l-truth" class="muted" style="font-size:16px;color:var(--gold)"></div>
+    <label>Proposition du candidat</label>
+    <input id="l-prop" placeholder="Tapez ce que le candidat a chanté">
+    <div class="grid3" style="margin-top:8px">
+      <button class="btn" id="l-showprop">📺 Afficher</button>
+      <button class="btn g" id="l-check">✔ Vérifier</button>
+      <button class="btn" id="l-hint">💡 1 mot</button>
+      <button class="btn" id="l-revealall">👁 Tout révéler</button>
+      <button class="btn p" id="l-continue">▶ Suite</button>
+      <button class="btn" id="l-reset">↺ Rejouer</button>
+    </div>
+    <div id="l-teams" class="row" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:8px"><span class="muted">Décalage paroles :</span><button class="btn s" data-off="-0.25">−0,25 s</button><b id="l-offset">0 s</b><button class="btn s" data-off="0.25">+0,25 s</button></div>
+    <div id="l-manual" class="row hidden" style="margin-top:8px"><span class="muted">Paroles non synchronisées :</span><button class="btn s" id="l-prevline">◀ ligne</button><button class="btn s" id="l-nextline">ligne ▶</button></div>
+    <label>Ligne à trouver (touchez une ligne pour la choisir)</label>
+    <div class="lines" id="l-lines"></div>
+  </div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="lyrics">＋ Ajouter</button><button class="btn" data-test="lyrics">🔍 Tester les vidéos</button></div>
+  <ul class="list" id="list-lyrics"></ul>
+</section>
+
+<!-- SCORES -->
+<section id="tab-scores" class="hidden">
+  <h2>🏆 Scores</h2>
+  <div class="card">
+    <div id="teams"></div>
+    <div class="row"><button class="btn g" id="t-add">＋ Équipe</button><button class="btn p" id="t-show">📺 Afficher sur la TV</button><button class="btn" id="t-reset">Remettre à 0</button></div>
+  </div>
+</section>
+
+<!-- DONNÉES -->
+<section id="tab-data" class="hidden">
+  <h2>⚙️ Données & réglages</h2>
+  <div class="card">
+    <p class="muted">Vos listes sont enregistrées dans ce navigateur. Exportez-les pour les sauvegarder ou les ouvrir sur un autre appareil.</p>
+    <div class="row"><button class="btn g" id="d-export">⬇ Exporter (.json)</button><label class="btn" style="margin:0;color:var(--txt)">⬆ Importer<input type="file" id="d-import" accept=".json,application/json" class="hidden"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="d-demo">Charger la démo</button><button class="btn ko" id="d-clear">Tout effacer</button></div>
+  </div>
+  <div class="card">
+    <h2>Écran TV</h2>
+    <label>Titre affiché sur l'écran d'accueil</label>
+    <input id="d-title" placeholder="🎤 Tu connais les paroles ?">
+    <label>Sous-titre</label>
+    <input id="d-sub" placeholder="Bonne année 2027 !">
+    <div class="row" style="margin-top:8px"><button class="btn p" id="d-home">Afficher l'accueil</button><button class="btn" id="d-lobby">Afficher le QR code</button></div>
+  </div>
+</section>
+
+<nav>
+  <button data-tab="karaoke" class="act"><span>🎤</span>Karaoké</button>
+  <button data-tab="blind"><span>🎧</span>Blind test</button>
+  <button data-tab="lyrics"><span>📝</span>Paroles</button>
+  <button data-tab="scores"><span>🏆</span>Scores</button>
+  <button data-tab="data"><span>⚙️</span>Données</button>
+</nav>
+
+<!-- Fenêtre d'édition d'une chanson -->
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h2 id="dlg-title">Chanson</h2>
+    <label>Lien YouTube (ou identifiant)</label>
+    <input name="yt" placeholder="https://www.youtube.com/watch?v=...">
+    <div class="row"><div style="flex:1"><label>Titre</label><input name="title"></div><div style="flex:1"><label>Artiste</label><input name="artist"></div></div>
+    <div class="row">
+      <div style="flex:1"><label>Début (m:ss)</label><input name="start" placeholder="0:00"></div>
+      <div style="flex:1" data-only="karaoke"><label>Chanteur / équipe</label><input name="singer"></div>
+      <div style="flex:1" data-only="blind"><label>Durée extrait (s, vide = défaut)</label><input name="duration" type="number"></div>
+    </div>
+    <div data-only="karaoke lyrics">
+      <label>Paroles synchronisées (.lrc) <span data-only="karaoke">— facultatif</span></label>
+      <div class="row" style="margin-bottom:6px"><label class="btn s" style="margin:0;color:var(--txt)">📂 Importer un .lrc / .txt<input type="file" id="lrc-file" accept=".lrc,.txt,text/plain" class="hidden"></label><span class="muted">ou collez le texte ci-dessous</span></div>
+      <textarea name="lrc" placeholder="[00:12.30]Première ligne&#10;[00:15.80]Deuxième ligne"></textarea>
+      <p class="muted">Sans horodatage [mm:ss], les lignes défilent à la main depuis la télécommande.</p>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end">
+      <button class="btn" value="cancel">Annuler</button>
+      <button class="btn g" value="ok" id="dlg-ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-bulk">
+  <form method="dialog">
+    <h2>Coller une liste</h2>
+    <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début</code>. Seul le lien est obligatoire.</p>
+    <textarea id="bulk-text" placeholder="https://youtu.be/xxxxxxxxxxx | Titre | Artiste | 0:45"></textarea>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" value="cancel">Annuler</button><button class="btn g" value="ok">Ajouter</button></div>
+  </form>
+</dialog>
+
+<div id="yt-test"><div id="yt-test-player"></div></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/remote.js"></script>
+</body>
+</html>

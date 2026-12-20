@@ -1,0 +1,367 @@
+/* Écran TV : affiche ce que la télécommande demande. Toute la logique de jeu est côté télécommande,
+   sauf ce qui dépend du temps de lecture (arrêt automatique sur la ligne à trouver, fin d'extrait). */
+(() => {
+  const $ = id => document.getElementById(id);
+  const conns = new Set();
+  let peer = null, player = null, playerReady = false;
+  let scene = { mode: 'lobby' };
+  let video = null;                // {id, start, end} chargé dans le lecteur
+  let pendingLoad = null;          // chargement demandé avant que le lecteur soit prêt
+  let lyricsData = null;           // {timed, lines}
+  let lyricsKey = '';
+  let armed = false;               // arrêt automatique sur la ligne cachée
+  let stoppedAt = null;            // index de la ligne où la chanson s'est arrêtée
+  let blindArmed = false;
+  let lastError = null;
+  let checkAnim = { id: null, step: -1, timer: null };
+  // horloge interne utilisée quand il n'y a pas de vidéo (paroles seules)
+  const clock = { running: false, base: 0, since: 0 };
+  const clockNow = () => clock.base + (clock.running ? (performance.now() - clock.since) / 1000 : 0);
+
+  for (let i = 0; i < 9; i++) { const b = document.createElement('i'); b.style.animationDelay = (i * 0.11) + 's'; $('eq').appendChild(b); }
+
+  /* ---------- Code de salle et connexion ---------- */
+  let code = localStorage.getItem('tclp-tv-code') || TCLP.makeCode();
+  localStorage.setItem('tclp-tv-code', code);
+
+  function remoteUrl() {
+    const u = new URL('remote.html', location.href);
+    u.search = '?room=' + code;
+    return u.href;
+  }
+
+  function showCode() {
+    $('code').textContent = code;
+    $('corner-code').textContent = 'Salle ' + code;
+    const url = remoteUrl();
+    $('remote-url').textContent = location.protocol.startsWith('http') ? url : '⚠ Page ouverte en fichier local : hébergez le dossier sur un site web (voir LISEZMOI).';
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    $('qr').innerHTML = qr.createImgTag(8, 0);
+  }
+
+  function startPeer() {
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    $('conn-state').textContent = 'Connexion au service…';
+    peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
+    peer.on('open', () => { $('conn-state').textContent = 'En attente de la télécommande… Scannez le QR code.'; });
+    peer.on('connection', c => {
+      c.on('open', () => {
+        conns.add(c);
+        updateConnState();
+        c.send({ t: 'hello', status: status() });
+      });
+      c.on('data', onMsg);
+      c.on('close', () => { conns.delete(c); updateConnState(); });
+      c.on('error', () => { conns.delete(c); updateConnState(); });
+    });
+    peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 1500); });
+    peer.on('error', e => {
+      console.warn('peer error', e.type, e);
+      if (e.type === 'unavailable-id') {
+        // un autre onglet TV utilise déjà ce code : on en prend un nouveau
+        code = TCLP.makeCode(); localStorage.setItem('tclp-tv-code', code); showCode();
+        setTimeout(startPeer, 500);
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
+        $('conn-state').textContent = 'Service de connexion injoignable, nouvel essai…';
+        setTimeout(startPeer, 4000);
+      }
+    });
+  }
+
+  function updateConnState() {
+    const n = conns.size;
+    $('conn-state').textContent = n ? `📱 ${n} télécommande${n > 1 ? 's' : ''} connectée${n > 1 ? 's' : ''}` : 'En attente de la télécommande… Scannez le QR code.';
+  }
+
+  function broadcast(msg) { for (const c of conns) { try { c.open && c.send(msg); } catch (e) {} } }
+
+  /* ---------- Lecteur YouTube ---------- */
+  function initPlayer() {
+    TCLP.loadYouTube().then(YT => {
+      player = new YT.Player('yt', {
+        width: '100%', height: '100%',
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, modestbranding: 1 },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            if (pendingLoad) { const p = pendingLoad; pendingLoad = null; load(p); }
+          },
+          onStateChange: () => sendStatus(),
+          onError: e => {
+            lastError = { code: e.data, msg: TCLP.YT_ERRORS[e.data] || 'erreur ' + e.data, videoId: video && video.id };
+            toast('Vidéo impossible à lire : ' + lastError.msg);
+            broadcast({ t: 'error', error: lastError });
+          }
+        }
+      });
+    });
+  }
+
+  function load(v) {
+    // v : {id, start, end, autoplay} ou null (pas de vidéo -> horloge interne)
+    lastError = null;
+    if (!v || !v.id) {
+      video = null;
+      if (playerReady) { try { player.stopVideo(); } catch (e) {} }
+      clock.base = v && v.start ? v.start : 0; clock.running = false;
+      if (v && v.autoplay) play();
+      return;
+    }
+    if (!playerReady) { pendingLoad = v; video = v; return; }
+    video = v;
+    const opts = { videoId: v.id, startSeconds: v.start || 0 };
+    if (v.end) opts.endSeconds = v.end;
+    if (v.autoplay) player.loadVideoById(opts); else player.cueVideoById(opts);
+    player.unMute();
+  }
+
+  function play() {
+    if (video) { playerReady && player.playVideo(); }
+    else if (!clock.running) { clock.since = performance.now(); clock.running = true; }
+  }
+  function pause() {
+    if (video) { playerReady && player.pauseVideo(); }
+    else if (clock.running) { clock.base = clockNow(); clock.running = false; }
+  }
+  function seek(s) {
+    s = Math.max(0, s);
+    if (video) { playerReady && player.seekTo(s, true); }
+    else { clock.base = s; clock.since = performance.now(); }
+    rearm(s);
+  }
+  function now() {
+    if (video) return playerReady && player.getCurrentTime ? (player.getCurrentTime() || 0) : 0;
+    return clockNow();
+  }
+  function isPlaying() {
+    if (video) return playerReady && player.getPlayerState && player.getPlayerState() === 1;
+    return clock.running;
+  }
+
+  /* ---------- Messages de la télécommande ---------- */
+  function onMsg(m) {
+    if (!m || !m.t) return;
+    switch (m.t) {
+      case 'scene': setScene(m.scene); break;
+      case 'load': load(m.video); break;
+      case 'play': play(); break;
+      case 'pause': pause(); break;
+      case 'toggle': isPlaying() ? pause() : play(); break;
+      case 'seek': seek(m.s); break;
+      case 'rel': seek(now() + m.d); break;
+      case 'volume': if (playerReady) player.setVolume(m.v); break;
+      case 'continue': armed = false; hide('stopflash'); play(); break;
+      case 'ping': break;
+    }
+    sendStatus();
+  }
+
+  function status() {
+    return {
+      time: now(), playing: isPlaying(), videoId: video ? video.id : null,
+      duration: video && playerReady && player.getDuration ? player.getDuration() : 0,
+      error: lastError
+    };
+  }
+  function sendStatus() { broadcast({ t: 'status', status: status() }); }
+
+  /* ---------- Affichage ---------- */
+  const show = id => $(id).classList.remove('hidden');
+  const hide = id => $(id).classList.add('hidden');
+  let toastTimer = null;
+  function toast(txt) { $('toast').textContent = txt; show('toast'); clearTimeout(toastTimer); toastTimer = setTimeout(() => hide('toast'), 6000); }
+
+  function setBanner(title, sub) {
+    if (!title && !sub) { $('banner').classList.add('out'); return; }
+    $('bn-title').textContent = title || ''; $('bn-sub').textContent = sub || '';
+    $('banner').classList.remove('out');
+  }
+
+  function setScene(s) {
+    const prev = scene;
+    scene = s || { mode: 'home' };
+    const mode = scene.mode;
+    hide('lobby'); hide('titlecard'); hide('lyrics'); hide('verdict');
+    show('corner-code');
+    const pw = $('player-wrap');
+    pw.classList.remove('off', 'dim');
+
+    // Écran d'accueil / carte titre
+    if (mode === 'home' || mode === 'lobby') {
+      pw.classList.add('off');
+      if (mode === 'lobby') { show('lobby'); hide('corner-code'); }
+      else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
+    }
+
+    // Blind test : masque tant que la réponse n'est pas révélée
+    const blind = mode === 'blind' ? (scene.blind || {}) : null;
+    $('mask').classList.toggle('gone', !(blind && !blind.revealed));
+    if (blind) {
+      $('mask-label').textContent = 'Blind test';
+      $('mask-num').textContent = blind.label || '';
+      if (!prev.blind || prev.blind.key !== blind.key || prev.blind.duration !== blind.duration) blindArmed = !!blind.duration;
+    }
+
+    // Karaoké
+    if (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn) pw.classList.add('dim');
+
+    // Paroles
+    const ly = (mode === 'lyrics' || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;
+    if (ly) {
+      show('lyrics');
+      if (mode === 'lyrics' && !ly.showVideo) pw.classList.add('dim');
+      if (ly.key !== lyricsKey) {
+        lyricsKey = ly.key;
+        lyricsData = TCLP.parseLrc(ly.lrc || '');
+        armed = mode === 'lyrics' && ly.hideIndex != null && lyricsData.timed && !ly.continued;
+        stoppedAt = null;
+        hide('stopflash');
+        stopCheckAnim();
+      }
+      if (ly.check && ly.check.id !== checkAnim.id) startCheckAnim(ly.check.id);
+      if (!ly.check) stopCheckAnim();
+    } else { lyricsData = null; lyricsKey = ''; hide('stopflash'); stopCheckAnim(); }
+
+    if (scene.verdict) { $('verdict').textContent = scene.verdict === 'good' ? '🎉 BRAVO !' : '😬 PERDU…'; $('verdict').className = 'layer ' + scene.verdict; }
+
+    setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub);
+    renderScores();
+    renderLyrics();
+  }
+
+  function renderScores() {
+    const teams = scene.teams || [];
+    const sb = $('scorebar');
+    if (teams.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) {
+      sb.innerHTML = teams.map(t => `<div>${TCLP.esc(t.name)}<b>${t.score}</b></div>`).join('');
+      show('scorebar');
+    } else hide('scorebar');
+    if (scene.showScores) {
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? sorted.map((t, i) => `<div class="row"><span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.name)}</span><b>${t.score}</b></div>`).join('') : '<p>Aucune équipe</p>');
+      show('scores');
+    } else hide('scores');
+  }
+
+  /* Ligne cachée : blancs, indices, proposition ou vérification animée */
+  function hiddenLineHtml(text) {
+    const ly = scene.lyrics || {};
+    const truth = TCLP.words(text);
+    if (ly.check) {
+      const cmp = TCLP.compare(ly.check.proposal, text);
+      return cmp.words.map((r, i) => {
+        if (i > checkAnim.step) return `<span class="w pending">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
+        if (r.ok) return `<span class="w good">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
+        return `<span class="w bad"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
+      }).join('');
+    }
+    if (ly.revealAll) return truth.map(w => `<span class="w good">${TCLP.esc(w)}</span>`).join('');
+    if (ly.proposal) return TCLP.words(ly.proposal).map(w => `<span class="w prop">${TCLP.esc(w)}</span>`).join('');
+    const n = ly.hints || 0;
+    return truth.map((w, i) => i < n ? `<span class="w good">${TCLP.esc(w)}</span>`
+      : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`).join('');
+  }
+
+  function currentIndex(t) {
+    const ly = scene.lyrics || {};
+    if (!lyricsData) return -1;
+    if (!lyricsData.timed) return ly.manualIndex ?? 0;
+    const tt = t - (ly.offset || 0);
+    let idx = -1;
+    for (let i = 0; i < lyricsData.lines.length; i++) { if (lyricsData.lines[i].t <= tt + 0.05) idx = i; else break; }
+    if (armed === false && scene.mode === 'lyrics' && ly.hideIndex != null && stoppedAt != null) idx = Math.max(idx, stoppedAt);
+    return idx;
+  }
+
+  let lastLyricsHtml = '';
+  function renderLyrics() {
+    if (!lyricsData) { if (lastLyricsHtml) { $('lyrics').innerHTML = ''; lastLyricsHtml = ''; } return; }
+    const ly = scene.lyrics || {};
+    const L = lyricsData.lines;
+    let idx = currentIndex(now());
+    const hideIdx = scene.mode === 'lyrics' ? ly.hideIndex : null;
+    if (hideIdx != null && (ly.check || ly.proposal || ly.revealAll || ly.hints || stoppedAt === hideIdx) && idx < hideIdx) idx = hideIdx;
+    const rows = [];
+    for (let k = -1; k <= 2; k++) {
+      const i = idx + k;
+      let cls = k < 0 ? 'past' : (k === 0 ? 'cur' : '');
+      if (i < 0 || i >= L.length) { rows.push(`<div class="l ${cls}">&nbsp;</div>`); continue; }
+      let html;
+      if (i === hideIdx && !(ly.revealAll && ly.continued && i < idx)) html = hiddenLineHtml(L[i].text);
+      else html = TCLP.esc(L[i].text) || '♪';
+      // ne pas montrer les lignes qui suivent la ligne cachée avant la révélation
+      if (hideIdx != null && i > hideIdx && !ly.revealAll && !ly.continued) html = '&nbsp;';
+      rows.push(`<div class="l ${cls}">${html}</div>`);
+    }
+    const out = rows.join('');
+    if (out !== lastLyricsHtml) { $('lyrics').innerHTML = out; lastLyricsHtml = out; }
+  }
+
+  function startCheckAnim(id) {
+    stopCheckAnim();
+    checkAnim.id = id; checkAnim.step = -1;
+    const ly = scene.lyrics; const L = lyricsData && lyricsData.lines;
+    if (!L || ly.hideIndex == null) return;
+    const total = TCLP.compare(ly.check.proposal, L[ly.hideIndex].text).words.length;
+    const tick = () => {
+      checkAnim.step++;
+      lastLyricsHtml = ''; renderLyrics();
+      if (checkAnim.step < total - 1) checkAnim.timer = setTimeout(tick, 900);
+      else broadcast({ t: 'checkDone', id });
+    };
+    checkAnim.timer = setTimeout(tick, 700);
+  }
+  function stopCheckAnim() { clearTimeout(checkAnim.timer); checkAnim = { id: null, step: -1, timer: null }; }
+
+  function rearm(s) {
+    const ly = scene.lyrics;
+    if (scene.mode === 'lyrics' && ly && ly.hideIndex != null && lyricsData && lyricsData.timed && !ly.continued) {
+      const tStop = lyricsData.lines[ly.hideIndex].t + (ly.offset || 0);
+      if (s < tStop - 0.2) { armed = true; stoppedAt = null; hide('stopflash'); }
+    }
+  }
+
+  /* ---------- Boucle : arrêts automatiques, compte à rebours, statut ---------- */
+  let lastStatus = 0;
+  setInterval(() => {
+    const t = now();
+    const ly = scene.lyrics;
+    if (scene.mode === 'lyrics' && armed && ly && ly.hideIndex != null && lyricsData && lyricsData.timed) {
+      const tStop = lyricsData.lines[ly.hideIndex].t + (ly.offset || 0);
+      if (t >= tStop - 0.15 && isPlaying()) {
+        pause(); armed = false; stoppedAt = ly.hideIndex;
+        show('stopflash');
+        broadcast({ t: 'stopped', index: ly.hideIndex });
+      }
+    }
+    if (scene.mode === 'blind' && scene.blind) {
+      const b = scene.blind;
+      const end = (b.start || 0) + (b.duration || 0);
+      const left = b.duration ? Math.max(0, end - t) : null;
+      $('countdown').textContent = left != null && !b.revealed ? Math.ceil(left) : '';
+      $('eq').classList.toggle('paused', !isPlaying());
+      if (blindArmed && !b.revealed && b.duration && t >= end && isPlaying()) {
+        pause(); blindArmed = false; broadcast({ t: 'blindEnd' });
+      }
+    }
+    renderLyrics();
+    if (performance.now() - lastStatus > 500) { lastStatus = performance.now(); sendStatus(); }
+  }, 100);
+
+
+  /* ---------- Démarrage ---------- */
+  $('start-btn').addEventListener('click', () => {
+    hide('start');
+    initPlayer();
+    // essaie de passer en plein écran (ignoré si le navigateur refuse)
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') { try { document.documentElement.requestFullscreen(); } catch (er) {} }
+  });
+
+  showCode();
+  startPeer();
+  setScene({ mode: 'lobby' });
+  setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 10000);
+})();

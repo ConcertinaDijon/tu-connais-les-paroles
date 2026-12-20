@@ -1,0 +1,57 @@
+// Test de bout en bout. Prérequis : npm i playwright-core peer ; node peer-local.mjs ; python3 -m http.server 8080 (dossier de l'appli).
+// Captures d'écran écrites dans /tmp.
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required','--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
+await ctx.addInitScript(() => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false })));
+const logs = [];
+const tv = await ctx.newPage(); tv.on('console', m => logs.push('TV: ' + m.text())); tv.on('pageerror', e => logs.push('TV ERR: ' + e.message));
+await tv.goto('http://localhost:8080/tv.html');
+await tv.screenshot({ path: '/tmp/s0-start.png' });
+await tv.click('#start-btn');
+await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
+const code = await tv.textContent('#code');
+await tv.screenshot({ path: '/tmp/s1-lobby.png' });
+const ctx2 = await b.newContext({ viewport: { width: 400, height: 860 }, isMobile: true });
+await ctx2.addInitScript(() => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false })));
+const rm = await ctx2.newPage(); rm.on('console', m => logs.push('RM: ' + m.text())); rm.on('pageerror', e => logs.push('RM ERR: ' + e.message));
+rm.on('dialog', d => { logs.push('DIALOG: ' + d.message()); d.accept(); });
+await rm.goto('http://localhost:8080/remote.html?room=' + code);
+await rm.waitForSelector('#dot.on', { timeout: 15000 });
+console.log('connected', code, await tv.textContent('#conn-state'));
+await rm.click('nav [data-tab=lyrics]');
+await rm.click('#list-lyrics [data-play="0"]');
+await rm.waitForTimeout(800);
+await tv.screenshot({ path: '/tmp/s2-lyrics-title.png' });
+await rm.click('#l-start');
+await rm.waitForTimeout(8000);
+await tv.screenshot({ path: '/tmp/s3-lyrics-running.png' });
+await rm.waitForSelector('#l-stop-alert:not(.hidden)', { timeout: 20000 });
+console.log('stopped at time', await rm.textContent('#time'));
+await tv.screenshot({ path: '/tmp/s4-stopped.png' });
+await rm.screenshot({ path: '/tmp/r1-stopped.png', fullPage: true });
+await rm.fill('#l-prop', 'je n ai plus du feu');
+await rm.click('#l-showprop'); await rm.waitForTimeout(500);
+await tv.screenshot({ path: '/tmp/s5-prop.png' });
+await rm.click('#l-check'); await rm.waitForTimeout(6000);
+await tv.screenshot({ path: '/tmp/s6-check.png' });
+await rm.click('#l-continue'); await rm.waitForTimeout(4000);
+await tv.screenshot({ path: '/tmp/s7-continue.png' });
+// scores
+await rm.click('nav [data-tab=scores]'); await rm.click('#teams [data-sc="0"][data-v="1"]'); await rm.click('#t-show'); await rm.waitForTimeout(500);
+await tv.screenshot({ path: '/tmp/s8-scores.png' });
+await rm.click('#t-show');
+// blind test scene (video can't load offline)
+await rm.click('nav [data-tab=blind]');
+await rm.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); });
+await rm.click('[data-add=blind]');
+await rm.fill('#dlg-form [name=yt]', 'https://www.youtube.com/watch?v=abcdefghijk');
+await rm.fill('#dlg-form [name=title]', 'Titre test'); await rm.fill('#dlg-form [name=artist]', 'Artiste test');
+await rm.click('#dlg-ok'); await rm.waitForTimeout(300);
+await rm.click('#list-blind [data-play="0"]'); await rm.waitForTimeout(1000);
+await tv.screenshot({ path: '/tmp/s9-blind.png' });
+await rm.click('#b-reveal'); await rm.waitForTimeout(1200);
+await tv.screenshot({ path: '/tmp/s10-reveal.png' });
+await rm.screenshot({ path: '/tmp/r2-blind.png', fullPage: true });
+console.log(logs.filter(l => !l.includes('youtube')).slice(0, 40).join('\n'));
+await b.close();

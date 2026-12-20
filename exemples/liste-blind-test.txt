@@ -1,0 +1,4 @@
+# Une chanson par ligne : lien YouTube | titre | artiste | début (m:ss)
+# Copiez vos lignes (sans ce commentaire) dans « 📋 Coller une liste ».
+https://www.youtube.com/watch?v=XXXXXXXXXXX | Titre de la chanson | Artiste | 0:30
+https://youtu.be/YYYYYYYYYYY | Autre titre | Autre artiste | 1:05

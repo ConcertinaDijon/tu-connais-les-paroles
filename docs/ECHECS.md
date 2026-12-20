@@ -1,0 +1,7 @@
+# Ce qui a échoué / pièges rencontrés
+
+- **Publier l'appli comme « Artifact » claude.ai** : impossible, le cadre sandbox bloque WebRTC (PeerJS) et les iframes d'autres sites (YouTube). → Héberger sur GitHub Pages / Netlify.
+- **Ouvrir les pages en `file://`** : YouTube refuse la lecture (erreur 153, pas de référent) et le QR code n'a pas d'adresse utilisable. → Toujours servir en http(s).
+- **Serveur PeerJS local sur `localhost`** dans le bac à sable : `EAFNOSUPPORT` (IPv6 indisponible). → Lancer avec `host: '127.0.0.1'` (voir `docs/peer-local.mjs`).
+- **Comparaison des paroles** : « je n ai » vs « Je n'ai » comptait un nombre de mots différent. → Corrigé : découpage aussi après apostrophes et traits d'union.
+- **Verdict qui réapparaissait** après « Suite » : le minuteur du verdict n'était pas annulé. → Corrigé (`clearVerdict`).
