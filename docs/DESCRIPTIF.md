@@ -32,6 +32,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
+| `js/media.js` | Fichiers audio/vidéo importés : stockage IndexedDB (`tclp-media`) + envoi par morceaux via PeerJS |
 | `js/demo.js` | Données de démo (comptines domaine public) |
 | `css/style.css` | Styles TV (unités vw/vh, 16:9) et télécommande (mobile) |
 | `vendor/` | peerjs.min.js 1.5.5, qrcode.js (qrcode-generator 1.4.4) |
@@ -74,6 +75,17 @@ Télécommande → TV :
 TV → télécommande :
 - `{t:'hello'|'status', status:{time,playing,videoId,duration,error}}` (toutes les 0,5 s)
 - `{t:'stopped', index}` (arrêt sur la ligne cachée), `{t:'blindEnd'}`, `{t:'checkDone', id}`, `{t:'error', error:{code,msg,videoId}}`
+
+## Fichiers audio/vidéo locaux (session 3)
+- `song.media = {id, name, kind:'audio'|'video', size, mime}` remplace `yt`. Les octets restent dans IndexedDB (`tclp-media`, clé = `media.id`) sur le téléphone (copie) et sur la TV (lecture) ; jamais dans l'export JSON.
+- `load` accepte `video:{media:id, kind, start, autoplay}` ; sinon comme avant (`id` YouTube ou horloge interne). Si la TV n'a pas le fichier : `{t:'mediaMissing', id}` → la télécommande l'envoie.
+- Télécommande → TV : `mediaList`, `mediaStart{id,name,mime,size}`, `mediaChunk{id,off,buf}`, `mediaEnd{id}`, `mediaDel{id}`. TV → télécommande : `mediaHave{ids}`, `mediaProg`, `mediaDone`, `mediaErr{msg}`, `mediaMissing`, `mediaLocal{list}` (fichiers ajoutés sur la TV, liste dans `localStorage['tclp-tv-files']`).
+
+## Blind test au micro (session 3)
+- Joueur → TV → animateur : `{t:'voice', key, text}` (texte entendu, envoyé à chaque résultat partiel). Animateur → joueur : `voiceAck{vt,va,text}`.
+- Réponse stockée `B.answers[pid] = {voice:true, title:text, artist:text, vt, va, tt, ta, ms}` ; `gradeAnswers` utilise `vt/va` pour ces réponses.
+- Premier joueur avec titre + artiste → `B.found[]` + minuteur 2,5 s → `revealBlind(true)` (révélation + `seek` vers `song.chorus`). `scene.blind.found = [{id, ms}]` affiché par la TV (`#found`).
+- `song.chorus` (secondes) : début du refrain, champ du formulaire blind test et 5e colonne de « Coller une liste ».
 
 ## Format de données (export JSON)
 ```json

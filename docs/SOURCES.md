@@ -1,0 +1,18 @@
+# Où trouver gratuitement des fichiers karaoké, des .lrc et de la musique
+
+> Recherche faite le 20/12/2026 (Claude, session 3). Usage strictement privé : voir README. Vérifier les conditions de chaque site avant de télécharger.
+
+## Paroles synchronisées (.lrc)
+- **LRCLIB** — https://lrclib.net : base ouverte et gratuite de paroles synchronisées, API publique (`https://lrclib.net/api/get?artist_name=…&track_name=…` renvoie `syncedLyrics` au format LRC), sauvegardes de la base téléchargeables (https://lrclib.net/db-dumps). Le logiciel **LRCGET** (https://github.com/tranxuanthang/lrcget) télécharge les .lrc pour toute une bibliothèque de fichiers audio. Source n°1 pour les .lrc de la plupart des chansons ; fournies par la communauté, pas de garantie d'exactitude ni de droits.
+- **Éditeurs de .lrc** pour fabriquer ou recaler ses fichiers : KaraLyric Editor (https://sourceforge.net/projects/karlyriceditor/), ou à la main (format `[mm:ss.xx]texte`).
+
+## Fichiers karaoké (.kar / .mid / .cdg / .kfn)
+- **Le répertoire du karaoké** — https://www.lerepertoiredukaraoke.ca : annonce plus de 62 000 titres .kar/.mid et 21 000 .cdg/.kfn à usage personnel ; inscription gratuite requise, recherche réservée aux membres, règles à respecter ; certains packs semblent payants (« prix abordable ») : à vérifier à l'inscription. **L'appli ne lit pas encore les .kar/.mid** (voir A_FAIRE.md).
+- **KaraFun** (https://www.karafun.fr) et **Version Karaoké** (https://www.version-karaoke.fr) : catalogues très grands, mais **payants** (abonnement ou achat de playbacks MP3) ; leurs chaînes YouTube (KaraFun, Sing King, Karaoke Version…) donnent des versions karaoké gratuites à intégrer par lien.
+- **Lecteurs** utiles pour tester un .kar : KaraFun Player, VanBasco's Karaoke Player.
+
+## Musique libre de droits (audio importable dans l'appli)
+Free Music Archive, Jamendo, Internet Archive, YouTube Audio Library, domaine public.
+
+## Liens YouTube des listes
+`docs/listes/*.md` : pour les 5 titres karaoké/NPLP de chaque thème (et les mêmes titres dans les blind tests), un lien vers une vidéo « paroles/lyrics » trouvée par recherche (version originale avec la voix du chanteur, pas une version karaoké instrumentale). Liens non testés dans l'appli : certaines vidéos refusent l'intégration, utiliser « 🔍 Tester les vidéos ». Les ~300 autres titres de blind test n'ont pas de lien (🔎 dans l'appli).

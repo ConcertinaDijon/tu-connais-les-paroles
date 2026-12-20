@@ -56,16 +56,71 @@
   function openConn() {
     if (conn) { try { conn.close(); } catch (e) {} }
     conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); });
+    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); });
     conn.on('data', onTv);
     conn.on('close', () => { setDot(false); retryTimer = setTimeout(connect, 2000); });
     conn.on('error', () => { setDot(false); });
   }
+  /* ---------- Fichiers audio/vidéo importés : copie locale + envoi à la TV ---------- */
+  const M = TCLP.media;
+  let tvHas = new Set(), localHas = new Set(), mediaProg = {}, mediaBusy = false;
+  const videoOf = (s, autoplay, start) => s.media ? { media: s.media.id, kind: s.media.kind, start: start == null ? (s.start || 0) : start, autoplay }
+    : s.yt ? { id: s.yt, start: start == null ? (s.start || 0) : start, autoplay } : { start: start == null ? (s.start || 0) : start, autoplay };
+  const allMedia = () => ['karaoke', 'blind', 'lyrics'].flatMap(g => data[g]).filter(x => x.media);
+  M.keys().then(k => { localHas = new Set(k); render(); }).catch(() => {});
+  function askTvMedia() { send({ t: 'mediaList' }); }
+  async function syncMedia(only) {            // envoie à la TV les fichiers qu'elle n'a pas encore
+    if (mediaBusy || !conn || !conn.open) return;
+    mediaBusy = true;
+    try {
+      for (const x of allMedia()) {
+        const id = x.media.id;
+        if ((only && only !== id) || tvHas.has(id) || !localHas.has(id)) continue;
+        const blob = await M.get(id); if (!blob) continue;
+        mediaProg[id] = 0; render();
+        try { await M.sendBlob(conn, id, blob, x.media, n => { mediaProg[id] = n / blob.size; if (n === blob.size || Math.random() < 0.2) render(); }); }
+        catch (e) { delete mediaProg[id]; alertMsg('Envoi interrompu : ' + e.message, true); break; }
+        // on attend l'accusé de réception de la TV (mediaDone / mediaErr)
+        await new Promise(r => { const t = setTimeout(r, 60000); mediaWait = () => { clearTimeout(t); r(); }; });
+        delete mediaProg[id];
+      }
+    } finally { mediaBusy = false; render(); }
+  }
+  let mediaWait = () => {};
+  function onMediaTv(m) {
+    if (m.t === 'mediaLocal') {                  // fichiers ajoutés directement sur la TV : on crée une chanson karaoké à compléter
+      const seen = new Set(JSON.parse(localStorage.getItem('tclp-media-seen') || '[]'));
+      let n = 0;
+      for (const f of m.list || []) {
+        tvHas.add(f.id);
+        if (seen.has(f.id) || allMedia().some(x => x.media.id === f.id)) continue;
+        seen.add(f.id); n++;
+        data.karaoke.push({ id: TCLP.uid(), yt: '', title: String(f.name).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_+/g, ' '), artist: '', start: 0, singer: '', duration: 0, lrc: '', media: { id: f.id, name: f.name, kind: f.kind, size: f.size, mime: f.mime } });
+      }
+      localStorage.setItem('tclp-media-seen', JSON.stringify([...seen]));
+      if (n) { save(); notice('📂 ' + n + ' fichier(s) ajouté(s) sur la TV : ajoutés au karaoké (✎ pour les déplacer ou y joindre un .lrc)'); }
+      render();
+    }
+    if (m.t === 'mediaHave') { tvHas = new Set(m.ids || []); render(); syncMedia(); }
+    if (m.t === 'mediaDone') { tvHas.add(m.id); mediaWait(); notice('✅ Fichier reçu par la TV'); render(); }
+    if (m.t === 'mediaErr') { alertMsg('La TV a refusé le fichier : ' + m.msg, true); mediaWait(); }
+    if (m.t === 'mediaMissing') { tvHas.delete(m.id); alertMsg('La TV n\'a pas ce fichier : envoi en cours…'); syncMedia(m.id); }
+  }
+  function mediaTag(s) {
+    if (!s.media) return '';
+    const id = s.media.id, ic = s.media.kind === 'video' ? '🎬' : '🎵';
+    if (id in mediaProg) return `<span class="tag">${ic} envoi à la TV ${Math.round(mediaProg[id] * 100)} %</span>`;
+    if (tvHas.has(id)) return `<span class="tag ok">${ic} sur la TV</span>`;
+    if (localHas.has(id)) return `<span class="tag">${ic} à envoyer (TV non connectée ?)</span>`;
+    return '<span class="tag ko">fichier à ré-importer (✎)</span>';
+  }
+
   function send(m) { if (conn && conn.open) { try { conn.send(m); } catch (e) {} } }
 
   function onTv(m) {
     if (!m) return;
     if (m.status) { tv = m.status; onStatus(); }
+    if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
     if (m.t === 'error') {
@@ -89,7 +144,7 @@
   function sendScene() {
     scene.teams = data.teams;
     scene.players = scenePlayers();
-    if (scene.mode === 'blind' && scene.blind && B) { scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
+    if (scene.mode === 'blind' && scene.blind && B) { scene.blind.found = (B.found || []).map(f => ({ id: f.id, ms: f.ms })); scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
     schedulePush();
     if (scene.mode === 'home') { scene.title = data.settings.title; scene.sub = data.settings.sub; }
     send({ t: 'scene', scene });
@@ -107,8 +162,8 @@
   let pushT = null;
   const pSrc = p => avatarSrc(p.avatar, p.photo);
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
-  const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, 'karaoké'].filter(Boolean).join(' '));
-  const isPending = s => !s.yt && !s.lrc;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
+  const searchUrl = (s, g) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, g === 'karaoke' ? 'karaoké' : 'audio officiel'].filter(Boolean).join(' '));
+  const isPending = s => !s.yt && !s.lrc && !s.media;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
 
   function applyRoster(list) {
     const seen = new Set();
@@ -153,6 +208,18 @@
       toPlayer(pid, { t: 'ackAnswer', ok: true, key: B.key });
       renderBlindPanel(); sendScene();
     }
+    if (m.t === 'voice') {                       // réponse au micro : texte entendu par le téléphone du joueur
+      if (!B || !B.open || m.key !== B.key) return;
+      const s = data.blind[data.cur.blind] || {}, text = clip(m.text, 200);
+      const a = B.answers[pid] || (B.answers[pid] = { voice: true, vt: false, va: false });
+      const ms = Date.now() - (B.t0 || Date.now());
+      a.voice = true; a.title = a.artist = text; a.at = Date.now();
+      if (!a.vt && TCLP.inText(text, s.title, false)) { a.vt = true; a.tt = ms; }
+      if (!a.va && TCLP.inText(text, s.artist, true)) { a.va = true; a.ta = ms; }
+      toPlayer(pid, { t: 'voiceAck', vt: a.vt, va: a.va || !s.artist, text });
+      if (a.vt && (a.va || !s.artist) && a.ms == null) { a.ms = Math.max(a.tt || 0, a.ta || 0); onFound(pid, a.ms); }
+      renderBlindPanel(); sendScene();
+    }
     if (m.t === 'suggest') {
       const title = clip(m.title), artist = clip(m.artist);
       const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
@@ -176,8 +243,14 @@
   /* ---------- Réponses du blind test ---------- */
   function gradeAnswers(s) {
     const g = {};
-    for (const [pid, a] of Object.entries(B.answers)) g[pid] = { t: TCLP.fuzzy(a.title, s.title, false), a: TCLP.fuzzy(a.artist, s.artist, true) };
+    for (const [pid, a] of Object.entries(B.answers)) g[pid] = a.voice ? { t: !!a.vt, a: !!a.va || !s.artist } : { t: TCLP.fuzzy(a.title, s.title, false), a: TCLP.fuzzy(a.artist, s.artist, true) };
     return g;
+  }
+  /* Premier joueur qui a trouvé titre + artiste : on laisse 2,5 s aux autres, puis révélation et saut au refrain */
+  function onFound(pid, ms) {
+    (B.found = B.found || []).push({ id: pid, ms });
+    if (B.found.length === 1) { clearTimeout(B.foundTimer); B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500); }
+    notice('🎯 ' + ((data.players[pid] || {}).pseudo || '?') + ' a trouvé en ' + (ms / 1000).toFixed(1) + ' s');
   }
   function renderBlindPanel() {
     const el = $('b-answers'); if (!el) return;
@@ -245,6 +318,7 @@
   function songLine(s) { return [s.title, s.artist].filter(Boolean).join(' — ') || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'); }
   function checkTag(s) {
     if (isPending(s)) return '<span class="tag ko">vidéo à trouver</span>';
+    if (s.media) return mediaTag(s);
     if (!s.yt) return '<span class="tag">sans vidéo</span>';
     if (s.check === 'ok') return '<span class="tag ok">OK</span>';
     if (s.check === 'ko') return '<span class="tag ko">bloquée</span>';
@@ -257,7 +331,7 @@
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
         <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}${s.lrc ? 'paroles · ' : ''}</small>${checkTag(s)}</div>
-        ${isPending(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : ''}
+        ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
         <button class="btn s" data-del="${i}">🗑</button>
@@ -273,15 +347,29 @@
     ul.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const i = Number(b.dataset.del);
       if (!confirm('Supprimer « ' + songLine(list[i]) + ' » ?')) return;
-      list.splice(i, 1);
+      const gone = list.splice(i, 1)[0]; if (gone.media) dropMedia(gone.media.id);
       if (data.cur[game] === i) data.cur[game] = null; else if (data.cur[game] > i) data.cur[game]--;
       save(); render();
     });
+  }
+  function dropMedia(id, except) {            // supprime le fichier si plus aucune chanson ne l'utilise
+    if (allMedia().some(x => x !== except && x.media.id === id)) return;
+    M.del(id).catch(() => {}); localHas.delete(id); tvHas.delete(id); send({ t: 'mediaDel', id });
   }
   function play(game, i) { if (game === 'karaoke') playKaraoke(i); if (game === 'blind') playBlind(i); if (game === 'lyrics') selectLyrics(i, true); }
 
   /* ---------- Édition d'une chanson ---------- */
   let editing = null;
+  let mediaDraft = null;                 // {file?, meta?} fichier choisi dans la fenêtre d'édition
+  function showMediaName() { $('media-name').textContent = mediaDraft ? (mediaDraft.meta.name + ' (' + (mediaDraft.meta.size / 1048576).toFixed(1) + ' Mo)') : 'aucun fichier'; }
+  $('media-file').onchange = e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > M.MAX) { alert('Fichier trop gros (max 300 Mo).'); return; }
+    mediaDraft = { file: f, meta: { id: TCLP.uid(), name: f.name, kind: M.kindOf(f), size: f.size, mime: f.type } };
+    if (!form.title.value) form.title.value = f.name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_]+/g, ' ');
+    form.yt.value = ''; showMediaName();
+  };
+  $('media-clear').onclick = () => { mediaDraft = null; showMediaName(); };
   const form = $('dlg-form');
   document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openSong(b.dataset.add, null));
   function openSong(game, i) {
@@ -291,11 +379,32 @@
     form.yt.value = s.yt ? 'https://youtu.be/' + s.yt : '';
     form.title.value = s.title || ''; form.artist.value = s.artist || '';
     form.start.value = s.start ? TCLP.fmt(s.start) : '';
+    form.chorus.value = s.chorus ? TCLP.fmt(s.chorus) : '';
     form.singer.value = s.singer || ''; form.duration.value = s.duration || '';
     form.lrc.value = s.lrc || '';
+    mediaDraft = s.media ? { meta: s.media } : null; showMediaName();
     document.querySelectorAll('#dlg [data-only]').forEach(el => el.classList.toggle('hidden', !el.dataset.only.split(' ').includes(game)));
     $('dlg').showModal();
   }
+  /* Recherche des paroles synchronisées sur LRCLIB (base ouverte, gratuite). Nécessite Internet. */
+  $('lrc-search').onclick = async () => {
+    const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
+    if (!title) { st.textContent = 'Renseignez d\'abord le titre (et l\'artiste).'; return; }
+    if (form.lrc.value.trim() && !confirm('Remplacer les paroles déjà saisies ?')) return;
+    st.textContent = 'Recherche…';
+    try {
+      const q = new URLSearchParams({ track_name: title, artist_name: artist });
+      let r = artist ? await fetch('https://lrclib.net/api/get?' + q) : null, hit = r && r.ok ? await r.json() : null;
+      if (!hit || !hit.syncedLyrics) {
+        const l = await (await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: (title + ' ' + artist).trim() }))).json();
+        hit = (l || []).find(x => x.syncedLyrics) || null;
+      }
+      if (!hit || !hit.syncedLyrics) { st.textContent = 'Rien de synchronisé trouvé : essayez un autre titre ou importez un .lrc.'; return; }
+      form.lrc.value = hit.syncedLyrics;
+      if (!form.artist.value && hit.artistName) form.artist.value = hit.artistName;
+      st.textContent = '✓ Trouvé : « ' + hit.trackName + ' » — ' + hit.artistName + '. Vérifiez que cela correspond à votre version (durée ' + TCLP.fmt(hit.duration || 0) + ').';
+    } catch (e) { st.textContent = 'Recherche impossible (pas d\'Internet ?).'; }
+  };
   $('lrc-file').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     form.lrc.value = await f.text();
@@ -311,17 +420,23 @@
     const rawYt = form.yt.value.trim();
     const yt = TCLP.ytId(rawYt);
     if (rawYt && !yt) { alert('Lien YouTube non reconnu.'); return; }
-    if (!yt && !(game !== 'blind' && form.lrc.value.trim())) { alert(game === 'blind' ? 'Un lien YouTube est nécessaire.' : 'Il faut un lien YouTube ou des paroles.'); return; }
+    if (!yt && !mediaDraft && !(game !== 'blind' && form.lrc.value.trim())) { alert(game === 'blind' ? 'Un lien YouTube ou un fichier audio/vidéo est nécessaire.' : 'Il faut un lien YouTube, un fichier ou des paroles.'); return; }
     const prev = i == null ? { id: TCLP.uid() } : data[game][i];
     const s = Object.assign({}, prev, {
       yt, title: form.title.value.trim(), artist: form.artist.value.trim(),
-      start: TCLP.parseTime(form.start.value), singer: form.singer.value.trim(),
+      start: TCLP.parseTime(form.start.value), chorus: TCLP.parseTime(form.chorus.value), singer: form.singer.value.trim(),
       duration: Number(form.duration.value) || 0, lrc: form.lrc.value
     });
+    const oldMedia = prev.media;
+    if (mediaDraft && !yt) s.media = mediaDraft.meta; else delete s.media;
+    if (oldMedia && (!s.media || s.media.id !== oldMedia.id)) dropMedia(oldMedia.id, s);
     if (prev.yt !== yt) delete s.check;
     if (prev.lrc !== s.lrc) delete s.hideIndex;
     if (i == null) data[game].push(s); else data[game][i] = s;
+    const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
     save(); render();
+    if (newFile) M.put(s.media.id, newFile).then(() => { localHas.add(s.media.id); render(); syncMedia(s.media.id); })
+      .catch(() => alert('Impossible de garder ce fichier sur le téléphone (espace plein ?).'));
     if (game === 'lyrics' && data.cur.lyrics === i) selectLyrics(i, false);
   });
 
@@ -333,14 +448,16 @@
     let n = 0, bad = 0;
     for (const line of $('bulk-text').value.split('\n')) {
       if (!line.trim()) continue;
-      const [u, title, artist, start] = line.split('|').map(x => (x || '').trim());
-      const yt = TCLP.ytId(u);
-      if (!yt) { bad++; continue; }
-      data[bulkGame].push({ id: TCLP.uid(), yt, title: title || '', artist: artist || '', start: TCLP.parseTime(start), singer: '', duration: 0, lrc: '' });
+      const parts = line.split('|').map(x => (x || '').trim());
+      let yt = TCLP.ytId(parts[0]), title, artist, start, chorus;
+      if (yt) [, title, artist, start, chorus] = parts;          // lien | titre | artiste | début | refrain
+      else if (parts.length >= 2 && !/^https?:/i.test(parts[0])) [title, artist, chorus] = parts;   // titre | artiste | refrain (vidéo à trouver ensuite)
+      else { bad++; continue; }
+      data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '' });
       n++;
     }
     save(); render();
-    alert(n + ' chanson(s) ajoutée(s)' + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (lien non reconnu)' : '') + '.');
+    alert(n + ' chanson(s) ajoutée(s)' + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
   });
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */
@@ -402,7 +519,7 @@
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
     data.cur.karaoke = i; s.done = false; save();
     setScene(karaokeScene(s));
-    send({ t: 'load', video: s.yt ? { id: s.yt, start: s.start || 0, autoplay: true } : { start: 0, autoplay: true } });
+    send({ t: 'load', video: videoOf(s, true, 0) });
     const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
     const sp = s.suggestedBy && data.players[s.suggestedBy];
     flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''), 7000, sp ? sp.avatar : null, sp ? sp.id : null);
@@ -433,13 +550,14 @@
   }
   function playBlind(i) {
     const s = data.blind[i]; if (!s) return;
+    if (!s.yt && !s.media) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' » : touchez 🔎 puis ✎ pour coller le lien YouTube.'); return; }
     if (B && !B.open && !B.awarded && Object.keys(B.answers).length && !confirm('Les points de la manche précédente ne sont pas attribués. Passer quand même ?')) return;
     data.cur.blind = i; save();
     const duration = s.duration || data.settings.blindDuration || 20;
-    B = { key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
+    B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
     renderBlindPanel();
-    send({ t: 'load', video: { id: s.yt, start: s.start || 0, autoplay: true } });
+    send({ t: 'load', video: videoOf(s, true) });
     $('b-now').innerHTML = '▶ Extrait ' + (i + 1) + '/' + data.blind.length + '. ' + blindLabel();
     $('now-label').innerHTML = 'Blind test : <b>titre ' + (i + 1) + '</b>';
     alertMsg('');
@@ -452,13 +570,15 @@
     send({ t: 'seek', s: scene.blind.start }); send({ t: 'play' });
   };
   $('b-more').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.duration += 10; sendScene(); send({ t: 'play' }); };
-  $('b-reveal').onclick = () => {
+  function revealBlind(toChorus) {
     if (scene.mode !== 'blind') return;
     const s = data.blind[data.cur.blind];
-    if (B && B.open) { B.open = false; B.grade = gradeAnswers(s); }
+    if (B && B.open) { B.open = false; B.grade = gradeAnswers(s); clearTimeout(B.foundTimer); }
     scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
+    if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain
     s.done = true; save(); renderList('blind'); renderBlindPanel();
-  };
+  }
+  $('b-reveal').onclick = () => revealBlind(false);
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
   $('b-next').onclick = () => {
     const c = data.cur.blind ?? -1;
@@ -502,7 +622,7 @@
     scene = lyricsScene();
     if (announce) scene.banner = { title: songLine(s), sub: 'N\'oubliez pas les paroles !' };
     sendScene();
-    send({ t: 'load', video: s.yt ? { id: s.yt, start: s.start || 0, autoplay: false } : { start: s.start || 0, autoplay: false } });
+    send({ t: 'load', video: videoOf(s, false) });
     if (announce) { clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { if (scene.mode === 'lyrics') { scene.banner = null; sendScene(); } }, 6000); }
     $('now-label').innerHTML = 'Paroles : <b>' + esc(songLine(s)) + '</b>';
     alertMsg('');
@@ -516,7 +636,7 @@
     if (!needSong()) return;
     const s = data.lyrics[data.cur.lyrics];
     newRound(true); scene = lyricsScene(); sendScene();
-    send({ t: 'load', video: s.yt ? { id: s.yt, start: s.start || 0, autoplay: true } : { start: s.start || 0, autoplay: true } });
+    send({ t: 'load', video: videoOf(s, true) });
     renderLyricsPanel();
   };
   $('l-back').onclick = () => send({ t: 'rel', d: -15 });

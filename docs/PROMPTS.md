@@ -12,6 +12,6 @@ Chaque prompt commence par la même phrase pour que la session lise le contexte.
 - [ ] **Points façon émission** : « Ajoute au jeu N'oubliez pas les paroles des paliers de points (10, 20, 30… 50 000) et un écran de cagnotte sur la TV. »
 - [ ] **Avatars** : « Voici mes retours sur les avatars (docs/AVATARS.md) : [garder/remplacer/ajouter]. Modifie tools/make_avatars.py, régénère et montre-moi la planche. »
 - [ ] **Buzzers** : « Ajoute un mode buzzer : chaque équipe ouvre une page buzzer.html sur son téléphone (même code de salle) ; le premier qui buzze est affiché sur la TV et met la musique en pause. »
-- [ ] **Fichiers MP3 locaux** : « Permets d'importer un fichier audio MP3 local avec son .lrc, pour jouer sans YouTube. »
+- [x] (fait, session 3) **Fichiers MP3 locaux** : « Permets d'importer un fichier audio MP3 local avec son .lrc, pour jouer sans YouTube. »
 - [ ] **Karaoké MIDI** : « Ajoute la lecture des fichiers .kar / .mid avec affichage des paroles intégrées. »
 - [ ] **Minuteur candidat** : « Ajoute un minuteur visible sur la TV pendant que le candidat cherche les paroles. »

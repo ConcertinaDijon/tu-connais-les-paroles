@@ -1,0 +1,32 @@
+// Test : import d'un fichier audio local (téléphone -> TV) + lecture avec paroles .lrc.
+// Prérequis : npm i playwright-core peer ; node peer-local.mjs ; python3 -m http.server 8080 (racine du dépôt).
+import { chromium } from 'playwright-core';
+const wav = (() => { const sr = 8000, n = sr * 30, b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 8)), 44 + i * 2); return b; })();
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
+const peerCfg = () => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false }));
+const logs = [];
+const c1 = await b.newContext({ viewport: { width: 1280, height: 720 } }); await c1.addInitScript(peerCfg);
+const tv = await c1.newPage(); tv.on('pageerror', e => logs.push('TV ERR ' + e.message));
+await tv.goto('http://localhost:8080/tv.html'); await tv.click('#start-btn');
+await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
+const code = await tv.textContent('#code');
+const c2 = await b.newContext({ viewport: { width: 400, height: 860 }, isMobile: true }); await c2.addInitScript(peerCfg);
+const rm = await c2.newPage(); rm.on('pageerror', e => logs.push('RM ERR ' + e.message)); rm.on('dialog', d => d.accept());
+await rm.goto('http://localhost:8080/remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
+await rm.click('[data-add=karaoke]');
+await rm.setInputFiles('#media-file', { name: 'ma_chanson.wav', mimeType: 'audio/wav', buffer: wav });
+await rm.setInputFiles('#lrc-file', { name: 'x.lrc', mimeType: 'text/plain', buffer: Buffer.from('[00:01.00]Première ligne\n[00:03.00]Deuxième ligne\n[00:05.00]Troisième ligne') });
+await rm.click('#dlg-ok');
+await rm.waitForFunction(() => document.querySelector('#list-karaoke').textContent.includes('sur la TV'), null, { timeout: 20000 });
+console.log('envoyé :', (await rm.textContent('#list-karaoke')).replace(/\s+/g, ' '));
+await rm.click('#list-karaoke [data-play="0"]'); await rm.waitForTimeout(3500);
+const st = await tv.evaluate(() => { const v = document.getElementById('mv'); return { t: v.currentTime, paused: v.paused, dur: v.duration, cur: document.querySelector('#lyrics .cur')?.textContent }; });
+console.log('lecture TV :', JSON.stringify(st));
+await tv.screenshot({ path: '/tmp/media-tv.png' });
+await rm.click('#pp, [data-act=toggle]').catch(() => {});
+console.log(logs.length ? logs.join('\n') : 'aucune erreur JS');
+const ok = st.t > 2 && !st.paused && Math.abs(st.dur - 30) < 1;
+console.log(ok ? 'OK' : 'ECHEC'); await b.close(); process.exit(ok ? 0 : 1);

@@ -39,3 +39,22 @@
 ### Session 2 (suite) — avatars et photos
 - Avatars v2 validés par LiLoo (66 caricatures dessinées, puis retrait de Dujardin = **65**) et **intégrés** : `tools/make_avatars.py` (+ `tools/avatar_parts.py`), `avatars/`, `js/avatars.js`. Les anciens identifiants sont convertis (alias).
 - **Photo du joueur** (appareil photo ou galerie) : recadrage + zoom sur le téléphone, 128×128 JPEG, affichée sur la TV, l'animateur et le classement ; exclue de l'export JSON. Test automatisé avec une vraie image (`docs/test-e2e-joueurs.mjs`).
+
+## Session 3 — 20/12/2026 (Claude, fil « Ajouter fichiers audio/vidéo et paroles synchronisées »)
+- **Fichiers audio/vidéo locaux** (MP3, M4A, WAV, OGG, MP4, WebM…, 300 Mo max) dans les 3 jeux, à la place d'un lien YouTube, avec les `.lrc` déjà gérés :
+  - Téléphone animateur : fenêtre d'édition d'une chanson → « 🎵 Choisir un fichier ». Le fichier est gardé dans IndexedDB du téléphone (`js/media.js`) puis **envoyé à la TV par PeerJS** (morceaux de 48 Ko, contrôle de débit) ; l'étiquette de la liste passe de « envoi x % » à « sur la TV ». Renvoi automatique si la TV n'a pas le fichier (après vidage du navigateur, nouvelle TV).
+  - TV : stockage IndexedDB, lecture par un élément `<video>` (audio = fond animé), mêmes commandes que YouTube (lecture, pause, ±10 s, volume, arrêt automatique NOPLP, fin d'extrait blind test).
+  - **Ajout direct sur la TV** (PC/Chromebook) : bouton « 📂 Ajouter un fichier… » dans le lobby ; le fichier apparaît chez l'animateur comme une chanson karaoké à compléter.
+- Test automatisé `docs/test-e2e-media.mjs` : import d'un WAV de 30 s + `.lrc`, envoi à la TV, lecture, ligne de paroles courante affichée. OK.
+
+### Session 3 (suite) — listes de soirée, blind test au micro
+- `docs/listes/` : **10 thèmes** (français 80s, français 90-2000, tubes internationaux 80s, pop-rock 90-2000, disco/funk/soul, classiques français, rock légendaire, dessins animés/films, hits 2010-2020, soirée/danse) ; pour chacun ~35 titres de blind test, 5 karaoké, 5 NPLP (≈ 20 min par jeu). **Titres et artistes seulement** : aucune parole protégée n'est écrite ici, et les liens YouTube restent à trouver (🔎).
+- « Coller une liste » accepte maintenant `titre | artiste | refrain` (sans lien : chanson « vidéo à trouver »). Nouveau champ **refrain** (m:ss) par chanson de blind test.
+- **Blind test au micro** : bouton « 🎤 Répondre à voix haute » sur `player.html` (Web Speech API, fr-FR). Le texte entendu est envoyé (`{t:'voice',key,text}`), l'animateur compare avec titre/artiste (`TCLP.inText`, mots entiers, petites fautes tolérées). Dès qu'un joueur a titre + artiste : 2,5 s pour les autres, puis révélation automatique, **saut au refrain** (`song.chorus`) et affichage TV de l'avatar + temps de réponse de chaque joueur (`scene.blind.found`). Points toujours validés par l'animateur.
+- Test auto `docs/test-e2e-voix.mjs` (reconnaissance vocale simulée) : OK.
+
+### Session 3 (fin) — sources et liens YouTube
+- `docs/SOURCES.md` : sites gratuits de .lrc (LRCLIB, LRCGET), de fichiers karaoké (.kar/.mid, répertoire du karaoké) et de musique libre.
+- Liens YouTube « paroles » ajoutés pour 50 titres (5 karaoké/NPLP par thème + mêmes titres des blind tests), trouvés par recherche web ; non testés dans l'appli.
+
+- Bouton « 🔎 Chercher sur LRCLIB » dans la fenêtre d'une chanson : récupère le .lrc synchronisé (API publique lrclib.net, appel depuis le navigateur). **Non testé** : le sandbox n'a pas accès à lrclib.net.

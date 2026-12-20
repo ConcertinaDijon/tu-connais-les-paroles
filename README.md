@@ -67,3 +67,7 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 - Internet obligatoire (YouTube + service de connexion PeerJS gratuit).
 - Certaines vidéos YouTube interdisent l'intégration, ou affichent des pubs.
 - Les fichiers `.kar` / `.mid` ne sont pas encore pris en charge (voir `docs/A_FAIRE.md`).
+
+## Fichiers audio / vidéo à vous + paroles `.lrc`
+Dans la télécommande, ＋ Ajouter → « 🎵 Choisir un fichier » (MP3, M4A, MP4…) et « 📂 Importer un .lrc » : le fichier part vers la TV par le Wi-Fi et y reste. À préparer **avant** la soirée, téléphone et TV connectés. Sur une TV PC/Chromebook, on peut aussi ajouter le fichier depuis l'écran d'accueil de la TV.
+Où trouver des fichiers légalement : vos propres CD/achats (MP3, sans DRM) ; musique libre (Free Music Archive, Jamendo, Internet Archive, YouTube Audio Library, domaine public) ; paroles `.lrc` de vos propres morceaux ou de chansons libres. Les `.lrc` de chansons commerciales restent protégés : usage privé uniquement, sans diffusion.

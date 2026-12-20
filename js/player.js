@@ -107,6 +107,10 @@
       $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');
       if (m.ok) answeredKey = m.key;
     }
+    if (m.t === 'voiceAck') {
+      $('a-heard').textContent = '🗣 « ' + m.text + ' »  ' + (m.vt ? '🎵✓ ' : '') + (m.va ? '🎤✓' : '');
+      if (m.vt && m.va) { $('a-status').textContent = '🎯 Bravo, tu as tout trouvé !'; stopMic(); }
+    }
     if (m.t === 'ackSuggest') {
       $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
@@ -120,6 +124,25 @@
     const t = $('a-title').value.trim(), a = $('a-artist').value.trim();
     if (!t && !a) { $('a-status').textContent = 'Écris au moins le titre ou l\'artiste.'; return; }
     $('a-status').textContent = send({ t: 'answer', key: b.key, title: t, artist: a }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
+  };
+  /* Réponse au micro (reconnaissance vocale du navigateur : Chrome Android, Safari récent ; nécessite Internet) */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  function stopMic() { if (rec) { try { rec.stop(); } catch (e) {} } }
+  if (!SR) $('a-mic').classList.add('hidden');
+  $('a-mic').onclick = () => {
+    const b = state && state.blind; if (!b || !b.open) return;
+    if (rec) { stopMic(); return; }
+    rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
+    rec.onresult = e => {
+      let t = '';
+      for (let i = 0; i < e.results.length; i++) t += ' ' + Array.from(e.results[i]).map(a => a.transcript).join(' ');
+      const bb = state && state.blind;
+      if (bb && bb.open) send({ t: 'voice', key: bb.key, text: t.trim() });
+    };
+    rec.onerror = e => { $('a-status').textContent = e.error === 'not-allowed' ? '⚠ Autorise le micro dans ton navigateur.' : '⚠ Micro : ' + e.error; };
+    rec.onend = () => { rec = null; $('a-mic').textContent = '🎤 Répondre à voix haute'; $('a-mic').classList.remove('on'); };
+    try { rec.start(); $('a-mic').textContent = '⏹ J\'écoute… (touche pour arrêter)'; $('a-mic').classList.add('on'); $('a-heard').textContent = ''; } catch (e) { rec = null; }
   };
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
@@ -155,6 +178,7 @@
     if (b) {
       $('blind-title').textContent = '🎧 Blind test — titre n°' + b.n;
       if (b.key !== lastKey) {                                    // nouvelle manche
+        stopMic(); $('a-heard').textContent = '';
         lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null;
         $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste. Tu peux modifier ta réponse tant que l\'animateur n\'a pas révélé.';
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);

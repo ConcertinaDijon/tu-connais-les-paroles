@@ -9,7 +9,7 @@
 </head>
 <body class="tv">
 <div id="stage">
-  <div id="player-wrap" class="off"><div id="yt"></div></div>
+  <div id="player-wrap" class="off"><div id="yt"></div><video id="mv" class="hidden" playsinline></video><div id="audioart" class="hidden"><div class="eq" id="eq2"></div></div></div>
 
   <div id="lobby" class="layer">
     <h1 class="logo">🎤 Tu connais les paroles ?</h1>
@@ -20,6 +20,7 @@
     </div>
     <div id="roster"></div>
     <div class="hint" id="remote-url"></div>
+    <label id="addfile" class="addfile" tabindex="0">📂 Ajouter un fichier audio/vidéo sur cette TV<input type="file" id="tv-file" accept="audio/*,video/*" multiple class="hidden"></label>
     <div id="conn-state" class="hint">Connexion au service…</div>
   </div>
 
@@ -35,6 +36,7 @@
   <div id="lyrics" class="layer hidden"></div>
   <div id="stopflash" class="layer hidden">⏸ À vous de chanter la suite !</div>
   <div id="verdict" class="layer hidden"></div>
+  <div id="found" class="hidden"></div>
   <div id="banner" class="out"><div><img id="bn-av" class="hidden" alt=""><span class="bt"><b id="bn-title"></b><span id="bn-sub"></span></span></div></div>
   <div id="joinqr" class="hidden"><div id="qr3"></div><div>📱 Rejoins la partie !</div></div>
   <div id="scorebar" class="hidden"></div>
@@ -51,6 +53,7 @@
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="js/common.js"></script>
+<script src="js/media.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/tv.js"></script>
 </body>
