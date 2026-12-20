@@ -1,254 +1,295 @@
 #!/usr/bin/env python3
-"""Génère les avatars (dessins SVG originaux, style cartoon) dans avatars/ et la liste js/avatars.js.
-Usage : python3 tools/make_avatars.py   (depuis la racine du dépôt)
-Pour modifier un avatar : éditer sa fonction ci-dessous, relancer le script."""
-import os, json
-O = 'stroke="#2b2230" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"'
-INK = '#2b2230'
+"""Génère les avatars de l'appli (caricatures bon enfant de personnes connues + avatars humoristiques) :
+avatars/*.svg et js/avatars.js. Usage : python3 tools/make_avatars.py   (depuis n'importe où)
+Pour modifier un avatar : éditer son dessin ci-dessous, relancer le script, vérifier le rendu."""
+import sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import avatar_parts as m
+from avatar_parts import P, L, E, C, R, star, body, head, eyes, brows, mouth, cheeks, sun, roundglasses, sash, shade, INK, SK1, SK2, SK3, SK4, SK5
+SK6 = '#6b4226'
+old = {a['id']: a for a in m.AV}
+NEW = []
+def av2(id, name, cat, bg, svg): NEW.append(dict(id=id, name=name, cat=cat, bg=bg, svg=svg))
+def reuse(oldid, id, name, cat, bg=None):
+    a = dict(old[oldid]); a.update(id=id, name=name, cat=cat)
+    if bg: a['bg'] = bg
+    NEW.append(a)
+def cap(color, y=40): return P(f'M28 {y} Q26 14 50 14 Q74 14 72 {y} Q64 24 50 24 Q36 24 28 {y}Z', color)
+lashes = L('M38 41 L36 39 M46 41 L47 39 M54 41 L53 39 M62 41 L64 39', INK, 1.4)
+def lips(c='#d6203f'): return P('M42 56 Q50 52 58 56 Q50 64 42 56Z', c)
 
-def shade(h, f=0.85):
-    h = h.lstrip('#'); r, g, b = [int(h[i:i+2], 16) for i in (0, 2, 4)]
-    return '#%02x%02x%02x' % (int(r*f), int(g*f), int(b*f))
-import re
-BASE = {'stroke': INK, 'stroke-width': '2.2', 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}
-def tag(name, attrs, x=''):
-    d = dict(BASE); d.update(attrs)
-    d.update(dict(re.findall(r'([\w-]+)="([^"]*)"', x)))   # x remplace les valeurs de base (pas de doublon d'attribut)
-    return '<' + name + ' ' + ' '.join(f'{k}="{v}"' for k, v in d.items()) + '/>'
-def P(d, fill, x=''): return tag('path', {'d': d, 'fill': fill}, x)
-def L(d, color=INK, w=2.2, x=''): return tag('path', {'d': d, 'fill': 'none', 'stroke': color, 'stroke-width': w}, x)
-def E(cx, cy, rx, ry, fill, x=''): return tag('ellipse', {'cx': cx, 'cy': cy, 'rx': rx, 'ry': ry, 'fill': fill}, x)
-def C(cx, cy, r, fill, x=''): return tag('circle', {'cx': cx, 'cy': cy, 'r': r, 'fill': fill}, x)
-def R(x_, y, w, h, fill, rx=0, x=''): return tag('rect', {'x': x_, 'y': y, 'width': w, 'height': h, 'rx': rx, 'fill': fill}, x)
-def N(shape, fill): return shape.replace(O, 'stroke="none"').replace('fill="#000"', f'fill="{fill}"')
-def star(cx, cy, r, fill='#ffe066'):
-    import math
-    pts = []
-    for i in range(10):
-        a = -math.pi/2 + i*math.pi/5; rr = r if i % 2 == 0 else r*0.45
-        pts.append(f'{cx+rr*math.cos(a):.1f},{cy+rr*math.sin(a):.1f}')
-    return f'<polygon points="{" ".join(pts)}" fill="{fill}" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>'
-
-def body(c): return P('M10 100 Q10 70 50 68 Q90 70 90 100Z', c)
-def head(s, ears=True):
-    out = R(43, 56, 14, 16, shade(s), 5)
-    if ears: out += E(29, 46, 4, 6, s) + E(71, 46, 4, 6, s)
-    return out + E(50, 44, 21, 24, s)
-def eyes(kind='dot', y=44):
-    if kind == 'dot':
-        return (E(42, y, 2.6, 3.4, INK, 'stroke="none"') + E(58, y, 2.6, 3.4, INK, 'stroke="none"') +
-                C(43, y-1.2, 1, '#fff', 'stroke="none"') + C(59, y-1.2, 1, '#fff', 'stroke="none"'))
-    if kind == 'happy': return L(f'M38 {y+1} Q42 {y-4} 46 {y+1}') + L(f'M54 {y+1} Q58 {y-4} 62 {y+1}')
-    if kind == 'sleepy': return L(f'M38 {y} Q42 {y+3} 46 {y}') + L(f'M54 {y} Q58 {y+3} 62 {y}')
-    if kind == 'big':
-        return (E(41, y, 5, 6, '#fff') + E(59, y, 5, 6, '#fff') + C(42, y+1, 2.6, INK, 'stroke="none"') + C(58, y+1, 2.6, INK, 'stroke="none"'))
-def brows(y=37, color=INK, tilt=0): return L(f'M36 {y+tilt} L46 {y-1}', color, 2.6) + L(f'M54 {y-1} L64 {y+tilt}', color, 2.6)
-def mouth(kind='smile'):
-    if kind == 'smile': return L('M41 55 Q50 63 59 55')
-    if kind == 'grin': return P('M40 54 Q50 67 60 54Z', '#fff') + L('M41 57 L59 57', INK, 1.2)
-    if kind == 'open': return E(50, 59, 5, 6, '#7a1f2b')
-    if kind == 'flat': return L('M43 58 L57 58')
-    if kind == 'smirk': return L('M42 58 Q52 62 59 54')
-    if kind == 'lips': return P('M42 56 Q50 52 58 56 Q50 64 42 56Z', '#d6203f')
-def cheeks(): return C(36, 53, 4, '#ff7a96', 'stroke="none" opacity=".4"') + C(64, 53, 4, '#ff7a96', 'stroke="none" opacity=".4"')
-def nose(c='#00000022'): return L('M50 46 Q47 52 51 52', INK, 1.8)
-def sun(): return (R(34, 39, 15, 10, '#15121c', 4) + R(51, 39, 15, 10, '#15121c', 4) + L('M49 43 L51 43') +
-                   L('M37 41 L41 41', '#ffffff99', 1.6) + L('M54 41 L58 41', '#ffffff99', 1.6))
-def roundglasses(c=INK): return (f'<circle cx="41" cy="44" r="7" fill="#ffffff55" stroke="{c}" stroke-width="2.2"/>'
-                                  f'<circle cx="59" cy="44" r="7" fill="#ffffff55" stroke="{c}" stroke-width="2.2"/>' + L('M48 43 L52 43', c))
-def sash():
-    return ('<path d="M10 82 L30 70 L52 100 L26 100Z" fill="#2455c7" stroke="none"/>'
-            '<path d="M30 70 L40 66 L68 100 L52 100Z" fill="#fff" stroke="none"/>'
-            '<path d="M40 66 L50 68 L84 100 L68 100Z" fill="#d6203f" stroke="none"/>'
-            + L('M10 82 L30 70 L52 100', INK, 2) + L('M50 68 L84 100', INK, 2))
-
-AV = []
-def av(id, name, cat, bg, svg): AV.append(dict(id=id, name=name, cat=cat, bg=bg, svg=svg))
-
-SK1, SK2, SK3, SK4, SK5 = '#f6d0a8', '#e9b48d', '#c98f64', '#8d5a3b', '#fbe0c8'
-
-# ---------------- Chanteurs ----------------
+# ================= Chanteurs =================
 CAT = 'Chanteurs'
-av('king', 'Le King du rock', CAT, '#6c5ce7',
-   body('#f4f4f8') + P('M34 70 L46 66 L50 86 Z', '#fff') + P('M66 70 L54 66 L50 86 Z', '#fff') + star(50, 92, 3.5) +
-   head(SK1) + P('M26 44 Q22 16 46 12 Q74 6 78 34 Q80 42 74 46 Q72 30 50 29 Q32 30 26 44Z', '#1b1b22') +
-   P('M30 26 Q34 -2 62 6 Q80 10 72 28 Q58 14 40 28Z', '#1b1b22') + R(28, 44, 4, 12, '#1b1b22', 1) + R(68, 44, 4, 12, '#1b1b22', 1) +
-   sun() + mouth('smirk') + cheeks())
-av('diva', 'La Diva', CAT, '#ff6fae',
-   ''.join(C(x, y, r, '#f6d35a') for x, y, r in [(26, 42, 14), (74, 42, 14), (32, 24, 14), (50, 17, 15), (68, 24, 14), (22, 60, 12), (78, 60, 12)]) +
-   body('#d6246e') + star(30, 88, 3) + star(68, 84, 2.5) + star(52, 94, 3) + head(SK2) +
-   P('M30 38 Q34 20 50 22 Q66 20 70 38 Q60 28 50 30 Q40 28 30 38Z', '#f6d35a') +
-   eyes('dot') + L('M38 41 L36 39 M46 41 L47 39 M54 41 L53 39 M62 41 L64 39', INK, 1.4) + brows(36) + mouth('lips') + cheeks() +
-   C(28, 54, 2.5, '#ffe066') + C(72, 54, 2.5, '#ffe066') +
-   L('M80 78 L72 66', '#333', 3) + C(70, 63, 5, '#9aa0ad'))
-av('moonwalker', 'Le Moonwalker', CAT, '#2d3436',
-   P('M26 70 L22 40 Q24 18 50 16 Q76 18 78 40 L74 70Z', '#15121c') + body('#1b1b22') + P('M44 70 L50 78 L56 70', '#fff') +
-   head(SK3) + P('M30 34 Q50 24 70 34 Q64 28 50 28 Q36 28 30 34Z', '#15121c') +
-   E(50, 28, 32, 6, '#15121c') + R(34, 8, 32, 20, '#15121c', 6) + R(34, 20, 32, 5, '#ffffff') +
-   sun() + mouth('smile') + cheeks() +
-   R(76, 58, 12, 22, '#1b1b22', 4) + R(74, 36, 16, 24, '#fff', 6) + L('M78 36 L78 30 M82 36 L82 28 M86 36 L86 30', '#fff', 3.6) + star(82, 48, 4, '#ffe066') + star(14, 74, 3, '#fff') + star(90, 20, 3, '#ffe066'))
-av('rappeur', 'Le Rappeur', CAT, '#00b894',
-   body('#3b3b50') + L('M34 74 L36 90 M66 74 L64 90', '#fff', 2) + head(SK4) +
-   P('M26 36 Q28 8 50 8 Q72 8 74 36Z', '#d62f2f') + P('M22 36 L78 36 Q72 44 50 42 Q28 44 22 36Z', '#a82020') + star(50, 22, 5, '#fff') +
-   sun() + P('M42 60 Q50 70 58 60 Q50 64 42 60Z', '#1b1b22') + mouth('smirk') +
-   L('M34 72 Q50 94 66 72', '#ffd04a', 3) + C(50, 90, 5, '#ffd04a'))
-av('punkette', 'La Punkette', CAT, '#e17055',
-   body('#1e1e26') + C(26, 84, 1.8, '#ccc', 'stroke="none"') + C(74, 84, 1.8, '#ccc', 'stroke="none"') + P('M30 70 L22 100 L40 100 L50 80 L60 100 L78 100 L70 70Z', '#2b2b36') +
-   head(SK5) + P('M38 28 L34 2 L45 18 L50 -4 L55 18 L66 2 L62 28Z', '#ff4fa3') + P('M31 34 Q36 24 50 24 Q64 24 69 34 Q58 30 50 30 Q42 30 31 34Z', '#ff4fa3') +
-   eyes('dot') + L('M36 43 L33 41 M64 43 L67 41', INK, 2) + brows(36) + mouth('lips') + C(46, 52, 1.5, '#ccc') + C(36, 38, 1.8, '#ccc'))
-av('crooner', 'Le Crooner', CAT, '#a29bfe',
-   body('#1b1b22') + P('M40 70 L50 82 L60 70Z', '#fff') + P('M40 74 L28 70 L28 80Z', '#d6203f') + P('M60 74 L72 70 L72 80Z', '#d6203f') + C(50, 74, 3.5, '#a81830') +
-   head(SK1) + P('M28 40 Q24 12 52 12 Q78 12 72 40 Q68 26 50 24 Q36 26 28 40Z', '#4a2a16') + L('M40 18 Q52 14 62 18', '#ffffff88', 2) +
-   eyes('dot') + brows(37, '#4a2a16') + L('M43 52 Q50 50 57 52', '#4a2a16', 2) + mouth('smile') + cheeks() +
-   L('M82 100 L82 80', '#999', 2.4) + R(77, 66, 10, 14, '#c9ced8', 5))
+av2('johnny', 'Johnny Hallyday', CAT, '#2d3436',
+    body('#1b1b22') + P('M38 70 L50 84 L62 70Z', '#e8e8ee') + L('M30 74 L36 100 M70 74 L64 100', '#777', 1.6) + head(SK2) +
+    P('M30 54 Q50 76 70 54 Q62 66 50 66 Q38 66 30 54Z', '#8a6a4a', 'stroke="none" opacity=".35"') +
+    P('M25 46 Q18 18 40 12 L38 22 L48 10 L50 22 L60 8 L62 22 L74 12 Q82 26 76 46 Q72 30 64 28 L58 36 L50 28 L42 36 L36 28 Q30 36 27 50Z', '#e9c46a') +
+    L('M36 41 L46 42 M54 42 L64 41', INK, 2.6) + E(42, 45, 2.2, 1.6, INK, 'stroke="none"') + E(58, 45, 2.2, 1.6, INK, 'stroke="none"') +
+    L('M35 48 L32 50 M65 48 L68 50', '#00000055', 1.4) + mouth('smirk'))
+av2('piaf', 'Édith Piaf', CAT, '#6c5ce7',
+    body('#15121c') + P('M40 70 Q50 78 60 70', '#15121c', 'stroke="#fff"') + head(SK5) +
+    ''.join(C(x, y, r, '#3a2414') for x, y, r in [(30, 34, 8), (38, 24, 9), (50, 20, 9), (62, 24, 9), (70, 34, 8), (26, 46, 6), (74, 46, 6), (44, 31, 7), (56, 31, 7)]) +
+    L('M35 38 Q41 31 47 37 M53 37 Q59 31 65 38', INK, 2) + eyes('dot') + P('M44 57 Q50 52 56 57 Q50 65 44 57Z', '#c0183a') + cheeks())
+av2('dalida', 'Dalida', CAT, '#fd79a8',
+    P('M22 78 Q8 42 26 22 Q50 2 74 22 Q92 42 78 78 Q68 62 68 46 L32 46 Q32 62 22 78Z', '#f2d27a') + body('#e6b422') + star(34, 88, 3, '#fff') + star(66, 90, 3, '#fff') + head(SK2) +
+    P('M28 40 Q30 16 52 18 Q74 18 72 40 Q60 24 44 30 Q34 32 28 40Z', '#f2d27a') + eyes('dot') + lashes + brows(36, '#b8860b') + lips() + C(60, 52, 1.2, INK, 'stroke="none"') + cheeks() +
+    C(28, 58, 4.5, 'none', 'stroke="#ffd04a" stroke-width="2.4"') + C(72, 58, 4.5, 'none', 'stroke="#ffd04a" stroke-width="2.4"'))
+av2('mylene', 'Mylène Farmer', CAT, '#2d3436',
+    P('M24 84 L18 34 Q20 10 50 10 Q80 10 82 34 L76 84 Q68 68 68 46 L32 46 Q32 68 24 84Z', '#c0392b') + body('#15121c') + head('#fdeee0') +
+    P('M30 40 Q34 18 50 20 Q66 18 70 40 Q60 26 50 30 Q40 26 30 40Z', '#c0392b') + eyes('dot') + L('M35 43 L31 41 M65 43 L69 41', INK, 2.2) + brows(36, '#7a2418') + mouth('lips').replace('#d6203f', '#a81830') + L('M30 60 Q34 66 40 66', '#c0392b', 1.4, 'opacity="0"'))
+reuse('moonwalker', 'mj', 'Michael Jackson', CAT)
+reuse('king', 'elvis', 'Elvis Presley', CAT)
+av2('freddie', 'Freddie Mercury', CAT, '#ffd04a',
+    body('#f4f4f8') + P('M10 100 Q10 74 34 70 L38 100Z', '#2d3436') + P('M90 100 Q90 74 66 70 L62 100Z', '#2d3436') + head(SK3) + cap('#15121c') + eyes('dot') + brows(36, '#15121c') +
+    P('M34 54 Q42 47 50 51 Q58 47 66 54 Q58 59 50 56 Q42 59 34 54Z', '#15121c') + P('M39 58 Q50 72 61 58Z', '#7a1f2b') + R(42, 58, 16, 4, '#fff', 1, 'stroke-width="1"') + cheeks())
+# ================= Compositeurs classiques =================
+CAT = 'Compositeurs classiques'
+wigw = '#f4f1ea'
+av2('mozart', 'Mozart', CAT, '#a29bfe',
+    P('M64 58 Q82 68 78 98 Q70 80 58 68Z', wigw) + C(63, 60, 3.4, '#15121c') + body('#c0392b') + P('M38 70 L50 92 L62 70Z', '#fff') + L('M44 76 L50 86 L56 76', '#cfd2dc', 1.4) + C(32, 88, 1.8, '#ffd04a') + C(68, 88, 1.8, '#ffd04a') +
+    head(SK5, ears=False) + P('M24 54 Q16 18 50 12 Q84 18 76 54 Q74 32 50 28 Q26 32 24 54Z', wigw) + ''.join(C(x, y, 6.5, wigw) for x, y in [(23, 54), (23, 65), (77, 54), (77, 65)]) +
+    eyes('dot') + brows(36, '#bdbdc6') + mouth('smile') + cheeks())
+av2('beethoven', 'Beethoven', CAT, '#2d3436',
+    body('#3a2a1c') + P('M36 68 L50 88 L64 68 L56 62Z', '#fff') + head(SK1) +
+    P('M22 56 Q10 38 22 26 Q18 8 38 12 Q50 0 62 12 Q82 6 78 26 Q92 38 78 56 Q74 36 66 30 L58 40 L50 28 L42 40 L34 30 Q26 38 22 56Z', '#c4c4cc') +
+    L('M34 42 L46 36 M54 36 L66 42', INK, 3) + E(41, 45, 2.4, 2.8, INK, 'stroke="none"') + E(59, 45, 2.4, 2.8, INK, 'stroke="none"') + L('M42 60 Q50 54 58 60', INK, 2.4) + L('M44 50 Q50 54 56 50', INK, 1.4))
+av2('bach', 'Jean-Sébastien Bach', CAT, '#fdcb6e',
+    body('#1b1b22') + P('M36 68 L50 90 L64 68Z', '#fff') + head(SK1) + E(36, 54, 7, 6, SK1, 'stroke="none"') + E(64, 54, 7, 6, SK1, 'stroke="none"') +
+    P('M26 50 Q18 16 50 10 Q82 16 74 50 Q72 30 50 26 Q28 30 26 50Z', wigw) + ''.join(C(x, y, 6.2, wigw) for x, y in [(21, 44), (20, 56), (22, 68), (79, 44), (80, 56), (78, 68), (36, 14), (50, 10), (64, 14)]) +
+    eyes('happy') + brows(37, '#bdbdc6') + mouth('smile') + cheeks())
+av2('verdi', 'Giuseppe Verdi', CAT, '#6c5ce7',
+    body('#2b2230') + P('M34 70 Q50 82 66 70 L66 80 Q50 92 34 80Z', '#d6203f') + head(SK1) +
+    P('M28 50 Q30 80 50 84 Q70 80 72 50 Q62 66 50 64 Q38 66 28 50Z', '#f1f1f1') + P('M36 54 Q43 50 50 53 Q57 50 64 54 Q57 58 50 56 Q43 58 36 54Z', '#f1f1f1') +
+    eyes('dot') + brows(37, '#ddd') + E(50, 28, 34, 6, '#15121c') + R(34, 8, 32, 20, '#15121c', 6) + R(34, 20, 32, 5, '#6c5ce7'))
+av2('vivaldi', 'Antonio Vivaldi', CAT, '#d63031',
+    P('M20 90 Q4 56 18 28 Q50 -2 82 28 Q96 56 80 90 Q72 70 70 48 L30 48 Q28 70 20 90Z', '#d35400') + body('#1b1b22') + P('M42 68 L58 68 L56 76 L44 76Z', '#fff') +
+    head(SK5, ears=False) + P('M28 40 Q32 20 50 22 Q68 20 72 40 Q60 28 50 32 Q40 28 28 40Z', '#d35400') + eyes('dot') + brows(36, '#a84300') + mouth('smile') + cheeks() +
+    E(80, 90, 11, 6, '#a0522d', 'transform="rotate(-30 80 90)"') + L('M70 96 L92 82', '#6b3f1f', 2) + L('M84 94 L74 84', '#ffd04a', 1.2))
 
-# ---------------- Politiques (archétypes) ----------------
-CAT = 'Politiques'
-av('president', 'Le Président', CAT, '#0984e3',
-   body('#1f2d5a') + P('M42 70 L50 100 L58 70 L50 66Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', '#2455c7') + sash() +
-   head(SK1) + P('M28 38 Q28 14 50 14 Q72 14 72 38 Q68 24 50 24 Q32 24 28 38Z', '#b9bcc6') + eyes('dot') + brows(36, '#8a8d99') + mouth('smile') + cheeks())
-av('presidente', 'La Présidente', CAT, '#e84393',
-   C(50, 12, 9, '#5a3622') + P('M26 48 Q22 14 50 14 Q78 14 74 48 Q72 28 50 26 Q30 28 26 48Z', '#5a3622') +
-   body('#233567') + P('M42 70 L50 84 L58 70Z', '#fff') + sash() + head(SK2) +
-   P('M28 44 Q28 16 50 16 Q72 16 72 44 Q68 24 50 24 Q34 24 28 44Z', '#5a3622') + eyes('dot') + L('M38 41 L36 39 M62 41 L64 39', INK, 1.4) + brows(36, '#5a3622') + mouth('lips') + cheeks() +
-   ''.join(C(36 + i*4.2, 74 + (4 - abs(i-3.5))*0.9 if False else 74 + [0, 2, 3.5, 4, 4, 3.5, 2, 0][i], 1.8, '#fff') for i in range(8)) + C(28, 56, 2.2, '#ffe066') + C(72, 56, 2.2, '#ffe066'))
-av('general', 'Le Général', CAT, '#6c7a46',
-   body('#4a5d3a') + E(24, 76, 8, 3.5, '#ffd04a') + E(76, 76, 8, 3.5, '#ffd04a') + C(34, 86, 3, '#ffd04a') + C(42, 90, 3, '#ffd04a') + C(30, 94, 3, '#d6203f') +
-   head(SK1) + E(50, 53, 4, 6, shade(SK1, 0.95)) + eyes('dot') + brows(36, '#222', 2) + L('M40 56 Q50 54 60 56', '#222', 3) + mouth('flat').replace('M43 58 L57 58', 'M44 61 L56 61') +
-   P('M28 34 L32 6 L68 6 L72 34Z', '#5b7fa3') + R(28, 28, 44, 7, '#3d5a7d', 2) + P('M22 38 L78 38 Q70 33 50 33 Q30 33 22 38Z', '#2b2230') + star(50, 17, 5, '#ffd04a') + L('M34 12 L66 12', '#ffd04a', 2))
-av('maire', 'Le Maire', CAT, '#d63031',
-   P('M4 100 Q4 68 50 66 Q96 68 96 100Z', '#5a5a6e') + P('M40 68 L50 100 L60 68Z', '#fff') + sash() +
-   head(SK2) + P('M29 44 Q26 36 32 30 Q28 40 30 52Z', '#aaa') + P('M71 44 Q74 36 68 30 Q72 40 70 52Z', '#aaa') +
-   C(34, 52, 6, '#ff8a8a', 'stroke="none" opacity=".5"') + C(66, 52, 6, '#ff8a8a', 'stroke="none" opacity=".5"') + eyes('happy') + L('M38 38 L46 37 M54 37 L62 38', '#999', 2.4) +
-   P('M36 55 Q42 50 50 54 Q58 50 64 55 Q58 62 50 58 Q42 62 36 55Z', '#999') + mouth('smile').replace('M41 55 Q50 63 59 55', 'M43 61 Q50 66 57 61'))
-av('revolutionnaire', 'Le Révolutionnaire', CAT, '#e17055',
-   body('#f2efe6') + P('M38 70 L50 84 L62 70', '#f2efe6') + head(SK2) + P('M28 40 Q22 36 24 52 Q28 46 30 50Z', '#3a2a1c') + P('M72 40 Q78 36 76 52 Q72 46 70 50Z', '#3a2a1c') +
-   P('M26 38 Q24 10 52 10 Q70 12 74 38Z', '#d6203f') + P('M64 14 Q92 4 84 30 Q80 20 68 22Z', '#d6203f') + C(40, 28, 5, '#2455c7') + C(40, 28, 3, '#fff') + C(40, 28, 1.4, '#d6203f', 'stroke="none"') +
-   eyes('dot') + brows(36, '#3a2a1c', 2) + L('M38 55 Q50 50 62 55', '#3a2a1c', 3) + mouth('open').replace('cy="59"', 'cy="61"'))
-av('candidat', 'Le Candidat', CAT, '#fdcb6e',
-   body('#6b7280') + P('M42 70 L50 98 L58 70 L50 66Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', '#d6203f') + star(30, 80, 6, '#ffe066') + C(30, 80, 2, '#d6203f', 'stroke="none"') +
-   head(SK1) + P('M28 40 Q26 14 52 14 Q76 14 72 38 Q64 22 44 26 Q34 28 28 40Z', '#7a4a22') + eyes('dot') + brows(35, '#7a4a22', -1) + mouth('grin') + cheeks() +
-   P('M70 80 L92 70 L92 94Z', '#ffd04a') + R(64, 80, 8, 8, '#555', 2) + L('M95 76 Q98 82 95 88', INK, 2))
+# ================= Politiques =================
+CAT = 'Hommes et femmes politiques'
+reuse('general', 'degaulle', 'Charles de Gaulle', CAT)
+av2('mitterrand', 'François Mitterrand', CAT, '#e84393',
+    body('#2b2b3a') + P('M34 70 Q50 82 66 70 L68 100 L56 100 L52 84 L44 100 L32 100Z', '#f4f1ea') + head(SK2) +
+    P('M27 40 Q24 14 50 12 Q76 14 73 40 Q68 24 50 22 Q34 24 27 40Z', '#c9c9d1') + L('M30 30 Q40 20 56 22', '#fff', 1.4) +
+    E(42, 44, 3, 1.8, INK, 'stroke="none"') + E(58, 44, 3, 1.8, INK, 'stroke="none"') + L('M36 40 L46 40 M54 40 L64 40', '#9a9aa5', 2.2) + L('M50 46 Q45 54 52 54', INK, 2) + L('M43 59 Q50 61 57 59', INK, 2) +
+    L('M82 100 L78 82', '#4caf50', 2.4) + C(78, 80, 5, '#d6203f') + L('M75 80 Q78 76 81 80', INK, 1.2))
+av2('veil', 'Simone Veil', CAT, '#e17055',
+    C(50, 64, 10, '#d8d8de') + body('#233567') + C(36, 78, 2.6, '#ffd04a') + head(SK1) + P('M27 42 Q26 14 50 14 Q74 14 73 42 Q66 22 50 24 Q34 22 27 42Z', '#d8d8de') + P('M30 36 Q50 26 70 36 Q50 30 30 36Z', '#d8d8de') +
+    eyes('dot') + brows(36, '#9a9aa5') + mouth('smile') + cheeks() + C(29, 54, 2, '#fff') + C(71, 54, 2, '#fff'))
+av2('merkel', 'Angela Merkel', CAT, '#636e72',
+    body('#2db7c9') + P('M38 70 L50 80 L62 70', '#fff') + L('M36 72 Q50 90 64 72', '#15121c', 2.4) + head(SK1) +
+    P('M25 56 Q20 14 50 12 Q80 14 75 56 L68 60 Q70 36 50 30 Q30 36 32 60Z', '#c8a971') + eyes('dot') + brows(36, '#9c8350') + L('M42 58 Q50 56 58 58', INK, 2) + cheeks() +
+    P('M43 90 L50 82 L57 90 L50 98Z', SK1, 'stroke-width="2.4"'))
+av2('obama', 'Barack Obama', CAT, '#2d3436',
+    body('#1f2d5a') + P('M40 70 L50 100 L60 70Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', '#74b9ff') + E(27, 46, 6, 7.5, SK4) + E(73, 46, 6, 7.5, SK4) + head(SK4, ears=False) +
+    P('M29 40 Q28 18 50 18 Q72 18 71 40 Q64 28 50 28 Q36 28 29 40Z', '#15121c') + P('M29 40 L30 46 L33 40Z', '#bbb', 'stroke="none"') + P('M71 40 L70 46 L67 40Z', '#bbb', 'stroke="none"') +
+    eyes('dot') + brows(36, '#15121c') + mouth('grin') + cheeks() + C(32, 82, 2.4, '#d6203f'))
+av2('trump', 'Donald Trump', CAT, '#74b9ff',
+    body('#1f2d5a') + P('M40 70 L50 100 L60 70Z', '#fff') + P('M47 72 L53 72 L56 92 L50 104 L44 92Z', '#d6203f') + head('#f3a45c') +
+    P('M24 44 Q14 12 46 10 Q82 2 84 30 Q86 42 76 46 Q70 28 54 28 Q36 26 30 38 Q26 42 24 44Z', '#f2c94c') + P('M32 30 Q50 18 74 28', '#e0a800', 'fill="none"') +
+    L('M36 40 L46 38 M54 38 L64 40', '#d9b13b', 3) + E(42, 45, 2.2, 2, INK, 'stroke="none"') + E(58, 45, 2.2, 2, INK, 'stroke="none"') + E(50, 59, 4, 2.6, '#a0301e') + C(36, 52, 4, '#fff', 'stroke="none" opacity=".35"'))
 
-# ---------------- Personnages historiques ----------------
+# ================= Personnages historiques =================
 CAT = 'Personnages historiques'
-av('empereur', "L'Empereur", CAT, '#2d3436',
-   body('#2f5d8a') + P('M36 70 L50 96 L64 70 L50 66Z', '#fff') + P('M30 72 L46 98 L38 100 L22 82Z', '#d6203f') + C(32, 86, 2, '#ffd04a') +
-   head(SK1) + P('M32 30 Q34 36 36 38 L40 30Z', '#5a3622') + eyes('dot') + brows(36, '#5a3622', 1) + mouth('flat').replace('M43 58 L57 58', 'M44 58 Q50 60 56 58') + cheeks() +
-   P('M6 30 Q50 -10 94 30 Q76 22 50 24 Q24 22 6 30Z', '#1b1b22') + P('M20 28 Q50 8 80 28 Q50 20 20 28Z', '#2b2b36') + C(50, 20, 5, '#d6203f') + C(50, 20, 2.4, '#fff') + L('M10 30 Q50 14 90 30', '#ffd04a', 1.6))
-av('cleopatre', 'La Reine du Nil', CAT, '#00cec9',
-   P('M24 72 L22 30 Q24 10 50 10 Q76 10 78 30 L76 72 L66 72 L66 44 L34 44 L34 72Z', '#15121c') + body('#fff') +
-   P('M30 70 Q50 96 70 70 L66 68 Q50 86 34 68Z', '#ffd04a') + P('M36 70 Q50 90 64 70', '#2db7c9', 'fill="none"') + head(SK2, ears=False) +
-   P('M29 36 Q30 22 50 22 Q70 22 71 36 L71 32 Q50 28 29 32Z', '#15121c') + R(28, 28, 44, 5, '#ffd04a', 2) + P('M50 14 L55 28 L45 28Z', '#2db7c9') +
-   eyes('dot') + L('M35 44 L31 42 M65 44 L69 42', INK, 2) + brows(38) + mouth('lips') + cheeks())
-av('roi-soleil', 'Le Roi Soleil', CAT, '#fdcb6e',
-   P('M16 76 Q4 40 22 22 Q50 -2 78 22 Q96 40 84 76 Q70 66 70 50 L30 50 Q30 66 16 76Z', '#6b3f1f') +
-   ''.join(C(x, y, 7, '#6b3f1f') for x, y in [(18, 66), (82, 66), (22, 46), (78, 46)]) + body('#2455c7') +
-   P('M30 70 L50 92 L70 70 L66 66 L50 76 L34 66Z', '#fff') + L('M40 70 L50 82 L60 70', INK, 1.4) + C(50, 90, 2.4, '#ffd04a') + head(SK5, ears=False) +
-   P('M30 30 Q40 20 50 28 Q60 20 70 30 Q60 24 50 32 Q40 24 30 30Z', '#6b3f1f') +
-   P('M34 18 L36 6 L43 14 L50 3 L57 14 L64 6 L66 18Z', '#ffd04a') + eyes('dot') + brows(36, '#6b3f1f') + L('M40 54 Q50 51 60 54', '#3a2210', 2) + mouth('smirk') + cheeks())
-av('pucelle', "La Guerrière d'Orléans", CAT, '#74b9ff',
-   body('#bfc7d1') + L('M26 80 Q50 74 74 80', '#8f98a6', 2) + L('M30 90 Q50 84 70 90', '#8f98a6', 2) + head(SK5) +
-   P('M26 46 Q22 12 50 12 Q78 12 74 46 L68 44 Q68 28 50 28 Q32 28 32 44Z', '#6b3f1f') + P('M32 30 L68 30 L66 24 Q50 18 34 24Z', '#6b3f1f') +
-   eyes('dot') + brows(37, '#6b3f1f') + mouth('smile') + cheeks() +
-   L('M86 100 L86 40', '#8a5a2b', 2.6) + P('M86 40 L86 62 L68 52Z', '#fff') + L('M80 50 L80 58 M77 54 L83 54', '#d6203f', 1.6))
-av('cesar', 'Le Conquérant romain', CAT, '#a29bfe',
-   body('#f6f3ea') + P('M10 100 Q14 76 40 70 L60 100Z', '#e6e1d0') + C(30, 78, 3, '#ffd04a') + head(SK3) +
-   P('M28 38 Q28 22 50 22 Q72 22 72 38 Q64 28 50 28 Q36 28 28 38Z', '#3a2a1c') + eyes('dot') + brows(36, '#3a2a1c', 2) + mouth('flat') +
-   ''.join(E(24 + i*4.8, 29 - [0, 6, 10, 13, 15, 16, 16, 15, 13, 10, 6, 0][i] * 0.6 + 6, 3, 5.4, '#4caf50', f'transform="rotate({-60 + i*11} {24 + i*4.8} 30)"') for i in range(12)))
-av('genie', 'Le Génie farceur', CAT, '#55efc4',
-   body('#7b8794') + head(SK1) + ''.join(C(x, y, r, '#fff') for x, y, r in [(26, 36, 8), (22, 48, 6), (74, 36, 8), (78, 48, 6), (32, 22, 9), (44, 14, 10), (58, 14, 10), (68, 22, 9), (50, 20, 8)]) +
-   eyes('sleepy') + brows(36, '#bbb', -1) + P('M32 54 Q42 48 50 54 Q58 48 68 54 Q60 62 50 58 Q40 62 32 54Z', '#fff') + P('M46 60 Q50 70 54 60Z', '#ff7a96') + E(50, 47, 2.5, 3, shade(SK1, .9)))
+av2('jesus', 'Jésus de Nazareth', CAT, '#ffeaa7',
+    C(50, 38, 35, '#fff6c9', 'stroke="none"') + P('M24 80 L22 34 Q24 12 50 12 Q76 12 78 34 L76 80 Q68 64 68 46 L32 46 Q32 64 24 80Z', '#6b4226') +
+    body('#f4efe4') + P('M24 76 L36 70 L66 100 L48 100Z', '#c9a46a', 'opacity=".85"') + head(SK3) +
+    P('M30 40 Q34 20 50 22 Q66 20 70 40 Q60 28 50 32 Q40 28 30 40Z', '#6b4226') + P('M30 52 Q32 76 50 80 Q68 76 70 52 Q62 64 50 62 Q38 64 30 52Z', '#6b4226') + L('M42 57 Q50 59 58 57', '#3a2414', 1.8) +
+    eyes('dot') + brows(37, '#3a2414', -1) + C(50, 38, 35, 'none', 'stroke="#ffd04a" stroke-width="2.2" opacity=".9"'))
+reuse('cleopatre', 'cleopatre', 'Cléopâtre', CAT)
+reuse('cesar', 'cesar', 'Jules César', CAT)
+av2('charlemagne', 'Charlemagne', CAT, '#2455c7',
+    P('M16 100 Q14 72 50 68 Q86 72 84 100Z', '#c0392b') + P('M34 70 Q50 84 66 70 L66 78 Q50 92 34 78Z', '#f4f1ea') + ''.join(C(x, y, 1.4, INK, 'stroke="none"') for x, y in [(40, 78), (50, 84), (60, 78)]) +
+    head(SK2) + P('M26 50 Q22 18 50 14 Q78 18 74 50 Q74 34 50 30 Q26 34 26 50Z', '#cfcfd6') + P('M28 52 Q30 82 50 86 Q70 82 72 52 Q62 68 50 66 Q38 68 28 52Z', '#e8e8ee') + P('M36 55 Q43 51 50 54 Q57 51 64 55 Q57 59 50 57 Q43 59 36 55Z', '#e8e8ee') +
+    eyes('dot') + brows(36, '#bdbdc6') + P('M32 26 L34 6 L42 16 L50 2 L58 16 L66 6 L68 26Z', '#ffd04a') + C(50, 12, 2, '#d6203f') + C(40, 20, 1.6, '#2455c7') + C(60, 20, 1.6, '#2455c7'))
+reuse('pucelle', 'jeanne', "Jeanne d'Arc", CAT)
+reuse('roi-soleil', 'louis14', 'Louis XIV', CAT)
+reuse('empereur', 'napoleon', 'Napoléon', CAT)
+av2('marie-antoinette', 'Marie-Antoinette', CAT, '#fab1a0',
+    P('M22 52 Q14 30 28 24 Q22 6 42 4 Q50 -4 60 4 Q78 6 72 24 Q86 30 78 52 Q72 36 50 34 Q28 36 22 52Z', '#ece7de') + ''.join(C(x, y, 5.5, '#ece7de') for x, y in [(22, 40), (21, 52), (78, 40), (79, 52), (36, 8), (64, 8)]) +
+    body('#f78fb3') + P('M30 70 Q50 88 70 70 L66 66 Q50 80 34 66Z', '#fff') + C(50, 84, 4, '#d6203f') + head(SK5, ears=False) +
+    P('M28 40 Q34 24 50 26 Q66 24 72 40 Q60 30 50 32 Q40 30 28 40Z', '#ece7de') + eyes('dot') + lashes + brows(36, '#bdbdc6') + lips() + C(60, 52, 1.2, INK, 'stroke="none"') + cheeks() +
+    ''.join(C(36 + i*4.2, 72 + [0, 2, 3.4, 4, 4, 3.4, 2, 0][i], 1.8, '#fff') for i in range(8)) + P('M62 6 Q78 -4 80 12 Q70 6 62 12Z', '#f78fb3'))
+reuse('genie', 'einstein', 'Albert Einstein', CAT)
+av2('armstrong', 'Neil Armstrong', CAT, '#1b1f3a',
+    ''.join(C(x, y, 1.2, '#fff', 'stroke="none"') for x, y in [(12, 14), (30, 8), (70, 12), (88, 30), (14, 40), (92, 56)]) + C(80, 18, 8, '#2db7c9') + P('M74 14 Q80 10 84 14 Q80 20 74 18Z', '#4caf50', 'stroke="none"') +
+    P('M0 88 Q50 76 100 88 L100 100 L0 100Z', '#9aa0ad') + body('#f4f4f8') + R(22, 82, 14, 10, '#d6203f', 2) + R(64, 82, 14, 10, '#2455c7', 2) + R(40, 80, 20, 14, '#cfd2dc', 3) +
+    R(44, 64, 12, 12, '#cfd2dc', 3) + C(50, 44, 30, '#f4f4f8') + C(50, 44, 30, 'none', 'stroke="#9aa0ad" stroke-width="3"') + E(50, 44, 22, 19, '#d8a93a') + P('M34 38 Q40 28 52 28', '#fff', 'fill="none" opacity=".8" stroke-width="3"') + P('M42 50 Q50 58 62 50', '#ffffff55', 'fill="none" stroke-width="2.4"') +
+    R(24, 84, 6, 4, '#fff', 0, 'stroke-width="1"'))
+# ================= Acteurs =================
+CAT = 'Acteurs et actrices'
+av2('defunes', 'Louis de Funès', CAT, '#e17055',
+    body('#4a4a5a') + P('M40 70 L50 100 L60 70Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', '#d6203f') + head(SK1) +
+    P('M28 38 Q28 26 36 22 Q30 30 30 42Z', '#9a9aa5', 'stroke="none"') + P('M72 38 Q72 26 64 22 Q70 30 70 42Z', '#9a9aa5', 'stroke="none"') +
+    C(32, 53, 6, '#ff7a7a', 'stroke="none" opacity=".5"') + C(68, 53, 6, '#ff7a7a', 'stroke="none" opacity=".5"') +
+    E(41, 45, 5, 5.6, '#fff') + E(59, 45, 5, 5.6, '#fff') + C(41, 46, 2.2, INK, 'stroke="none"') + C(59, 46, 2.2, INK, 'stroke="none"') +
+    P('M32 38 Q40 28 49 37 L49 40 Q40 34 32 41Z', '#2b2230') + P('M68 38 Q60 28 51 37 L51 40 Q60 34 68 41Z', '#2b2230') + E(50, 53, 3, 3.6, shade(SK1, .93)) + P('M38 58 Q50 70 62 58 Q50 62 38 58Z', '#7a1f2b'))
+av2('bardot', 'Brigitte Bardot', CAT, '#fd79a8',
+    P('M22 60 Q12 22 30 12 Q50 -2 70 12 Q88 22 78 60 Q72 44 68 44 L32 44 Q28 44 22 60Z', '#f2d27a') + body('#fff') +
+    ''.join(R(14 + i*12, 72, 6, 30, '#f78fb3', 0, 'stroke="none" opacity=".8"') for i in range(7)) + head(SK2) +
+    P('M28 38 Q34 18 52 20 Q72 18 72 38 Q60 26 46 30 Q36 32 28 38Z', '#f2d27a') + R(28, 28, 44, 5, '#f78fb3', 2) + eyes('dot') + L('M33 44 L29 41 M67 44 L71 41', INK, 2.4) + brows(35, '#b8860b') +
+    P('M42 56 Q46 53 50 55 Q54 53 58 56 Q50 65 42 56Z', '#d6203f') + cheeks())
+av2('omarsy', 'Omar Sy', CAT, '#00b894',
+    body('#f4f4f8') + P('M12 100 Q14 74 40 70 L36 100Z', '#2d3436') + P('M88 100 Q86 74 60 70 L64 100Z', '#2d3436') + head(SK6) +
+    P('M29 38 Q30 18 50 18 Q70 18 71 38 Q62 26 50 26 Q38 26 29 38Z', '#15121c') + eyes('happy') + brows(35, '#15121c', -1) + P('M36 52 Q50 74 64 52Z', '#fff') + L('M37 54 L63 54', '#d8d8de', 1.2) + P('M33 52 Q37 56 40 52', '#15121c', 'fill="none" opacity=".4"') + cheeks())
+av2('chaplin', 'Charlie Chaplin', CAT, '#b2bec3',
+    body('#2b2b36') + P('M40 70 L50 80 L60 70Z', '#fff') + P('M50 76 L42 73 L42 79Z', '#15121c') + P('M50 76 L58 73 L58 79Z', '#15121c') + head('#f1e6dc') +
+    P('M27 50 Q24 34 30 30 Q28 42 30 54Z', '#15121c') + P('M73 50 Q76 34 70 30 Q72 42 70 54Z', '#15121c') + E(50, 27, 24, 4, '#15121c') + P('M34 26 Q36 6 50 6 Q64 6 66 26Z', '#15121c') +
+    eyes('dot') + brows(36, '#15121c', -2) + P('M43 53 L57 53 L56 57 L44 57Z', '#15121c') + L('M44 61 Q50 64 56 61', INK, 1.8) + cheeks() +
+    L('M84 100 L84 74', '#6b4a2a', 3) + L('M84 74 Q84 68 90 70', '#6b4a2a', 3))
+av2('marilyn', 'Marilyn Monroe', CAT, '#e84393',
+    P('M20 80 Q8 48 24 28 Q40 6 50 10 Q62 6 76 28 Q92 48 80 80 Q74 60 68 46 L32 46 Q26 60 20 80Z', '#f6e7a1') + body('#f8f8fb') + P('M30 70 Q50 96 70 70 L66 68 Q50 86 34 68Z', '#e8e8ee') + head(SK5) +
+    ''.join(C(x, y, 7, '#f6e7a1') for x, y in [(30, 30), (42, 22), (54, 22), (66, 30), (26, 42), (74, 42)]) + P('M30 42 Q38 24 54 26 Q66 28 70 42 Q60 32 44 34Z', '#f6e7a1') +
+    P('M36 44 Q42 41 47 44', INK, 'fill="none"') + P('M53 44 Q58 41 64 44', INK, 'fill="none"') + L('M35 42 L32 40 M65 42 L68 40', INK, 1.6) + brows(35, '#c9b86a') + lips() + C(61, 53, 1.2, INK, 'stroke="none"') + cheeks())
+av2('schwarzy', 'Arnold Schwarzenegger', CAT, '#2d3436',
+    P('M2 100 Q2 70 36 66 L64 66 Q98 70 98 100Z', '#e9b48d') + P('M30 66 L36 100 L64 100 L70 66 Q50 76 30 66Z', '#2b2b36') + R(41, 56, 18, 14, shade(SK2), 4) + head(SK2) + P('M28 50 Q32 74 50 76 Q68 74 72 50 Q66 62 50 64 Q34 62 28 50Z', SK2, 'stroke="none"') +
+    P('M28 40 L28 24 Q50 16 72 24 L72 40 Q64 30 50 30 Q36 30 28 40Z', '#5a3622') + sun() + L('M42 60 Q50 64 58 60', INK, 2.2) + L('M32 62 Q50 82 68 62', INK, 1.8, 'opacity=".5"') + C(50, 51, 1, INK))
+av2('mrbean', 'Mr. Bean', CAT, '#55efc4',
+    body('#8a6a3a') + P('M40 70 L50 100 L60 70Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', '#d6203f') + head(SK1) + E(50, 56, 17, 14, SK1, 'stroke="none"') +
+    P('M27 38 Q26 16 48 14 Q74 14 73 36 Q66 22 48 24 Q34 26 27 38Z', '#3a2414') + L('M30 30 Q40 20 56 22', '#6b4a2a', 1.4) + eyes('dot') + L('M35 37 L46 36', INK, 2.4) + L('M54 31 Q60 31 65 35', INK, 2.4) + E(50, 53, 2.4, 3, shade(SK1, .9)) + L('M43 61 Q50 59 58 62', INK, 2) +
+    E(80, 86, 10, 11, '#a0522d') + C(73, 78, 4, '#a0522d') + C(87, 78, 4, '#a0522d') + C(77, 84, 1.2, INK, 'stroke="none"') + C(83, 84, 1.2, INK, 'stroke="none"') + E(80, 90, 4, 3, '#d9a273') + C(80, 88.6, 1.2, INK, 'stroke="none"'))
 
-# ---------------- Cinéma & dessins animés ----------------
-CAT = 'Cinéma & dessins animés'
-av('sorcier', "L'Apprenti sorcier", CAT, '#341f97',
-   body('#1b1b22') + P('M30 70 L50 100 L70 70', '#8e1b2b') + L('M40 82 L60 92 M38 90 L56 98', '#ffd04a', 2) + head(SK1) +
-   P('M28 40 Q26 22 40 24 Q50 18 60 24 Q74 22 72 40 Q64 30 50 32 Q36 30 28 40Z', '#15121c') + roundglasses() + eyes('dot') + brows(35, '#15121c') + mouth('smile') + cheeks() +
-   P('M18 28 Q50 20 82 28 Q70 34 50 32 Q30 34 18 28Z', '#3b2a78') + P('M30 28 Q40 6 60 -6 Q58 16 70 28Z', '#3b2a78') + star(44, 18, 3) + star(56, 10, 2) +
-   L('M84 96 L70 66', '#8a5a2b', 3) + C(69, 64, 3, '#ffe066'))
-av('pirate', 'Le Pirate', CAT, '#0984e3',
-   body('#f4efe4') + L('M16 80 L84 80 M14 90 L86 90', '#d6203f', 3) + head(SK3) +
-   P('M28 52 Q30 66 50 68 Q70 66 72 52 Q66 60 50 60 Q34 60 28 52Z', '#3a2a1c') + P('M26 36 Q50 6 74 36 Q50 26 26 36Z', '#1b1b22') + C(50, 22, 4, '#fff') + L('M47 20 L53 25 M53 20 L47 25', INK, 1.2) +
-   E(42, 44, 4, 4.6, '#15121c') + L('M34 36 L58 52', '#15121c', 1.6) + E(58, 44, 2.6, 3.4, INK, 'stroke="none"') + C(59, 43, 1, '#fff', 'stroke="none"') +
-   brows(36, '#3a2a1c', 2) + mouth('grin') + C(72, 54, 3, 'none', 'stroke="#ffd04a" stroke-width="2"') +
-   E(82, 68, 6, 8, '#2ecc71') + C(82, 60, 5, '#e63946') + P('M86 60 L92 62 L86 64Z', '#ffd04a'))
-av('chevalier-laser', "Le Chevalier de l'espace", CAT, '#2d3436',
-   P('M20 100 Q14 40 50 14 Q86 40 80 100Z', '#8b6b43') + body('#d9c7a1') + L('M36 70 L50 100 L64 70', '#a38b5c', 2) + R(38, 84, 24, 5, '#7a5c30', 2) +
-   head(SK2) + P('M30 40 Q34 24 50 24 Q66 24 70 40 Q62 30 50 30 Q38 30 30 40Z', '#8b6b43') + eyes('dot') + brows(37, '#6b4f2a') + mouth('smirk') + cheeks() +
-   P('M24 44 Q18 20 50 12 Q82 20 76 44 Q74 28 50 24 Q26 28 24 44Z', '#8b6b43') +
-   '<rect x="84" y="12" width="6" height="62" rx="3" fill="#5cff7a" stroke="#1fcf4a" stroke-width="2"/><rect x="85.8" y="14" width="2.4" height="58" rx="1.2" fill="#fff" stroke="none"/>' + R(82, 74, 10, 16, '#9aa0ad', 2))
-av('agent-secret', "L'Agent secret", CAT, '#2d3436',
-   body('#15121c') + P('M40 70 L50 86 L60 70Z', '#fff') + P('M50 77 L36 71 L36 83Z', '#d6203f') + P('M50 77 L64 71 L64 83Z', '#d6203f') + C(50, 77, 3.2, '#a81830') +
-   head(SK1) + P('M28 40 Q26 14 52 14 Q76 14 72 40 Q66 24 50 24 Q36 26 28 40Z', '#3a2a1c') + eyes('dot') + L('M36 38 L46 37', INK, 2.6) + L('M54 33 L64 36', INK, 2.6) + mouth('smirk') +
-   star(82, 22, 4, '#fff'))
-av('super-heros', 'Le Super-héros', CAT, '#74b9ff',
-   P('M4 100 Q6 68 50 66 Q94 68 96 100Z', '#d6203f') + body('#2455c7') + C(50, 88, 9, '#ffd04a') + P('M52 80 L46 89 L50 89 L48 96 L55 86 L51 86Z', '#d6203f', 'stroke-width="1.4"') +
-   head(SK2) + P('M27 40 Q25 14 50 14 Q75 14 73 40 Q66 22 50 24 Q34 22 27 40Z', '#15121c') + P('M29 36 Q50 30 71 36 L69 48 Q60 44 50 48 Q40 44 31 48Z', '#d6203f') +
-   E(41, 42, 4.6, 3.6, '#fff', 'stroke-width="1.4"') + E(59, 42, 4.6, 3.6, '#fff', 'stroke-width="1.4"') + C(42, 42, 1.8, INK, 'stroke="none"') + C(58, 42, 1.8, INK, 'stroke="none"') + mouth('grin') + L('M50 66 L50 68', INK, 2))
-av('ogre', "L'Ogre au grand cœur", CAT, '#6ab04c',
-   body('#8b6b43') + P('M38 70 L50 88 L62 70Z', '#f4efe4') + P('M24 70 L24 100 L30 100Z', '#6b4f2a') +
-   P('M30 38 Q4 20 14 4 Q20 -2 34 26Z', '#8fcf5a') + P('M70 38 Q96 20 86 4 Q80 -2 66 26Z', '#8fcf5a') + P('M28 34 Q16 18 18 10 Q22 8 32 28Z', '#ffb4a2', 'stroke="none"') + P('M72 34 Q84 18 82 10 Q78 8 68 28Z', '#ffb4a2', 'stroke="none"') +
-   head('#8fcf5a', ears=False) + E(50, 52, 4, 3.4, '#7cba4a') + eyes('dot') + L('M35 38 Q42 33 47 38 M53 38 Q58 33 65 38', '#5a8a2e', 2.6) + L('M50 46 Q46 52 52 52', '#5a8a2e', 2) +
-   P('M38 55 Q50 68 62 55Z', '#fff') + R(48, 56, 4, 4, '#8fcf5a', 1, 'stroke-width="1"') + cheeks())
 
-# ---------------- Avatars humoristiques ----------------
-CAT = 'Avatars humoristiques'
-av('patate', 'Monsieur Patate', CAT, '#fab1a0',
-   L('M50 22 Q46 8 36 8 M50 22 Q56 6 66 10', '#4caf50', 3) + E(36, 8, 6, 3, '#4caf50') + E(66, 10, 6, 3, '#4caf50') +
-   P('M24 50 Q20 22 50 22 Q82 22 78 54 Q76 78 50 78 Q26 78 24 50Z', '#c89a62') +
-   ''.join(C(x, y, 1.8, '#9b7340', 'stroke="none"') for x, y in [(34, 32), (62, 30), (30, 62), (70, 66), (56, 70), (42, 72)]) +
-   roundglasses() + eyes('dot') + P('M34 58 Q50 76 66 58 Q50 62 34 58Z', '#fff') + L('M36 59 Q50 70 64 59', INK, 1.4) + L('M38 56 Q50 52 62 56', '#4a2a16', 3) + cheeks())
-av('chat-cool', 'Le Chat cool', CAT, '#a29bfe',
-   P('M24 46 L20 14 L42 28Z', '#f39c3b') + P('M76 46 L80 14 L58 28Z', '#f39c3b') + P('M26 36 L25 22 L36 29Z', '#ffb4a2', 'stroke="none"') + P('M74 36 L75 22 L64 29Z', '#ffb4a2', 'stroke="none"') +
-   P('M10 100 Q12 74 50 72 Q88 74 90 100Z', '#2d3436') +
-   E(50, 48, 28, 24, '#f39c3b') + L('M44 30 L44 36 M50 28 L50 36 M56 30 L56 36', '#c9761a', 2.4) + E(50, 58, 13, 9, '#fde6c8', 'stroke="none"') +
-   sun() + P('M46 54 L54 54 L50 59Z', '#ff7a96') + L('M50 59 Q46 64 42 62 M50 59 Q54 64 58 62', INK, 1.8) +
-   L('M30 56 L10 52 M30 60 L10 62 M70 56 L90 52 M70 60 L90 62', INK, 1.6))
-av('robot', 'Le Robot rigolo', CAT, '#0984e3',
-   L('M50 18 L50 8', '#9aa0ad', 3) + C(50, 7, 4.5, '#ff4d5e') + body('#aab2c0') + R(38, 70, 24, 10, '#7f8796', 3) + R(22, 76, 56, 24, '#bfc7d4', 6, 'stroke-width="2.2"') + C(36, 88, 4, '#ff4d5e') + C(50, 88, 4, '#ffd04a') + C(64, 88, 4, '#5cff7a') +
-   R(22, 18, 56, 50, '#d3d9e3', 10) + R(14, 34, 8, 16, '#9aa0ad', 3) + R(78, 34, 8, 16, '#9aa0ad', 3) +
-   R(30, 30, 40, 22, '#1b2230', 6) + R(34, 34, 12, 14, '#37e8ff', 3, 'stroke="none"') + R(54, 34, 12, 14, '#37e8ff', 3, 'stroke="none"') + R(36, 36, 4, 4, '#fff', 1, 'stroke="none"') + R(56, 36, 4, 4, '#fff', 1, 'stroke="none"') +
-   R(34, 56, 32, 8, '#1b2230', 3) + L('M40 58 L40 62 M46 58 L46 62 M52 58 L52 62 M58 58 L58 62', '#37e8ff', 2) + C(27, 24, 2, '#7f8796') + C(73, 24, 2, '#7f8796') + C(27, 62, 2, '#7f8796') + C(73, 62, 2, '#7f8796'))
-av('alien', "L'Extraterrestre", CAT, '#2d3436',
-   L('M40 24 Q34 8 28 6 M60 24 Q66 8 72 6', '#5cc24b', 2.6) + C(28, 6, 4, '#ffe066') + C(72, 6, 4, '#ffe066') +
-   P('M10 100 Q12 74 50 72 Q88 74 90 100Z', '#bfc7d4') + P('M38 72 L50 84 L62 72', '#9aa0ad') + R(43, 60, 14, 14, '#6ccf5a', 5) +
-   P('M24 40 Q22 14 50 14 Q78 14 76 40 Q76 64 50 72 Q24 64 24 40Z', '#8be07a') +
-   P('M28 38 Q36 32 46 44 Q38 52 28 44Z', '#15121c') + P('M72 38 Q64 32 54 44 Q62 52 72 44Z', '#15121c') + C(36, 39, 2, '#fff', 'stroke="none"') + C(64, 39, 2, '#fff', 'stroke="none"') +
-   C(50, 30, 3, '#15121c') + L('M44 60 Q50 64 56 60', INK, 2) + C(47, 51, 1, INK) + C(53, 51, 1, INK))
-av('licorne', 'La Licorne', CAT, '#ffeaa7',
-   P('M30 30 Q8 36 12 70 Q22 60 30 52Z', '#ff7eb6') + P('M70 30 Q92 36 88 70 Q78 60 70 52Z', '#9b7bff') + P('M28 38 Q14 50 20 82 Q28 66 32 56Z', '#37d6c8') + P('M72 38 Q86 50 80 82 Q72 66 68 56Z', '#ffd04a') +
-   P('M10 100 Q14 78 50 76 Q86 78 90 100Z', '#ffe6f2') +
-   P('M30 30 L26 6 L44 20Z', '#fff') + P('M70 30 L74 6 L56 20Z', '#fff') + P('M30 24 L28 12 L38 20Z', '#ffb4d2', 'stroke="none"') + P('M70 24 L72 12 L62 20Z', '#ffb4d2', 'stroke="none"') +
-   P('M29 42 Q29 20 50 20 Q71 20 71 42 Q72 66 62 74 Q50 80 38 74 Q28 66 29 42Z', '#fff') +
-   P('M36 26 Q42 40 52 34 Q46 28 36 26Z', '#ff7eb6') + P('M46 22 Q56 38 64 28 Q58 22 46 22Z', '#9b7bff') + P('M54 20 Q62 30 70 24 Q64 18 54 20Z', '#37d6c8') +
-   eyes('big').replace('cy="44"', 'cy="47"').replace('cy="45"', 'cy="48"') + L('M33 43 L30 40 M67 43 L70 40', INK, 2) +
-   E(50, 66, 11, 7, '#ffe0ee') + C(46, 66, 1.5, INK) + C(54, 66, 1.5, INK) + L('M45 71 Q50 74 55 71', INK, 1.6) + cheeks() +
-   P('M44 22 L50 -6 L56 22Z', '#ffd04a') + L('M46 16 L54 12 M47 10 L53 6 M45 21 L55 18', '#c98a00', 1.6))
-av('boule-disco', 'La Boule disco', CAT, '#341f97',
-   L('M50 0 L50 12', '#ccc', 2.4) + C(50, 52, 38, '#cfd6e4') +
-   ''.join(L(f'M{50-38*((1-((y-52)/38)**2)**0.5):.1f} {y} L{50+38*((1-((y-52)/38)**2)**0.5):.1f} {y}', '#8e97aa', 1.2) for y in range(24, 84, 10)) +
-   ''.join(L(f'M{x} {52-((38**2-(x-50)**2)**0.5):.1f} L{x} {52+((38**2-(x-50)**2)**0.5):.1f}', '#8e97aa', 1.2) for x in range(26, 78, 10)) +
-   star(30, 30, 5, '#fff') + star(72, 74, 4, '#fff') + star(78, 28, 3, '#ffe066') +
-   sun() + mouth('grin') + cheeks())
+# ================= Ajouts français (v2b) =================
+def frown(): return L('M42 60 Q50 55 58 60', INK, 2.2)
+def dark_suit(tie='#d6203f'):
+    return body('#1f2d5a') + P('M40 70 L50 100 L60 70Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', tie)
+CAT = 'Chanteurs'
+av2('claude-francois', 'Claude François', CAT, '#fdcb6e',
+    body('#f1c40f') + P('M30 70 L44 66 L46 90Z', '#ffe066') + P('M70 70 L56 66 L54 90Z', '#ffe066') + star(30, 88, 3.5, '#fff') + star(70, 90, 3.5, '#fff') + star(50, 96, 3, '#fff') +
+    head(SK2) + P('M26 42 Q22 16 48 12 Q78 10 76 38 Q74 44 72 48 Q70 28 54 24 Q40 24 32 36 L30 52Z', '#2b1a10') + eyes('dot') + brows(36, '#2b1a10') + mouth('grin') + cheeks())
+av2('aznavour', 'Charles Aznavour', CAT, '#a29bfe',
+    dark_suit('#2455c7') + head(SK1) + P('M27 44 Q24 24 36 18 Q30 30 30 50Z', '#2b2230') + P('M73 44 Q76 24 64 18 Q70 30 70 50Z', '#2b2230') + P('M34 22 Q50 12 66 22 Q50 18 34 22Z', '#2b2230') +
+    E(42, 45, 3, 3.6, INK, 'stroke="none"') + E(58, 45, 3, 3.6, INK, 'stroke="none"') + L('M35 38 L46 37 M54 37 L65 38', '#2b2230', 3) + L('M50 46 Q46 53 52 53', INK, 2) + L('M43 59 Q50 63 57 59', INK, 2))
+av2('brel', 'Jacques Brel', CAT, '#636e72',
+    body('#3a3a4a') + P('M38 70 L50 82 L62 70Z', '#fff') + head(SK1) + P('M27 42 Q26 14 52 14 Q76 14 73 38 Q66 22 46 24 Q34 28 27 42Z', '#2b1a10') +
+    eyes('dot') + L('M34 36 L46 35 M54 35 L66 36', '#2b1a10', 3.4) + P('M36 56 Q50 74 64 56 Q50 60 36 56Z', '#7a1f2b') + R(40, 56, 20, 5, '#fff', 1, 'stroke-width="1"') + L('M30 52 Q32 60 36 62 M70 52 Q68 60 64 62', '#00000033', 1.6))
+av2('celine-dion', 'Céline Dion', CAT, '#e84393',
+    P('M24 80 Q16 40 28 22 Q50 6 72 22 Q84 40 76 80 Q68 62 68 46 L32 46 Q32 62 24 80Z', '#b5835a') + body('#c0c0d8') + star(34, 88, 3, '#fff') + star(66, 86, 3, '#fff') + head(SK1) +
+    P('M28 40 Q32 18 52 20 Q72 20 72 40 Q60 26 46 30 Q34 32 28 40Z', '#b5835a') + eyes('happy') + brows(36, '#8a5a35') + mouth('grin') + cheeks() + L('M80 98 L72 80', '#555', 3) + C(70, 77, 5, '#9aa0ad'))
+av2('goldman', 'Jean-Jacques Goldman', CAT, '#0984e3',
+    body('#8a8fa0') + head(SK1) + ''.join(C(x, y, 7, '#2b1a10') for x, y in [(30, 34), (38, 24), (50, 20), (62, 24), (70, 34), (27, 46), (73, 46), (44, 28), (56, 28)]) +
+    roundglasses('#2b2230') + eyes('dot') + brows(35, '#2b1a10') + mouth('smile') + cheeks())
+
+CAT = 'Compositeurs classiques'
+av2('debussy', 'Claude Debussy', CAT, '#00cec9',
+    body('#1b1b22') + P('M38 68 L50 82 L62 68Z', '#fff') + P('M50 76 L40 72 L40 80Z', '#2455c7') + P('M50 76 L60 72 L60 80Z', '#2455c7') + head(SK5) +
+    ''.join(C(x, y, 7, '#15121c') for x, y in [(30, 30), (40, 20), (52, 17), (64, 22), (71, 32), (27, 44), (73, 44)]) + P('M28 50 Q30 78 50 82 Q70 78 72 50 Q62 66 50 64 Q38 66 28 50Z', '#15121c') +
+    eyes('sleepy') + brows(37, '#15121c') + L('M44 58 Q50 60 56 58', '#fff', 1.6))
+av2('ravel', 'Maurice Ravel', CAT, '#74b9ff',
+    dark_suit('#c0392b') + head(SK1) + P('M28 40 Q26 14 52 14 Q74 14 72 40 Q70 30 62 26 Q44 20 32 34 L30 52 L28 40Z', '#2b2230') + R(28, 44, 4, 12, '#2b2230', 1) + R(68, 44, 4, 12, '#2b2230', 1) +
+    eyes('dot') + brows(36, '#2b2230') + mouth('flat') + cheeks())
+av2('berlioz', 'Hector Berlioz', CAT, '#d63031',
+    body('#3a2a1c') + P('M36 66 L50 86 L64 66 L56 62Z', '#fff') + head(SK5) + P('M22 50 Q12 28 24 22 Q18 8 32 10 Q38 -2 52 8 Q70 0 72 14 Q88 20 78 36 Q80 44 76 52 Q72 32 64 28 L56 38 L50 26 L42 38 L34 30 Q28 38 22 50Z', '#c0603a') +
+    eyes('dot') + L('M34 41 L46 38 M54 38 L66 41', '#c0603a', 3) + E(50, 53, 4, 7, shade(SK5, .93)) + L('M43 61 Q50 59 57 61', INK, 2))
+av2('satie', 'Erik Satie', CAT, '#b2bec3',
+    body('#4a3a2a') + P('M40 70 L50 80 L60 70Z', '#fff') + head(SK1) + P('M40 58 Q50 76 60 58 Q50 62 40 58Z', '#4a3a2a') + roundglasses('#15121c') + eyes('dot') + mouth('flat').replace('M43 58 L57 58', 'M45 57 L55 57') +
+    E(50, 28, 28, 5, '#15121c') + P('M34 26 Q36 8 50 8 Q64 8 66 26Z', '#15121c') + R(34, 20, 32, 4, '#6b6b78', 0))
+
+CAT = 'Hommes et femmes politiques'
+av2('hollande', 'François Hollande', CAT, '#e84393',
+    dark_suit('#74b9ff') + E(50, 46, 26, 24, SK2) + R(43, 56, 14, 16, shade(SK2), 5) + E(50, 46, 24, 24, SK2) + P('M28 40 Q28 20 50 18 Q72 20 72 40 Q64 28 50 28 Q36 28 28 40Z', '#bdbdc6') +
+    R(32, 38, 15, 11, '#ffffff44', 3, 'stroke-width="2.2"') + R(53, 38, 15, 11, '#ffffff44', 3, 'stroke-width="2.2"') + L('M47 42 L53 42') + E(40, 44, 2.2, 2.8, INK, 'stroke="none"') + E(60, 44, 2.2, 2.8, INK, 'stroke="none"') + mouth('grin') + cheeks())
+av2('giscard', "Valéry Giscard d'Estaing", CAT, '#74b9ff',
+    dark_suit('#2455c7') + head(SK1) + P('M28 38 Q27 16 48 14 Q70 14 72 36 Q66 24 52 22 Q38 22 30 40Z', '#9a9aa5') + R(33, 39, 14, 10, '#ffffff44', 3, 'stroke-width="2"') + R(53, 39, 14, 10, '#ffffff44', 3, 'stroke-width="2"') + L('M47 43 L53 43', INK, 2) +
+    eyes('dot') + mouth('smile') + L('M42 52 Q50 50 58 52', '#9a9aa5', 1.6))
+av2('lepen', 'Marine Le Pen', CAT, '#b2bec3',
+    P('M22 66 Q16 20 50 14 Q84 20 78 66 Q72 46 68 44 L32 44 Q28 46 22 66Z', '#e6c36b') + body('#1b1b22') + P('M40 70 L50 86 L60 70Z', '#fff') + head(SK1) +
+    P('M28 42 Q30 20 50 22 Q70 20 72 42 Q62 26 50 30 Q38 26 28 42Z', '#e6c36b') + eyes('dot') + brows(36, '#b8963f') + mouth('flat') + cheeks())
+CAT = 'Personnages historiques'
+av2('vercingetorix', 'Vercingétorix', CAT, '#55efc4',
+    P('M22 84 Q14 44 26 28 Q50 10 74 28 Q86 44 78 84 Q70 64 68 48 L32 48 Q30 64 22 84Z', '#e0b04a') + body('#8b5a2b') + L('M32 72 Q50 92 68 72', '#ffd04a', 4) + head(SK2) +
+    P('M28 38 Q34 22 50 24 Q66 22 72 38 Q60 28 50 30 Q40 28 28 38Z', '#e0b04a') + eyes('dot') + brows(36, '#b8860b') + P('M32 54 Q42 50 50 54 Q58 50 68 54 Q72 66 66 74 Q62 62 50 60 Q38 62 34 74 Q28 66 32 54Z', '#e0b04a') + cheeks() +
+    P('M30 26 Q34 10 50 10 Q66 10 70 26Z', '#b7773a') + R(28, 24, 44, 5, '#8a5a2b', 2) + P('M30 22 Q16 20 12 6 Q26 6 34 16Z', '#fff') + P('M70 22 Q84 20 88 6 Q74 6 66 16Z', '#fff'))
+av2('hugo', 'Victor Hugo', CAT, '#341f97',
+    body('#1b1b22') + P('M38 68 L50 82 L62 68Z', '#fff') + head(SK1) + P('M28 44 Q26 30 32 24 Q30 36 30 48Z', '#f1f1f1') + P('M72 44 Q74 30 68 24 Q70 36 70 48Z', '#f1f1f1') + P('M30 40 Q50 22 70 40 Q50 30 30 40Z', '#f6d0a8', 'stroke="none"') +
+    P('M28 50 Q30 80 50 86 Q70 80 72 50 Q62 66 50 64 Q38 66 28 50Z', '#f1f1f1') + P('M36 55 Q43 51 50 54 Q57 51 64 55 Q57 59 50 57 Q43 59 36 55Z', '#f1f1f1') + eyes('dot') + brows(35, '#ddd'))
+av2('pasteur', 'Louis Pasteur', CAT, '#fdcb6e',
+    body('#2b2230') + P('M38 68 L50 80 L62 68Z', '#fff') + head(SK1) + P('M28 50 Q30 80 50 84 Q70 80 72 50 Q62 66 50 64 Q38 66 28 50Z', '#d8d8de') + P('M36 54 Q43 51 50 54 Q57 51 64 54 Q57 58 50 56 Q43 58 36 54Z', '#d8d8de') +
+    eyes('dot') + brows(36, '#bbb') + P('M30 30 Q32 10 50 10 Q68 10 70 30 Q50 22 30 30Z', '#15121c') + P('M74 100 L74 84 L70 74 L84 74 L80 84 L80 100Z', '#ffffff66') + P('M72 92 L82 92 L82 100 L72 100Z', '#5cff7a', 'stroke="none" opacity=".8"'))
+av2('curie', 'Marie Curie', CAT, '#a29bfe',
+    C(50, 22, 12, '#5a3622') + body('#15121c') + R(40, 66, 20, 6, '#fff', 2) + head('#fdeee0') + P('M28 44 Q26 16 50 16 Q74 16 72 44 Q68 26 50 24 Q32 26 28 44Z', '#5a3622') + eyes('dot') + brows(36, '#5a3622') + mouth('flat') +
+    E(82, 86, 9, 10, '#5cff7a', 'opacity=".55" stroke="none"') + R(78, 76, 8, 10, '#e8e8ee', 2) + star(82, 90, 3, '#fff'))
+
+CAT = 'Acteurs et actrices'
+av2('gabin', 'Jean Gabin', CAT, '#636e72',
+    body('#3a3a4a') + P('M34 70 Q50 82 66 70 L66 80 Q50 92 34 80Z', '#f1ece0') + head(SK1) + P('M30 36 Q50 26 70 36 L72 30 Q50 18 28 30Z', '#7a7a86') + E(50, 32, 30, 6, '#7a7a86') + P('M30 32 Q34 12 56 12 Q72 12 72 32Z', '#7a7a86') +
+    eyes('dot') + L('M34 38 L46 38 M54 38 L66 38', '#4a4a56', 3.6) + L('M33 52 Q34 58 38 62 M67 52 Q66 58 62 62', '#00000033', 1.6) + frown() + L('M50 46 Q45 54 52 54', INK, 2))
+av2('bourvil', 'Bourvil', CAT, '#55efc4',
+    body('#6b6b78') + P('M40 70 L50 84 L60 70Z', '#fff') + E(26, 48, 6, 8, SK1) + E(74, 48, 6, 8, SK1) + head(SK1, ears=False) + P('M28 40 Q30 28 50 28 Q70 28 72 40 Q60 34 50 36 Q38 34 28 40Z', '#4a2a16') +
+    P('M28 36 Q34 12 56 14 Q74 16 72 36Z', '#8a6a3a') + P('M26 36 Q50 42 74 30 L74 36 Q50 46 26 40Z', '#6b4a2a') + eyes('happy') + brows(40, '#4a2a16', -1) + mouth('grin') + C(34, 54, 5, '#ff7a96', 'stroke="none" opacity=".5"') + C(66, 54, 5, '#ff7a96', 'stroke="none" opacity=".5"'))
+av2('deneuve', 'Catherine Deneuve', CAT, '#fd79a8',
+    C(50, 14, 10, '#f2d27a') + body('#15121c') + L('M36 72 Q50 88 64 72', '#fff', 2.4) + head(SK5) + P('M27 44 Q24 18 50 16 Q76 18 73 44 Q68 26 50 24 Q32 26 27 44Z', '#f2d27a') + P('M30 38 Q50 26 70 38 Q50 32 30 38Z', '#f2d27a') +
+    eyes('sleepy') + L('M34 41 L31 40 M66 41 L69 40', INK, 1.6) + brows(37, '#b8860b') + lips('#e17a8d') + cheeks())
+av2('reno', 'Jean Reno', CAT, '#2d3436',
+    body('#3a3a4a') + P('M38 70 L50 84 L62 70Z', '#d9d9e0') + head(SK1) + P('M30 54 Q50 76 70 54 Q62 66 50 66 Q38 66 30 54Z', '#6b6b78', 'stroke="none" opacity=".4"') +
+    P('M27 36 Q28 8 50 8 Q72 8 73 36 Q64 26 50 26 Q36 26 27 36Z', '#15121c') + R(26, 30, 48, 8, '#2b2b36', 3) +
+    '<circle cx="41" cy="44" r="7" fill="#15121c" stroke="#2b2230" stroke-width="2.2"/><circle cx="59" cy="44" r="7" fill="#15121c" stroke="#2b2230" stroke-width="2.2"/>' + L('M48 43 L52 43') + L('M43 59 Q50 61 57 59', INK, 2))
+
+# ---- refaits / modifiés selon les retours de LiLoo ----
+CAT = 'Hommes et femmes politiques'
+av2('chirac', 'Jacques Chirac', CAT, '#0984e3',
+    body('#1f2d5a') + P('M42 70 L50 100 L58 70 L50 66Z', '#fff') + P('M48 74 L52 74 L53 92 L50 96 L47 92Z', '#2455c7') +
+    E(24, 46, 8, 11, SK1) + E(76, 46, 8, 11, SK1) + E(24, 46, 4, 7, '#ff9aa8', 'stroke="none"') + E(76, 46, 4, 7, '#ff9aa8', 'stroke="none"') +
+    E(50, 46, 22, 25, SK1) + R(43, 66, 14, 8, shade(SK1), 4) +
+    P('M30 34 Q32 16 50 16 Q68 16 70 34 Q62 24 50 26 Q38 24 30 34Z', '#b9bcc6') + L('M33 28 Q40 20 50 22', '#fff', 1.2) +
+    L('M33 36 L47 33 M53 33 L67 36', '#7a7a86', 4.4) + E(41, 43, 3.6, 3.6, '#fff', 'stroke-width="1.4"') + E(59, 43, 3.6, 3.6, '#fff', 'stroke-width="1.4"') + C(41, 43.4, 1.5, INK, 'stroke="none"') + C(59, 43.4, 1.5, INK, 'stroke="none"') +
+    E(50, 51, 4.6, 5.6, shade(SK1, .94)) + P('M34 56 Q50 80 66 56 Q50 62 34 56Z', '#7a1f2b') + R(38, 57, 24, 5, '#fff', 2, 'stroke-width="1"') + C(31, 55, 5, '#ff7a96', 'stroke="none" opacity=".5"') + C(69, 55, 5, '#ff7a96', 'stroke="none" opacity=".5"') +
+    P('M76 100 Q80 88 88 86 Q94 86 94 92 Q94 96 90 98Z', '#d6203f', 'opacity="0"'))
+av2('macron', 'Emmanuel Macron', CAT, '#2455c7',
+    # tête surdimensionnée, houppe immense, sourcils très haussés, sourire satisfait, éclair « Jupiter »
+    P('M22 100 Q22 76 50 74 Q78 76 78 100Z', '#1f2d5a') + P('M42 74 L50 88 L58 74Z', '#fff') + R(44, 66, 12, 10, shade(SK1), 4) +
+    P('M64 6 L52 22 L58 22 L50 36 L68 16 L61 16Z', '#ffe066', 'stroke-width="1.6"') +
+    E(50, 44, 26, 28, SK1) + E(24, 46, 4, 7, SK1) + E(76, 46, 4, 7, SK1) +
+    P('M22 40 Q14 6 44 4 Q80 -4 80 32 Q82 40 76 44 Q74 22 56 18 Q34 16 26 40Z', '#5a3622') + P('M30 22 Q44 6 66 12', '#7a4a2e', 'fill="none" stroke-width="3"') +
+    L('M30 28 Q38 18 47 26 M53 26 Q62 18 70 28', '#5a3622', 3.4) + E(40, 40, 4.6, 5, '#fff', 'stroke-width="1.6"') + E(60, 40, 4.6, 5, '#fff', 'stroke-width="1.6"') + C(41, 40.5, 2, INK, 'stroke="none"') + C(61, 40.5, 2, INK, 'stroke="none"') +
+    L('M50 44 Q47 52 52 52', INK, 2) + P('M34 56 Q50 72 66 56 Q50 62 34 56Z', '#fff') + L('M34 56 Q50 62 66 56', INK, 2) + C(30, 54, 4.5, '#ff7a96', 'stroke="none" opacity=".5"') + C(70, 54, 4.5, '#ff7a96', 'stroke="none" opacity=".5"'))
+av2('sarkozy', 'Nicolas Sarkozy', CAT, '#2455c7',
+    # grosse tête sur petit costume, sourcils furieux, regard intense, nez pointu, sourire de travers
+    P('M28 100 Q28 82 50 80 Q72 82 72 100Z', '#1f2d5a') + P('M44 80 L50 92 L56 80Z', '#fff') + P('M48 82 L52 82 L52.6 94 L50 98 L47.4 94Z', '#d6203f') + R(45, 70, 10, 12, shade(SK1), 4) +
+    E(50, 46, 28, 28, SK1) + E(23, 48, 5, 8, SK1) + E(77, 48, 5, 8, SK1) +
+    P('M24 40 Q24 16 50 15 Q76 16 76 40 Q66 26 50 26 Q34 26 24 40Z', '#3a2414') +
+    L('M28 34 L47 40 M72 34 L53 40', '#3a2414', 5) + E(40, 45, 3.8, 3.4, '#fff', 'stroke-width="1.4"') + E(60, 45, 3.8, 3.4, '#fff', 'stroke-width="1.4"') + C(41, 45.4, 1.8, INK, 'stroke="none"') + C(61, 45.4, 1.8, INK, 'stroke="none"') +
+    L('M50 46 L45 58 L52 58', INK, 2.4) + P('M34 62 Q42 70 56 64 Q64 62 68 56 Q60 74 44 74 Q36 72 34 62Z', '#fff') + L('M34 62 Q44 68 58 63 Q64 60 68 56', INK, 2) + C(30, 56, 4, '#ff7a96', 'stroke="none" opacity=".45"'))
+av2('melenchon', 'Jean-Luc Mélenchon', CAT, '#d63031',
+    dark_suit('#fff') + head(SK1) + P('M28 38 Q26 14 50 12 Q76 14 72 38 Q68 24 50 22 Q34 24 28 38Z', '#e8e8ee') + eyes('dot') + L('M33 34 L46 36 M54 36 L67 34', '#bbb', 3) + P('M42 56 Q50 68 58 56Z', '#7a1f2b') + R(44, 56, 12, 3, '#fff', 1, 'stroke-width="1"') + cheeks() +
+    P('M84 72 L84 52 M80 56 L80 50 M88 56 L88 50', SK1, 'fill="none" stroke-width="5"') + R(79, 66, 11, 14, SK1, 4))
+
+CAT = 'Acteurs et actrices'
+CAT = 'Acteurs et actrices'
+
+# ================= Humour (inchangé) =================
+for i in ['patate', 'chat-cool', 'robot', 'alien', 'licorne', 'boule-disco']:
+    NEW.append(dict(old[i]))
+
+ALIASES = {'king': 'elvis', 'moonwalker': 'mj', 'general': 'degaulle', 'pucelle': 'jeanne', 'roi-soleil': 'louis14', 'empereur': 'napoleon', 'genie': 'einstein',
+           'president': 'patate', 'presidente': 'patate'}   # anciens identifiants (v1) -> nouveaux
 
 def main():
-    os.makedirs('avatars', exist_ok=True)
-    for a in AV:
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">'
-               f'<title>{a["name"]}</title><defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs>'
-               f'<g clip-path="url(#c)"><rect width="100" height="100" fill="{a["bg"]}"/>{a["svg"]}</g>'
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+    out = os.path.join(root, 'avatars'); os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        if f.endswith('.svg'): os.remove(os.path.join(out, f))
+    for a in NEW:
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256"><title>{a["name"]}</title>'
+               f'<defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#c)"><rect width="100" height="100" fill="{a["bg"]}"/>{a["svg"]}</g>'
                f'<circle cx="50" cy="50" r="48.8" fill="none" stroke="#2b2230" stroke-width="2.4"/></svg>')
-        open(f'avatars/{a["id"]}.svg', 'w', encoding='utf-8').write(svg)
+        open(os.path.join(out, a['id'] + '.svg'), 'w', encoding='utf-8').write(svg)
     cats = []
-    for a in AV:
+    for a in NEW:
         if a['cat'] not in cats: cats.append(a['cat'])
     js = ('/* Généré par tools/make_avatars.py : ne pas modifier à la main. */\n'
-          'const TCLP_AVATARS = ' + json.dumps([{k: a[k] for k in ('id', 'name', 'cat')} for a in AV], ensure_ascii=False, indent=1) + ';\n'
+          'const TCLP_AVATARS = ' + json.dumps([{k: a[k] for k in ('id', 'name', 'cat')} for a in NEW], ensure_ascii=False, indent=1) + ';\n'
           'const TCLP_AVATAR_CATS = ' + json.dumps(cats, ensure_ascii=False) + ';\n'
-          'const avatarUrl = id => "avatars/" + (TCLP_AVATARS.some(a => a.id === id) ? id : "patate") + ".svg";\n'
-          'const avatarName = id => (TCLP_AVATARS.find(a => a.id === id) || {}).name || "";\n')
-    open('js/avatars.js', 'w', encoding='utf-8').write(js)
-    print(len(AV), 'avatars')
+          'const TCLP_AVATAR_ALIASES = ' + json.dumps(ALIASES) + ';\n'
+          '// identifiant valide d\'un avatar dessiné (anciens identifiants convertis, inconnu -> patate)\n'
+          'const avatarId = id => { id = TCLP_AVATAR_ALIASES[id] || id; return TCLP_AVATARS.some(a => a.id === id) ? id : "patate"; };\n'
+          'const avatarUrl = id => "avatars/" + avatarId(id) + ".svg";\n'
+          'const avatarName = id => (TCLP_AVATARS.find(a => a.id === avatarId(id)) || {}).name || "";\n'
+          '// source d\'image d\'un joueur : sa photo (data:image/jpeg) s\'il en a une, sinon son avatar dessiné\n'
+          'const avatarSrc = (avatar, photo) => (avatar === "photo" && photo) ? photo : avatarUrl(avatar === "photo" ? "patate" : avatar);\n')
+    open(os.path.join(root, 'js', 'avatars.js'), 'w', encoding='utf-8').write(js)
+    print(len(NEW), 'avatars')
 
 if __name__ == '__main__': main()

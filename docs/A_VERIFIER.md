@@ -22,3 +22,5 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Qualité de la correction automatique sur de vraies réponses (titres longs, titres anglais, artistes avec « feat. »). Penser à renseigner titre/artiste (avec « / » pour les variantes) dans chaque chanson du blind test.
 - [ ] Nombre de joueurs maximum confortable à l'écran TV (barre de scores : testé avec 3 ; prévoir 10-15).
 - [ ] Délai entre l'envoi d'une réponse et son affichage (✓) sur la TV.
+- [ ] **Photos** : bouton « Prendre une photo » (appareil photo avant) et « Galerie » sur Android (Chrome) **et iPhone (Safari)** ; orientation correcte des photos prises en portrait (EXIF) ; qualité du recadrage au doigt (curseurs zoom / gauche-droite / haut-bas).
+- [ ] Reconnaissance des avatars : demander aux invités si les caricatures se reconnaissent (ajuster les dessins faibles, voir docs/AVATARS.md).

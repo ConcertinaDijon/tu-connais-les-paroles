@@ -96,8 +96,8 @@
   }
   function setScene(s) { scene = Object.assign({ showScores: false }, s); sendScene(); }
   let bannerTimer = null;
-  function flashBanner(title, sub, ms = 7000, avatar) {
-    scene.banner = { title, sub, avatar }; sendScene();
+  function flashBanner(title, sub, ms = 7000, avatar, pid) {
+    scene.banner = { title, sub, avatar, pid }; sendScene();
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => { scene.banner = null; sendScene(); }, ms);
   }
@@ -105,6 +105,7 @@
   /* ---------- Joueurs (smartphones) ---------- */
   let B = null;                      // manche de blind test en cours : {key, n, open, answers, grade, awarded, results, resultsArr}
   let pushT = null;
+  const pSrc = p => avatarSrc(p.avatar, p.photo);
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
   const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, 'karaoké'].filter(Boolean).join(' '));
   const isPending = s => !s.yt && !s.lrc;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
@@ -115,6 +116,7 @@
       seen.add(r.id);
       const p = data.players[r.id] || (data.players[r.id] = { id: r.id, score: 0 });
       p.pseudo = r.pseudo; p.avatar = r.avatar; p.online = r.online;
+      if (r.avatar === 'photo' && r.photo) p.photo = r.photo; else delete p.photo;
     }
     for (const p of playersArr()) if (!seen.has(p.id)) p.online = false;
     save(); render(); sendScene();
@@ -183,11 +185,11 @@
     const online = playersArr().filter(p => p.online);
     if (!B || (!online.length && !Object.keys(B.answers).length)) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
-    const av = pid => { const p = data.players[pid] || { pseudo: '?', avatar: 'patate' }; return `<img class="av" src="${avatarUrl(p.avatar)}" alt=""><b>${esc(p.pseudo)}</b>`; };
+    const av = pid => { const p = data.players[pid] || { pseudo: '?', avatar: 'patate' }; return `<img class="av" src="${pSrc(p)}" alt=""><b>${esc(p.pseudo)}</b>`; };
     if (B.open) {
       const done = Object.keys(B.answers);
       el.innerHTML = `<div class="muted">📱 ${done.length} réponse(s) sur ${online.length} joueur(s) connecté(s)</div><div class="row" style="margin-top:6px">` +
-        online.map(p => `<span class="chip ${B.answers[p.id] ? 'ok' : ''}"><img class="av s" src="${avatarUrl(p.avatar)}" alt="">${esc(p.pseudo)}${B.answers[p.id] ? ' ✓' : ''}</span>`).join('') + '</div>';
+        online.map(p => `<span class="chip ${B.answers[p.id] ? 'ok' : ''}"><img class="av s" src="${pSrc(p)}" alt="">${esc(p.pseudo)}${B.answers[p.id] ? ' ✓' : ''}</span>`).join('') + '</div>';
       return;
     }
     const ids = Object.keys(B.answers);
@@ -403,7 +405,7 @@
     send({ t: 'load', video: s.yt ? { id: s.yt, start: s.start || 0, autoplay: true } : { start: 0, autoplay: true } });
     const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
     const sp = s.suggestedBy && data.players[s.suggestedBy];
-    flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''), 7000, sp ? sp.avatar : null);
+    flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''), 7000, sp ? sp.avatar : null, sp ? sp.id : null);
     $('now-label').innerHTML = 'Karaoké : <b>' + esc(songLine(s)) + '</b>';
     alertMsg('');
     render();
@@ -586,7 +588,7 @@
   function teamButtons(el) {
     const pl = playersArr().filter(p => p.pseudo && p.online);
     if (pl.length) {
-      el.innerHTML = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${avatarUrl(p.avatar)}" alt=""> +1 ${esc(p.pseudo)} (${p.score})</button>`).join('');
+      el.innerHTML = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +1 ${esc(p.pseudo)} (${p.score})</button>`).join('');
       el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { data.players[b.dataset.pp].score++; save(); sendScene(); render(); });
       return;
     }
@@ -596,7 +598,7 @@
   function renderPlayers() {
     const pl = playersArr().filter(p => p.pseudo).sort((a, b) => b.score - a.score);
     $('players').innerHTML = pl.length ? pl.map(p => `
-      <div class="team"><img class="av" src="${avatarUrl(p.avatar)}" alt=""><span style="flex:1;min-width:0"><b>${esc(p.pseudo)}</b> <span class="dot ${p.online ? 'on' : ''}" style="width:8px;height:8px"></span></span>
+      <div class="team"><img class="av" src="${pSrc(p)}" alt=""><span style="flex:1;min-width:0"><b>${esc(p.pseudo)}</b> <span class="dot ${p.online ? 'on' : ''}" style="width:8px;height:8px"></span></span>
         <button class="btn s" data-ps="${p.id}" data-v="-1">−</button><span class="sc">${p.score}</span><button class="btn s ok" data-ps="${p.id}" data-v="1">+</button><button class="btn s" data-prm="${p.id}">🗑</button></div>`).join('')
       : '<p class="muted">Aucun joueur pour l\'instant. Affichez le QR code sur la TV : les joueurs le scannent avec leur téléphone.</p>';
     $('players').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { data.players[b.dataset.ps].score += Number(b.dataset.v); save(); sendScene(); render(); });
@@ -622,7 +624,7 @@
 
   /* ---------- Données ---------- */
   $('d-export').onclick = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(data, (k, v) => k === 'photo' ? undefined : v, 2)], { type: 'application/json' });   // sans les photos des joueurs (vie privée)
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'soiree-tclp.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };

@@ -50,7 +50,7 @@ Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposen
 
 ## 3 bis. Les joueurs avec leur smartphone
 
-Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouvre `…/player.html` et tape le code), choisit un **pseudo** et un **avatar** parmi 30 personnages dessinés, et c'est tout : Android ou iPhone, sans application.
+Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouvre `…/player.html` et tape le code), choisit un **pseudo** et un **avatar** (une caricature de personnalité parmi 65, ou sa **propre photo** prise avec l'appareil photo ou choisie dans la galerie), et c'est tout : Android ou iPhone, sans application.
 - **Blind test** : le joueur tape le titre et l'artiste sur son téléphone. Après la révélation, la réponse est corrigée automatiquement (vous pouvez corriger d'un toucher) : **1 point pour le titre, 1 point pour l'artiste**. Renseignez bien titre et artiste dans vos chansons de blind test.
 - **Karaoké** : chaque joueur propose des chansons (titre, artiste, lien YouTube facultatif) qui s'ajoutent à la file **dans l'ordre d'arrivée**. Si la vidéo manque, le bouton 🔎 de la télécommande ouvre la recherche YouTube, puis ✎ pour coller le lien. Bouton « Propositions » pour les fermer.
 - Sans joueurs, l'appli fonctionne comme avant avec des équipes.

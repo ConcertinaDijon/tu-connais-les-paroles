@@ -8,7 +8,9 @@
   try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   let room = (new URLSearchParams(location.search).get('room') || localStorage.getItem('tclp-player-room') || '').toUpperCase();
   let peer = null, conn = null, state = null, joined = false, wantJoin = false, retry = null;
-  let selAvatar = me && me.avatar || null;
+  let selAvatar = me && me.avatar || null, selPhoto = me && me.photo || '';
+  const photos = {};                 // photos des autres joueurs (reçues de la télé)
+  const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
   let lastKey = null, answeredKey = null, tab = 'jeu';
 
   /* ---------- Écran « rejoindre » ---------- */
@@ -17,12 +19,14 @@
       TCLP_AVATARS.filter(a => a.cat === c).map(a => `<button type="button" class="av-btn ${a.id === selAvatar ? 'sel' : ''}" data-id="${a.id}" aria-label="${esc(a.name)}">
         <img src="${avatarUrl(a.id)}" alt=""><span>${esc(a.name)}</span></button>`).join('') + '</div>').join('');
     $('avatars').querySelectorAll('.av-btn').forEach(b => b.onclick = () => {
-      selAvatar = b.dataset.id;
+      selAvatar = b.dataset.id; selPhoto = ''; $('ph-edit').classList.add('hidden');
       $('avatars').querySelectorAll('.av-btn').forEach(x => x.classList.toggle('sel', x === b));
     });
   }
   function joinMsg(t) { const m = $('join-msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); }
-  function showJoin() { $('s-join').classList.remove('hidden'); $('s-game').classList.add('hidden'); $('room-box').classList.toggle('hidden', !!room); $('pseudo').value = me ? me.pseudo : ''; buildAvatars(); }
+  function showJoin() {
+    if (me && me.avatar === 'photo' && me.photo && !img) { selAvatar = 'photo'; selPhoto = me.photo; const i = new Image(); i.onload = () => { img = i; $('ph-zoom').value = 1; $('ph-x').value = .5; $('ph-y').value = .5; $('ph-edit').classList.remove('hidden'); drawCrop(cv, 200); }; i.src = me.photo; }
+    $('s-join').classList.remove('hidden'); $('s-game').classList.add('hidden'); $('room-box').classList.toggle('hidden', !!room); $('pseudo').value = me ? me.pseudo : ''; buildAvatars(); }
   function showGame() { $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); render(); }
 
   $('join-btn').onclick = () => {
@@ -30,14 +34,42 @@
     if (!room) { room = $('room-input').value.trim().toUpperCase(); }
     if (!room) return joinMsg('Entre le code affiché sur la télé.');
     if (!pseudo) return joinMsg('Choisis un pseudo.');
-    if (!selAvatar) return joinMsg('Choisis un avatar.');
+    if (!selAvatar || (selAvatar === 'photo' && !selPhoto)) return joinMsg('Choisis une photo ou un avatar.');
     joinMsg('');
     me = { id: me && me.id || TCLP.newId(12), pseudo: pseudo.slice(0, 16), avatar: selAvatar };
+    if (selAvatar === 'photo') me.photo = selPhoto;
     localStorage.setItem(KEY, JSON.stringify(me)); localStorage.setItem('tclp-player-room', room);
     wantJoin = true; $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion…';
     connect();
   };
   $('change-me').onclick = () => { wantJoin = false; joined = false; try { conn && conn.close(); } catch (e) {} showJoin(); };
+
+  /* ---------- Photo (appareil photo ou galerie) ---------- */
+  const cv = $('ph-cv'), ctx = cv.getContext('2d');
+  let img = null;
+  function drawCrop(c, size) {
+    const z = Number($('ph-zoom').value), fx = Number($('ph-x').value), fy = Number($('ph-y').value);
+    const s = Math.max(size / img.width, size / img.height) * z, w = img.width * s, h = img.height * s;
+    const x = -(w - size) * fx, y = -(h - size) * fy;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.drawImage(img, x, y, w, h);
+  }
+  function previewPhoto() { if (img) drawCrop(cv, 200); selPhoto = ''; if (img) { const o = document.createElement('canvas'); o.width = o.height = 128; drawCrop(o, 128); selPhoto = o.toDataURL('image/jpeg', 0.82); } }
+  function loadPhoto(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file), i = new Image();
+    i.onload = () => {
+      URL.revokeObjectURL(url); img = i;
+      $('ph-zoom').value = 1; $('ph-x').value = 0.5; $('ph-y').value = 0.5;
+      $('ph-edit').classList.remove('hidden'); selAvatar = 'photo'; previewPhoto();
+      $('avatars').querySelectorAll('.av-btn').forEach(x => x.classList.remove('sel'));
+      if (selPhoto.length > 55000) { img = null; selPhoto = ''; $('ph-edit').classList.add('hidden'); joinMsg('Photo trop lourde, essaie-en une autre.'); }
+    };
+    i.onerror = () => { URL.revokeObjectURL(url); joinMsg('Cette image ne peut pas être lue. Essaie une photo JPEG ou PNG.'); };
+    i.src = url;
+  }
+  ['ph-cam', 'ph-gal'].forEach(id => $(id).onchange = e => { joinMsg(''); loadPhoto(e.target.files[0]); e.target.value = ''; });
+  ['ph-zoom', 'ph-x', 'ph-y'].forEach(id => $(id).oninput = previewPhoto);
+  $('ph-del').onclick = () => { img = null; selPhoto = ''; if (selAvatar === 'photo') selAvatar = null; $('ph-edit').classList.add('hidden'); };
 
   /* ---------- Connexion ---------- */
   function connect() {
@@ -57,7 +89,7 @@
   function openConn() {
     if (conn) { try { conn.close(); } catch (e) {} }
     conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { conn.send({ t: 'hi', role: 'player' }); conn.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar }); });
+    conn.on('open', () => { conn.send({ t: 'hi', role: 'player' }); conn.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); });
     conn.on('data', onData);
     conn.on('close', () => { setDot(false); if (wantJoin) retry = setTimeout(connect, 2500); });
     conn.on('error', () => setDot(false));
@@ -68,7 +100,8 @@
   function onData(m) {
     if (!m) return;
     if (m.t === 'joinNack') { wantJoin = false; failJoin(m.reason || 'Impossible de rejoindre.'); try { conn.close(); } catch (e) {} return; }
-    if (m.t === 'joined') { joined = true; me.pseudo = m.pseudo; me.avatar = m.avatar; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
+    if (m.t === 'joined') { joined = true; me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
     if (m.t === 'ackAnswer') {
       $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');
@@ -108,12 +141,12 @@
     lyrics: '📝 N\'oubliez pas les paroles : regarde l\'écran !', blind: '🎧 Blind test' };
   function render() {
     if (!me || !joined) return;
-    $('me-av').src = avatarUrl(me.avatar); $('me-name').textContent = me.pseudo;
+    $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo;
     const board = (state && state.board) || [];
     const idx = board.findIndex(p => p.id === me.id);
     $('me-score').textContent = idx >= 0 ? board[idx].score : 0;
     $('me-rank').textContent = idx >= 0 ? `${idx + 1}${idx === 0 ? 'er' : 'e'} sur ${board.length}` : '';
-    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${avatarUrl(p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
+    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${srcOf(p.id, p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
 
     const b = state && state.blind;
     $('idle').classList.toggle('hidden', !!b);
@@ -150,6 +183,6 @@
   }
 
   /* ---------- Démarrage ---------- */
-  if (me && room) { wantJoin = true; selAvatar = me.avatar; $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); $('me-av').src = avatarUrl(me.avatar); $('me-name').textContent = me.pseudo; connect(); }
+  if (me && room) { wantJoin = true; selAvatar = me.avatar; $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo; connect(); }
   else showJoin();
 })();

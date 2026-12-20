@@ -26,7 +26,7 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 - Télécommande : pensée pour un téléphone (gros boutons).
 - Branche : on travaille sur `main` (le site est publié depuis `main`). Petits commits clairs.
 
-- Avatars : ne pas éditer `js/avatars.js` ni `avatars/*.svg` à la main, passer par `tools/make_avatars.py`. Les réponses des joueurs ne doivent jamais contenir la solution avant la révélation (voir `pstate` dans docs/DESCRIPTIF.md).
+- Avatars : ne pas éditer `js/avatars.js` ni `avatars/*.svg` à la main, passer par `tools/make_avatars.py` (voir docs/AVATARS.md). Les photos des joueurs sont privées : jamais dans l'export JSON, jamais envoyées à un serveur. Les réponses des joueurs ne doivent jamais contenir la solution avant la révélation (voir `pstate` dans docs/DESCRIPTIF.md).
 
 ## Tester
 - Serveur local : `python3 -m http.server 8080` à la racine, puis `http://localhost:8080/tv.html` et `remote.html?room=CODE`.

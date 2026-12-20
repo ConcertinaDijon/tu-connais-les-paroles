@@ -1,24 +1,21 @@
-# Avatars des joueurs (30) — statut : **à valider par LiLoo**
+# Avatars des joueurs — statut : **validés par LiLoo le 20/12/2026** (65 avatars)
 
-Dessins SVG originaux dans `avatars/`, générés par `tools/make_avatars.py` (modifier la fonction du personnage, puis `python3 tools/make_avatars.py`).
-Les personnages s'inspirent de figures connues mais restent des dessins génériques (costumes et accessoires reconnaissables, pas de portraits réalistes ni de visuels officiels).
-Planche d'aperçu : /mnt/project-files/tclp/avatars-v1.png (fil du projet) ; à regénérer avec le script de planche de `docs/` si besoin (ouvrir les SVG dans une page HTML).
+Dessins SVG originaux dans `avatars/`, générés par `tools/make_avatars.py` (qui réutilise les pièces de dessin de `tools/avatar_parts.py`).
+**Pour modifier un avatar** : éditer son dessin dans `tools/make_avatars.py`, lancer `python3 tools/make_avatars.py` (régénère `avatars/*.svg` et `js/avatars.js`), vérifier le rendu (ouvrir les SVG dans une page HTML).
+Style : caricatures bon enfant de personnes connues, désignées par leur nom, + 6 avatars humoristiques. Planche de référence : `docs/avatars-v2/planche-v2.png` (elle contient encore Dujardin, supprimé depuis).
 
 | Catégorie | Avatars |
 |---|---|
-| Chanteurs | Le King du rock, La Diva, Le Moonwalker, Le Rappeur, La Punkette, Le Crooner |
-| Politiques | Le Président, La Présidente, Le Général, Le Maire, Le Révolutionnaire, Le Candidat |
-| Personnages historiques | L'Empereur, La Reine du Nil, Le Roi Soleil, La Guerrière d'Orléans, Le Conquérant romain, Le Génie farceur |
-| Cinéma & dessins animés | L'Apprenti sorcier, Le Pirate, Le Chevalier de l'espace, L'Agent secret, Le Super-héros, L'Ogre au grand cœur |
-| Avatars humoristiques | Monsieur Patate, Le Chat cool, Le Robot rigolo, L'Extraterrestre, La Licorne, La Boule disco |
+| Chanteurs (12) | Johnny Hallyday, Édith Piaf, Dalida, Mylène Farmer, Michael Jackson, Elvis Presley, Freddie Mercury, Claude François, Charles Aznavour, Jacques Brel, Céline Dion, Jean-Jacques Goldman |
+| Compositeurs classiques (9) | Mozart, Beethoven, Bach, Verdi, Vivaldi, Debussy, Ravel, Berlioz, Satie |
+| Hommes et femmes politiques (13) | de Gaulle, Mitterrand, Chirac, Macron, Simone Veil, Merkel, Obama, Trump, Sarkozy, Hollande, Giscard d'Estaing, Marine Le Pen, Mélenchon (fond rouge) |
+| Personnages historiques (14) | Jésus, Cléopâtre, Jules César, Charlemagne, Jeanne d'Arc, Louis XIV, Napoléon, Marie-Antoinette, Einstein, Neil Armstrong, Vercingétorix, Victor Hugo, Pasteur, Marie Curie |
+| Acteurs et actrices (11) | Louis de Funès, Brigitte Bardot, Omar Sy, Charlie Chaplin, Marilyn Monroe, Schwarzenegger, Mr. Bean, Gabin, Bourvil, Deneuve, Jean Reno |
+| Avatars humoristiques (6) | Monsieur Patate, Le Chat cool, Le Robot rigolo, L'Extraterrestre, La Licorne, La Boule disco |
 
-Retours de LiLoo : *(à compléter)*
+Retours de LiLoo déjà pris en compte : supprimés David Bowie, Serge Gainsbourg, Chopin, Churchill, Audrey Hepburn, Belmondo, Dujardin ; Chirac redessiné ; Macron et Sarkozy plus ridicules ; Mélenchon sur fond rouge ; « un peu plus de français » → ajout de personnalités françaises.
+Anciens identifiants (v1) : `avatarId()` les convertit (king→elvis, moonwalker→mj, general→degaulle, pucelle→jeanne, roi-soleil→louis14, empereur→napoleon, genie→einstein) ; un identifiant inconnu donne `patate`.
 
-## Proposition v2 (20/12/2026) — **en attente de validation, pas encore intégrée à l'appli**
-LiLoo préfère des **caricatures bon enfant de personnes connues, désignées par leur nom** (le style graphique des v1 lui convient ; les avatars humoristiques sont conservés).
-Planche : `docs/avatars-v2/planche-v2.png` ; générateur : `docs/avatars-v2/make_v2.py` (`cd docs/avatars-v2 && python3 make_v2.py` → `avatars/*.svg` + `avatars.json`).
-Catégories (66 avatars après les retours de LiLoo du 20/12) : Chanteurs (12), Compositeurs classiques (9), Hommes et femmes politiques (13), Personnages historiques (14, de Jésus à Neil Armstrong), Acteurs et actrices (12), Avatars humoristiques (6).
-Retours déjà pris en compte : supprimés David Bowie, Serge Gainsbourg, Chopin, Churchill, Audrey Hepburn, Belmondo ; Chirac et Dujardin redessinés (ne ressemblaient pas) ; Macron et Sarkozy rendus plus ridicules ; Mélenchon sur fond rouge.
-Ajout du 20/12 (demande « un peu plus de français ») : plus de chanteurs, compositeurs, politiques, personnages historiques et acteurs français.
-Une fois validée : intégrer dans `tools/make_avatars.py` (remplacer la liste `AV`, garder les ids humoristiques), régénérer `avatars/` et `js/avatars.js`, retirer les anciens SVG inutilisés, et conserver une valeur de repli dans `avatarUrl` (actuellement `patate`). Les joueurs déjà inscrits avec un ancien id retomberont sur `patate` : prévenir ou prévoir une table de correspondance.
-Retours de LiLoo sur la v2 : *(à compléter)*
+## Photos
+Un joueur peut aussi utiliser **sa propre photo** (appareil photo ou galerie) : recadrée en carré sur son téléphone (zoom + déplacement), réduite à 128×128 en JPEG (~5 Ko). L'avatar vaut alors `"photo"` et l'image est envoyée une fois à la TV (`join.photo`).
+Vie privée : la photo reste sur la TV (mémoire), sur le téléphone de l'animateur (`localStorage`) et sur celui du joueur ; elle n'est jamais envoyée à un serveur ; l'export JSON de l'animateur ne contient pas les photos ; « Tout effacer » et « Retirer le joueur » les suppriment.

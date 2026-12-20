@@ -19,7 +19,24 @@
   <div class="card">
     <label for="pseudo">Ton pseudo</label>
     <input id="pseudo" maxlength="16" placeholder="Ex. Lili la Diva" autocomplete="nickname">
-    <label>Ton avatar</label>
+    <label>Ta photo (facultatif)</label>
+    <div class="photo-box">
+      <div class="row">
+        <label class="btn">📷 Prendre une photo<input type="file" id="ph-cam" accept="image/*" capture="user" hidden></label>
+        <label class="btn">🖼 Galerie<input type="file" id="ph-gal" accept="image/*" hidden></label>
+      </div>
+      <div id="ph-edit" class="hidden">
+        <canvas id="ph-cv" width="200" height="200"></canvas>
+        <div class="ph-ctl">
+          <label for="ph-zoom">Zoom</label><input type="range" id="ph-zoom" min="1" max="3" step="0.05" value="1">
+          <label for="ph-x">Gauche / droite</label><input type="range" id="ph-x" min="0" max="1" step="0.01" value="0.5">
+          <label for="ph-y">Haut / bas</label><input type="range" id="ph-y" min="0" max="1" step="0.01" value="0.5">
+        </div>
+        <button type="button" class="btn s" id="ph-del">Supprimer la photo</button>
+      </div>
+      <p class="muted">Ta photo s'affichera sur la télé pendant la soirée. Elle n'est pas envoyée sur Internet : elle reste sur la télé et sur le téléphone de l'animateur.</p>
+    </div>
+    <label>…ou un avatar dessiné</label>
     <div id="avatars"></div>
     <div id="join-msg" class="alert err hidden"></div>
     <button class="btn p big" id="join-btn">Rejoindre la partie</button>

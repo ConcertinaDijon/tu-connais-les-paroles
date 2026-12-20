@@ -82,6 +82,8 @@
   function safeSend(c, m) { try { c && c.open && c.send(m); } catch (e) {} }
   function broadcast(msg) { for (const c of hosts) safeSend(c, msg); }   // vers l'animateur uniquement
   const rosterList = () => [...roster.values()];
+  const photoMap = () => Object.fromEntries(rosterList().filter(p => p.avatar === 'photo' && p.photo).map(p => [p.id, p.photo]));
+  const srcOf = (avatar, id) => avatarSrc(avatar, (roster.get(id) || {}).photo);
   const broadcastRoster = () => broadcast({ t: 'roster', list: rosterList() });
 
   function onConnData(c, m) {
@@ -115,12 +117,18 @@
       if (!/^[a-z0-9]{4,20}$/.test(id) || !pseudo) { safeSend(c, { t: 'joinNack', reason: 'Pseudo invalide.' }); return; }
       const clash = rosterList().find(p => p.id !== id && p.pseudo.toLowerCase() === pseudo.toLowerCase());
       if (clash) { safeSend(c, { t: 'joinNack', reason: 'Ce pseudo est déjà pris, choisis-en un autre.' }); return; }
-      const avatar = TCLP_AVATARS.some(a => a.id === m.avatar) ? m.avatar : 'patate';
+      let avatar = m.avatar === 'photo' ? 'photo' : avatarId(m.avatar), photo = '';
+      if (avatar === 'photo') {                 // photo prise ou choisie par le joueur (JPEG réduit côté téléphone)
+        photo = String(m.photo || '');
+        if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo) || photo.length > 60000) { avatar = 'patate'; photo = ''; }
+      }
       const old = players.get(id);
       c._pid = id; players.set(id, c);
       if (old && old !== c) { try { old.close(); } catch (e) {} }
-      roster.set(id, { id, pseudo, avatar, online: true });
+      roster.set(id, { id, pseudo, avatar, photo, online: true });
       safeSend(c, { t: 'joined', id, pseudo, avatar });
+      safeSend(c, { t: 'photos', map: photoMap() });                                  // photos des autres joueurs
+      if (photo) for (const [pid, pc] of players) if (pid !== id) safeSend(pc, { t: 'photos', map: { [id]: photo } });
       if (pstate) safeSend(c, { t: 'pstate', state: pstate });
       renderRoster(); broadcastRoster();
       return;
@@ -133,7 +141,7 @@
     const on = rosterList().filter(p => p.online);
     $('roster').innerHTML = on.length
       ? `<div class="hint">${on.length} joueur${on.length > 1 ? 's' : ''} connecté${on.length > 1 ? 's' : ''}</div><div class="plist">` +
-        on.map(p => `<div class="pl"><img src="${avatarUrl(p.avatar)}" alt=""><span>${TCLP.esc(p.pseudo)}</span></div>`).join('') + '</div>'
+        on.map(p => `<div class="pl"><img src="${srcOf(p.avatar, p.id)}" alt=""><span>${TCLP.esc(p.pseudo)}</span></div>`).join('') + '</div>'
       : '<div class="hint">Les joueurs scannent le QR code de gauche avec leur téléphone</div>';
   }
 
@@ -241,10 +249,10 @@
   let toastTimer = null;
   function toast(txt) { $('toast').textContent = txt; show('toast'); clearTimeout(toastTimer); toastTimer = setTimeout(() => hide('toast'), 6000); }
 
-  function setBanner(title, sub, avatar) {
+  function setBanner(title, sub, avatar, pid) {
     if (!title && !sub) { $('banner').classList.add('out'); return; }
     $('bn-title').textContent = title || ''; $('bn-sub').textContent = sub || '';
-    $('bn-av').src = avatar ? avatarUrl(avatar) : ''; $('bn-av').classList.toggle('hidden', !avatar);
+    $('bn-av').src = avatar ? srcOf(avatar, pid) : ''; $('bn-av').classList.toggle('hidden', !avatar);
     $('banner').classList.remove('out');
   }
 
@@ -296,7 +304,7 @@
 
     if (scene.verdict) { $('verdict').textContent = scene.verdict === 'good' ? '🎉 BRAVO !' : '😬 PERDU…'; $('verdict').className = 'layer ' + scene.verdict; }
 
-    setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar);
+    setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar, scene.banner && scene.banner.pid);
     renderScores();
     renderLyrics();
   }
@@ -307,7 +315,7 @@
     const b = scene.mode === 'blind' ? (scene.blind || {}) : {};
     const answered = new Set(b.revealed ? [] : (b.answered || []));
     const pts = new Map((b.results || []).map(r => [r.id, r.pts]));
-    const cell = p => `<div class="pc">${p.avatar ? `<img src="${avatarUrl(p.avatar)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
+    const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
       (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
     const sb = $('scorebar');
     if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) { sb.innerHTML = entries.map(cell).join(''); show('scorebar'); }
@@ -315,7 +323,7 @@
     if (scene.showScores) {
       const sorted = [...entries].sort((a, b) => b.score - a.score);
       $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? sorted.slice(0, 10).map((t, i) =>
-        `<div class="row">${t.avatar ? `<img src="${avatarUrl(t.avatar)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b></div>`).join('') : '<p>Aucun joueur</p>');
+        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b></div>`).join('') : '<p>Aucun joueur</p>');
       show('scores');
     } else hide('scores');
   }

@@ -35,3 +35,7 @@
 - TV : QR joueurs (grand) + QR animateur (petit) dans le lobby, liste des joueurs connectés, QR joueurs rappelé sur l'écran d'accueil, scores avec avatars.
 - Animateur : onglet Scores → liste des joueurs (+/−, retirer, scores à 0), panneau « Réponses des joueurs » dans le blind test.
 - Test de bout en bout automatisé avec TV + animateur + 3 joueurs (`docs/test-e2e-joueurs.mjs`) : pseudo déjà pris refusé, réponses reçues, correction préremplie, points attribués (Lili +2, Bob +1), doublon karaoké refusé, saut des propositions sans vidéo.
+
+### Session 2 (suite) — avatars et photos
+- Avatars v2 validés par LiLoo (66 caricatures dessinées, puis retrait de Dujardin = **65**) et **intégrés** : `tools/make_avatars.py` (+ `tools/avatar_parts.py`), `avatars/`, `js/avatars.js`. Les anciens identifiants sont convertis (alias).
+- **Photo du joueur** (appareil photo ou galerie) : recadrage + zoom sur le téléphone, 128×128 JPEG, affichée sur la TV, l'animateur et le classement ; exclue de l'export JSON. Test automatisé avec une vraie image (`docs/test-e2e-joueurs.mjs`).

@@ -1,124 +1,299 @@
 /* Généré par tools/make_avatars.py : ne pas modifier à la main. */
 const TCLP_AVATARS = [
  {
-  "id": "king",
-  "name": "Le King du rock",
+  "id": "johnny",
+  "name": "Johnny Hallyday",
   "cat": "Chanteurs"
  },
  {
-  "id": "diva",
-  "name": "La Diva",
+  "id": "piaf",
+  "name": "Édith Piaf",
   "cat": "Chanteurs"
  },
  {
-  "id": "moonwalker",
-  "name": "Le Moonwalker",
+  "id": "dalida",
+  "name": "Dalida",
   "cat": "Chanteurs"
  },
  {
-  "id": "rappeur",
-  "name": "Le Rappeur",
+  "id": "mylene",
+  "name": "Mylène Farmer",
   "cat": "Chanteurs"
  },
  {
-  "id": "punkette",
-  "name": "La Punkette",
+  "id": "mj",
+  "name": "Michael Jackson",
   "cat": "Chanteurs"
  },
  {
-  "id": "crooner",
-  "name": "Le Crooner",
+  "id": "elvis",
+  "name": "Elvis Presley",
   "cat": "Chanteurs"
  },
  {
-  "id": "president",
-  "name": "Le Président",
-  "cat": "Politiques"
+  "id": "freddie",
+  "name": "Freddie Mercury",
+  "cat": "Chanteurs"
  },
  {
-  "id": "presidente",
-  "name": "La Présidente",
-  "cat": "Politiques"
+  "id": "mozart",
+  "name": "Mozart",
+  "cat": "Compositeurs classiques"
  },
  {
-  "id": "general",
-  "name": "Le Général",
-  "cat": "Politiques"
+  "id": "beethoven",
+  "name": "Beethoven",
+  "cat": "Compositeurs classiques"
  },
  {
-  "id": "maire",
-  "name": "Le Maire",
-  "cat": "Politiques"
+  "id": "bach",
+  "name": "Jean-Sébastien Bach",
+  "cat": "Compositeurs classiques"
  },
  {
-  "id": "revolutionnaire",
-  "name": "Le Révolutionnaire",
-  "cat": "Politiques"
+  "id": "verdi",
+  "name": "Giuseppe Verdi",
+  "cat": "Compositeurs classiques"
  },
  {
-  "id": "candidat",
-  "name": "Le Candidat",
-  "cat": "Politiques"
+  "id": "vivaldi",
+  "name": "Antonio Vivaldi",
+  "cat": "Compositeurs classiques"
  },
  {
-  "id": "empereur",
-  "name": "L'Empereur",
+  "id": "degaulle",
+  "name": "Charles de Gaulle",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "mitterrand",
+  "name": "François Mitterrand",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "veil",
+  "name": "Simone Veil",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "merkel",
+  "name": "Angela Merkel",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "obama",
+  "name": "Barack Obama",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "trump",
+  "name": "Donald Trump",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "jesus",
+  "name": "Jésus de Nazareth",
   "cat": "Personnages historiques"
  },
  {
   "id": "cleopatre",
-  "name": "La Reine du Nil",
-  "cat": "Personnages historiques"
- },
- {
-  "id": "roi-soleil",
-  "name": "Le Roi Soleil",
-  "cat": "Personnages historiques"
- },
- {
-  "id": "pucelle",
-  "name": "La Guerrière d'Orléans",
+  "name": "Cléopâtre",
   "cat": "Personnages historiques"
  },
  {
   "id": "cesar",
-  "name": "Le Conquérant romain",
+  "name": "Jules César",
   "cat": "Personnages historiques"
  },
  {
-  "id": "genie",
-  "name": "Le Génie farceur",
+  "id": "charlemagne",
+  "name": "Charlemagne",
   "cat": "Personnages historiques"
  },
  {
-  "id": "sorcier",
-  "name": "L'Apprenti sorcier",
-  "cat": "Cinéma & dessins animés"
+  "id": "jeanne",
+  "name": "Jeanne d'Arc",
+  "cat": "Personnages historiques"
  },
  {
-  "id": "pirate",
-  "name": "Le Pirate",
-  "cat": "Cinéma & dessins animés"
+  "id": "louis14",
+  "name": "Louis XIV",
+  "cat": "Personnages historiques"
  },
  {
-  "id": "chevalier-laser",
-  "name": "Le Chevalier de l'espace",
-  "cat": "Cinéma & dessins animés"
+  "id": "napoleon",
+  "name": "Napoléon",
+  "cat": "Personnages historiques"
  },
  {
-  "id": "agent-secret",
-  "name": "L'Agent secret",
-  "cat": "Cinéma & dessins animés"
+  "id": "marie-antoinette",
+  "name": "Marie-Antoinette",
+  "cat": "Personnages historiques"
  },
  {
-  "id": "super-heros",
-  "name": "Le Super-héros",
-  "cat": "Cinéma & dessins animés"
+  "id": "einstein",
+  "name": "Albert Einstein",
+  "cat": "Personnages historiques"
  },
  {
-  "id": "ogre",
-  "name": "L'Ogre au grand cœur",
-  "cat": "Cinéma & dessins animés"
+  "id": "armstrong",
+  "name": "Neil Armstrong",
+  "cat": "Personnages historiques"
+ },
+ {
+  "id": "defunes",
+  "name": "Louis de Funès",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "bardot",
+  "name": "Brigitte Bardot",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "omarsy",
+  "name": "Omar Sy",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "chaplin",
+  "name": "Charlie Chaplin",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "marilyn",
+  "name": "Marilyn Monroe",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "schwarzy",
+  "name": "Arnold Schwarzenegger",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "mrbean",
+  "name": "Mr. Bean",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "claude-francois",
+  "name": "Claude François",
+  "cat": "Chanteurs"
+ },
+ {
+  "id": "aznavour",
+  "name": "Charles Aznavour",
+  "cat": "Chanteurs"
+ },
+ {
+  "id": "brel",
+  "name": "Jacques Brel",
+  "cat": "Chanteurs"
+ },
+ {
+  "id": "celine-dion",
+  "name": "Céline Dion",
+  "cat": "Chanteurs"
+ },
+ {
+  "id": "goldman",
+  "name": "Jean-Jacques Goldman",
+  "cat": "Chanteurs"
+ },
+ {
+  "id": "debussy",
+  "name": "Claude Debussy",
+  "cat": "Compositeurs classiques"
+ },
+ {
+  "id": "ravel",
+  "name": "Maurice Ravel",
+  "cat": "Compositeurs classiques"
+ },
+ {
+  "id": "berlioz",
+  "name": "Hector Berlioz",
+  "cat": "Compositeurs classiques"
+ },
+ {
+  "id": "satie",
+  "name": "Erik Satie",
+  "cat": "Compositeurs classiques"
+ },
+ {
+  "id": "hollande",
+  "name": "François Hollande",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "giscard",
+  "name": "Valéry Giscard d'Estaing",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "lepen",
+  "name": "Marine Le Pen",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "vercingetorix",
+  "name": "Vercingétorix",
+  "cat": "Personnages historiques"
+ },
+ {
+  "id": "hugo",
+  "name": "Victor Hugo",
+  "cat": "Personnages historiques"
+ },
+ {
+  "id": "pasteur",
+  "name": "Louis Pasteur",
+  "cat": "Personnages historiques"
+ },
+ {
+  "id": "curie",
+  "name": "Marie Curie",
+  "cat": "Personnages historiques"
+ },
+ {
+  "id": "gabin",
+  "name": "Jean Gabin",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "bourvil",
+  "name": "Bourvil",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "deneuve",
+  "name": "Catherine Deneuve",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "reno",
+  "name": "Jean Reno",
+  "cat": "Acteurs et actrices"
+ },
+ {
+  "id": "chirac",
+  "name": "Jacques Chirac",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "macron",
+  "name": "Emmanuel Macron",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "sarkozy",
+  "name": "Nicolas Sarkozy",
+  "cat": "Hommes et femmes politiques"
+ },
+ {
+  "id": "melenchon",
+  "name": "Jean-Luc Mélenchon",
+  "cat": "Hommes et femmes politiques"
  },
  {
   "id": "patate",
@@ -151,6 +326,11 @@ const TCLP_AVATARS = [
   "cat": "Avatars humoristiques"
  }
 ];
-const TCLP_AVATAR_CATS = ["Chanteurs", "Politiques", "Personnages historiques", "Cinéma & dessins animés", "Avatars humoristiques"];
-const avatarUrl = id => "avatars/" + (TCLP_AVATARS.some(a => a.id === id) ? id : "patate") + ".svg";
-const avatarName = id => (TCLP_AVATARS.find(a => a.id === id) || {}).name || "";
+const TCLP_AVATAR_CATS = ["Chanteurs", "Compositeurs classiques", "Hommes et femmes politiques", "Personnages historiques", "Acteurs et actrices", "Avatars humoristiques"];
+const TCLP_AVATAR_ALIASES = {"king": "elvis", "moonwalker": "mj", "general": "degaulle", "pucelle": "jeanne", "roi-soleil": "louis14", "empereur": "napoleon", "genie": "einstein", "president": "patate", "presidente": "patate"};
+// identifiant valide d'un avatar dessiné (anciens identifiants convertis, inconnu -> patate)
+const avatarId = id => { id = TCLP_AVATAR_ALIASES[id] || id; return TCLP_AVATARS.some(a => a.id === id) ? id : "patate"; };
+const avatarUrl = id => "avatars/" + avatarId(id) + ".svg";
+const avatarName = id => (TCLP_AVATARS.find(a => a.id === avatarId(id)) || {}).name || "";
+// source d'image d'un joueur : sa photo (data:image/jpeg) s'il en a une, sinon son avatar dessiné
+const avatarSrc = (avatar, photo) => (avatar === "photo" && photo) ? photo : avatarUrl(avatar === "photo" ? "patate" : avatar);

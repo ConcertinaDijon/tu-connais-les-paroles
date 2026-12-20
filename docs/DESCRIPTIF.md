@@ -24,9 +24,10 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `README.md` | Mode d'emploi (utilisatrice) + liens vers les docs |
 | `CLAUDE.md` | Consignes pour les sessions Claude |
 | `player.html` + `js/player.js` | Page des **joueurs** (smartphone) : pseudo + avatar, réponses du blind test, propositions karaoké, classement |
-| `js/avatars.js` | Liste des avatars (générée par `tools/make_avatars.py`) |
-| `avatars/*.svg` | 30 avatars dessinés (SVG originaux, style cartoon) |
-| `tools/make_avatars.py` | Générateur des avatars : modifier un dessin = éditer sa fonction puis relancer le script |
+| `js/avatars.js` | Liste des avatars + fonctions `avatarId/avatarUrl/avatarSrc` (générée par `tools/make_avatars.py`, ne pas éditer) |
+| `avatars/*.svg` | 65 avatars dessinés (caricatures de personnes connues + avatars humoristiques) |
+| `tools/make_avatars.py` | Générateur des avatars : modifier un dessin = éditer son code puis relancer le script (voir docs/AVATARS.md) |
+| `tools/avatar_parts.py` | Pièces de dessin communes (visages, cheveux…) |
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
@@ -56,6 +57,10 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
   Règles : pas de doublon (titre+artiste), 3 propositions en attente maximum par joueur, bouton « Propositions » pour ouvrir/fermer.
 - Messages animateur → TV ajoutés : `pstate`, `toPlayers`, `toPlayer{pid,msg}`, `forget{pid}` ; TV → animateur : `roster{list}`, `player{pid,msg}`. TV → joueur : `joined`, `joinNack`, `pstate`, `kicked` ; animateur → joueur (via `toPlayer`) : `ackAnswer`, `ackSuggest`.
 - `scene.players` (id, pseudo, avatar, score) remplace les équipes dans la barre de scores TV dès qu'il y a des joueurs ; `scene.blind.answered/results` affichent ✓ et +N ; `scene.banner.avatar` affiche l'avatar du chanteur.
+
+### Photos des joueurs
+`join` peut contenir `avatar:'photo'` + `photo` (data URL JPEG 128×128, ≤ 60 000 caractères, validée par la TV). La TV garde la photo dans son roster, la renvoie à l'animateur dans `roster` (clé `photo`) et aux autres joueurs dans `{t:'photos', map:{id:dataURL}}`.
+Partout ailleurs (scène, `pstate`, bannière) l'avatar n'est que le mot `photo` : chaque écran retrouve l'image par l'id du joueur (`avatarSrc(avatar, photo)`), donc les messages restent légers. `scene.banner.pid` identifie le joueur pour la bannière karaoké.
 
 ## Protocole (messages JSON)
 Télécommande → TV :

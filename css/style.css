@@ -177,6 +177,11 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 .player h3{font-size:14px;color:var(--muted);margin:14px 0 6px}
 .player .btn.big{width:100%;padding:14px;font-size:17px;margin-top:12px}
 .player input{font-size:16px}
+.photo-box{background:#120d2e;border-radius:12px;padding:10px;margin-bottom:6px}
+.photo-box .btn{display:inline-block;margin:0 6px 6px 0;color:var(--txt);cursor:pointer;font-size:15px;padding:10px 12px;margin-top:0}
+.photo-box #ph-cv{width:160px;height:160px;border-radius:50%;border:3px solid var(--gold);display:block;margin:8px auto}
+.ph-ctl label{margin:6px 0 2px}
+.ph-ctl input{padding:0}
 .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .av-btn{background:#120d2e;border:2px solid transparent;border-radius:14px;padding:6px 2px;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;line-height:1.15;min-height:44px}
 .av-btn img{width:72px;height:72px;border-radius:50%}

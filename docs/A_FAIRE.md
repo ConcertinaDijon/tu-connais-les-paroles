@@ -8,7 +8,7 @@
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.
 
 ## Joueurs smartphones (idées après la session 2)
-- Valider/ajuster les avatars (docs/AVATARS.md), en ajouter si besoin (éditer `tools/make_avatars.py`).
+- Ajouter ou retoucher des avatars si les invités ne reconnaissent pas certains (docs/AVATARS.md). Idées de noms jamais proposés : Bob Marley, Aya Nakamura, Stromae, Gandhi, Coco Chanel, Mélenchon-like…
 - Bonus « le plus rapide » au blind test (le premier qui répond juste).
 - Choix de l'avatar : empêcher deux joueurs d'avoir le même ?
 - Les joueurs pourraient voter pour la prochaine chanson karaoké.
