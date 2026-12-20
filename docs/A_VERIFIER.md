@@ -41,3 +41,6 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Liens YouTube de `docs/listes/` : intégrables ? bonne version (paroles, bon morceau) ? « 🔍 Tester les vidéos ».
 - [ ] **Bouton LRCLIB** : fonctionne depuis le navigateur (CORS) ? trouve-t-il les chansons françaises ? la durée correspond-elle à la vidéo YouTube choisie (sinon décalage ±0,25 s ou autre version) ?
 - [ ] **Télécommande sur ordinateur** (Chrome/Edge/Firefox, Chromebook) : lisibilité, raccourcis clavier, import de fichiers audio depuis le PC. Rien n'a été testé sur un vrai PC (seulement Chrome sans interface, 1440×900).
+
+## Session 4
+- [ ] Menu « charger un thème » dans « Coller une liste » : sur téléphone (rendu de la liste déroulante), puis « Tous les thèmes » (~300 lignes) : lenteur ?

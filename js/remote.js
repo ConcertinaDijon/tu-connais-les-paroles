@@ -452,10 +452,20 @@
 
   // Liste collée
   let bulkGame = null;
-  document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; $('bulk-text').value = ''; $('dlg-bulk').showModal(); });
+  document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
+  // Thèmes prêts à l'emploi (js/listes.js, généré depuis docs/listes/)
+  function fillThemes() {
+    const sel = $('bulk-theme'), g = bulkGame === 'karaoke' ? 'karaoke' : 'blind';
+    sel.innerHTML = '<option value="">— choisir un thème —</option>' + TCLP_LISTES.map((t, i) => `<option value="${i}">${t.nom} (${t[g].length})</option>`).join('') + '<option value="all">Tous les thèmes</option>';
+  }
+  $('bulk-theme').onchange = e => {
+    const g = bulkGame === 'karaoke' ? 'karaoke' : 'blind', v = e.target.value;
+    if (v === '') return;
+    $('bulk-text').value = (v === 'all' ? TCLP_LISTES : [TCLP_LISTES[+v]]).flatMap(t => t[g]).join('\n');
+  };
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
-    let n = 0, bad = 0;
+    let n = 0, bad = 0, dups = 0;
     for (const line of $('bulk-text').value.split('\n')) {
       if (!line.trim()) continue;
       const parts = line.split('|').map(x => (x || '').trim());
@@ -463,11 +473,13 @@
       if (yt) [, title, artist, start, chorus] = parts;          // lien | titre | artiste | début | refrain
       else if (parts.length >= 2 && !/^https?:/i.test(parts[0])) [title, artist, chorus] = parts;   // titre | artiste | refrain (vidéo à trouver ensuite)
       else { bad++; continue; }
+      const dup = data[bulkGame].find(x => (x.title || '').toLowerCase() === (title || '').toLowerCase() && (x.artist || '').toLowerCase() === (artist || '').toLowerCase());
+      if (dup) { if (!dup.yt && yt) { dup.yt = yt; dup.start = dup.start || TCLP.parseTime(start); } dups++; continue; }   // pas de doublon ; complète le lien manquant
       data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '' });
       n++;
     }
     save(); render();
-    alert(n + ' chanson(s) ajoutée(s)' + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
+    alert(n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
   });
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */

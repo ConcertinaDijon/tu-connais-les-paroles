@@ -183,6 +183,8 @@
   <form method="dialog">
     <h2>Coller une liste</h2>
     <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début | refrain</code>, ou sans lien : <code>titre | artiste | refrain</code> (la vidéo sera à trouver avec 🔎).</p>
+    <label>Ou charger un thème prêt à l'emploi</label>
+    <select id="bulk-theme"></select>
     <textarea id="bulk-text" placeholder="https://youtu.be/xxxxxxxxxxx | Titre | Artiste | 0:45"></textarea>
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" value="cancel">Annuler</button><button class="btn g" value="ok">Ajouter</button></div>
   </form>
@@ -195,6 +197,7 @@
 <script src="js/media.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/demo.js"></script>
+<script src="js/listes.js"></script>
 <script src="js/remote.js"></script>
 </body>
 </html>

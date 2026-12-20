@@ -61,3 +61,9 @@
 
 ### Session 3 (suite) — télécommande sur ordinateur
 - `remote.html` utilisable sur PC/Chromebook/tablette (≥ 1000 px) : deux colonnes (barre de lecture collée à gauche, onglets en haut à droite, listes pleine largeur) via une media query dans `css/style.css`. Raccourcis clavier : Espace lecture/pause, ← → ∓10 s, H accueil TV (désactivés pendant la saisie ou quand une fenêtre est ouverte). Vérifié par captures d'écran 1440×900 ; le téléphone garde l'affichage d'avant.
+
+### Session 4 — thèmes intégrés dans l'appli (20/12/2026)
+- Les 10 thèmes de `docs/listes/` sont **intégrés** : `js/listes.js` (généré par `python3 tools/make_listes.py` depuis les `.md`, qui restent la source ; ne pas éditer à la main). Dans « Coller une liste » (karaoké et blind test), un menu **« charger un thème »** remplit la zone de texte (un thème ou « Tous les thèmes ») ; on peut la modifier avant « Ajouter ».
+- « Coller une liste » ne crée plus de **doublon** (même titre + artiste) et complète le lien YouTube d'une chanson déjà présente qui n'en avait pas.
+- Test auto Playwright (chargement d'un thème, 29 ajoutées, 2ᵉ chargement = 29 déjà présentes) : OK.
+- Les listes NPLP restent dans les `.md` (une chanson NPLP a besoin d'un `.lrc`, pas d'un simple lien).
