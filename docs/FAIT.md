@@ -19,3 +19,4 @@
   Adresse prévue du site : https://concertinadijon.github.io/tu-connais-les-paroles/ (Pages à activer dans Settings → Pages ; l'API Pages n'est pas accessible depuis Claude).
 - `LISEZMOI.md` renommé `README.md` ; ajout de `CLAUDE.md` (consignes de reprise multi-sessions) et `docs/PROMPTS.md` (prochains prompts prêts à copier).
 - Dépôt passé en privé à la demande de LiLoo → le site GitHub Pages n'est plus en ligne (voir A_FAIRE.md n°1).
+- Ajout de `docs/A_FAIRE_LILOO.md` : liste des actions manuelles (dépôt privé, Cloudflare Pages, tests Freebox, contenu). Fin de la session 1.

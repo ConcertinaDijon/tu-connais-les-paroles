@@ -5,7 +5,7 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 
 ## En début de session (obligatoire)
 1. Lire `docs/DESCRIPTIF.md` (architecture, protocole TV ↔ télécommande, format des données).
-2. Lire `docs/FAIT.md`, `docs/A_VERIFIER.md`, `docs/ECHECS.md`, `docs/A_FAIRE.md`.
+2. Lire `docs/FAIT.md`, `docs/A_VERIFIER.md`, `docs/ECHECS.md`, `docs/A_FAIRE.md`, `docs/A_FAIRE_LILOO.md` (actions manuelles de LiLoo : demander lesquelles sont faites).
 3. Regarder `docs/PROMPTS.md` : si LiLoo demande « le prochain prompt », exécuter le premier prompt non coché.
 
 ## En fin de session (obligatoire, avant le dernier commit)

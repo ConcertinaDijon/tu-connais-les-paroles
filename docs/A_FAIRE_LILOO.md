@@ -1,0 +1,38 @@
+# Ce que LiLoo doit faire (actions manuelles)
+
+Liste des actions que Claude ne peut pas faire à votre place. Cochez au fur et à mesure,
+et dites à la prochaine session ce qui est fait (ou cochez directement ici).
+
+## 1. Dépôt GitHub
+- [ ] Passer le dépôt en **privé** (compte ConcertinaDijon) : *Settings → tout en bas, Danger Zone → Change visibility → Make private*.
+      ⚠ Ensuite le site `concertinadijon.github.io/tu-connais-les-paroles` ne marchera plus (GitHub Pages gratuit = dépôts publics).
+- [ ] Vérifier que le compte **LiLoopops** reste collaborateur et que l'appli **Claude** (GitHub App) a toujours accès au dépôt,
+      sinon les sessions Claude ne pourront plus pousser de code.
+
+## 2. Remettre le site en ligne avec Cloudflare Pages (gratuit, marche avec un dépôt privé)
+- [ ] Sur dash.cloudflare.com : *Workers & Pages → Create → Pages → Connect to Git*.
+- [ ] Autoriser Cloudflare sur GitHub (compte ConcertinaDijon) et choisir `tu-connais-les-paroles`.
+- [ ] Réglages du build : *Framework preset* = **None**, *Build command* = **vide**, *Build output directory* = **/** (racine).
+- [ ] *Save and Deploy* → noter l'adresse obtenue (du type `https://tu-connais-les-paroles.pages.dev`).
+- [ ] Donner cette adresse à la prochaine session Claude pour qu'elle mette à jour README.md et docs/FAIT.md.
+      Chaque envoi sur `main` mettra ensuite le site à jour automatiquement.
+
+## 3. Tests avant la soirée (voir aussi docs/A_VERIFIER.md)
+- [ ] **Freebox Pop** : installer un navigateur depuis le Play Store (ex. TV Bro), ouvrir `…/tv.html`, appuyer sur Démarrer avec la télécommande Freebox.
+      Vérifier : QR code lisible, vidéo YouTube qui se lit avec le son, plein écran.
+- [ ] Si la Freebox ne convient pas : essayer un PC en HDMI, ou caster l'onglet Chrome d'un PC vers la Freebox (Chromecast intégré).
+- [ ] **Téléphone** : scanner le QR code, point vert = connecté. Tester aussi en 4G (Wi-Fi coupé) pour savoir si ça passe.
+- [ ] **Blind test** : ajouter 2-3 vidéos, lancer un extrait, révéler, passer au suivant.
+- [ ] **Karaoké** : lancer une vidéo karaoké, passer à la suivante.
+- [ ] **N'oubliez pas les paroles** : une chanson avec vidéo YouTube + fichier `.lrc`, vérifier que l'arrêt tombe au bon moment (régler avec « Décalage paroles »).
+- [ ] Noter tout ce qui coince et le donner à la prochaine session (prompt « Retours de test » dans docs/PROMPTS.md).
+
+## 4. Préparer le contenu
+- [ ] Choisir les chansons karaoké. Chaînes YouTube de versions karaoké souvent citées (à vérifier : certaines vidéos refusent d'être intégrées,
+      utilisez le bouton « 🔍 Tester les vidéos » de la télécommande) : **Sing King**, **KaraFun**, **Karaoke Version**, **Stingray Karaoke**.
+      Les vidéos « paroles » (lyrics) classiques peuvent aussi servir en karaoké, mais avec la voix du chanteur.
+- [ ] **USDB** (base de chansons UltraStar) : fichiers texte avec paroles et notes, pas des vidéos ; pas encore lisibles par l'appli (amélioration possible).
+- [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande.
+- [ ] Trouver ou créer les fichiers **.lrc** pour N'oubliez pas les paroles (une ligne = `[mm:ss.xx]texte`).
+- [ ] Créer les équipes dans l'onglet Scores.
+- [ ] **Exporter** les données (onglet ⚙️ Données) et garder le fichier `.json` en sauvegarde.
