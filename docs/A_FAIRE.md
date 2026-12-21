@@ -2,7 +2,7 @@
 
 ## Avant la soirée (priorité haute)
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
-1. **À confirmer par LiLoo** : le dépôt est public au 21/12/2026 alors qu'il devait passer privé. Le garder public (GitHub Pages) ou le passer privé (alors héberger sur **Cloudflare Pages**, étapes dans docs/A_FAIRE_LILOO.md). Noter ensuite l'adresse utilisée dans README.md et docs/FAIT.md.
+1. Dépôt **public pour l'instant** (choix de LiLoo, 21/12/2026) ; le passage en privé sera revu plus tard (il faudrait alors Cloudflare Pages, voir docs/A_FAIRE_LILOO.md). Sur la TV, LiLoo ouvre la page `…/tv.html`.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.

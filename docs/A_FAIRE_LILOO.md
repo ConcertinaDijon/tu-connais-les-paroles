@@ -5,9 +5,9 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 
 ## 0. Avant tout
 - [ ] Revérifier le **bloqueur de pubs** du navigateur de la Freebox (le désactiver pour le site), puis relancer une vidéo.
-- [ ] Dire à la prochaine session quelle **adresse** ouvre le site, et si le dépôt doit rester public.
+- [x] (21/12) Sur la TV : page `…/tv.html`. Dépôt gardé **public** pour l'instant.
 
-## 1. Dépôt GitHub (seulement si vous le voulez privé)
+## 1. Dépôt GitHub (plus tard, seulement si vous le voulez privé)
 - [ ] Passer le dépôt en **privé** (compte ConcertinaDijon) : *Settings → tout en bas, Danger Zone → Change visibility → Make private*.
       ⚠ Ensuite le site `concertinadijon.github.io/tu-connais-les-paroles` ne marchera plus (GitHub Pages gratuit = dépôts publics).
 - [ ] Vérifier que le compte **LiLoopops** reste collaborateur et que l'appli **Claude** (GitHub App) a toujours accès au dépôt,

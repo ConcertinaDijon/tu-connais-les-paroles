@@ -76,4 +76,4 @@
 - **Mise en veille** : `TCLP.keepAwake()` (Wake Lock) sur la TV, l'animateur et les joueurs.
 - **Rechargement de la page animateur** : scène, manche de blind test (réponses comprises) et manche « Paroles » gardées 3 h dans `localStorage['tclp-session-v1']`.
 - Nouveau test `docs/test-e2e-reprise.mjs`. Les 5 tests automatiques passent (sans YouTube ni PeerJS public).
-- Constat : le dépôt GitHub est **public** au 21/12 (les notes du 20/12 le disaient privé).
+- Constat : le dépôt GitHub est **public** au 21/12 (les notes du 20/12 le disaient privé). Décision de LiLoo : **il reste public pour l'instant**. Sur la TV, elle ouvre `…/tv.html`.
