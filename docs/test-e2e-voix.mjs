@@ -26,7 +26,7 @@ await pl.evaluate(() => { window.__said = 'je crois que c est words'; }); await 
 console.log('après titre seul :', await pl.textContent('#a-heard'));
 await pl.click('#a-mic'); await pl.waitForTimeout(300);   // arrête l'écoute en cours
 await pl.evaluate(() => { window.__said = 'words par indochine'; }); await pl.click('#a-mic');
-await pl.waitForFunction(() => document.getElementById('a-heard').textContent.includes('🎤✓'), null, { timeout: 8000 });
+await pl.waitForFunction(() => document.getElementById('c-a').classList.contains('ok'), null, { timeout: 8000 });
 await tv.waitForSelector('#found:not(.hidden)', { timeout: 10000 });
 await tv.waitForTimeout(1500);
 const r = await tv.evaluate(() => ({ found: document.getElementById('found').innerText, t: document.getElementById('mv').currentTime }));

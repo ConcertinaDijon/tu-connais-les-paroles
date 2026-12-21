@@ -91,3 +91,13 @@
 - Onglet Paroles : « Coller une liste » avec les thèmes et recherche automatique des paroles sur LRCLIB ; bouton « ⬇ Paroles manquantes ». Testé avec LRCLIB simulé (70 chansons), pas avec le vrai service.
 - Bouton « Coller une liste » renommé « Charger une liste ». Nouvelles listes : seuls les liens dont le titre annonce des paroles sont gardés (8 remplacés, 3 chansons retirées : 74 titres). Listes 1 à 10 non revérifiées.
 - Anciens thèmes (1 à 10) : les 50 chansons de karaoké et NPLP vérifiées d'après le titre des résultats de recherche (13 liens gardés, 37 remplacés, y compris dans les listes blind test). Les autres titres de blind test ne sont pas revérifiés.
+
+## Session 8 — 21/12/2026 (Claude, fil du projet : synchro, sons, dictée, propositions)
+- **Décalage des paroles par chanson** : l'onglet Karaoké a maintenant « Décalage paroles de cette chanson » (±0,25 s), gardé dans `song.offset` (comme l'onglet Paroles). Chaque chanson a son propre réglage, rien n'est commun.
+- **Sons + lumières** : la TV synthétise une fanfare de cuivres + lumière verte (bonne réponse) et un buzzer + lumière rouge (mauvaise) ; message `{t:'cue', kind:'good'|'bad'}` (animateur → TV). Déclencheurs : verdict TCLP, fin du quiz (bonne/mauvaise), blind test (joueur qui trouve au micro, attribution des points sans aucun point = buzzer) et deux boutons manuels « 🎺 / 📯 » en haut de la télécommande.
+- **Blind test à la voix d'abord** : le gros bouton « 🎤 Dire ma réponse » est principal, avec pastilles 🎵 Titre / 🎤 Artiste qui passent au vert quand reconnus ; l'écoute se relance seule après un silence et démarre toute seule à chaque manche une fois le micro autorisé ; la saisie écrite est repliée (« secours »).
+- **TCLP sans vidéo qui tourne** : la vidéo continue (son) mais est masquée (`#player-wrap.off`) ; à la place, la vignette 16:9 de la vidéo (`i.ytimg.com/vi/ID/mqdefault.jpg`) floutée et assombrie (`#still`). Le bouton « 🎬 Montrer vidéo » réaffiche la vidéo.
+- **Règles de propositions** (`suggestRule` dans remote.js, appliquées côté animateur ET affichées côté joueur) : karaoké = tout joueur sauf celui qui chante ; blind test et TCLP = refusées tant que la manche n'est pas révélée/terminée. `pstate` gagne `suggest{ok,reason}` et `singing` (pid du chanteur).
+- **Synchro des téléphones** : à chaque changement de jeu (`pstate.mode`), le téléphone passe sur l'onglet Jeu, vibre et affiche « Phase en cours : … ».
+- Nouveau test `docs/test-e2e-session8.mjs` (16 vérifications, OK) ; tests voix/quiz adaptés et OK.
+- Décision en attente de LiLoo : qui valide les bonnes réponses du blind test et comment afficher les scores (propositions posées en carte de décision).

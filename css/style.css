@@ -270,3 +270,14 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 .qz.mine{border-color:var(--gold);background:#3a3170}
 .qz.good{border-color:var(--ok);background:#0f4d33}
 .qz.gone{visibility:hidden}
+
+/* Joueurs : phase en cours */
+.player .phase{background:#3a3170;border-radius:12px;padding:8px 12px;margin:0 12px 10px;text-align:center;font-weight:700}
+.player #a-manual{margin-top:12px}.player #a-manual summary{cursor:pointer;color:var(--muted);padding:6px 0}
+.player #a-chips{margin:8px 0;gap:8px}.player #a-chips .chip{padding:6px 12px;font-size:15px}
+/* TV : image fixe (paroles sans vidéo qui tourne) et lumière verte / rouge des réponses */
+.tv #still{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(8px) brightness(.4)}
+.tv #cue{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0}
+.tv #cue.good{background:radial-gradient(ellipse at center,rgba(60,255,150,0) 35%,rgba(60,255,150,.55) 100%);animation:cuefl 1.8s ease-out}
+.tv #cue.bad{background:radial-gradient(ellipse at center,rgba(255,50,70,0) 35%,rgba(255,50,70,.6) 100%);animation:cuefl 1.8s ease-out}
+@keyframes cuefl{0%{opacity:0}10%{opacity:1}30%{opacity:.35}45%{opacity:1}100%{opacity:0}}

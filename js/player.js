@@ -11,7 +11,8 @@
   let selAvatar = me && me.avatar || null, selPhoto = me && me.photo || '';
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
-  let lastKey = null, answeredKey = null, tab = 'jeu';
+  let lastKey = null, answeredKey = null, tab = 'jeu', lastMode = null;
+  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : N\'oubliez pas les paroles' };
 
   /* ---------- Écran « rejoindre » ---------- */
   function buildAvatars() {
@@ -108,8 +109,9 @@
       if (m.ok) answeredKey = m.key;
     }
     if (m.t === 'voiceAck') {
-      $('a-heard').textContent = '🗣 « ' + m.text + ' »  ' + (m.vt ? '🎵✓ ' : '') + (m.va ? '🎤✓' : '');
-      if (m.vt && m.va) { $('a-status').textContent = '🎯 Bravo, tu as tout trouvé !'; stopMic(); }
+      $('a-heard').textContent = '🗣 « ' + m.text + ' »';
+      $('c-t').classList.toggle('ok', !!m.vt); $('c-a').classList.toggle('ok', !!m.va);
+      if (m.vt && m.va) { $('a-status').textContent = '🎯 Bravo, tu as tout trouvé !'; micWanted = false; stopMic(); }
     }
     if (m.t === 'ackQuiz' && m.key === quizKey) {
       if (m.ok) myChoice = m.c;
@@ -170,12 +172,11 @@
   };
   /* Réponse au micro (reconnaissance vocale du navigateur : Chrome Android, Safari récent ; nécessite Internet) */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null;
+  let rec = null, micWanted = false;
   function stopMic() { if (rec) { try { rec.stop(); } catch (e) {} } }
-  if (!SR) $('a-mic').classList.add('hidden');
-  $('a-mic').onclick = () => {
-    const b = state && state.blind; if (!b || !b.open) return;
-    if (rec) { stopMic(); return; }
+  if (!SR) { $('a-mic').classList.add('hidden'); $('a-chips').classList.add('hidden'); $('a-manual').open = true; $('a-heard').textContent = 'Dictée vocale indisponible sur ce navigateur : écris ta réponse.'; }
+  function startMic() {
+    const b = state && state.blind; if (!b || !b.open || rec || !SR) return;
     rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
     rec.onresult = e => {
       let t = '';
@@ -183,9 +184,20 @@
       const bb = state && state.blind;
       if (bb && bb.open) send({ t: 'voice', key: bb.key, text: t.trim() });
     };
-    rec.onerror = e => { $('a-status').textContent = e.error === 'not-allowed' ? '⚠ Autorise le micro dans ton navigateur.' : '⚠ Micro : ' + e.error; };
-    rec.onend = () => { rec = null; $('a-mic').textContent = '🎤 Répondre à voix haute'; $('a-mic').classList.remove('on'); };
-    try { rec.start(); $('a-mic').textContent = '⏹ J\'écoute… (touche pour arrêter)'; $('a-mic').classList.add('on'); $('a-heard').textContent = ''; } catch (e) { rec = null; }
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micWanted = false; $('a-manual').open = true; }
+      $('a-status').textContent = e.error === 'not-allowed' ? '⚠ Autorise le micro dans ton navigateur (ou écris ta réponse ci-dessous).' : e.error === 'no-speech' ? '' : '⚠ Micro : ' + e.error;
+    };
+    rec.onend = () => {
+      rec = null; $('a-mic').textContent = '🎤 Dire ma réponse'; $('a-mic').classList.remove('on');
+      const bb = state && state.blind;
+      if (micWanted && bb && bb.open) setTimeout(startMic, 250);     // le navigateur coupe après un silence : on relance tant que la manche est ouverte
+    };
+    try { rec.start(); sessionStorage.setItem('tclp-mic', '1'); $('a-mic').textContent = '⏹ J\'écoute… (touche pour arrêter)'; $('a-mic').classList.add('on'); } catch (e) { rec = null; }
+  }
+  $('a-mic').onclick = () => {
+    if (rec || micWanted) { micWanted = false; stopMic(); return; }
+    micWanted = true; startMic();
   };
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
@@ -208,6 +220,12 @@
   function render() {
     if (!me || !joined) return;
     $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo;
+    if (state && state.mode !== lastMode) {                        // l'animateur change de jeu : le téléphone suit
+      const first = lastMode === null; lastMode = state.mode;
+      setTab('jeu'); if (!first) navigator.vibrate && navigator.vibrate(120);
+    }
+    const ph = $('phase'), PH = PHASES[state ? state.mode : 'lobby'];
+    ph.classList.toggle('hidden', !PH); if (PH) ph.textContent = PH;
     const board = (state && state.board) || [];
     const idx = board.findIndex(p => p.id === me.id);
     $('me-score').textContent = idx >= 0 ? board[idx].score : 0;
@@ -224,11 +242,14 @@
     if (b) {
       $('blind-title').textContent = '🎧 Blind test — titre n°' + b.n;
       if (b.key !== lastKey) {                                    // nouvelle manche
-        stopMic(); $('a-heard').textContent = '';
+        micWanted = false; stopMic(); $('a-heard').textContent = 'Dis le titre et/ou l\'artiste à voix haute : l\'appli reconnaît ce qui est juste.';
+        $('c-t').classList.remove('ok'); $('c-a').classList.remove('ok');
         lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null;
-        $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste. Tu peux modifier ta réponse tant que l\'animateur n\'a pas révélé.';
+        $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste.'; $('a-manual').open = !SR;
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
+        if (sessionStorage.getItem('tclp-mic') && SR && b.open) { micWanted = true; setTimeout(startMic, 400); }   // micro déjà autorisé : écoute dès le début de la manche
       }
+      if (!b.open) { micWanted = false; stopMic(); }
       const form = b.open;
       $('blind-form').classList.toggle('hidden', !form);
       $('blind-closed').classList.toggle('hidden', form);
@@ -244,7 +265,10 @@
         $('blind-closed').innerHTML = h;
       }
     }
-    const open = !state || state.suggestOpen !== false;
+    const rule = (state && state.suggest) || { ok: true };
+    const singing = !!(state && state.singing && state.singing === me.id);
+    const open = (!state || state.suggestOpen !== false) && rule.ok && !singing;
+    $('sg-closed').textContent = singing ? 'Tu es en train de chanter : laisse les autres proposer !' : (state && state.suggestOpen === false) ? 'Les propositions sont fermées pour le moment.' : (rule.reason || 'Les propositions sont fermées pour le moment.');
     $('sg-closed').classList.toggle('hidden', open);
     $('sg-send').disabled = !open;
     const q = (state && state.queue) || [];

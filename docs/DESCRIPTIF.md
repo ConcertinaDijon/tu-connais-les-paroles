@@ -89,6 +89,12 @@ TV → télécommande :
 - Joueur → animateur : `{t:'quiz', key, c}`, `{t:'joker', key, k:'fifty'|'hint'}`. Retour (via `toPlayer`) : `ackQuiz{ok,c,reason}`, `joker{k, remove|word}`.
 - `data.players[id].jokers` (aides utilisées, remises à zéro avec « Scores à 0 ») ; `settings.quiz` (faux par défaut), `settings.quizTime` (20).
 
+## Session 8 : effets, propositions, synchro
+- Animateur → TV : `{t:'cue', kind:'good'|'bad'}` (fanfare + lumière verte / buzzer + lumière rouge, synthétisés en WebAudio dans tv.js).
+- `pstate` ajoute `suggest:{ok,reason}` (règles de propositions : karaoké sauf chanteur, jamais pendant une manche blind test/TCLP) et `singing` (pid du chanteur en karaoké). Le joueur change d'onglet (Jeu) quand `pstate.mode` change.
+- TV en mode `lyrics` sans `showVideo` : lecteur masqué + `#still` (vignette `mqdefault.jpg` de la vidéo).
+- `song.offset` (s) est le décalage des paroles de CETTE chanson (karaoké et paroles).
+
 ## Fichiers audio/vidéo locaux (session 3)
 - `song.media = {id, name, kind:'audio'|'video', size, mime}` remplace `yt`. Les octets restent dans IndexedDB (`tclp-media`, clé = `media.id`) sur le téléphone (copie) et sur la TV (lecture) ; jamais dans l'export JSON.
 - `load` accepte `video:{media:id, kind, start, autoplay}` ; sinon comme avant (`id` YouTube ou horloge interne). Si la TV n'a pas le fichier : `{t:'mediaMissing', id}` → la télécommande l'envoie.

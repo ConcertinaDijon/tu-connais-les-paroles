@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -300,7 +300,8 @@
     if (!m || !m.t) return;
     switch (m.t) {
       case 'scene': setScene(m.scene); break;
-      case 'load': load(m.video); break;
+      case 'load': load(m.video); updateStill(); break;
+      case 'cue': playCue(m.kind); break;
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -377,7 +378,7 @@
     const ly = (mode === 'lyrics' || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;
     if (ly) {
       show('lyrics');
-      if (mode === 'lyrics' && !ly.showVideo) pw.classList.add('dim');
+      if (mode === 'lyrics' && !ly.showVideo) pw.classList.add('off');      // la vidéo continue (son) mais ne se voit pas : image fixe à la place
       if (ly.key !== lyricsKey) {
         lyricsKey = ly.key;
         lyricsData = TCLP.parseLrc(ly.lrc || '');
@@ -393,9 +394,52 @@
     if (scene.verdict) { $('verdict').textContent = scene.verdict === 'good' ? '🎉 BRAVO !' : '😬 PERDU…'; $('verdict').className = 'layer ' + scene.verdict; }
 
     setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar, scene.banner && scene.banner.pid);
+    updateStill();
     renderQuiz();
     renderScores();
     renderLyrics();
+  }
+
+  /* Image fixe pendant « N'oubliez pas les paroles » : la vidéo reste cachée (même floutée, on lirait les paroles incrustées) */
+  function updateStill() {
+    const el = $('still');
+    const on = scene.mode === 'lyrics' && !(scene.lyrics && scene.lyrics.showVideo) && video && video.id;
+    if (!on) { el.classList.add('hidden'); return; }
+    const src = 'https://i.ytimg.com/vi/' + video.id + '/mqdefault.jpg';       // vignette officielle de la vidéo (16:9), pas une image du film
+    if (el.getAttribute('src') !== src) { el.dataset.bad = ''; el.onerror = () => { el.dataset.bad = '1'; el.classList.add('hidden'); }; el.src = src; }
+    el.classList.toggle('hidden', !!el.dataset.bad);
+  }
+
+  /* Sons et lumières des réponses : cuivres + lumière verte (bonne), buzzer + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
+  let actx = null;
+  function audioCtx() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  }
+  function note(freq, t0, dur, type, vol, cutoff) {
+    const c = audioCtx(); if (!c) return;
+    const g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(cutoff * 0.35, t0); f.frequency.exponentialRampToValueAtTime(cutoff, t0 + 0.08);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.04);
+    g.gain.setValueAtTime(vol, t0 + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    for (const d of [-6, 6]) {                     // deux oscillateurs légèrement désaccordés : son plus « cuivré »
+      const o = c.createOscillator(); o.type = type; o.frequency.value = freq; o.detune.value = d;
+      o.connect(f); o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    f.connect(g); g.connect(c.destination);
+  }
+  function playCue(kind) {
+    const c = audioCtx(), t = c ? c.currentTime + 0.05 : 0;
+    if (c && kind === 'good') {
+      [[392, 0, .16], [523.25, .16, .16], [659.25, .32, .16]].forEach(([f, d, l]) => note(f, t + d, l, 'sawtooth', .16, 3200));
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => note(f, t + .5, .9, 'sawtooth', .13, 3600));
+    } else if (c) {
+      note(110, t, .9, 'sawtooth', .22, 900); note(116.5, t, .9, 'square', .12, 900);
+      note(98, t + .45, .6, 'sawtooth', .0001 + .18, 700);
+    }
+    const el = $('cue'); el.className = ''; void el.offsetWidth; el.className = kind === 'good' ? 'good' : 'bad';
   }
 
   /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */
@@ -554,6 +598,7 @@
   $('start-btn').addEventListener('click', () => {
     hide('start');
     initPlayer();
+    audioCtx();
     TCLP.keepAwake();
     // essaie de passer en plein écran (ignoré si le navigateur refuse)
     try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}

@@ -26,3 +26,8 @@
 - Sur la démo (une seule chanson chargée), les leurres peuvent être des lignes déjà vues : charger plusieurs chansons avec paroles donne de meilleurs choix.
 
 - Session 7 : vérifier ~280 liens avec 4 agents en parallèle a épuisé la limite d'utilisation de 5 h avant toute modification. Faire plutôt de petits lots (karaoké/NPLP d'abord), avec un commit par lot.
+
+## Session 8
+- Tests Playwright sur la télécommande : la barre d'onglets fixe intercepte les clics (« subtree intercepts pointer events »). → cliquer par `element.click()` en JS (voir `rc` dans `test-e2e-session8.mjs`) et attendre ~250 ms après « Enregistrer » (la fenêtre se ferme de façon asynchrone).
+- Dans l'onglet Paroles, l'index 0 est la chanson de démo (sans vidéo) : dans les tests, viser le dernier élément de la liste.
+- Pas d'accès à `i.ytimg.com` dans le bac à sable : la vignette ne peut pas être vue, seulement son adresse testée.

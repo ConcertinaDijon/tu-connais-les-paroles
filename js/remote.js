@@ -154,6 +154,7 @@
     send({ t: 'scene', scene });
     saveSession();
   }
+  const cue = kind => send({ t: 'cue', kind });            // son + lumière verte (good) ou rouge (bad) sur la TV
   function setScene(s) { scene = Object.assign({ showScores: false }, s); sendScene(); }
   let bannerTimer = null;
   function flashBanner(title, sub, ms = 7000, avatar, pid) {
@@ -182,6 +183,26 @@
     save(); render(); sendScene();
   }
 
+  /* Qui peut proposer une chanson, et quand :
+     karaoké : tout joueur qui n'est pas en train de chanter ; blind test / TCLP : pas pendant une phase de jeu en cours. */
+  function singerPid(s) {
+    if (!s) return null;
+    if (s.suggestedBy) return s.suggestedBy;
+    const n = (s.singer || '').trim().toLowerCase();
+    const p = n && playersArr().find(x => (x.pseudo || '').toLowerCase() === n);
+    return p ? p.id : null;
+  }
+  function suggestRule(pid) {
+    if (data.settings.suggestOpen === false) return { ok: false, reason: 'Les propositions sont fermées pour le moment.' };
+    if (scene.mode === 'karaoke') {
+      const cur = data.karaoke[data.cur.karaoke];
+      if (pid && cur && !cur.done && singerPid(cur) === pid) return { ok: false, reason: 'Tu es en train de chanter : laisse les autres proposer !' };
+      return { ok: true };
+    }
+    if (scene.mode === 'blind' && scene.blind && !scene.blind.revealed) return { ok: false, reason: 'Blind test en cours : tu pourras proposer une chanson après la révélation.' };
+    if (scene.mode === 'lyrics' && L && !(L.revealAll || L.continued)) return { ok: false, reason: 'Une manche « N\'oubliez pas les paroles » est en cours : patiente un peu.' };
+    return { ok: true };
+  }
   function schedulePush() { clearTimeout(pushT); pushT = setTimeout(pushPlayers, 150); }
   function pushPlayers() {
     if (!conn || !conn.open) return;
@@ -196,7 +217,9 @@
     const board = playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).sort((a, b) => b.score - a.score)
       .map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, jokers: p.jokers || {} }));
     const quiz = scene.mode === 'lyrics' && Q ? { key: Q.key, n: (data.cur.lyrics || 0) + 1, open: Q.open, choices: Q.choices, left: quizLeft(), answer: Q.open ? null : Q.answer, results: Q.results } : null;
-    send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false } });
+    const curK = data.karaoke[data.cur.karaoke];
+    send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
+      singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null } });
   }
 
   let noticeTimer = null;
@@ -230,7 +253,7 @@
     if (m.t === 'suggest') {
       const title = clip(m.title), artist = clip(m.artist);
       const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
-      if (data.settings.suggestOpen === false) return nak('Les propositions sont fermées pour le moment.');
+      const rule = suggestRule(pid); if (!rule.ok) return nak(rule.reason);
       if (!title) return nak('Il faut au moins un titre.');
       const raw = clip(m.yt, 200), yt = TCLP.ytId(raw);
       if (raw && !yt) return nak('Ce lien YouTube n\'est pas reconnu (laisse vide si tu n\'en as pas).');
@@ -257,6 +280,7 @@
   function onFound(pid, ms) {
     (B.found = B.found || []).push({ id: pid, ms });
     if (B.found.length === 1) { clearTimeout(B.foundTimer); B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500); }
+    cue('good');
     notice('🎯 ' + ((data.players[pid] || {}).pseudo || '?') + ' a trouvé en ' + (ms / 1000).toFixed(1) + ' s');
   }
   function renderBlindPanel() {
@@ -296,6 +320,8 @@
       if (data.players[pid]) data.players[pid].score += pts;
     }
     B.awarded = true; save(); sendScene(); render();
+    const tot = B.resultsArr.reduce((n, r) => n + r.pts, 0);
+    if (!tot) cue('bad'); else if (!(B.found && B.found.length)) cue('good');       // si un joueur a trouvé au micro, la fanfare a déjà sonné
   }
 
   /* ---------- Quiz à 4 choix sur les téléphones (« complète les paroles ») ----------
@@ -332,6 +358,7 @@
     good.forEach(([pid], i) => { const pts = i === 0 ? 2 : 1; Q.results[pid].pts = pts; if (data.players[pid]) data.players[pid].score += pts; });
     Q.resultsArr = Object.entries(Q.results).map(([id, r]) => ({ id, pts: r.pts }));
     L.revealAll = true; save(); pushLyrics(); render();
+    cue(good.length ? 'good' : 'bad');
   }
   function onQuizMsg(p, m) {
     const nak = reason => toPlayer(p.id, { t: 'ackQuiz', ok: false, key: m.key, reason });
@@ -667,6 +694,18 @@
     if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
     playKaraoke(i);
   };
+  function renderKOffset() {
+    const s = data.karaoke[data.cur.karaoke];
+    $('k-offset').textContent = s ? ((s.offset || 0) > 0 ? '+' : '') + (s.offset || 0) + ' s' : '—';
+    $('k-offset-note').textContent = !s ? 'Lancez une chanson pour régler le décalage de ses paroles.' : s.lrc ? 'Réglage gardé pour « ' + songLine(s) + ' » seulement.' : 'Cette chanson n\'a pas de paroles .lrc : le réglage ne changera rien.';
+  }
+  document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
+    const s = data.karaoke[data.cur.karaoke]; if (!s) { alert('Lancez d\'abord une chanson.'); return; }
+    s.offset = Math.round(((s.offset || 0) + Number(b.dataset.koff)) * 100) / 100; save();
+    if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
+    renderKOffset();
+  });
+  $('cue-good').onclick = () => cue('good'); $('cue-bad').onclick = () => cue('bad');
   $('k-suggest').onclick = () => { data.settings.suggestOpen = data.settings.suggestOpen === false; save(); render(); };
   $('k-lyrics').onclick = () => {
     data.settings.kLyrics = !data.settings.kLyrics; save();
@@ -782,7 +821,7 @@
     L.proposal = prop; L.check = { id: TCLP.uid(), proposal: prop }; L.verdict = null; pushLyrics();
     const cmp = TCLP.compare(prop, parsed.lines[L.hideIndex].text);
     clearTimeout(verdictTimer);
-    verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; pushLyrics(); }, 700 + cmp.words.length * 900 + 300);
+    verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
   };
   $('l-hint').onclick = () => { if (!needSong()) return; clearVerdict(); L.hints++; L.proposal = ''; L.check = null; pushLyrics(); };
   $('l-revealall').onclick = () => { if (!needSong()) return; clearVerdict(); if (Q && Q.open) return closeQuiz(); L.revealAll = true; L.check = null; L.proposal = ''; pushLyrics(); };
@@ -936,7 +975,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics');
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

@@ -40,3 +40,7 @@
 - Retours de LiLoo après essai (durée, points, difficulté).
 - Autres fonctions de l'original, non demandées à ce stade (voir `replica/features.csv`) : expérience/niveaux/succès, quiz à choix sur le titre.
 - [ ] Listes 1 à 10 : confirmer que chaque lien YouTube montre les paroles (karaoké et NPLP faits le 21/12/2026 ; restent les titres de blind test seul).
+
+## Session 8
+- Blind test : décider **qui valide les bonnes réponses** et **comment afficher les scores** (propositions faites à LiLoo dans le fil ; à coder après sa réponse).
+- Option : fond uni à la place de la vignette en TCLP si elle montre des paroles.

@@ -26,7 +26,7 @@ await host.click('#p-qr'); await tv.waitForTimeout(300);
 await host.click('nav [data-tab=blind]'); await host.click('[data-add=blind]');
 await host.fill('#dlg-form [name=yt]', 'https://youtu.be/abcdefghijk'); await host.fill('#dlg-form [name=title]', 'Thriller'); await host.fill('#dlg-form [name=artist]', 'Michael Jackson'); await host.click('#dlg-ok');
 await host.click('#list-blind [data-play="0"]'); await p2.waitForSelector('#blind-box:not(.hidden)');
-await p2.fill('#a-title', 'Thriller'); await p2.click('#a-send'); await host.waitForTimeout(600); await tv.screenshot({ path: '/tmp/q-tv-blind.png' });
+await p2.click('#a-manual summary'); await p2.fill('#a-title', 'Thriller'); await p2.click('#a-send'); await host.waitForTimeout(600); await tv.screenshot({ path: '/tmp/q-tv-blind.png' });
 await p3.click('nav [data-tab=board]'); await p3.waitForTimeout(500); await p3.screenshot({ path: '/tmp/q-p3-board.png' });
 await p2.reload(); await p2.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 }); await p2.waitForTimeout(800);
 console.log('photo p2 apres rechargement:', await p2.$eval('#me-av', e => e.src.slice(0, 30)));
