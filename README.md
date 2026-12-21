@@ -28,10 +28,12 @@ Solutions gratuites :
 
 1. **Écran TV** : ouvrez `…/tv.html` sur l'appareil relié à la télé, puis appuyez sur **Démarrer** (le navigateur exige un clic pour le son). Touche `F` = plein écran.
    - PC ou Chromebook branché en HDMI : le plus fiable.
-   - Freebox Pop (Android TV) : installer un navigateur depuis le Play Store (ex. TV Bro) et ouvrir l'adresse `…/tv.html`. **À tester avant la soirée.**
+   - Freebox Pop (Android TV) : fonctionne avec un navigateur installé sur la box (ex. TV Bro), à l'adresse `…/tv.html`. **Si les vidéos ne s'ouvrent pas, désactivez le bloqueur de pubs** du navigateur pour ce site.
    - Ou caster l'onglet Chrome d'un PC vers la Freebox Pop (Chromecast intégré) : menu ⋮ → Caster → Caster l'onglet.
 2. **Télécommande** : scannez le QR code affiché sur la télé avec votre téléphone (ou ouvrez `…/remote.html` et tapez le code à 4 caractères).
 3. Le point en haut à gauche de la télécommande devient **vert** quand c'est connecté.
+
+Les écrans restent allumés pendant la partie (si le navigateur le permet). Si le téléphone de l'animateur recharge la page, la manche en cours est retrouvée.
 
 ## 3. Préparer ses listes (avant la soirée)
 

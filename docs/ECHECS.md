@@ -15,3 +15,7 @@
 
 ## Session 4 — recherche des liens YouTube
 - `firecrawl_search` (youtube.com, limit 2) renvoie souvent une mauvaise chanson en premier (ex. « Words » Indochine → « L'amour fou ») : ne jamais prendre le 1er résultat sans vérifier que le titre contient titre et artiste. Lot via `firecrawl_job_create` (2 requêtes en parallèle, ~10 min pour 236).
+
+## Session 5
+- **Bloqueur de pubs** (navigateur sur la Freebox Pop) : il gênait l'ouverture des vidéos YouTube. Si une vidéo ne s'ouvre pas, le désactiver pour le site avant de chercher un bug.
+- Élément d'une colonne flex (liste des joueurs au salon) qui rétrécit et se fait recouvrir : mettre `flex-shrink:0` et vérifier les chevauchements, pas seulement « reste dans l'écran ».

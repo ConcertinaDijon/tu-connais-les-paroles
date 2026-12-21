@@ -209,4 +209,5 @@
   /* ---------- Démarrage ---------- */
   if (me && room) { wantJoin = true; selAvatar = me.avatar; $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo; connect(); }
   else showJoin();
+  TCLP.keepAwake();
 })();

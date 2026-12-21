@@ -56,7 +56,7 @@
   function openConn() {
     if (conn) { try { conn.close(); } catch (e) {} }
     conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); });
+    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } });
     conn.on('data', onTv);
     conn.on('close', () => { setDot(false); retryTimer = setTimeout(connect, 2000); });
     conn.on('error', () => { setDot(false); });
@@ -150,6 +150,7 @@
     schedulePush();
     if (scene.mode === 'home') { scene.title = data.settings.title; scene.sub = data.settings.sub; }
     send({ t: 'scene', scene });
+    saveSession();
   }
   function setScene(s) { scene = Object.assign({ showScores: false }, s); sendScene(); }
   let bannerTimer = null;
@@ -256,6 +257,7 @@
   }
   function renderBlindPanel() {
     const el = $('b-answers'); if (!el) return;
+    saveSession();
     const card = $('b-answers-card');
     const online = playersArr().filter(p => p.online);
     if (!B || (!online.length && !Object.keys(B.answers).length)) { card.classList.add('hidden'); return; }
@@ -778,7 +780,7 @@
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.karaoke) || !Array.isArray(d.blind) || !Array.isArray(d.lyrics)) throw new Error('format inattendu');
       data = Object.assign(blank(), d); data.settings = Object.assign(blank().settings, d.settings || {}); data.cur = blank().cur; if (!data.players) data.players = {};
-      save(); render(); alert('Import réussi ✅');
+      forgetSession(); save(); render(); alert('Import réussi ✅');
     } catch (err) { alert('Fichier invalide : ' + err.message); }
     e.target.value = '';
   };
@@ -786,12 +788,41 @@
     for (const s of TCLP_DEMO.lyrics) if (!data.lyrics.some(x => x.id === s.id)) data.lyrics.push(JSON.parse(JSON.stringify(s)));
     save(); render(); alert('Chansons de démo ajoutées dans l\'onglet Paroles.');
   };
-  $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); save(); render(); };
+  $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); forgetSession(); save(); render(); };
   $('d-title').value = data.settings.title; $('d-sub').value = data.settings.sub;
   $('d-title').onchange = e => { data.settings.title = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-sub').onchange = e => { data.settings.sub = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-home').onclick = goHome;
   $('d-lobby').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
+
+  /* ---------- Reprise après rechargement de la page ----------
+     Le téléphone peut recharger la page (mise en veille, retour arrière…) : la partie en cours est gardée 3 h. */
+  const SESSION = 'tclp-session-v1';
+  let resume = null;                 // à faire une fois reconnecté à la TV
+  function saveSession() {
+    try {
+      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L,
+        scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { foundTimer: undefined }) }));
+    } catch (e) {}                   // stockage plein : la partie continue, sans reprise possible
+  }
+  function forgetSession() { B = null; L = null; scene = { mode: 'home' }; sendScene(); }
+  function restoreSession() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}
+    if (!s || !s.scene || s.room !== room || Date.now() - s.at > 3 * 3600 * 1000) return;
+    const mode = s.scene.mode;
+    const cur = data[mode] && data.cur[mode] != null ? data[mode][data.cur[mode]] : null;
+    if (mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
+    scene = s.scene; B = s.B || null;
+    if (s.L && parsed && parsed.lines.length) { L = s.L; $('l-prop').value = L.proposal || ''; }
+    if (cur) $('now-label').innerHTML = ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' })[mode] + ' : <b>' + esc(songLine(cur)) + '</b>';
+    if (mode === 'blind') $('b-now').innerHTML = '▶ Extrait ' + (data.cur.blind + 1) + '/' + data.blind.length + '. ' + blindLabel();
+    resume = () => {
+      // révélation ou verdict qui attendaient un minuteur au moment du rechargement
+      if (scene.mode === 'blind' && B && B.open && (B.found || []).length) B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500);
+      if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = TCLP.compare(L.check.proposal, parsed.lines[L.hideIndex].text).win ? 'good' : 'bad'; pushLyrics(); }
+    };
+  }
 
   /* ---------- Rendu ---------- */
   function render() {
@@ -805,7 +836,9 @@
 
   // Restaure la chanson de la manche « Paroles » sans rien envoyer
   if (data.cur.lyrics != null && data.lyrics[data.cur.lyrics]) { parsed = TCLP.parseLrc(data.lyrics[data.cur.lyrics].lrc); if (parsed.lines.length) { L = null; newRound(false); } }
+  restoreSession();
   render();
   connect();
+  TCLP.keepAwake();
   setInterval(() => send({ t: 'ping' }), 15000);
 })();

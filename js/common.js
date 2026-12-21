@@ -181,3 +181,17 @@ const TCLP = (() => {
 
   return { simplify, fuzzy, inText, newId, peerOptions, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
+
+/* Empêche l'écran de se mettre en veille (Wake Lock). Sans effet si le navigateur ne le permet pas.
+   Le verrou est perdu quand la page passe en arrière-plan : on le redemande au retour ou au toucher suivant. */
+TCLP.keepAwake = function () {
+  let lock = null, pending = false;
+  const ask = async () => {
+    if (!navigator.wakeLock || pending || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+    pending = true;
+    try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}   // refusé (batterie faible…) : on réessaiera
+    pending = false;
+  };
+  for (const ev of ['visibilitychange', 'pointerdown', 'keydown']) document.addEventListener(ev, ask);
+  ask();
+};

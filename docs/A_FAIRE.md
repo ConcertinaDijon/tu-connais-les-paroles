@@ -2,10 +2,14 @@
 
 ## Avant la soirée (priorité haute)
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
-1. Le dépôt est privé (choix de LiLoo, 20/12/2026) : **plus de site en ligne** (GitHub Pages gratuit = dépôts publics seulement). Avant la soirée, héberger sur **Cloudflare Pages** (LiLoo a un compte ; étapes dans docs/A_FAIRE_LILOO.md), puis mettre à jour l'adresse dans README.md et docs/FAIT.md.
+1. **À confirmer par LiLoo** : le dépôt est public au 21/12/2026 alors qu'il devait passer privé. Le garder public (GitHub Pages) ou le passer privé (alors héberger sur **Cloudflare Pages**, étapes dans docs/A_FAIRE_LILOO.md). Noter ensuite l'adresse utilisée dans README.md et docs/FAIT.md.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.
+
+## Petites idées (session 5)
+- Avec beaucoup de joueurs, l'onglet Blind test de l'animateur devient long (un bouton « +1 » par joueur avant la liste) : replier ces boutons.
+- Message sur la TV si YouTube ne se charge pas (bloqueur de pubs).
 
 ## Joueurs smartphones (idées après la session 2)
 - Ajouter ou retoucher des avatars si les invités ne reconnaissent pas certains (docs/AVATARS.md). Idées de noms jamais proposés : Bob Marley, Aya Nakamura, Stromae, Gandhi, Coco Chanel, Mélenchon-like…

@@ -7,7 +7,9 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] **Lecture YouTube** sur l'écran TV (chargement, lecture, pause, avance, volume, début à un temps donné). Code écrit selon la doc de l'API IFrame, jamais exécuté.
 - [ ] **Bouton « Tester les vidéos »** de la télécommande (lecteur caché, muet) : détecte-t-il bien les vidéos non intégrables (erreurs 101/150) sur mobile ?
 - [ ] **Serveur public PeerJS (0.peerjs.com)** : connexion TV ↔ téléphone sur le même Wi-Fi, puis avec le téléphone en 4G/5G (WebRTC peut échouer derrière certains réseaux sans serveur TURN).
-- [ ] **Freebox Pop (Android TV)** : un navigateur du Play Store (TV Bro ou autre) ouvre-t-il `tv.html` ? Le bouton Démarrer est-il cliquable à la télécommande Freebox ? La vidéo YouTube intégrée se lit-elle ? Le plein écran marche-t-il ?
+- [x] **Freebox Pop** : marche avec un navigateur intégré (LiLoo, 21/12/2026). Reste à confirmer : bloqueur de pubs, son, plein écran, QR codes.
+- [ ] **Bloqueur de pubs du navigateur de la Freebox** : il gênait l'ouverture des vidéos ; le désactiver pour le site et revérifier.
+- [ ] Détail Freebox Pop (Android TV) : un navigateur du Play Store (TV Bro ou autre) ouvre-t-il `tv.html` ? Le bouton Démarrer est-il cliquable à la télécommande Freebox ? La vidéo YouTube intégrée se lit-elle ? Le plein écran marche-t-il ?
 - [ ] **Cast d'un onglet Chrome** (PC → Freebox Pop via Chromecast intégré) : décalage son/image acceptable ?
 - [ ] Synchronisation des paroles avec une vraie vidéo YouTube et un vrai `.lrc` (le décalage ±0,25 s suffit-il ?).
 - [ ] Arrêt automatique NOPLP avec une vraie vidéo (précision ~0,15 s ; la lecture YouTube peut s'arrêter un peu après).
@@ -46,3 +48,8 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Menu « charger un thème » dans « Coller une liste » : sur téléphone (rendu de la liste déroulante), puis « Tous les thèmes » (~300 lignes) : lenteur ?
 - [ ] Liens YouTube ajoutés en session 4 (~235) : lancer « 🔍 Tester les vidéos » après avoir chargé un thème ; remplacer à la main les liens faux ou non intégrables (corriger dans `docs/listes/*.md` puis `python3 tools/make_listes.py`, ou directement dans l'appli).
 - [ ] QR code animateur (lobby TV) : scanné sans problème avec le téléphone sur la vraie TV ?
+
+## Session 5
+- [ ] **Veille** : laisser un téléphone joueur et le téléphone animateur posés 5 min pendant une partie : l'écran reste-t-il allumé (Android et iPhone) ? Le mode économie d'énergie peut l'empêcher.
+- [ ] **Rechargement animateur** en vraie partie : recharger la page pendant un extrait, vérifier que la manche continue (testé en local seulement).
+- [ ] Scores et salon avec beaucoup de joueurs **sur la vraie TV** (testé à 1280×720 avec 24 joueurs simulés) : lisible depuis le canapé ?

@@ -45,6 +45,11 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - La **télécommande** détient les données et la logique. Plusieurs télécommandes peuvent se connecter à la même TV.
 - Code de salle TV : 4 caractères, gardé dans `localStorage['tclp-tv-code']`. Identifiant PeerJS = `tclp-v1-` + code.
 
+## Reprise et veille (session 5)
+- L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
+- `TCLP.keepAwake()` (common.js) demande le Wake Lock sur les trois pages (https nécessaire).
+- TV : `--sbh` = hauteur de la barre des scores, utilisée par le CSS pour placer paroles, bandeau et messages au-dessus.
+
 ## Joueurs sur smartphone (session 2)
 - Trois rôles se connectent à la TV avec PeerJS : **TV** (écran), **animateur** (`remote.html`, envoie `{t:'hi',role:'host'}`), **joueurs** (`player.html`, `{t:'hi',role:'player'}`).
 - **La TV est un relais** : elle tient le *roster* (id, pseudo, avatar, online), refuse un pseudo déjà pris par un autre id, et transmet à l'animateur les messages des joueurs (`{t:'player',pid,msg}`).

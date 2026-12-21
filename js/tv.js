@@ -139,6 +139,8 @@
 
   function renderRoster() {
     const on = rosterList().filter(p => p.online);
+    $('roster').classList.toggle('many', on.length > 10);
+    $('lobby').classList.toggle('crowd', on.length > 10);
     $('roster').innerHTML = on.length
       ? `<div class="hint">${on.length} joueur${on.length > 1 ? 's' : ''} connecté${on.length > 1 ? 's' : ''}</div><div class="plist">` +
         on.map(p => `<div class="pl"><img src="${srcOf(p.avatar, p.id)}" alt=""><span>${TCLP.esc(p.pseudo)}</span></div>`).join('') + '</div>'
@@ -407,12 +409,17 @@
     $('found').innerHTML = fnd.map(f => { const p = pl.find(x => x.id === f.id); return p ? `<div class="fd"><img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${(f.ms / 1000).toFixed(1)} s</span></div>` : ''; }).join('');
     $('found').classList.toggle('hidden', !fnd.length);
     const sb = $('scorebar');
-    if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) { sb.innerHTML = entries.map(cell).join(''); show('scorebar'); }
-    else hide('scorebar');
+    if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) {
+      sb.innerHTML = entries.map(cell).join(''); sb.classList.toggle('many', entries.length > 6); show('scorebar');
+    } else hide('scorebar');
+    // hauteur prise par la barre : paroles, bandeau et messages se placent au-dessus
+    $('stage').style.setProperty('--sbh', sb.offsetHeight + 'px');
     if (scene.showScores) {
       const sorted = [...entries].sort((a, b) => b.score - a.score);
-      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? sorted.slice(0, 10).map((t, i) =>
-        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b></div>`).join('') : '<p>Aucun joueur</p>');
+      const cols = sorted.length > 16 ? 3 : sorted.length > 6 ? 2 : 1;      // tout le monde doit tenir à l'écran
+      $('scores').className = 'layer cols' + cols;
+      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(sorted.length / cols)},auto)">` + sorted.map((t, i) =>
+        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b></div>`).join('') + '</div>' : '<p>Aucun joueur</p>');
       show('scores');
     } else hide('scores');
   }
@@ -527,6 +534,7 @@
   $('start-btn').addEventListener('click', () => {
     hide('start');
     initPlayer();
+    TCLP.keepAwake();
     // essaie de passer en plein écran (ignoré si le navigateur refuse)
     try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
   });

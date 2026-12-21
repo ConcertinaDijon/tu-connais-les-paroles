@@ -73,7 +73,7 @@ body.tv{overflow:hidden;background:#000}
 .tv .eq.paused i{animation-play-state:paused}
 @keyframes eq{0%,100%{height:15%}50%{height:100%}}
 .tv #countdown{font-size:5vw;font-weight:800;font-variant-numeric:tabular-nums}
-.tv #banner{position:absolute;left:0;right:0;bottom:12vh;z-index:12;text-align:center;transition:transform .5s,opacity .5s}
+.tv #banner{position:absolute;left:0;right:0;bottom:max(12vh,calc(var(--sbh,0px) + 1vh));z-index:12;text-align:center;transition:transform .5s,opacity .5s}
 .tv #banner.out{opacity:0;transform:translateY(4vh)}
 .tv #banner div{display:inline-block;background:rgba(11,8,32,.85);border:.3vw solid var(--gold);padding:1.5vh 3vw;border-radius:1.5vw}
 .tv #banner b{display:block;font-size:4vw;color:var(--gold)}
@@ -94,13 +94,35 @@ body.tv{overflow:hidden;background:#000}
 .tv #verdict{z-index:14;font-size:9vw;font-weight:900;pointer-events:none;transition:opacity .4s}
 .tv #verdict.good{color:var(--ok);text-shadow:0 0 4vw var(--ok)}
 .tv #verdict.bad{color:var(--ko);text-shadow:0 0 4vw var(--ko)}
-.tv #stopflash{z-index:13;font-size:3vw;color:var(--gold);top:auto;bottom:6vh;height:auto}
+.tv #stopflash{z-index:13;font-size:3vw;color:var(--gold);top:auto;bottom:max(6vh,calc(var(--sbh,0px) + 1vh));height:auto}
 .tv #scorebar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:2vw;padding:1vh;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .tv #scores{z-index:40;background:rgba(11,8,32,.95);gap:2vh}
 .tv #scores h2{font-size:5vw;margin:0 0 2vh;color:var(--gold)}
 .tv #scores .row{display:flex;justify-content:space-between;width:50vw;font-size:3.4vw;padding:1vh 2vw;border-radius:1vw;background:rgba(255,255,255,.07)}
-.tv #scores .row:first-of-type{background:rgba(255,209,102,.2)}
+.tv #scores .row:first-child{background:rgba(255,209,102,.2)}
 .tv #scores .row b{color:var(--gold)}
+.tv #scores .board{display:grid;grid-auto-flow:column;gap:1.2vh 1.5vw}
+.tv #scores .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tv #scores .row b{margin-left:1vw}
+.tv #scores.cols2 .row{width:44vw;font-size:2.4vw;padding:.5vh 1.5vw}
+.tv #scores.cols2 .row img{width:3.4vw;height:3.4vw;margin-right:1.2vw}
+.tv #scores.cols3 .row{width:30vw;font-size:1.8vw;padding:.3vh 1vw}
+.tv #scores.cols3 .row img{width:2.5vw;height:2.5vw;margin-right:.8vw}
+/* beaucoup de joueurs : barre des scores et liste du salon plus compactes */
+.tv #scorebar.many{gap:.5vh .6vw}
+.tv #scorebar.many .pc{font-size:1.15vw;gap:.3vw;padding:.2vh .7vw .2vh .3vw}
+.tv #scorebar.many .pc img{width:2.2vw;height:2.2vw}
+.tv #scorebar.many .pc span{max-width:8vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #roster.many .plist{gap:.4vw}
+.tv #roster.many .pl{width:5.6vw;font-size:1.1vw}
+.tv #roster.many .pl img{width:3.2vw;height:3.2vw}
+.tv #roster.many .pl span{max-width:5.6vw}
+.tv #lobby>*{flex-shrink:0}
+.tv #lobby.crowd{gap:1.5vh}
+.tv #lobby.crowd h1.logo{font-size:4.5vw}
+.tv #lobby.crowd .codebox{padding:1.5vh 3vw}
+.tv #lobby.crowd #remote-url{display:none}
+.tv #lyrics,.tv #mask{padding-bottom:var(--sbh,0px)}
 .tv #toast{position:absolute;top:2vh;left:50%;transform:translateX(-50%);z-index:60;background:var(--ko);padding:1vh 2vw;border-radius:1vw;font-size:1.8vw}
 
 /* ---------- Télécommande ---------- */

@@ -3,7 +3,11 @@
 Liste des actions que Claude ne peut pas faire à votre place. Cochez au fur et à mesure,
 et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 
-## 1. Dépôt GitHub
+## 0. Avant tout
+- [ ] Revérifier le **bloqueur de pubs** du navigateur de la Freebox (le désactiver pour le site), puis relancer une vidéo.
+- [ ] Dire à la prochaine session quelle **adresse** ouvre le site, et si le dépôt doit rester public.
+
+## 1. Dépôt GitHub (seulement si vous le voulez privé)
 - [ ] Passer le dépôt en **privé** (compte ConcertinaDijon) : *Settings → tout en bas, Danger Zone → Change visibility → Make private*.
       ⚠ Ensuite le site `concertinadijon.github.io/tu-connais-les-paroles` ne marchera plus (GitHub Pages gratuit = dépôts publics).
 - [ ] Vérifier que le compte **LiLoopops** reste collaborateur et que l'appli **Claude** (GitHub App) a toujours accès au dépôt,
@@ -18,7 +22,7 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
       Chaque envoi sur `main` mettra ensuite le site à jour automatiquement.
 
 ## 3. Tests avant la soirée (voir aussi docs/A_VERIFIER.md)
-- [ ] **Freebox Pop** : installer un navigateur depuis le Play Store (ex. TV Bro), ouvrir `…/tv.html`, appuyer sur Démarrer avec la télécommande Freebox.
+- [x] (21/12, marche avec un navigateur intégré) **Freebox Pop** : installer un navigateur depuis le Play Store (ex. TV Bro), ouvrir `…/tv.html`, appuyer sur Démarrer avec la télécommande Freebox.
       Vérifier : QR code lisible, vidéo YouTube qui se lit avec le son, plein écran.
 - [ ] Si la Freebox ne convient pas : essayer un PC en HDMI, ou caster l'onglet Chrome d'un PC vers la Freebox (Chromecast intégré).
 - [ ] **Téléphone** : scanner le QR code, point vert = connecté. Tester aussi en 4G (Wi-Fi coupé) pour savoir si ça passe.

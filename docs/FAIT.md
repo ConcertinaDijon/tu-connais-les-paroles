@@ -69,3 +69,11 @@
 - Les listes NPLP restent dans les `.md` (une chanson NPLP a besoin d'un `.lrc`, pas d'un simple lien).
 - **Liens YouTube** : 235 titres de blind test ont reçu un lien « paroles/lyrics » (recherche Firecrawl, 236 requêtes ≈ 431 crédits, choix automatique du résultat dont le titre et l'artiste correspondent le mieux, sans karaoké/cover/live). Il reste 6 titres sans lien (voir `docs/listes/README.md`). **Liens non vérifiés à la main** : certains peuvent être une mauvaise version ou refuser l'intégration.
 - QR code « Animateur » de la TV : agrandi (12vw) avec marge blanche (comme celui des joueurs), car trop petit et sans marge il était mal reconnu par les téléphones. À vérifier par LiLoo sur la vraie TV.
+
+## Session 5 — 21/12/2026 (Claude, fil du projet : point d'avancement et corrections)
+- Retour de LiLoo : l'appli **marche sur la Freebox Pop** avec un navigateur intégré. Le **bloqueur de pubs** gênait l'ouverture des vidéos (à revérifier). Le cast d'un onglet depuis un ordinateur n'a pas été essayé.
+- **Beaucoup de joueurs** (testé avec 24) : classement sur 2 ou 3 colonnes avec tous les joueurs (avant : 10 max, débordement) ; barre des scores compacte au-delà de 6, et paroles / bandeau placés au-dessus (`--sbh`) ; salon compact au-delà de 10 (l'adresse écrite est alors masquée).
+- **Mise en veille** : `TCLP.keepAwake()` (Wake Lock) sur la TV, l'animateur et les joueurs.
+- **Rechargement de la page animateur** : scène, manche de blind test (réponses comprises) et manche « Paroles » gardées 3 h dans `localStorage['tclp-session-v1']`.
+- Nouveau test `docs/test-e2e-reprise.mjs`. Les 5 tests automatiques passent (sans YouTube ni PeerJS public).
+- Constat : le dépôt GitHub est **public** au 21/12 (les notes du 20/12 le disaient privé).
