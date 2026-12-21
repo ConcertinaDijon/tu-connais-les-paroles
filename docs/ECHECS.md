@@ -31,3 +31,6 @@
 - Tests Playwright sur la télécommande : la barre d'onglets fixe intercepte les clics (« subtree intercepts pointer events »). → cliquer par `element.click()` en JS (voir `rc` dans `test-e2e-session8.mjs`) et attendre ~250 ms après « Enregistrer » (la fenêtre se ferme de façon asynchrone).
 - Dans l'onglet Paroles, l'index 0 est la chanson de démo (sans vidéo) : dans les tests, viser le dernier élément de la liste.
 - Pas d'accès à `i.ytimg.com` dans le bac à sable : la vignette ne peut pas être vue, seulement son adresse testée.
+
+## Recherche de liens avec paroles pour la musique pimba (21/12/2026)
+- La plupart des vidéos pimba sur YouTube sont des clips officiels ou des « Art Track » sans paroles à l'écran : seuls 12 titres sur 32 ont une vidéo dont le titre annonce letra/lyrics/legendado. Pour le reste, chercher à la main ou accepter un clip.
