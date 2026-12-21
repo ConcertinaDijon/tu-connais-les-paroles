@@ -21,6 +21,7 @@ FAMILLES = [
     ('International : classiques', ['03', '04', '05', '07']),
     ('Hits récents, rap et R&B', ['09', '15', '16']),
     ('Fêtes et réveillon', ['10', '11']),
+    ('Pimba portugais', ['22', '23']),
     ('Écran et scène', ['08', '13', '21']),
 ]
 vus = [i for _, ids in FAMILLES for i in ids]

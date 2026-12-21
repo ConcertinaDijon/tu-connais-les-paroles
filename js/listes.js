@@ -854,7 +854,64 @@ const TCLP_LISTES = [
    "https://youtu.be/kpIf5VQ373k | I Don't Want to Wait (Dawson) | Paula Cole",
    "https://youtu.be/Asiyu-wnYOo | California (Newport Beach) | Phantom Planet"
   ]
+ },
+ {
+  "id": "22",
+  "nom": "Musique pimba portugaise des années 1990",
+  "karaoke": [
+   "Pimba Pimba | Emanuel",
+   "A Cabritinha | Quim Barreiros",
+   "Apita o Comboio | Quim Barreiros",
+   "Bacalhau à Portuguesa | Quim Barreiros",
+   "A Bela Portuguesa | Diapasão"
+  ],
+  "blind": [
+   "Pimba Pimba | Emanuel",
+   "A Cabritinha | Quim Barreiros",
+   "Apita o Comboio | Quim Barreiros",
+   "Bacalhau à Portuguesa | Quim Barreiros",
+   "A Bela Portuguesa | Diapasão",
+   "Taras e Manias | Marco Paulo",
+   "Vais Partir | Clemente",
+   "Colmeia do Amor | Clemente",
+   "1 Pepino e 2 Tomates | Leonel Nunes",
+   "Porque Não Tem Talo o Nabo | Leonel Nunes",
+   "Arrebita | Roberto Leal"
+  ],
+  "nplp": [
+   "Pimba Pimba | Emanuel",
+   "A Cabritinha | Quim Barreiros",
+   "Apita o Comboio | Quim Barreiros",
+   "Bacalhau à Portuguesa | Quim Barreiros",
+   "A Bela Portuguesa | Diapasão"
+  ]
+ },
+ {
+  "id": "23",
+  "nom": "Musique pimba portugaise des années 2000",
+  "karaoke": [
+   "A Garagem da Vizinha | Quim Barreiros",
+   "Baile de Verão | José Malhoa",
+   "Põe a Mão na Cabecinha | Victor Rodrigues",
+   "A Dança da Mãozinha | Saúl",
+   "O Ritmo do Amor | Emanuel"
+  ],
+  "blind": [
+   "A Garagem da Vizinha | Quim Barreiros",
+   "Baile de Verão | José Malhoa",
+   "Põe a Mão na Cabecinha | Victor Rodrigues",
+   "A Dança da Mãozinha | Saúl",
+   "O Ritmo do Amor | Emanuel",
+   "Carocha do Amor | Fernando Correia Marques"
+  ],
+  "nplp": [
+   "A Garagem da Vizinha | Quim Barreiros",
+   "Baile de Verão | José Malhoa",
+   "Põe a Mão na Cabecinha | Victor Rodrigues",
+   "A Dança da Mãozinha | Saúl",
+   "O Ritmo do Amor | Emanuel"
+  ]
  }
 ];
-const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}];
+const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Pimba portugais", "ids": ["22", "23"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}];
 const TCLP_CIBLES = {"karaoke": 5, "blind": 30, "nplp": 5};

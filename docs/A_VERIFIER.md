@@ -86,3 +86,5 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 ## Session 11 (listes par famille)
 - [ ] `docs/test-e2e-session9.mjs` adapté (`t01`) mais non relancé (pas de PeerJS dans ce bac à sable) : à relancer.
 - [ ] LiLoo : tester sur téléphone « Charger une liste » en blind test avec une famille, et jouer une session de 30 titres.
+- [ ] Pimba : LRCLIB a-t-il les .lrc de ces chansons portugaises ? (non testé : lrclib.net inaccessible du bac à sable). Sinon importer des .lrc à la main. Vérifier aussi les décennies.
+- [ ] Bouton « ⬇ Paroles manquantes » du karaoké (non testé en vrai).

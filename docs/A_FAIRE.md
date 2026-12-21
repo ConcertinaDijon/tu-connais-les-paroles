@@ -48,3 +48,4 @@
 ## Session 11
 - Étoffer en blind test les thèmes courts (15 à 21 : 9 à 15 titres) si LiLoo veut les jouer seuls ; sinon passer par leur famille.
 - Idée : tirage aléatoire de N titres dans la famille.
+- Pimba : compléter le thème années 2000 (6 titres seulement), trouver des liens YouTube avec paroles, confirmer les décennies avec LiLoo.

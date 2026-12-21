@@ -555,12 +555,14 @@
   }
   /* Ajoute d'un coup les paroles des chansons « Paroles » qui n'en ont pas (gardées sur cet appareil seulement). */
   let fetching = false;
-  async function fetchMissingLrc() {
+  async function fetchMissingLrc(game) {
     if (fetching) return;
-    const st = $('l-fetch-status');
-    const todo = data.lyrics.filter(s => !(s.lrc || '').trim() && s.title);
+    if (game !== 'karaoke') game = 'lyrics';
+    const st = $(game === 'karaoke' ? 'k-fetch-status' : 'l-fetch-status');
+    const btn = $(game === 'karaoke' ? 'k-fetch' : 'l-fetch');
+    const todo = data[game].filter(s => !(s.lrc || '').trim() && s.title);
     if (!todo.length) { st.textContent = 'Toutes les chansons ont déjà leurs paroles.'; return; }
-    fetching = true; $('l-fetch').disabled = true;
+    fetching = true; btn.disabled = true;
     let ok = 0, errors = 0; const missing = [];
     for (let i = 0; i < todo.length; i++) {
       const s = todo[i];
@@ -569,14 +571,15 @@
         // « artiste / spectacle » : on ne cherche qu'avec le premier nom
         const hit = await findLrc(s.title, (s.artist || '').split(' / ')[0]);
         if (!hit) missing.push(s.title);
-        else if (!(s.lrc || '').trim()) { s.lrc = hit.syncedLyrics; delete s.hideIndex; ok++; save(); renderList('lyrics'); }
+        else if (!(s.lrc || '').trim()) { s.lrc = hit.syncedLyrics; delete s.hideIndex; ok++; save(); renderList(game); }
       } catch (e) { errors++; }
     }
-    fetching = false; $('l-fetch').disabled = false;
+    fetching = false; btn.disabled = false;
     st.textContent = `✓ ${ok} ajoutée(s)` + (missing.length ? ` · introuvables : ${missing.join(', ')}` : '') + (errors ? ` · ${errors} erreur(s) réseau, réessayez` : '');
     render();
   }
-  $('l-fetch').onclick = fetchMissingLrc;
+  $('l-fetch').onclick = () => fetchMissingLrc('lyrics');
+  $('k-fetch').onclick = () => fetchMissingLrc('karaoke');
 
   $('lrc-search').onclick = async () => {
     const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
@@ -672,7 +675,7 @@
     }
     save(); render();
     alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
-    if (bulkGame === 'lyrics') fetchMissingLrc();
+    if (bulkGame === 'lyrics' || bulkGame === 'karaoke') fetchMissingLrc(bulkGame);
   });
 
   /* ---------- Sessions : une liste thématique = une session, avec un début, une fin et un récapitulatif des scores ----------

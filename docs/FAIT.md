@@ -126,3 +126,5 @@
 - **Familles** de thèmes (`FAMILLES` dans `tools/make_listes.py`, 6 familles, chaque thème dans une seule) : « ★ Toute la famille » charge l'union dédoublonnée des thèmes ; en blind test elle dépasse 50 titres (jusqu'à 118). Le nom de la famille devient le nom de la session (voir session 9).
 - Menu : groupes par famille ; valeurs `fN` (famille), `tNN` (thème), `all`. Les anciennes valeurs numériques n'existent plus (test session 9 adapté : `t01`).
 - Aucun thème ni lien modifié. Nouveau test `docs/test-e2e-listes.mjs` OK (sans TV).
+- **Pimba portugais** (demande de LiLoo avant fusion de la PR 10) : thèmes 22 (années 1990, 11 titres) et 23 (années 2000, 6 titres), famille « Pimba portugais ». Titres sans lien YouTube (les vidéos trouvées sont des clips officiels, sans paroles à l'écran, donc non retenues : règle du projet). Décennies approximatives.
+- **.lrc** : « Charger une liste » en karaoké cherche maintenant aussi les paroles synchronisées sur LRCLIB (bouton « ⬇ Paroles manquantes » ajouté à l'onglet Karaoké) ; avant, seulement l'onglet Paroles.
