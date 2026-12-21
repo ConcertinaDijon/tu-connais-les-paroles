@@ -44,8 +44,9 @@
 ## Session 8
 - ✅ Blind test : LiLoo a choisi (21/12/2026) « correction automatique + l'animateur corrige d'un toucher avant d'attribuer les points, scores en direct dans la barre TV » : c'est le fonctionnement actuel, rien à changer.
 - Option : fond uni à la place de la vignette en TCLP si elle montre des paroles.
+- Liste des 230 vidéos de blind test (thèmes 1 à 10) à vérifier : voir `docs/VIDEOS_A_VERIFIER.md` (créée le 21/12/2026).
 
 ## Session 11
 - Étoffer en blind test les thèmes courts (15 à 21 : 9 à 15 titres) si LiLoo veut les jouer seuls ; sinon passer par leur famille.
 - Idée : tirage aléatoire de N titres dans la famille.
-- Pimba : compléter le thème années 2000 (6 titres seulement), trouver des liens YouTube avec paroles, confirmer les décennies avec LiLoo.
+- Pimba : 32 liens ajoutés (12 avec paroles, 20 audios officiels), à tester ; confirmer les décennies avec LiLoo ; voir si LRCLIB a les .lrc.
