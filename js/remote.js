@@ -497,6 +497,26 @@
       save(); render();
     });
   }
+  // « Annuler l'ajout » : revient à la liste d'avant le dernier ajout (une chanson ou une liste chargée) de ce jeu
+  const undo = {};
+  function snapshot(game, label) {
+    const prev = undo[game];
+    undo[game] = { label, list: JSON.stringify(data[game]), cur: data.cur[game], sess: JSON.stringify(sessions()[game] || null) };
+    return prev;
+  }
+  document.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => {
+    const game = b.dataset.undo, u = undo[game]; if (!u) return;
+    if (!confirm('Annuler : ' + u.label + ' ?')) return;
+    const before = data[game];
+    data[game] = JSON.parse(u.list); data.cur[game] = u.cur;
+    const sess = JSON.parse(u.sess); if (sess) sessions()[game] = sess; else delete sessions()[game];
+    delete undo[game];
+    before.filter(s => s.media).forEach(s => dropMedia(s.media.id));   // fichiers ajoutés par l'ajout annulé
+    save(); render();
+  });
+  function renderUndo() {
+    document.querySelectorAll('[data-undo]').forEach(b => { const u = undo[b.dataset.undo]; b.hidden = !u; if (u) b.textContent = '↩ Annuler : ' + u.label; });
+  }
   // « Vider la liste » : repartir de zéro (chansons, fichiers locaux, session et position de la liste)
   document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
     const game = b.dataset.clear, list = data[game];
@@ -634,7 +654,7 @@
     if (oldMedia && (!s.media || s.media.id !== oldMedia.id)) dropMedia(oldMedia.id, s);
     if (prev.yt !== yt) delete s.check;
     if (prev.lrc !== s.lrc) delete s.hideIndex;
-    if (i == null) data[game].push(s); else data[game][i] = s;
+    if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
     const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
     save(); render();
     if (newFile) M.put(s.media.id, newFile).then(() => { localHas.add(s.media.id); render(); syncMedia(s.media.id); })
@@ -673,6 +693,7 @@
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
     let n = 0, bad = 0, dups = 0;
+    const prevUndo = snapshot(bulkGame, 'chargement de la liste');
     const sname = bulkSession || 'Liste collée du ' + new Date().toLocaleDateString('fr-FR');
     for (const line of $('bulk-text').value.split('\n')) {
       if (!line.trim()) continue;
@@ -686,6 +707,8 @@
       data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '', session: sname });
       n++;
     }
+    if (!n) { if (prevUndo) undo[bulkGame] = prevUndo; else delete undo[bulkGame]; }   // rien d'ajouté : rien à annuler
+    else undo[bulkGame].label = 'chargement de « ' + sname + ' » (' + n + ')';
     save(); render();
     alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
     if (bulkGame === 'lyrics' || bulkGame === 'karaoke') fetchMissingLrc(bulkGame);
@@ -1107,7 +1130,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

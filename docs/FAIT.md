@@ -133,3 +133,4 @@
 
 ## Session 12 — 21/12/2026 (Claude, fil « Organiser les listes thématiques par jeu », suite)
 - Bouton **« 🗑 Vider la liste »** dans les onglets Karaoké, Blind test et Paroles (à côté de « Charger une liste ») : après confirmation, supprime toutes les chansons du jeu, leurs fichiers audio/vidéo locaux, la session et la position courante. Les scores des joueurs sont conservés. Test `docs/test-e2e-vider.mjs` OK.
+- Bouton **« ↩ Annuler : … »** dans chaque onglet : après l'ajout d'une chanson ou le chargement d'une liste, il revient à la liste d'avant (chansons, position, session ; fichiers locaux ajoutés supprimés). Un seul niveau d'annulation par jeu, perdu au rechargement de la page. Test `docs/test-e2e-vider.mjs` étendu, OK.
