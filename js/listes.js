@@ -861,7 +861,7 @@ const TCLP_LISTES = [
   "karaoke": [
    "https://youtu.be/ClN7yfTbfGM | Pimba Pimba | Emanuel",
    "https://youtu.be/UidpctuhDjE | Milla | Netinho",
-   "https://youtu.be/zJs8fNhH3Ik | Apita o Comboio | Quim Barreiros",
+   "https://youtu.be/W8MwFtDAGrw | Apita o Comboio | Zimbro",
    "https://youtu.be/as8QjVjUS4k | Bacalhau à Portuguesa | Quim Barreiros",
    "https://youtu.be/MvXHGb7FK2k | Sonhos de menino | Tony Carreira",
    "https://youtu.be/q3UYXcwJhjQ | A moda do Pisca-Pisca | Ruth Marlene",
@@ -879,7 +879,7 @@ const TCLP_LISTES = [
   "blind": [
    "https://youtu.be/ClN7yfTbfGM | Pimba Pimba | Emanuel",
    "https://youtu.be/UidpctuhDjE | Milla | Netinho",
-   "https://youtu.be/zJs8fNhH3Ik | Apita o Comboio | Quim Barreiros",
+   "https://youtu.be/W8MwFtDAGrw | Apita o Comboio | Zimbro",
    "https://youtu.be/as8QjVjUS4k | Bacalhau à Portuguesa | Quim Barreiros",
    "https://youtu.be/MvXHGb7FK2k | Sonhos de menino | Tony Carreira",
    "https://youtu.be/q3UYXcwJhjQ | A moda do Pisca-Pisca | Ruth Marlene",
@@ -897,7 +897,7 @@ const TCLP_LISTES = [
   "nplp": [
    "https://youtu.be/ClN7yfTbfGM | Pimba Pimba | Emanuel",
    "https://youtu.be/UidpctuhDjE | Milla | Netinho",
-   "https://youtu.be/zJs8fNhH3Ik | Apita o Comboio | Quim Barreiros",
+   "https://youtu.be/W8MwFtDAGrw | Apita o Comboio | Zimbro",
    "https://youtu.be/as8QjVjUS4k | Bacalhau à Portuguesa | Quim Barreiros",
    "https://youtu.be/MvXHGb7FK2k | Sonhos de menino | Tony Carreira",
    "https://youtu.be/q3UYXcwJhjQ | A moda do Pisca-Pisca | Ruth Marlene",
