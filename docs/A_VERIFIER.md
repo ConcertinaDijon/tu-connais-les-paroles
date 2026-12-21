@@ -71,3 +71,8 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] **Dictée** sur de vrais téléphones (Android Chrome, iPhone Safari) : le maintien du bouton (appui long) fonctionne-t-il sans menu contextuel ni sélection de texte ? Le micro redémarre-t-il seul si le navigateur coupe pendant l'appui ? Reconnaît-il bien titres/artistes français ?
 - [ ] Le décalage réglé en karaoké est-il bien conservé après rechargement / export JSON ?
 - [ ] Synchro des téléphones en vraie partie (vibration, onglet Jeu).
+
+## Session 9 — sessions
+- [ ] Essai réel : charger un thème, démarrer la session, jouer jusqu'au bout, vérifier l'écran de fin (lisible sur la TV, points de la session corrects).
+- [ ] Jeu « Paroles » : la fin de session est manuelle (🏁 Terminer) : faut-il une fin automatique ?
+- [ ] Les scores continuent-ils à s'additionner d'une session à l'autre (total de la soirée) ? C'est le comportement actuel.
