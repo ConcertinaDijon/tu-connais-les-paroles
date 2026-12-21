@@ -44,3 +44,7 @@
 ## Session 8
 - ✅ Blind test : LiLoo a choisi (21/12/2026) « correction automatique + l'animateur corrige d'un toucher avant d'attribuer les points, scores en direct dans la barre TV » : c'est le fonctionnement actuel, rien à changer.
 - Option : fond uni à la place de la vignette en TCLP si elle montre des paroles.
+
+## Session 11
+- Étoffer en blind test les thèmes courts (15 à 21 : 9 à 15 titres) si LiLoo veut les jouer seuls ; sinon passer par leur famille.
+- Idée : tirage aléatoire de N titres dans la famille.

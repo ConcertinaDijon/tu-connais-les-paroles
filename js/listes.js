@@ -856,3 +856,5 @@ const TCLP_LISTES = [
   ]
  }
 ];
+const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}];
+const TCLP_CIBLES = {"karaoke": 5, "blind": 30, "nplp": 5};

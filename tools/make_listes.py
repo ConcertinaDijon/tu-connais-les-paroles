@@ -12,8 +12,24 @@ for f in sorted(glob.glob(os.path.join(racine, 'docs/listes/[0-9]*.md'))):
         m = re.search(r'^## ' + titre + r'.*?\n```\n(.*?)```', txt, re.M | re.S)
         t[cle] = [l.strip() for l in m.group(1).splitlines() if l.strip()] if m else []
     themes.append(t)
+# Familles : regroupements de thèmes. Un blind test passe vite (≈ 30 titres pour 20 min), un karaoké ou un TCLP beaucoup moins (≈ 5).
+# Les thèmes courts en blind test se jouent donc plutôt via leur famille.
+CIBLES = {'karaoke': 5, 'blind': 30, 'nplp': 5}
+FAMILLES = [
+    ('Français : années 60 à 80', ['12', '06', '01']),
+    ('Français : années 90 à aujourd\'hui', ['02', '17', '14', '18', '19', '20']),
+    ('International : classiques', ['03', '04', '05', '07']),
+    ('Hits récents, rap et R&B', ['09', '15', '16']),
+    ('Fêtes et réveillon', ['10', '11']),
+    ('Écran et scène', ['08', '13', '21']),
+]
+vus = [i for _, ids in FAMILLES for i in ids]
+assert sorted(vus) == sorted(t['id'] for t in themes), 'chaque thème doit être dans une famille'
+familles = [{'nom': n, 'ids': ids} for n, ids in FAMILLES]
 sortie = os.path.join(racine, 'js/listes.js')
 with open(sortie, 'w', encoding='utf-8') as o:
     o.write('/* Généré par tools/make_listes.py depuis docs/listes/*.md : ne pas éditer à la main. */\n')
     o.write('const TCLP_LISTES = ' + json.dumps(themes, ensure_ascii=False, indent=1) + ';\n')
+    o.write('const TCLP_FAMILLES = ' + json.dumps(familles, ensure_ascii=False) + ';\n')
+    o.write('const TCLP_CIBLES = ' + json.dumps(CIBLES) + ';\n')
 print(len(themes), 'thèmes ->', sortie)
