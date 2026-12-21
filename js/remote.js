@@ -497,6 +497,19 @@
       save(); render();
     });
   }
+  // « Vider la liste » : repartir de zéro (chansons, fichiers locaux, session et position de la liste)
+  document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
+    const game = b.dataset.clear, list = data[game];
+    if (!list.length) { alert('La liste est déjà vide.'); return; }
+    if (!confirm('Vider la liste « ' + SGAMES[game] + ' » ? Les ' + list.length + ' chanson(s) seront supprimées (les scores des joueurs sont conservés).')) return;
+    const had = data.cur[game] != null;
+    const medias = list.filter(s => s.media).map(s => s.media.id);
+    data[game] = []; data.cur[game] = null;
+    if (data.sessions) delete data.sessions[game];
+    medias.forEach(id => dropMedia(id));
+    if (had) send({ t: 'pause' });
+    save(); render();
+  });
   function dropMedia(id, except) {            // supprime le fichier si plus aucune chanson ne l'utilise
     if (allMedia().some(x => x !== except && x.media.id === id)) return;
     M.del(id).catch(() => {}); localHas.delete(id); tvHas.delete(id); send({ t: 'mediaDel', id });

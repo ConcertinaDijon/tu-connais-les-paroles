@@ -130,3 +130,6 @@
 - **.lrc** : « Charger une liste » en karaoké cherche maintenant aussi les paroles synchronisées sur LRCLIB (bouton « ⬇ Paroles manquantes » ajouté à l'onglet Karaoké) ; avant, seulement l'onglet Paroles.
 - **Pimba complété par LiLoo** (document Claude Docs « Listes de chansons par thème ») : 16 titres par décennie, tous en B K T. Liens YouTube cherchés via YouTube (« titre artiste letra », hl pt) : 7 trouvés pour les années 90, 5 pour les années 2000 (titre annonçant letra/lyrics/legendado). Les 20 autres restent « à trouver ». Les liens ne sont pas testés dans l'appli.
 - Pimba : à la demande de LiLoo, les 20 titres sans vidéo avec paroles ont reçu l'**audio officiel** (chaînes « Topic », « Art Track » ou clip officiel) ; les paroles viendront des .lrc (LRCLIB). Seul « Apita o Comboio » est un upload non officiel.
+
+## Session 12 — 21/12/2026 (Claude, fil « Organiser les listes thématiques par jeu », suite)
+- Bouton **« 🗑 Vider la liste »** dans les onglets Karaoké, Blind test et Paroles (à côté de « Charger une liste ») : après confirmation, supprime toutes les chansons du jeu, leurs fichiers audio/vidéo locaux, la session et la position courante. Les scores des joueurs sont conservés. Test `docs/test-e2e-vider.mjs` OK.
