@@ -108,3 +108,11 @@
 - « Chanson suivante » (karaoké, blind test) reste dans la session ; à la fin, l'écran de récapitulatif s'affiche tout seul (blind test : après confirmation). Paroles : fin manuelle.
 - Écran de fin TV (`scene.mode='recap'`, `scene.recap{name,game,rows[{id,pseudo,avatar,delta,score}]}`) : classement par points gagnés pendant la session (+N) et total en gris ; fanfare ; les téléphones affichent « La session est terminée ».
 - Test `docs/test-e2e-session9.mjs` OK.
+
+## Session 10 — 21/12/2026 (Claude, fil du projet : scores par jeu et vote du karaoké)
+- Demande de LiLoo : tous les scores s'additionnent mais on distingue par thématique (meilleur en blind test / en TCLP) ; au karaoké, un vote des autres participants « pour le fun », points indépendants des autres jeux.
+- `player.sc = {blind, lyrics, karaoke}` (fonction `addPts` dans remote.js). Le **total** (`score`) = blind test + paroles ; les points de **karaoké restent à part** (jamais ajoutés au total). Le « +1 » manuel suit le jeu en cours.
+- Écran des scores TV : ligne « 🎧 meilleur blind test · 📝 meilleur TCLP · 🎤 meilleur karaoké » et le détail 🎧/📝/🎤 de chaque joueur ; classement des téléphones avec le même détail.
+- **Vote du karaoké** : quand la chanson lancée a un chanteur qui est un joueur (proposition d'un joueur, ou champ « chanteur » = son pseudo), les autres joueurs notent 1 à 5 étoiles sur leur téléphone (pas de vote pour soi). Points = moyenne × 2 (0 à 10) ajoutés aux points de karaoké du chanteur. Clôture : quand tous ont voté, avec « 🗳 Clôturer le vote », ou au passage à la chanson suivante (alors sans bannière). Bannière TV + fanfare avec le résultat.
+- Les récapitulatifs de session (session 9) utilisent maintenant les points du jeu de la session (une session karaoké = classement du karaoké).
+- Test `docs/test-e2e-session10.mjs` OK.
