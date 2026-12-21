@@ -13,7 +13,7 @@ const rc = async sel => { await rm.$eval(sel, e => e.click()); await rm.waitForT
 const pl = await mk({ width: 390, height: 844 }, true); await pl.goto('http://localhost:8080/player.html?room=' + code);
 await pl.fill('#pseudo', 'Anna'); await pl.click('.av-btn[data-id=mj]'); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)');
 await rc('nav [data-tab=karaoke]');
-await rc('[data-bulk=karaoke]'); await rm.selectOption('#bulk-theme', '0'); await rc('#dlg-bulk button[value=ok]');
+await rc('[data-bulk=karaoke]'); await rm.selectOption('#bulk-theme', 't01'); await rc('#dlg-bulk button[value=ok]');
 check('session créée avec le nom du thème', /Tubes français des années 80/.test(await rm.textContent('#sess-sel-karaoke')));
 await rc('#sess-go-karaoke'); await tv.waitForTimeout(500);
 check('TV : carte de début de session', /Session|Tubes/.test(await tv.textContent('#tc-title')), await tv.textContent('#tc-title'));

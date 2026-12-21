@@ -27,3 +27,5 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Variété française années 2010](19-variete-annees-2010.md) : 10 blind test, 5 karaoké, 5 NPLP
 - [Variété française années 2020](20-variete-annees-2020.md) : 10 blind test, 5 karaoké, 5 NPLP
 - [Génériques de séries cultes](21-series-cultes.md) : 10 blind test, 5 karaoké, 5 NPLP
+- [Pimba portugais des années 1990](22-pimba-annees-90.md) : 16 blind test, karaoké et NPLP (tous avec lien : 7 paroles, 9 audios officiels ; .lrc via LRCLIB)
+- [Pimba portugais des années 2000](23-pimba-annees-2000.md) : 16 blind test, karaoké et NPLP (tous avec lien : 5 paroles, 11 audios officiels ; .lrc via LRCLIB)

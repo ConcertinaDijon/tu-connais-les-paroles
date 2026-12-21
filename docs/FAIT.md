@@ -119,3 +119,14 @@
 
 ## Session 8 — 21/12/2026
 - 7 nouveaux thèmes (15 à 21) : rap français, R&B 2000, variété 1990/2000/2010/2020, génériques de séries. 69 titres. Liens choisis d'après le titre des vidéos (Premiers Baisers : version karaoké officielle), non testés.
+
+## Session 11 — 21/12/2026 (Claude, fil « Organiser les listes thématiques par jeu »)
+- Demande de LiLoo : un blind test passe très vite, il faut plus de chansons que pour un karaoké ou un TCLP.
+- **Cibles par jeu** (`TCLP_CIBLES` dans `js/listes.js`) : blind test 30 titres (≈ 20 min), karaoké 5, TCLP 5. Le menu « Charger une liste » marque « ⚠ court » les thèmes sous la cible (surtout des thèmes 11 à 21 en blind test) et affiche une phrase d'aide.
+- **Familles** de thèmes (`FAMILLES` dans `tools/make_listes.py`, 6 familles, chaque thème dans une seule) : « ★ Toute la famille » charge l'union dédoublonnée des thèmes ; en blind test elle dépasse 50 titres (jusqu'à 118). Le nom de la famille devient le nom de la session (voir session 9).
+- Menu : groupes par famille ; valeurs `fN` (famille), `tNN` (thème), `all`. Les anciennes valeurs numériques n'existent plus (test session 9 adapté : `t01`).
+- Aucun thème ni lien modifié. Nouveau test `docs/test-e2e-listes.mjs` OK (sans TV).
+- **Pimba portugais** (demande de LiLoo avant fusion de la PR 10) : thèmes 22 (années 1990, 11 titres) et 23 (années 2000, 6 titres), famille « Pimba portugais ». Titres sans lien YouTube (les vidéos trouvées sont des clips officiels, sans paroles à l'écran, donc non retenues : règle du projet). Décennies approximatives.
+- **.lrc** : « Charger une liste » en karaoké cherche maintenant aussi les paroles synchronisées sur LRCLIB (bouton « ⬇ Paroles manquantes » ajouté à l'onglet Karaoké) ; avant, seulement l'onglet Paroles.
+- **Pimba complété par LiLoo** (document Claude Docs « Listes de chansons par thème ») : 16 titres par décennie, tous en B K T. Liens YouTube cherchés via YouTube (« titre artiste letra », hl pt) : 7 trouvés pour les années 90, 5 pour les années 2000 (titre annonçant letra/lyrics/legendado). Les 20 autres restent « à trouver ». Les liens ne sont pas testés dans l'appli.
+- Pimba : à la demande de LiLoo, les 20 titres sans vidéo avec paroles ont reçu l'**audio officiel** (chaînes « Topic », « Art Track » ou clip officiel) ; les paroles viendront des .lrc (LRCLIB). Seul « Apita o Comboio » est un upload non officiel.

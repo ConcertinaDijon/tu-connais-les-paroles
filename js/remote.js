@@ -555,12 +555,14 @@
   }
   /* Ajoute d'un coup les paroles des chansons « Paroles » qui n'en ont pas (gardées sur cet appareil seulement). */
   let fetching = false;
-  async function fetchMissingLrc() {
+  async function fetchMissingLrc(game) {
     if (fetching) return;
-    const st = $('l-fetch-status');
-    const todo = data.lyrics.filter(s => !(s.lrc || '').trim() && s.title);
+    if (game !== 'karaoke') game = 'lyrics';
+    const st = $(game === 'karaoke' ? 'k-fetch-status' : 'l-fetch-status');
+    const btn = $(game === 'karaoke' ? 'k-fetch' : 'l-fetch');
+    const todo = data[game].filter(s => !(s.lrc || '').trim() && s.title);
     if (!todo.length) { st.textContent = 'Toutes les chansons ont déjà leurs paroles.'; return; }
-    fetching = true; $('l-fetch').disabled = true;
+    fetching = true; btn.disabled = true;
     let ok = 0, errors = 0; const missing = [];
     for (let i = 0; i < todo.length; i++) {
       const s = todo[i];
@@ -569,14 +571,15 @@
         // « artiste / spectacle » : on ne cherche qu'avec le premier nom
         const hit = await findLrc(s.title, (s.artist || '').split(' / ')[0]);
         if (!hit) missing.push(s.title);
-        else if (!(s.lrc || '').trim()) { s.lrc = hit.syncedLyrics; delete s.hideIndex; ok++; save(); renderList('lyrics'); }
+        else if (!(s.lrc || '').trim()) { s.lrc = hit.syncedLyrics; delete s.hideIndex; ok++; save(); renderList(game); }
       } catch (e) { errors++; }
     }
-    fetching = false; $('l-fetch').disabled = false;
+    fetching = false; btn.disabled = false;
     st.textContent = `✓ ${ok} ajoutée(s)` + (missing.length ? ` · introuvables : ${missing.join(', ')}` : '') + (errors ? ` · ${errors} erreur(s) réseau, réessayez` : '');
     render();
   }
-  $('l-fetch').onclick = fetchMissingLrc;
+  $('l-fetch').onclick = () => fetchMissingLrc('lyrics');
+  $('k-fetch').onclick = () => fetchMissingLrc('karaoke');
 
   $('lrc-search').onclick = async () => {
     const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
@@ -631,15 +634,28 @@
   document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; bulkSession = ''; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
   // Thèmes prêts à l'emploi (js/listes.js, généré depuis docs/listes/)
   function themeKey() { return bulkGame === 'lyrics' ? 'nplp' : bulkGame; }
+  // Un blind test passe vite : il faut plus de titres (TCLP_CIBLES.blind) que pour un karaoké ou un TCLP (5).
+  // Les thèmes sont regroupés en familles ; la famille entière donne assez de titres pour un blind test.
+  const dedup = lines => { const vu = new Set(); return lines.filter(l => { const p = l.split('|').map(x => x.trim().toLowerCase()), k = /^https?:/.test(p[0]) ? p[1] + '|' + p[2] : p[0] + '|' + p[1]; if (vu.has(k)) return false; vu.add(k); return true; }); };
+  const familyLines = (f, g) => dedup(f.ids.flatMap(id => TCLP_LISTES.find(t => t.id === id)[g]));
   function fillThemes() {
-    const sel = $('bulk-theme'), g = themeKey();
-    sel.innerHTML = '<option value="">— choisir un thème —</option>' + TCLP_LISTES.map((t, i) => `<option value="${i}">${t.nom} (${t[g].length})</option>`).join('') + '<option value="all">Tous les thèmes</option>';
+    const sel = $('bulk-theme'), g = themeKey(), cible = TCLP_CIBLES[g];
+    const lab = (n, nb) => `${n} (${nb}${nb < cible ? ' ⚠ court' : ''})`;
+    sel.innerHTML = '<option value="">— choisir un thème ou une famille —</option>' + TCLP_FAMILLES.map((f, fi) =>
+      `<optgroup label="${f.nom}"><option value="f${fi}">★ Toute la famille — ${lab(f.nom, familyLines(f, g).length)}</option>` +
+      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return `<option value="t${id}">${lab(t.nom, t[g].length)}</option>`; }).join('') + '</optgroup>').join('') +
+      `<option value="all">Tous les thèmes (${dedup(TCLP_LISTES.flatMap(t => t[g])).length})</option>`;
+    $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min.`;
   }
   $('bulk-theme').onchange = e => {
     const g = themeKey(), v = e.target.value;
     if (v === '') return;
-    bulkSession = v === 'all' ? 'Tous les thèmes' : TCLP_LISTES[+v].nom;
-    $('bulk-text').value = (v === 'all' ? TCLP_LISTES : [TCLP_LISTES[+v]]).flatMap(t => t[g]).join('\n');
+    let nom, lines;
+    if (v === 'all') { nom = 'Tous les thèmes'; lines = dedup(TCLP_LISTES.flatMap(t => t[g])); }
+    else if (v[0] === 'f') { const f = TCLP_FAMILLES[+v.slice(1)]; nom = f.nom; lines = familyLines(f, g); }
+    else { const t = TCLP_LISTES.find(x => x.id === v.slice(1)); nom = t.nom; lines = t[g]; }
+    bulkSession = nom;
+    $('bulk-text').value = lines.join('\n');
   };
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
@@ -659,7 +675,7 @@
     }
     save(); render();
     alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
-    if (bulkGame === 'lyrics') fetchMissingLrc();
+    if (bulkGame === 'lyrics' || bulkGame === 'karaoke') fetchMissingLrc(bulkGame);
   });
 
   /* ---------- Sessions : une liste thématique = une session, avec un début, une fin et un récapitulatif des scores ----------

@@ -53,7 +53,8 @@
     <div class="muted" id="k-offset-note">Le réglage est gardé pour cette chanson seulement (utile avec un .lrc).</div>
     <p class="muted">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
   </div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button><button class="btn" id="k-fetch">⬇ Paroles manquantes</button></div>
+  <div class="muted" id="k-fetch-status" style="margin-bottom:8px"></div>
   <ul class="list" id="list-karaoke"></ul>
 </section>
 
@@ -193,6 +194,7 @@
     <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début | refrain</code>, ou sans lien : <code>titre | artiste | refrain</code> (la vidéo sera à trouver avec 🔎).</p>
     <label>Choisir un thème prêt à l'emploi (ou coller votre liste en dessous)</label>
     <select id="bulk-theme"></select>
+    <p class="muted" id="bulk-hint"></p>
     <textarea id="bulk-text" placeholder="https://youtu.be/xxxxxxxxxxx | Titre | Artiste | 0:45"></textarea>
     <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" value="cancel">Annuler</button><button class="btn g" value="ok">Ajouter</button></div>
   </form>

@@ -82,3 +82,11 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Un chanteur ajouté par l'animateur avec un pseudo mal écrit n'est pas reconnu : le vote ne s'ouvre pas (comportement voulu, à signaler ?).
 - [ ] Lisibilité des détails 🎧📝🎤 sur la vraie TV (écran des scores).
 - [ ] Thèmes 15 à 21 : « 🔍 Tester les vidéos » et vérifier que les paroles s'affichent.
+
+## Session 11 (listes par famille)
+- [ ] `docs/test-e2e-session9.mjs` adapté (`t01`) mais non relancé (pas de PeerJS dans ce bac à sable) : à relancer.
+- [ ] LiLoo : tester sur téléphone « Charger une liste » en blind test avec une famille, et jouer une session de 30 titres.
+- [ ] Pimba : LRCLIB a-t-il les .lrc de ces chansons portugaises ? (non testé : lrclib.net inaccessible du bac à sable). Sinon importer des .lrc à la main. Vérifier aussi les décennies.
+- [ ] Bouton « ⬇ Paroles manquantes » du karaoké (non testé en vrai).
+- [ ] Liens pimba (12) : vérifier qu'ils s'ouvrent, s'intègrent et montrent les paroles ; 20 titres sans lien.
+- [ ] Pimba : les 32 liens (12 avec paroles, 20 audios officiels) ; voir si LRCLIB fournit les .lrc, sinon les importer. Certains audios Topic peuvent refuser l'intégration (🔍 Tester les vidéos).
