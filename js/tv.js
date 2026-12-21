@@ -411,7 +411,7 @@
     el.classList.toggle('hidden', !!el.dataset.bad);
   }
 
-  /* Sons et lumières des réponses : cuivres + lumière verte (bonne), buzzer + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
+  /* Sons et lumières des réponses : cuivres + lumière verte (bonne), buzzer « bip, biiip » + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
   let actx = null;
   function audioCtx() {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -431,14 +431,26 @@
     }
     f.connect(g); g.connect(c.destination);
   }
+  // Buzzer de mauvaise réponse : « bip, biiip » (carrés désaccordés, attaque et coupure nettes)
+  function buzz(freq, t0, dur, vol) {
+    const c = audioCtx(); if (!c) return;
+    const g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 2600;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.setValueAtTime(vol, t0 + dur - 0.02); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    for (const d of [-14, 0, 14]) {
+      const o = c.createOscillator(); o.type = 'square'; o.frequency.value = freq; o.detune.value = d;
+      o.connect(f); o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    f.connect(g); g.connect(c.destination);
+  }
   function playCue(kind) {
     const c = audioCtx(), t = c ? c.currentTime + 0.05 : 0;
     if (c && kind === 'good') {
       [[392, 0, .16], [523.25, .16, .16], [659.25, .32, .16]].forEach(([f, d, l]) => note(f, t + d, l, 'sawtooth', .16, 3200));
       [523.25, 659.25, 783.99, 1046.5].forEach(f => note(f, t + .5, .9, 'sawtooth', .13, 3600));
     } else if (c) {
-      note(110, t, .9, 'sawtooth', .22, 900); note(116.5, t, .9, 'square', .12, 900);
-      note(98, t + .45, .6, 'sawtooth', .0001 + .18, 700);
+      buzz(196, t, .22, .10); buzz(147, t + .34, .85, .10);   // bip ... biiip
     }
     const el = $('cue'); el.className = ''; void el.offsetWidth; el.className = kind === 'good' ? 'good' : 'bad';
   }
