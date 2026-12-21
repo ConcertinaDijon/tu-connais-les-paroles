@@ -189,16 +189,21 @@
       $('a-status').textContent = e.error === 'not-allowed' ? '⚠ Autorise le micro dans ton navigateur (ou écris ta réponse ci-dessous).' : e.error === 'no-speech' ? '' : '⚠ Micro : ' + e.error;
     };
     rec.onend = () => {
-      rec = null; $('a-mic').textContent = '🎤 Dire ma réponse'; $('a-mic').classList.remove('on');
+      rec = null; $('a-mic').textContent = '🎤 Maintiens appuyé pour répondre'; $('a-mic').classList.remove('on');
       const bb = state && state.blind;
       if (micWanted && bb && bb.open) setTimeout(startMic, 250);     // le navigateur coupe après un silence : on relance tant que la manche est ouverte
     };
-    try { rec.start(); sessionStorage.setItem('tclp-mic', '1'); $('a-mic').textContent = '⏹ J\'écoute… (touche pour arrêter)'; $('a-mic').classList.add('on'); } catch (e) { rec = null; }
+    try { rec.start(); sessionStorage.setItem('tclp-mic', '1'); $('a-mic').textContent = '🎙 J\'écoute… (relâche quand tu as fini)'; $('a-mic').classList.add('on'); } catch (e) { rec = null; }
   }
-  $('a-mic').onclick = () => {
-    if (rec || micWanted) { micWanted = false; stopMic(); return; }
-    micWanted = true; startMic();
-  };
+  /* Push-to-talk : on maintient le bouton pendant qu'on répond, on relâche pour arrêter */
+  const mic = $('a-mic');
+  const micDown = e => { e.preventDefault(); try { mic.setPointerCapture(e.pointerId); } catch (er) {} micWanted = true; startMic(); };
+  const micUp = () => { micWanted = false; stopMic(); };
+  mic.addEventListener('pointerdown', micDown);
+  ['pointerup', 'pointercancel'].forEach(ev => mic.addEventListener(ev, micUp));
+  mic.addEventListener('contextmenu', e => e.preventDefault());
+  mic.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) micDown(e); });
+  mic.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') micUp(); });
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
@@ -242,12 +247,11 @@
     if (b) {
       $('blind-title').textContent = '🎧 Blind test — titre n°' + b.n;
       if (b.key !== lastKey) {                                    // nouvelle manche
-        micWanted = false; stopMic(); $('a-heard').textContent = 'Dis le titre et/ou l\'artiste à voix haute : l\'appli reconnaît ce qui est juste.';
+        micWanted = false; stopMic(); $('a-heard').textContent = 'Garde le doigt sur le bouton en disant le titre et/ou l\'artiste : l\'appli reconnaît ce qui est juste.';
         $('c-t').classList.remove('ok'); $('c-a').classList.remove('ok');
         lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null;
         $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste.'; $('a-manual').open = !SR;
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
-        if (sessionStorage.getItem('tclp-mic') && SR && b.open) { micWanted = true; setTimeout(startMic, 400); }   // micro déjà autorisé : écoute dès le début de la manche
       }
       if (!b.open) { micWanted = false; stopMic(); }
       const form = b.open;

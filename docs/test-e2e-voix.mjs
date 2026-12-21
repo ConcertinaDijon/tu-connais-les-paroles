@@ -22,10 +22,9 @@ await rm.fill('#dlg-form [name=title]', 'Words'); await rm.fill('#dlg-form [name
 await rm.click('#dlg-ok');
 await rm.waitForFunction(() => document.querySelector('#list-blind').textContent.includes('sur la TV'), null, { timeout: 20000 });
 await rm.click('#list-blind [data-play="0"]'); await pl.waitForSelector('#a-mic', { state: 'visible', timeout: 8000 });
-await pl.evaluate(() => { window.__said = 'je crois que c est words'; }); await pl.click('#a-mic'); await pl.waitForTimeout(800);
+await pl.evaluate(() => { window.__said = 'je crois que c est words'; }); await pl.dispatchEvent('#a-mic', 'pointerdown'); await pl.waitForTimeout(800); await pl.dispatchEvent('#a-mic', 'pointerup');
 console.log('après titre seul :', await pl.textContent('#a-heard'));
-await pl.click('#a-mic'); await pl.waitForTimeout(300);   // arrête l'écoute en cours
-await pl.evaluate(() => { window.__said = 'words par indochine'; }); await pl.click('#a-mic');
+await pl.evaluate(() => { window.__said = 'words par indochine'; }); await pl.dispatchEvent('#a-mic', 'pointerdown');
 await pl.waitForFunction(() => document.getElementById('c-a').classList.contains('ok'), null, { timeout: 8000 });
 await tv.waitForSelector('#found:not(.hidden)', { timeout: 10000 });
 await tv.waitForTimeout(1500);
