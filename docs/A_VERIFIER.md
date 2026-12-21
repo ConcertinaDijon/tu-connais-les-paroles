@@ -89,3 +89,4 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Pimba : LRCLIB a-t-il les .lrc de ces chansons portugaises ? (non testé : lrclib.net inaccessible du bac à sable). Sinon importer des .lrc à la main. Vérifier aussi les décennies.
 - [ ] Bouton « ⬇ Paroles manquantes » du karaoké (non testé en vrai).
 - [ ] Liens pimba (12) : vérifier qu'ils s'ouvrent, s'intègrent et montrent les paroles ; 20 titres sans lien.
+- [ ] Pimba : les 32 liens (12 avec paroles, 20 audios officiels) ; voir si LRCLIB fournit les .lrc, sinon les importer. Certains audios Topic peuvent refuser l'intégration (🔍 Tester les vidéos).
