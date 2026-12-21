@@ -100,4 +100,4 @@
 - **Règles de propositions** (`suggestRule` dans remote.js, appliquées côté animateur ET affichées côté joueur) : karaoké = tout joueur sauf celui qui chante ; blind test et TCLP = refusées tant que la manche n'est pas révélée/terminée. `pstate` gagne `suggest{ok,reason}` et `singing` (pid du chanteur).
 - **Synchro des téléphones** : à chaque changement de jeu (`pstate.mode`), le téléphone passe sur l'onglet Jeu, vibre et affiche « Phase en cours : … ».
 - Nouveau test `docs/test-e2e-session8.mjs` (16 vérifications, OK) ; tests voix/quiz adaptés et OK.
-- Décision en attente de LiLoo : qui valide les bonnes réponses du blind test et comment afficher les scores (propositions posées en carte de décision).
+- Décision de LiLoo : validation des réponses du blind test = correction automatique puis correction d'un toucher par l'animateur ; scores en direct dans la barre TV (comportement actuel conservé).
