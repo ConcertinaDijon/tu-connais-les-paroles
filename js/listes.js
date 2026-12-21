@@ -491,5 +491,159 @@ const TCLP_LISTES = [
    "https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images",
    "https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga"
   ]
+ },
+ {
+  "id": "11",
+  "nom": "Noël et réveillon",
+  "karaoke": [
+   "https://youtu.be/s5-GyuZCLMs | Petit Papa Noël | Tino Rossi",
+   "https://youtu.be/dmWhDS2uTXc | Vive le vent | Chant de Noël",
+   "https://youtu.be/81vNauND8BE | All I Want for Christmas Is You | Mariah Carey",
+   "https://youtu.be/VKQgS3zYQD0 | Last Christmas | Wham!",
+   "https://youtu.be/i8gUYDoLbD4 | Rockin' Around the Christmas Tree | Brenda Lee"
+  ],
+  "blind": [
+   "https://youtu.be/s5-GyuZCLMs | Petit Papa Noël | Tino Rossi",
+   "https://youtu.be/dmWhDS2uTXc | Vive le vent | Chant de Noël",
+   "https://youtu.be/lO0iTnxTGvw | Mon beau sapin | Chant de Noël",
+   "https://youtu.be/wghk2Wkt28o | Douce nuit, sainte nuit | Chant de Noël",
+   "https://youtu.be/ZxW2kfXAc28 | Il est né le divin enfant | Chant de Noël",
+   "https://youtu.be/81vNauND8BE | All I Want for Christmas Is You | Mariah Carey",
+   "https://youtu.be/VKQgS3zYQD0 | Last Christmas | Wham!",
+   "https://youtu.be/R_vmuL0gjU0 | Jingle Bell Rock | Bobby Helms",
+   "https://youtu.be/i8gUYDoLbD4 | Rockin' Around the Christmas Tree | Brenda Lee",
+   "https://youtu.be/Gfr4dQjxefs | It's Beginning to Look a Lot Like Christmas | Michael Bublé",
+   "https://youtu.be/n2PzjNZuxg4 | Let It Snow | Dean Martin",
+   "https://youtu.be/l47VL-0fu5E | White Christmas | Bing Crosby",
+   "https://youtu.be/TigBQ-3EncU | Feliz Navidad | José Feliciano",
+   "https://youtu.be/mlgLI7BYIR8 | Happy Xmas (War Is Over) | John Lennon",
+   "https://youtu.be/8tqVi449Rhk | Do They Know It's Christmas? | Band Aid",
+   "https://youtu.be/Le-cJBGPZE8 | Wonderful Christmastime | Paul McCartney",
+   "https://youtu.be/MafYPT8Qmkg | Merry Christmas Everyone | Shakin' Stevens",
+   "https://youtu.be/TIHSFLrrx-I | Santa Tell Me | Ariana Grande",
+   "https://youtu.be/ks4xy_HVD9I | Underneath the Tree | Kelly Clarkson",
+   "https://youtu.be/QczzgBmimWo | Santa Claus Is Coming to Town | Michael Bublé",
+   "https://youtu.be/wVIHGAeTHcY | It's the Most Wonderful Time of the Year | Andy Williams"
+  ],
+  "nplp": [
+   "https://youtu.be/s5-GyuZCLMs | Petit Papa Noël | Tino Rossi",
+   "https://youtu.be/dmWhDS2uTXc | Vive le vent | Chant de Noël",
+   "https://youtu.be/81vNauND8BE | All I Want for Christmas Is You | Mariah Carey",
+   "https://youtu.be/VKQgS3zYQD0 | Last Christmas | Wham!",
+   "https://youtu.be/i8gUYDoLbD4 | Rockin' Around the Christmas Tree | Brenda Lee"
+  ]
+ },
+ {
+  "id": "12",
+  "nom": "Années 60 et yéyé",
+  "karaoke": [
+   "https://youtu.be/SUsvzhzv44g | Le Pénitencier | Johnny Hallyday",
+   "https://youtu.be/M5w5FwfGYlM | Si j'avais un marteau | Claude François",
+   "https://youtu.be/5cSFjJ4CJKc | Tous les garçons et les filles | Françoise Hardy",
+   "https://youtu.be/ZCEnNlv0FdQ | Siffler sur la colline | Joe Dassin",
+   "https://youtu.be/XlN-jLRyK-8 | Aline | Christophe"
+  ],
+  "blind": [
+   "https://youtu.be/tpzpFxxW4Og | Noir c'est noir | Johnny Hallyday",
+   "https://youtu.be/SUsvzhzv44g | Le Pénitencier | Johnny Hallyday",
+   "https://youtu.be/M5w5FwfGYlM | Si j'avais un marteau | Claude François",
+   "https://youtu.be/wRz4YbTZ9rk | Belles ! Belles ! Belles ! | Claude François",
+   "https://youtu.be/5cSFjJ4CJKc | Tous les garçons et les filles | Françoise Hardy",
+   "https://youtu.be/f0IsrdZaQRY | L'école est finie | Sheila",
+   "https://youtu.be/oY_AD4IVD6U | La plus belle pour aller danser | Sylvie Vartan",
+   "https://youtu.be/sOJmj8gUlUY | Poupée de cire, poupée de son | France Gall",
+   "https://youtu.be/BO_DK5raJiU | Les Élucubrations | Antoine",
+   "https://youtu.be/anrhMwxkxPQ | Les Cactus | Jacques Dutronc",
+   "https://youtu.be/91h09ptH64k | Il est cinq heures, Paris s'éveille | Jacques Dutronc",
+   "https://youtu.be/ZCEnNlv0FdQ | Siffler sur la colline | Joe Dassin",
+   "https://youtu.be/AUealt1vKfY | Nathalie | Gilbert Bécaud",
+   "https://youtu.be/_H5ukJ_dLEc | Capri c'est fini | Hervé Vilard",
+   "https://youtu.be/XlN-jLRyK-8 | Aline | Christophe",
+   "https://youtu.be/uviy3EXv_3I | La Poupée qui fait non | Michel Polnareff",
+   "https://youtu.be/2x1MRSLbdzg | Ma biche | Frank Alamo",
+   "https://youtu.be/TNi16t_KCUs | J'entends siffler le train | Richard Anthony"
+  ],
+  "nplp": [
+   "https://youtu.be/SUsvzhzv44g | Le Pénitencier | Johnny Hallyday",
+   "https://youtu.be/M5w5FwfGYlM | Si j'avais un marteau | Claude François",
+   "https://youtu.be/5cSFjJ4CJKc | Tous les garçons et les filles | Françoise Hardy",
+   "https://youtu.be/ZCEnNlv0FdQ | Siffler sur la colline | Joe Dassin",
+   "https://youtu.be/XlN-jLRyK-8 | Aline | Christophe"
+  ]
+ },
+ {
+  "id": "13",
+  "nom": "Comédies musicales françaises",
+  "karaoke": [
+   "https://youtu.be/7I278jsoLuo | Le Temps des cathédrales | Bruno Pelletier",
+   "https://youtu.be/8SaZBR2h0_c | L'Envie d'aimer | Daniel Lévi",
+   "https://youtu.be/rHN6W_U4R-w | Les Rois du monde | Roméo et Juliette",
+   "https://youtu.be/fRgjiLiW23A | Tatoue-moi | Mikelangelo Loconte / Mozart l'Opéra Rock",
+   "https://youtu.be/DuWZbWc_nyo | Je fais de toi mon essentiel | Emmanuel Moire"
+  ],
+  "blind": [
+   "https://youtu.be/7I278jsoLuo | Le Temps des cathédrales | Bruno Pelletier",
+   "https://youtu.be/8SaZBR2h0_c | L'Envie d'aimer | Daniel Lévi",
+   "https://youtu.be/rHN6W_U4R-w | Les Rois du monde | Roméo et Juliette",
+   "https://youtu.be/ANXSa888Hlw | Aimer | Damien Sargue et Cécilia Cara / Roméo et Juliette",
+   "https://youtu.be/fRgjiLiW23A | Tatoue-moi | Mikelangelo Loconte / Mozart l'Opéra Rock",
+   "https://youtu.be/RfghzT4HlsM | L'Assasymphonie | Florent Mothe / Mozart l'Opéra Rock",
+   "https://youtu.be/MF7mfppVz0E | Ça ira mon amour | Rod Janois / 1789",
+   "https://youtu.be/DxZJfkaGIoA | Pour la peine | 1789, les amants de la Bastille",
+   "https://youtu.be/WbDmM_5bIzU | Être à la hauteur | Emmanuel Moire",
+   "https://youtu.be/DuWZbWc_nyo | Je fais de toi mon essentiel | Emmanuel Moire",
+   "https://youtu.be/yMw3HfnvRP0 | Le Blues du businessman | Claude Dubois / Starmania",
+   "https://youtu.be/ZlW3VFZV1WM | SOS d'un terrien en détresse | Daniel Balavoine",
+   "https://youtu.be/OivH_OjBOmk | Quand on arrive en ville | Daniel Balavoine",
+   "https://youtu.be/Se-pKdx3eWg | Le monde est stone | Fabienne Thibeault",
+   "https://youtu.be/LxebZAtl178 | Ziggy, un garçon pas comme les autres | Céline Dion"
+  ],
+  "nplp": [
+   "https://youtu.be/7I278jsoLuo | Le Temps des cathédrales | Bruno Pelletier",
+   "https://youtu.be/8SaZBR2h0_c | L'Envie d'aimer | Daniel Lévi",
+   "https://youtu.be/rHN6W_U4R-w | Les Rois du monde | Roméo et Juliette",
+   "https://youtu.be/fRgjiLiW23A | Tatoue-moi | Mikelangelo Loconte / Mozart l'Opéra Rock",
+   "https://youtu.be/DuWZbWc_nyo | Je fais de toi mon essentiel | Emmanuel Moire"
+  ]
+ },
+ {
+  "id": "14",
+  "nom": "Tubes français des années 2000",
+  "karaoke": [
+   "https://youtu.be/mdPvqYskjj0 | Moi... Lolita | Alizée",
+   "https://youtu.be/efiKw3VzzSg | Au soleil | Jenifer",
+   "https://youtu.be/yaWRWDikikA | Dernière danse | Kyo",
+   "https://youtu.be/6letvXSeVJ4 | Caravane | Raphaël",
+   "https://youtu.be/HJ2YwtbImf0 | On s'attache | Christophe Maé"
+  ],
+  "blind": [
+   "https://youtu.be/mdPvqYskjj0 | Moi... Lolita | Alizée",
+   "https://youtu.be/usSLLoS1_pk | J'en rêve encore | Gérald de Palmas",
+   "https://youtu.be/efiKw3VzzSg | Au soleil | Jenifer",
+   "https://youtu.be/yaWRWDikikA | Dernière danse | Kyo",
+   "https://youtu.be/6letvXSeVJ4 | Caravane | Raphaël",
+   "https://youtu.be/ZSAcI1AMaZY | Parce qu'on vient de loin | Corneille",
+   "https://youtu.be/3c30SWVKemg | La Boulette | Diam's",
+   "https://youtu.be/OHRHKIFBl7Y | Confessions nocturnes | Diam's et Vitaa",
+   "https://youtu.be/BvyGNex69vo | Parle à ma main | Fatal Bazooka",
+   "https://youtu.be/BarkucxExe0 | Ma liberté de penser | Florent Pagny",
+   "https://youtu.be/MYZd8BuH85Y | Marly-Gomont | Kamini",
+   "https://youtu.be/apvDCSK0SE0 | Angela | Saïan Supa Crew",
+   "https://youtu.be/_lALidi6W8s | Sur un air latino | Lorie",
+   "https://youtu.be/LFZy8ctRi-I | En apesanteur | Calogero",
+   "https://youtu.be/or8NWANveFY | Je veux | Zaz",
+   "https://youtu.be/HJ2YwtbImf0 | On s'attache | Christophe Maé",
+   "https://youtu.be/HBrWqvF1TrA | Le Dîner | Bénabar",
+   "https://youtu.be/vi7hk8ErWck | Qui de nous deux | M / Matthieu Chedid",
+   "https://youtu.be/4yxz7bEKeAE | Tu trouveras | Natasha St-Pier",
+   "https://youtu.be/qt2GdE2urvQ | Gravé dans la roche | Sniper"
+  ],
+  "nplp": [
+   "https://youtu.be/mdPvqYskjj0 | Moi... Lolita | Alizée",
+   "https://youtu.be/efiKw3VzzSg | Au soleil | Jenifer",
+   "https://youtu.be/yaWRWDikikA | Dernière danse | Kyo",
+   "https://youtu.be/6letvXSeVJ4 | Caravane | Raphaël",
+   "https://youtu.be/HJ2YwtbImf0 | On s'attache | Christophe Maé"
+  ]
  }
 ];

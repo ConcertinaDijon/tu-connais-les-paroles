@@ -1,6 +1,6 @@
 # Listes de soirée (20 minutes par jeu et par thème)
 
-Chaque fichier contient 3 blocs à coller dans « 📋 Coller une liste » de l'onglet correspondant (une chanson par ligne : `lien | titre | artiste | début | refrain` ou `titre | artiste | refrain`).
+Chaque fichier contient 3 blocs à coller dans « 📋 Charger une liste » de l'onglet correspondant (une chanson par ligne : `lien | titre | artiste | début | refrain` ou `titre | artiste | refrain`).
 Les chansons qui commencent par un lien `https://youtu.be/…` pointent vers une vidéo « paroles » (lyrics) YouTube trouvée par recherche (version originale, avec la voix du chanteur). Quelques titres seulement n'ont pas de lien (Words, Pour que tu restes, Un monde parfait, Vers l'infini et au-delà, La Bamba, Ça fait rire les oiseaux) : ils apparaissent « à trouver » avec le bouton 🔎, puis ✎ pour coller le lien. Certaines vidéos refusent l'intégration : utiliser « 🔍 Tester les vidéos » avant la soirée.
 Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé la vidéo. Aucune parole n'est fournie ici (droits d'auteur).
 
@@ -16,3 +16,7 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 NPLP
 
 > **Après toute modification d'un fichier de cette liste, relancer `python3 tools/make_listes.py`** : il régénère `js/listes.js`, utilisé par le menu « charger un thème » de l'appli.
+- [Noël et réveillon](11-noel-et-reveillon.md) : 21 blind test, 5 karaoké, 5 NPLP
+- [Années 60 et yéyé](12-annees-60-yeye.md) : 18 blind test, 5 karaoké, 5 NPLP
+- [Comédies musicales françaises](13-comedies-musicales.md) : 15 blind test, 5 karaoké, 5 NPLP
+- [Tubes français des années 2000](14-francais-annees-2000.md) : 20 blind test, 5 karaoké, 5 NPLP

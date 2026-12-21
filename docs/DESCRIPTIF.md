@@ -33,7 +33,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
 | `js/media.js` | Fichiers audio/vidéo importés : stockage IndexedDB (`tclp-media`) + envoi par morceaux via PeerJS |
-| `js/listes.js` | Thèmes de chansons (karaoké/blind/NPLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Coller une liste » |
+| `js/listes.js` | Thèmes de chansons (karaoké/blind/NPLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Charger une liste » |
 | `js/demo.js` | Données de démo (comptines domaine public) |
 | `css/style.css` | Styles TV (unités vw/vh, 16:9) et télécommande (mobile) |
 | `vendor/` | peerjs.min.js 1.5.5, qrcode.js (qrcode-generator 1.4.4) |
@@ -98,7 +98,7 @@ TV → télécommande :
 - Joueur → TV → animateur : `{t:'voice', key, text}` (texte entendu, envoyé à chaque résultat partiel). Animateur → joueur : `voiceAck{vt,va,text}`.
 - Réponse stockée `B.answers[pid] = {voice:true, title:text, artist:text, vt, va, tt, ta, ms}` ; `gradeAnswers` utilise `vt/va` pour ces réponses.
 - Premier joueur avec titre + artiste → `B.found[]` + minuteur 2,5 s → `revealBlind(true)` (révélation + `seek` vers `song.chorus`). `scene.blind.found = [{id, ms}]` affiché par la TV (`#found`).
-- `song.chorus` (secondes) : début du refrain, champ du formulaire blind test et 5e colonne de « Coller une liste ».
+- `song.chorus` (secondes) : début du refrain, champ du formulaire blind test et 5e colonne de « Charger une liste ».
 
 ## Format de données (export JSON)
 ```json
@@ -108,6 +108,9 @@ TV → télécommande :
   "cur": {"karaoke":null,"blind":null,"lyrics":null} }
 song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration (s), lrc (texte), offset (s), hideIndex, check ('ok'|'ko'), done}
 ```
+
+## Paroles automatiques (session 7)
+- « Charger une liste » dans l'onglet Paroles charge la clé `nplp` des thèmes, puis `fetchMissingLrc()` (remote.js) interroge LRCLIB pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
 
 ## Tester en local
 `python3 -m http.server 8080` dans le dossier, ouvrir `http://localhost:8080/tv.html` puis `remote.html?room=CODE` dans un autre onglet.

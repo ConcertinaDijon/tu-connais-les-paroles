@@ -42,8 +42,9 @@ Pensez à **Exporter** (onglet ⚙️ Données) pour garder une sauvegarde.
 
 - **Karaoké** : ＋ Ajouter → lien d'une vidéo YouTube « karaoké » (paroles incrustées). Champ *Chanteur* facultatif (affiché à la télé).
   Vous pouvez aussi mettre une vidéo normale + un fichier `.lrc` : les paroles s'affichent par-dessus.
-- **Blind test** : ＋ Ajouter ou 📋 *Coller une liste* (`lien | titre | artiste | début`). Le *début* (ex. `0:45`) évite les intros trop longues.
+- **Blind test** : ＋ Ajouter ou 📋 *Charger une liste* (`lien | titre | artiste | début`). Le *début* (ex. `0:45`) évite les intros trop longues.
 - **N'oubliez pas les paroles** : lien YouTube (version originale, pas karaoké) + paroles synchronisées `.lrc` (importer le fichier ou coller le texte).
+  📋 *Charger une liste* → choisir un thème : les chansons sont ajoutées et les paroles cherchées automatiquement sur LRCLIB (gardées sur votre appareil). **⬇ Paroles manquantes** relance la recherche.
   Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
 - Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
 

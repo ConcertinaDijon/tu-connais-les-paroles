@@ -24,3 +24,5 @@
 - Skills « replica » : ni installés sur le compte ni dans le dépôt ; lus depuis https://github.com/Jakeschincariol/replica-skill.
 - Quiz : si la chanson avait dépassé la ligne cachée, la TV ne l'affichait plus. Corrigé (`scene.quiz` force la ligne affichée).
 - Sur la démo (une seule chanson chargée), les leurres peuvent être des lignes déjà vues : charger plusieurs chansons avec paroles donne de meilleurs choix.
+
+- Session 7 : vérifier ~280 liens avec 4 agents en parallèle a épuisé la limite d'utilisation de 5 h avant toute modification. Faire plutôt de petits lots (karaoké/NPLP d'abord), avec un commit par lot.

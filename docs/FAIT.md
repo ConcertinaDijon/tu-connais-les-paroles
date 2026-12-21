@@ -83,3 +83,10 @@
 - **Quiz à 4 choix sur les téléphones** dans « N'oubliez pas les paroles » : s'ouvre à l'arrêt sur la ligne cachée (ou bouton « Lancer le quiz »), chrono réglable (20 s), 1 point par bonne réponse et +1 au plus rapide, un seul essai, aides 50/50 et 1er mot (une fois chacune par soirée), révélation quand tous ont répondu ou à la fin du temps.
 - Désactivé par défaut : sans lui, le jeu est comme avant.
 - Nouveau test `docs/test-e2e-quiz.mjs` ; les 6 tests automatiques passent (sans YouTube ni PeerJS public).
+
+## Session 7 — 21/12/2026 (Claude, fil du projet : nouvelles listes)
+- 4 nouveaux thèmes dans `docs/listes/` (11 à 14) : Noël et réveillon, années 60 et yéyé, comédies musicales, tubes français des années 2000. 77 titres avec lien YouTube, 5 karaoké + 5 NPLP par thème.
+- `js/listes.js` régénéré (14 thèmes).
+- Liens choisis d'après le titre des résultats de recherche, non lus ni testés dans l'appli.
+- Onglet Paroles : « Coller une liste » avec les thèmes et recherche automatique des paroles sur LRCLIB ; bouton « ⬇ Paroles manquantes ». Testé avec LRCLIB simulé (70 chansons), pas avec le vrai service.
+- Bouton « Coller une liste » renommé « Charger une liste ». Nouvelles listes : seuls les liens dont le titre annonce des paroles sont gardés (8 remplacés, 3 chansons retirées : 74 titres). Listes 1 à 10 non revérifiées.

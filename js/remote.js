@@ -474,18 +474,49 @@
     else if (e.key === 'h' || e.key === 'H') $('btn-home').click();
   });
 
+  async function findLrc(title, artist) {
+    const q = new URLSearchParams({ track_name: title, artist_name: artist });
+    const r = artist ? await fetch('https://lrclib.net/api/get?' + q) : null;
+    let hit = r && r.ok ? await r.json() : null;
+    if (!hit || !hit.syncedLyrics) {
+      const res = await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: (title + ' ' + artist).trim() }));
+      if (!res.ok) throw new Error('LRCLIB ' + res.status);
+      hit = (await res.json() || []).find(x => x.syncedLyrics) || null;
+    }
+    return hit && hit.syncedLyrics ? hit : null;
+  }
+  /* Ajoute d'un coup les paroles des chansons « Paroles » qui n'en ont pas (gardées sur cet appareil seulement). */
+  let fetching = false;
+  async function fetchMissingLrc() {
+    if (fetching) return;
+    const st = $('l-fetch-status');
+    const todo = data.lyrics.filter(s => !(s.lrc || '').trim() && s.title);
+    if (!todo.length) { st.textContent = 'Toutes les chansons ont déjà leurs paroles.'; return; }
+    fetching = true; $('l-fetch').disabled = true;
+    let ok = 0, errors = 0; const missing = [];
+    for (let i = 0; i < todo.length; i++) {
+      const s = todo[i];
+      st.textContent = `Recherche des paroles ${i + 1}/${todo.length}…`;
+      try {
+        // « artiste / spectacle » : on ne cherche qu'avec le premier nom
+        const hit = await findLrc(s.title, (s.artist || '').split(' / ')[0]);
+        if (!hit) missing.push(s.title);
+        else if (!(s.lrc || '').trim()) { s.lrc = hit.syncedLyrics; delete s.hideIndex; ok++; save(); renderList('lyrics'); }
+      } catch (e) { errors++; }
+    }
+    fetching = false; $('l-fetch').disabled = false;
+    st.textContent = `✓ ${ok} ajoutée(s)` + (missing.length ? ` · introuvables : ${missing.join(', ')}` : '') + (errors ? ` · ${errors} erreur(s) réseau, réessayez` : '');
+    render();
+  }
+  $('l-fetch').onclick = fetchMissingLrc;
+
   $('lrc-search').onclick = async () => {
     const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
     if (!title) { st.textContent = 'Renseignez d\'abord le titre (et l\'artiste).'; return; }
     if (form.lrc.value.trim() && !confirm('Remplacer les paroles déjà saisies ?')) return;
     st.textContent = 'Recherche…';
     try {
-      const q = new URLSearchParams({ track_name: title, artist_name: artist });
-      let r = artist ? await fetch('https://lrclib.net/api/get?' + q) : null, hit = r && r.ok ? await r.json() : null;
-      if (!hit || !hit.syncedLyrics) {
-        const l = await (await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: (title + ' ' + artist).trim() }))).json();
-        hit = (l || []).find(x => x.syncedLyrics) || null;
-      }
+      const hit = await findLrc(title, artist);
       if (!hit || !hit.syncedLyrics) { st.textContent = 'Rien de synchronisé trouvé : essayez un autre titre ou importez un .lrc.'; return; }
       form.lrc.value = hit.syncedLyrics;
       if (!form.artist.value && hit.artistName) form.artist.value = hit.artistName;
@@ -527,16 +558,17 @@
     if (game === 'lyrics' && data.cur.lyrics === i) selectLyrics(i, false);
   });
 
-  // Liste collée
+  // Liste chargée ou collée
   let bulkGame = null;
   document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
   // Thèmes prêts à l'emploi (js/listes.js, généré depuis docs/listes/)
+  function themeKey() { return bulkGame === 'lyrics' ? 'nplp' : bulkGame; }
   function fillThemes() {
-    const sel = $('bulk-theme'), g = bulkGame === 'karaoke' ? 'karaoke' : 'blind';
+    const sel = $('bulk-theme'), g = themeKey();
     sel.innerHTML = '<option value="">— choisir un thème —</option>' + TCLP_LISTES.map((t, i) => `<option value="${i}">${t.nom} (${t[g].length})</option>`).join('') + '<option value="all">Tous les thèmes</option>';
   }
   $('bulk-theme').onchange = e => {
-    const g = bulkGame === 'karaoke' ? 'karaoke' : 'blind', v = e.target.value;
+    const g = themeKey(), v = e.target.value;
     if (v === '') return;
     $('bulk-text').value = (v === 'all' ? TCLP_LISTES : [TCLP_LISTES[+v]]).flatMap(t => t[g]).join('\n');
   };
@@ -557,6 +589,7 @@
     }
     save(); render();
     alert(n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
+    if (bulkGame === 'lyrics') fetchMissingLrc();
   });
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */

@@ -59,3 +59,7 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Avec de vraies chansons (.lrc + vidéo) : les 4 choix sont-ils assez crédibles ? Les lignes longues tiennent-elles sur la TV ?
 - [ ] Sur de vrais téléphones : lisibilité des choix et du chrono.
 - [ ] 20 secondes : trop court ou trop long ?
+
+## Session 7 — nouvelles listes (thèmes 11 à 14)
+- [ ] Charger chaque nouveau thème puis « 🔍 Tester les vidéos » ; écouter les liens (bonne version, intégration autorisée).
+- [ ] Paroles automatiques avec le vrai LRCLIB : charger un thème dans l'onglet Paroles, vérifier que chaque chanson a les bonnes paroles et qu'elles sont calées sur la vidéo (sinon « Décalage paroles »).

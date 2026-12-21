@@ -28,6 +28,8 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 
 - Avatars : ne pas éditer `js/avatars.js` ni `avatars/*.svg` à la main, passer par `tools/make_avatars.py` (voir docs/AVATARS.md). Les photos des joueurs sont privées : jamais dans l'export JSON, jamais envoyées à un serveur. Les réponses des joueurs ne doivent jamais contenir la solution avant la révélation (voir `pstate` dans docs/DESCRIPTIF.md).
 
+- Listes de chansons : ne choisir que des liens YouTube **avec paroles** à l'écran (demande de LiLoo, 21/12/2026).
+
 ## Tester
 - Serveur local : `python3 -m http.server 8080` à la racine, puis `http://localhost:8080/tv.html` et `remote.html?room=CODE`.
 - Bac à sable Claude sans accès à YouTube ni à `0.peerjs.com` : utiliser `docs/peer-local.mjs` et `docs/test-e2e.mjs` (Playwright + Chrome), voir `docs/DESCRIPTIF.md` § « Tester en local ».
