@@ -54,6 +54,7 @@
   <div id="offline" class="alert err hidden">Connexion perdue… reconnexion en cours.</div>
 
   <section id="tab-jeu">
+    <div id="phase" class="phase hidden"></div>
     <div id="idle" class="card center"><div class="big-emo">📺</div><p id="idle-txt">Regarde l'écran de la télé !</p></div>
 
     <div id="quiz-box" class="card hidden">
@@ -66,14 +67,18 @@
     <div id="blind-box" class="card hidden">
       <h2 id="blind-title">Blind test</h2>
       <div id="blind-form">
-        <label for="a-title">🎵 Titre de la chanson</label>
-        <input id="a-title" maxlength="60" autocomplete="off" autocorrect="off">
-        <label for="a-artist">🎤 Artiste ou groupe</label>
-        <input id="a-artist" maxlength="60" autocomplete="off" autocorrect="off">
-        <button class="btn g big" id="a-mic" type="button">🎤 Répondre à voix haute</button>
-        <p class="muted" id="a-heard"></p>
-        <button class="btn p big" id="a-send">Envoyer ma réponse</button>
-        <p class="muted" id="a-status">1 point pour le titre, 1 point pour l'artiste. Tu peux modifier ta réponse tant que l'animateur n'a pas révélé.</p>
+        <button class="btn g big" id="a-mic" type="button">🎤 Maintiens appuyé pour répondre</button>
+        <div class="row" id="a-chips"><span class="chip" id="c-t">🎵 Titre</span><span class="chip" id="c-a">🎤 Artiste</span></div>
+        <p class="muted" id="a-heard">Garde le doigt sur le bouton en disant le titre et/ou l'artiste : l'appli reconnaît ce qui est juste.</p>
+        <details id="a-manual">
+          <summary>⌨ Le micro ne marche pas ? Écrire ma réponse (secours)</summary>
+          <label for="a-title">🎵 Titre de la chanson</label>
+          <input id="a-title" maxlength="60" autocomplete="off" autocorrect="off">
+          <label for="a-artist">🎤 Artiste ou groupe</label>
+          <input id="a-artist" maxlength="60" autocomplete="off" autocorrect="off">
+          <button class="btn p big" id="a-send">Envoyer ma réponse écrite</button>
+        </details>
+        <p class="muted" id="a-status">1 point pour le titre, 1 point pour l'artiste.</p>
       </div>
       <div id="blind-closed" class="hidden"></div>
     </div>

@@ -63,3 +63,11 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 ## Session 7 — nouvelles listes (thèmes 11 à 14)
 - [ ] Charger chaque nouveau thème puis « 🔍 Tester les vidéos » ; écouter les liens (bonne version, intégration autorisée).
 - [ ] Paroles automatiques avec le vrai LRCLIB : charger un thème dans l'onglet Paroles, vérifier que chaque chanson a les bonnes paroles et qu'elles sont calées sur la vidéo (sinon « Décalage paroles »).
+
+## Session 8 — synchro, sons, dictée, propositions
+- [x] Test auto (Chrome sans interface, YouTube simulé) : décalage par chanson, lumières vert/rouge, règles de propositions, synchro de phase, image fixe.
+- [ ] **Sons** : la fanfare et le buzzer sont synthétisés (pas écoutés par Claude) : volume et ton sur la vraie TV ? Trop fort / trop court ?
+- [ ] **Vignette YouTube** en TCLP : s'affiche-t-elle sur la Freebox (`i.ytimg.com`) ? Révèle-t-elle des paroles pour certaines vidéos « lyrics » (la vignette peut être un texte) ? Sinon passer à un fond uni.
+- [ ] **Dictée** sur de vrais téléphones (Android Chrome, iPhone Safari) : le maintien du bouton (appui long) fonctionne-t-il sans menu contextuel ni sélection de texte ? Le micro redémarre-t-il seul si le navigateur coupe pendant l'appui ? Reconnaît-il bien titres/artistes français ?
+- [ ] Le décalage réglé en karaoké est-il bien conservé après rechargement / export JSON ?
+- [ ] Synchro des téléphones en vraie partie (vibration, onglet Jeu).

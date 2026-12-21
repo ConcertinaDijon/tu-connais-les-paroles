@@ -36,6 +36,7 @@
     <button class="btn" id="btn-home" title="Écran d'accueil">🏠</button>
   </div>
   <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
+  <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s" id="cue-bad" style="background:#7a1a28">📯 Mauvaise réponse</button></div>
   <div class="kbd-hint">⌨ Espace : lecture/pause · ← → : ∓10 s · H : accueil TV</div>
 </div>
 
@@ -47,6 +48,8 @@
       <button class="btn p" id="k-next">⏭ Chanson suivante</button>
       <button class="btn" id="k-lyrics">📝 Paroles à l'écran</button>
     </div>
+    <div class="row" style="margin-top:8px"><span class="muted">Décalage paroles de cette chanson :</span><button class="btn s" data-koff="-0.25">−0,25 s</button><b id="k-offset">—</b><button class="btn s" data-koff="0.25">+0,25 s</button></div>
+    <div class="muted" id="k-offset-note">Le réglage est gardé pour cette chanson seulement (utile avec un .lrc).</div>
     <p class="muted">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
   </div>
   <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button></div>
