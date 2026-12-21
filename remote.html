@@ -35,6 +35,7 @@
     <button class="btn" data-cmd="rel" data-d="10">10 ⏩</button>
     <button class="btn" id="btn-home" title="Écran d'accueil">🏠</button>
   </div>
+  <div class="row" style="margin-top:8px"><button class="btn p" id="btn-next" style="flex:1">⏭ Chanson suivante</button></div>
   <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
   <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s" id="cue-bad" style="background:#7a1a28">📯 Mauvaise réponse</button></div>
   <div class="kbd-hint">⌨ Espace : lecture/pause · ← → : ∓10 s · H : accueil TV</div>
@@ -53,7 +54,7 @@
     <div class="muted" id="k-offset-note">Le réglage est gardé pour cette chanson seulement (utile avec un .lrc).</div>
     <p class="muted">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
   </div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button><button class="btn" id="k-fetch">⬇ Paroles manquantes</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-clear="karaoke">🗑 Vider la liste</button><button class="btn" data-undo="karaoke" hidden>↩ Annuler l'ajout</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button><button class="btn" id="k-fetch">⬇ Paroles manquantes</button></div>
   <div class="muted" id="k-fetch-status" style="margin-bottom:8px"></div>
   <ul class="list" id="list-karaoke"></ul>
 </section>
@@ -76,7 +77,7 @@
     <input type="number" id="b-duration" min="5" max="120" value="20">
   </div>
   <div class="card hidden" id="b-answers-card"><h2 style="margin-top:0">📱 Réponses des joueurs</h2><div id="b-answers"></div></div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="blind">＋ Ajouter</button><button class="btn" data-bulk="blind">📋 Charger une liste</button><button class="btn" data-test="blind">🔍 Tester les vidéos</button><button class="btn" id="b-shuffle">🔀 Mélanger</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="blind">＋ Ajouter</button><button class="btn" data-bulk="blind">📋 Charger une liste</button><button class="btn" data-clear="blind">🗑 Vider la liste</button><button class="btn" data-undo="blind" hidden>↩ Annuler l'ajout</button><button class="btn" data-test="blind">🔍 Tester les vidéos</button><button class="btn" id="b-shuffle">🔀 Mélanger</button></div>
   <ul class="list" id="list-blind"></ul>
 </section>
 
@@ -112,7 +113,7 @@
     <label>Ligne à trouver (touchez une ligne pour la choisir)</label>
     <div class="lines" id="l-lines"></div>
   </div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="lyrics">＋ Ajouter</button><button class="btn" data-bulk="lyrics">📋 Charger une liste</button><button class="btn" id="l-fetch">⬇ Paroles manquantes</button><button class="btn" data-test="lyrics">🔍 Tester les vidéos</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="lyrics">＋ Ajouter</button><button class="btn" data-bulk="lyrics">📋 Charger une liste</button><button class="btn" data-clear="lyrics">🗑 Vider la liste</button><button class="btn" data-undo="lyrics" hidden>↩ Annuler l'ajout</button><button class="btn" id="l-fetch">⬇ Paroles manquantes</button><button class="btn" data-test="lyrics">🔍 Tester les vidéos</button></div>
   <div class="muted" id="l-fetch-status" style="margin-bottom:8px"></div>
   <ul class="list" id="list-lyrics"></ul>
 </section>
