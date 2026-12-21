@@ -134,7 +134,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -487,8 +487,9 @@
       const sorted = [...entries].sort((a, b) => b.score - a.score);
       const cols = sorted.length > 16 ? 3 : sorted.length > 6 ? 2 : 1;      // tout le monde doit tenir à l'écran
       $('scores').className = 'layer cols' + cols;
-      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + (sorted.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(sorted.length / cols)},auto)">` + sorted.map((t, i) =>
-        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b></div>`).join('') + '</div>' : '<p>Aucun joueur</p>');
+      const best = (k, ico) => { const m = Math.max(0, ...sorted.map(p => (p.sc || {})[k] || 0)); return m > 0 ? `<span>${ico} ${sorted.filter(p => ((p.sc || {})[k] || 0) === m).map(p => TCLP.esc(p.pseudo)).join(', ')} <small>(${m})</small></span>` : ''; };
+      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + `<div class="best">${best('blind', '🎧')}${best('lyrics', '📝')}${best('karaoke', '🎤')}</div>` + (sorted.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(sorted.length / cols)},auto)">` + sorted.map((t, i) =>
+        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b>${t.sc ? `<small class="gs">🎧${t.sc.blind || 0} 📝${t.sc.lyrics || 0} 🎤${t.sc.karaoke || 0}</small>` : ''}</div>`).join('') + '</div>' : '<p>Aucun joueur</p>');
       show('scores');
     } else hide('scores');
   }

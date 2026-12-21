@@ -123,11 +123,27 @@
       if (m.k === 'fifty') removed = m.remove; else $('qz-status').textContent = '💡 La réponse commence par « ' + m.word + ' »';
       renderQuiz();
     }
+    if (m.t === 'ackKvote') { if (m.ok) myVote = m.n; $('kv-status').textContent = m.ok ? '✓ Merci pour ton vote (' + m.n + ' ★)' : '⚠ ' + m.reason; renderKvote(); }
     if (m.t === 'ackSuggest') {
       $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
     if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
+  }
+
+  /* ---------- Vote du karaoké ---------- */
+  let kvKey = null, myVote = null;
+  function renderKvote() {
+    const k = state && state.kvote, box = $('kv-box');
+    box.classList.toggle('hidden', !k);
+    if (!k) { kvKey = null; return; }
+    if (k.key !== kvKey) { kvKey = k.key; myVote = null; $('kv-status').textContent = ''; if (k.singer !== me.id) navigator.vibrate && navigator.vibrate(80); }
+    const mine = k.singer === me.id;
+    $('kv-title').textContent = mine ? '🎤 C\'est toi qui chantes !' : '⭐ Note ' + k.pseudo;
+    if (mine) $('kv-status').textContent = k.open ? 'Les autres joueurs te notent…' : (k.result && k.result.n ? 'Résultat : ' + k.result.avg + ' / 5 → +' + k.result.pts + ' pts karaoké' : '');
+    else if (!k.open) $('kv-status').textContent = k.result && k.result.n ? 'Résultat : ' + k.result.avg + ' / 5 (+' + k.result.pts + ' pts)' : 'Vote terminé.';
+    $('kv-stars').innerHTML = mine ? '' : [1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${myVote >= n ? 'on' : ''}" ${k.open ? '' : 'disabled'}>★</button>`).join('');
+    $('kv-stars').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (!send({ t: 'kvote', key: k.key, n: Number(b.dataset.n) })) $('kv-status').textContent = '⚠ Pas de connexion, réessaie.'; });
   }
 
   /* ---------- Quiz à 4 choix ---------- */
@@ -235,12 +251,12 @@
     const idx = board.findIndex(p => p.id === me.id);
     $('me-score').textContent = idx >= 0 ? board[idx].score : 0;
     $('me-rank').textContent = idx >= 0 ? `${idx + 1}${idx === 0 ? 'er' : 'e'} sur ${board.length}` : '';
-    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${srcOf(p.id, p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
+    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${srcOf(p.id, p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b><small>${p.sc ? `🎧${p.sc.blind || 0} 📝${p.sc.lyrics || 0} 🎤${p.sc.karaoke || 0}` : ''}</small></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
 
     const b = state && state.blind;
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
-    renderQuiz();
+    renderQuiz(); renderKvote();
     $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz));
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);

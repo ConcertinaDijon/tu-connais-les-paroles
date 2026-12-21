@@ -76,3 +76,8 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Essai réel : charger un thème, démarrer la session, jouer jusqu'au bout, vérifier l'écran de fin (lisible sur la TV, points de la session corrects).
 - [ ] Jeu « Paroles » : la fin de session est manuelle (🏁 Terminer) : faut-il une fin automatique ?
 - [ ] Les scores continuent-ils à s'additionner d'une session à l'autre (total de la soirée) ? C'est le comportement actuel.
+
+## Session 10 — scores par jeu, vote karaoké
+- [ ] Vote du karaoké en vraie soirée : les étoiles sont-elles faciles à toucher ? Moyenne × 2 : barème correct (0 à 10 points) ?
+- [ ] Un chanteur ajouté par l'animateur avec un pseudo mal écrit n'est pas reconnu : le vote ne s'ouvre pas (comportement voulu, à signaler ?).
+- [ ] Lisibilité des détails 🎧📝🎤 sur la vraie TV (écran des scores).

@@ -1,0 +1,28 @@
+// Test session 10 : points par jeu + vote du karaoké. Prérequis : voir test-e2e-media.mjs.
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
+const peerCfg = () => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false }));
+const logs = [], fails = [];
+const check = (n, ok, extra = '') => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + n + ' ' + extra); if (!ok) fails.push(n); };
+const mk = async (vp, mobile) => { const c = await b.newContext({ viewport: vp, isMobile: mobile }); await c.addInitScript(peerCfg); const p = await c.newPage(); p.on('pageerror', e => logs.push(e.message)); p.on('dialog', d => d.accept()); return p; };
+const tv = await mk({ width: 1280, height: 720 }); await tv.goto('http://localhost:8080/tv.html'); await tv.click('#start-btn');
+await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
+const code = await tv.textContent('#code');
+const rm = await mk({ width: 400, height: 860 }, true); await rm.goto('http://localhost:8080/remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
+const rc = async sel => { await rm.$eval(sel, e => e.click()); await rm.waitForTimeout(250); };
+const join = async (n, av) => { const p = await mk({ width: 390, height: 844 }, true); await p.goto('http://localhost:8080/player.html?room=' + code);
+  await p.fill('#pseudo', n); await p.click('.av-btn[data-id=' + av + ']'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)'); return p; };
+const anna = await join('Anna', 'mj'), bob = await join('Bob', 'napoleon'), cat = await join('Cat', 'robot');
+await rc('nav [data-tab=karaoke]');
+await rc('[data-add=karaoke]'); await rm.fill('#dlg-form [name=yt]', 'https://youtu.be/abcdefghijk'); await rm.fill('#dlg-form [name=title]', 'Chanson A'); await rm.fill('#dlg-form [name=singer]', 'Anna'); await rc('#dlg-ok');
+await rc('#list-karaoke [data-play="0"]'); await bob.waitForTimeout(600);
+check('Bob voit le vote', await bob.isVisible('#kv-box') && (await bob.$$('#kv-stars button')).length === 5);
+check('Anna (chanteuse) ne peut pas voter', (await anna.$$('#kv-stars button')).length === 0);
+await bob.click('#kv-stars [data-n="5"]'); await cat.waitForTimeout(300); await cat.click('#kv-stars [data-n="4"]');
+await bob.waitForTimeout(800);
+const d = await rm.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tclp-data-v1')).players).map(p => p.pseudo + ':' + p.score + ':' + JSON.stringify(p.sc)));
+check('Anna : moyenne 4,5 → 9 pts karaoké, total inchangé', d.some(x => x.startsWith('Anna:0:') && /"karaoke":9/.test(x)), JSON.stringify(d));
+await tv.waitForTimeout(400);
+check('TV : bannière du résultat', /4\.5/.test(await tv.textContent('#bn-title')), await tv.textContent('#bn-title'));
+console.log(logs.length ? logs.join('\n') : 'aucune erreur JS');
+await b.close(); process.exit(fails.length ? 1 : 0);
