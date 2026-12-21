@@ -92,3 +92,4 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Pimba : les 32 liens (12 avec paroles, 20 audios officiels) ; voir si LRCLIB fournit les .lrc, sinon les importer. Certains audios Topic peuvent refuser l'intégration (🔍 Tester les vidéos).
 - [ ] « Vider la liste » : tester sur téléphone, en particulier pendant qu'une chanson joue (la TV est mise en pause) et avec un fichier audio importé.
 - [ ] « Annuler » : tester sur téléphone après un « Charger une liste » (le bouton apparaît à côté de « Vider la liste »). Pas d'annulation de « Vider la liste » (volontaire : confirmation demandée avant).
+- [ ] « Chanson suivante » de la barre de lecture : tester sur téléphone dans les 3 onglets, avec la TV (surtout le passage d'une manche TCLP à la suivante).

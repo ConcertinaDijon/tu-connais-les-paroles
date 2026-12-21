@@ -844,6 +844,18 @@
     if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
     playKaraoke(i);
   };
+  // Paroles (TCLP) : chanson suivante de la liste (ou de la session en cours)
+  function nextLyrics() {
+    const c = data.cur.lyrics ?? -1;
+    const n = data.lyrics.findIndex((x, j) => j > c && inSession('lyrics', x) && (x.lrc || '').trim());
+    if (n < 0) {
+      if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
+      alert('Plus de chanson dans la liste des paroles 🎉'); return;
+    }
+    selectLyrics(n, true);
+  }
+  // Bouton commun de la barre de lecture : « chanson suivante » du jeu de l'onglet affiché
+  $('btn-next').onclick = () => { if (tab === 'karaoke') $('k-next').click(); else if (tab === 'blind') $('b-next').click(); else if (tab === 'lyrics') nextLyrics(); };
   function renderKOffset() {
     const s = data.karaoke[data.cur.karaoke];
     $('k-offset').textContent = s ? ((s.offset || 0) > 0 ? '+' : '') + (s.offset || 0) + ' s' : '—';
