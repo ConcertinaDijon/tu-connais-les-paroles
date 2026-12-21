@@ -150,7 +150,7 @@
     if (scene.mode !== 'lyrics') cancelQuiz();
     scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
     schedulePush();
-    if (scene.mode === 'home') { scene.title = data.settings.title; scene.sub = data.settings.sub; }
+    if (scene.mode === 'home') { scene.title = scene.title || data.settings.title; scene.sub = scene.sub || data.settings.sub; }
     send({ t: 'scene', scene });
     saveSession();
   }
@@ -586,8 +586,8 @@
   });
 
   // Liste chargée ou collée
-  let bulkGame = null;
-  document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
+  let bulkGame = null, bulkSession = '';
+  document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; bulkSession = ''; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
   // Thèmes prêts à l'emploi (js/listes.js, généré depuis docs/listes/)
   function themeKey() { return bulkGame === 'lyrics' ? 'nplp' : bulkGame; }
   function fillThemes() {
@@ -597,11 +597,13 @@
   $('bulk-theme').onchange = e => {
     const g = themeKey(), v = e.target.value;
     if (v === '') return;
+    bulkSession = v === 'all' ? 'Tous les thèmes' : TCLP_LISTES[+v].nom;
     $('bulk-text').value = (v === 'all' ? TCLP_LISTES : [TCLP_LISTES[+v]]).flatMap(t => t[g]).join('\n');
   };
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
     let n = 0, bad = 0, dups = 0;
+    const sname = bulkSession || 'Liste collée du ' + new Date().toLocaleDateString('fr-FR');
     for (const line of $('bulk-text').value.split('\n')) {
       if (!line.trim()) continue;
       const parts = line.split('|').map(x => (x || '').trim());
@@ -611,13 +613,65 @@
       else { bad++; continue; }
       const dup = data[bulkGame].find(x => (x.title || '').toLowerCase() === (title || '').toLowerCase() && (x.artist || '').toLowerCase() === (artist || '').toLowerCase());
       if (dup) { if (!dup.yt && yt) { dup.yt = yt; dup.start = dup.start || TCLP.parseTime(start); } dups++; continue; }   // pas de doublon ; complète le lien manquant
-      data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '' });
+      data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '', session: sname });
       n++;
     }
     save(); render();
-    alert(n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
+    alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
     if (bulkGame === 'lyrics') fetchMissingLrc();
   });
+
+  /* ---------- Sessions : une liste thématique = une session, avec un début, une fin et un récapitulatif des scores ----------
+     data.sessions[game] = {name, base:{pid:score au départ}, active, endedAt} ; song.session = nom de la session de la chanson. */
+  const SGAMES = { karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' };
+  const sessions = () => data.sessions || (data.sessions = {});
+  const sessionNames = game => [...new Set(data[game].map(s => s.session).filter(Boolean))];
+  const inSession = (game, s) => { const c = sessions()[game]; return !(c && c.active && c.name) || s.session === c.name; };
+  function ensureSessionUi() {
+    for (const g of Object.keys(SGAMES)) {
+      if ($('sess-' + g)) continue;
+      $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Session</b><select id="sess-sel-${g}" style="flex:1"></select></div>
+        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button></div>
+        <div class="muted" id="sess-st-${g}"></div></div>`);
+      $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
+      $('sess-end-' + g).onclick = () => { if (confirm('Terminer la session et afficher le récapitulatif des scores ?')) endSession(g); };
+    }
+  }
+  function renderSessions() {
+    ensureSessionUi();
+    for (const g of Object.keys(SGAMES)) {
+      const sel = $('sess-sel-' + g), names = sessionNames(g), c = sessions()[g];
+      const keep = sel.value || (c && c.name) || names[names.length - 1] || '';
+      sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)} (${data[g].filter(s => s.session === n).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
+      sel.value = names.includes(keep) || keep === '' ? keep : '';
+      $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
+      $('sess-end-' + g).disabled = !(c && c.active);
+    }
+  }
+  function startSession(game, name) {
+    if (needTv()) return;
+    const list = data[game].filter(s => !name || s.session === name);
+    if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
+    const base = {}; playersArr().forEach(p => base[p.id] = p.score);
+    sessions()[game] = { name, base, active: true, startedAt: Date.now() };
+    if (game !== 'lyrics') list.forEach(s => s.done = false);
+    data.cur[game] = null; save();
+    send({ t: 'pause' });
+    setScene({ mode: 'home', title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
+    $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
+    render();
+  }
+  function endSession(game) {
+    const c = sessions()[game]; if (!c || !c.active) return;
+    const rows = playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, delta: p.score - ((c.base || {})[p.id] || 0) }))
+      .sort((a, b) => b.delta - a.delta || b.score - a.score);
+    c.active = false; c.endedAt = Date.now(); save();
+    send({ t: 'pause' });
+    setScene({ mode: 'recap', recap: { name: c.name || SGAMES[game], game: SGAMES[game], rows } });
+    cue('good');
+    $('now-label').textContent = 'Fin de session : ' + (c.name || SGAMES[game]);
+    render();
+  }
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */
   let testPlayer = null, testDone = null;
@@ -688,9 +742,10 @@
   }
   $('k-next').onclick = () => {
     const list = data.karaoke, c = data.cur.karaoke;
-    const ok = (x, j) => !x.done && !isPending(x);
+    const ok = (x, j) => !x.done && !isPending(x) && inSession('karaoke', x);
     let i = list.findIndex((x, j) => j > (c ?? -1) && ok(x, j));
     if (i < 0) i = list.findIndex((x, j) => j !== c && ok(x, j));
+    if (i < 0 && sessions().karaoke && sessions().karaoke.active) { if (c != null && list[c]) { list[c].done = true; save(); } endSession('karaoke'); return; }
     if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
     playKaraoke(i);
   };
@@ -753,8 +808,12 @@
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
   $('b-next').onclick = () => {
     const c = data.cur.blind ?? -1;
-    if (c + 1 >= data.blind.length) { alert('Fin du blind test ! Affichez les scores 🏆'); return; }
-    playBlind(c + 1);
+    const n = data.blind.findIndex((x, j) => j > c && inSession('blind', x));
+    if (n < 0) {
+      if (sessions().blind && sessions().blind.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('blind'); return; }
+      alert('Fin du blind test ! Affichez les scores 🏆'); return;
+    }
+    playBlind(n);
   };
   $('b-shuffle').onclick = () => {
     const l = data.blind; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
@@ -975,7 +1034,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

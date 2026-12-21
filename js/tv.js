@@ -362,6 +362,7 @@
       else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
     }
 
+    if (mode === 'recap') pw.classList.add('off');
     // Blind test : masque tant que la réponse n'est pas révélée
     const blind = mode === 'blind' ? (scene.blind || {}) : null;
     $('mask').classList.toggle('gone', !(blind && !blind.revealed));
@@ -476,7 +477,13 @@
     } else hide('scorebar');
     // hauteur prise par la barre : paroles, bandeau et messages se placent au-dessus
     $('stage').style.setProperty('--sbh', sb.offsetHeight + 'px');
-    if (scene.showScores) {
+    if (scene.mode === 'recap' && scene.recap) {                       // écran de fin de session : points gagnés pendant la session + total
+      const rc = scene.recap, rows = rc.rows || [], cols = rows.length > 16 ? 3 : rows.length > 6 ? 2 : 1;
+      $('scores').className = 'layer cols' + cols;
+      $('scores').innerHTML = `<h2>🏁 Fin de la session</h2><div class="rsub">${TCLP.esc(rc.name)}</div>` + (rows.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(rows.length / cols)},auto)">` + rows.map((t, i) =>
+        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 && t.delta > 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>+${t.delta}</b><i class="tot">${t.score}</i></div>`).join('') + '</div><p class="rleg">+ points de la session · total de la soirée en gris</p>' : '<p>Aucun joueur</p>');
+      show('scores');
+    } else if (scene.showScores) {
       const sorted = [...entries].sort((a, b) => b.score - a.score);
       const cols = sorted.length > 16 ? 3 : sorted.length > 6 ? 2 : 1;      // tout le monde doit tenir à l'écran
       $('scores').className = 'layer cols' + cols;

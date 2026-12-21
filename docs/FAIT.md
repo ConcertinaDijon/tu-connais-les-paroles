@@ -101,3 +101,10 @@
 - **Synchro des téléphones** : à chaque changement de jeu (`pstate.mode`), le téléphone passe sur l'onglet Jeu, vibre et affiche « Phase en cours : … ».
 - Nouveau test `docs/test-e2e-session8.mjs` (16 vérifications, OK) ; tests voix/quiz adaptés et OK.
 - Décision de LiLoo : validation des réponses du blind test = correction automatique puis correction d'un toucher par l'animateur ; scores en direct dans la barre TV (comportement actuel conservé).
+
+## Session 9 — 21/12/2026 (Claude, fil du projet : sessions par liste thématique)
+- Demande de LiLoo : une liste thématique lancée = une **session** avec début, fin et écran de fin avec récapitulatif des scores ; une nouvelle liste ajoutée = nouvelle session.
+- Chaque chanson chargée par « Charger une liste » reçoit `song.session` (nom du thème, « Tous les thèmes » ou « Liste collée du … »). Une carte « 🎬 Session » en tête des trois onglets (karaoké, blind test, paroles) permet de choisir la session, **▶ Démarrer** (carte de titre sur la TV, chansons de la session remises à « non jouées », scores de départ mémorisés dans `data.sessions[jeu]`) et **🏁 Terminer**.
+- « Chanson suivante » (karaoké, blind test) reste dans la session ; à la fin, l'écran de récapitulatif s'affiche tout seul (blind test : après confirmation). Paroles : fin manuelle.
+- Écran de fin TV (`scene.mode='recap'`, `scene.recap{name,game,rows[{id,pseudo,avatar,delta,score}]}`) : classement par points gagnés pendant la session (+N) et total en gris ; fanfare ; les téléphones affichent « La session est terminée ».
+- Test `docs/test-e2e-session9.mjs` OK.

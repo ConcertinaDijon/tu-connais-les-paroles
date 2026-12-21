@@ -220,7 +220,7 @@
   document.querySelectorAll('.player nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
   /* ---------- Affichage ---------- */
-  const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Karaoké !',
+  const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Karaoké !',
     lyrics: '📝 N\'oubliez pas les paroles : regarde l\'écran !', blind: '🎧 Blind test' };
   function render() {
     if (!me || !joined) return;
