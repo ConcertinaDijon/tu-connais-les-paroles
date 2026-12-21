@@ -645,5 +645,214 @@ const TCLP_LISTES = [
    "https://youtu.be/6letvXSeVJ4 | Caravane | Raphaël",
    "https://youtu.be/HJ2YwtbImf0 | On s'attache | Christophe Maé"
   ]
+ },
+ {
+  "id": "15",
+  "nom": "Les classiques du rap français",
+  "karaoke": [
+   "https://youtu.be/cMdmO_0lbjs | Je danse le Mia | IAM",
+   "https://youtu.be/RdmzZ_PgWQc | Petit frère | IAM",
+   "https://youtu.be/rQYLEjM4bl8 | Caroline | MC Solaar",
+   "https://youtu.be/W11U5fjgI3w | Bouge de là | MC Solaar",
+   "https://youtu.be/92V9mtLEit8 | Tonton du bled | 113"
+  ],
+  "blind": [
+   "https://youtu.be/cMdmO_0lbjs | Je danse le Mia | IAM",
+   "https://youtu.be/RdmzZ_PgWQc | Petit frère | IAM",
+   "https://youtu.be/rQYLEjM4bl8 | Caroline | MC Solaar",
+   "https://youtu.be/W11U5fjgI3w | Bouge de là | MC Solaar",
+   "https://youtu.be/92V9mtLEit8 | Tonton du bled | 113",
+   "https://youtu.be/RbiDEmh_cCs | La Tribu de Dana | Manau",
+   "https://youtu.be/R45FH5x_woc | Ma Benz | Suprême NTM",
+   "https://youtu.be/gbLX4MfR8E0 | Laisse pas traîner ton fils | Suprême NTM",
+   "https://youtu.be/-i_f3cWQs3o | Désolé | Sexion d'Assaut",
+   "https://youtu.be/pRNnRmagiuw | Basique | Orelsan"
+  ],
+  "nplp": [
+   "https://youtu.be/cMdmO_0lbjs | Je danse le Mia | IAM",
+   "https://youtu.be/RdmzZ_PgWQc | Petit frère | IAM",
+   "https://youtu.be/rQYLEjM4bl8 | Caroline | MC Solaar",
+   "https://youtu.be/W11U5fjgI3w | Bouge de là | MC Solaar",
+   "https://youtu.be/92V9mtLEit8 | Tonton du bled | 113"
+  ]
+ },
+ {
+  "id": "16",
+  "nom": "R&B des années 2000",
+  "karaoke": [
+   "https://youtu.be/VW5en00dLmM | Yeah! | Usher",
+   "https://youtu.be/8ZQbTME777s | Dilemma | Nelly et Kelly Rowland",
+   "https://youtu.be/33TZVShoW0A | Family Affair | Mary J. Blige",
+   "https://youtu.be/GBKSNliwXOA | Say My Name | Destiny's Child",
+   "https://youtu.be/6f_ePoFKJx4 | No One | Alicia Keys"
+  ],
+  "blind": [
+   "https://youtu.be/VW5en00dLmM | Yeah! | Usher",
+   "https://youtu.be/8ZQbTME777s | Dilemma | Nelly et Kelly Rowland",
+   "https://youtu.be/33TZVShoW0A | Family Affair | Mary J. Blige",
+   "https://youtu.be/GBKSNliwXOA | Say My Name | Destiny's Child",
+   "https://youtu.be/6f_ePoFKJx4 | No One | Alicia Keys",
+   "https://youtu.be/oVGRTQDqhs8 | Umbrella | Rihanna",
+   "https://youtu.be/-D2wodefcBQ | So Sick | Ne-Yo",
+   "https://youtu.be/GeAHN19eGc8 | Let Me Love You | Mario",
+   "https://youtu.be/xrS2W1LUZD0 | We Belong Together | Mariah Carey",
+   "https://youtu.be/3qB20A7c0hc | Irreplaceable | Beyoncé"
+  ],
+  "nplp": [
+   "https://youtu.be/VW5en00dLmM | Yeah! | Usher",
+   "https://youtu.be/8ZQbTME777s | Dilemma | Nelly et Kelly Rowland",
+   "https://youtu.be/33TZVShoW0A | Family Affair | Mary J. Blige",
+   "https://youtu.be/GBKSNliwXOA | Say My Name | Destiny's Child",
+   "https://youtu.be/6f_ePoFKJx4 | No One | Alicia Keys"
+  ]
+ },
+ {
+  "id": "17",
+  "nom": "Variété française années 1990",
+  "karaoke": [
+   "https://youtu.be/vv61g2ihNn8 | Place des grands hommes | Patrick Bruel",
+   "https://youtu.be/Vmwt0rQJCzA | Savoir aimer | Florent Pagny",
+   "https://youtu.be/4Xl2kSKBC0A | À nos actes manqués | Fredericks Goldman Jones",
+   "https://youtu.be/GAbNfIddaP8 | La Corrida | Francis Cabrel",
+   "https://youtu.be/nC04l4IvQ2c | Tout | Lara Fabian"
+  ],
+  "blind": [
+   "https://youtu.be/vv61g2ihNn8 | Place des grands hommes | Patrick Bruel",
+   "https://youtu.be/Vmwt0rQJCzA | Savoir aimer | Florent Pagny",
+   "https://youtu.be/4Xl2kSKBC0A | À nos actes manqués | Fredericks Goldman Jones",
+   "https://youtu.be/GAbNfIddaP8 | La Corrida | Francis Cabrel",
+   "https://youtu.be/nC04l4IvQ2c | Tout | Lara Fabian",
+   "https://youtu.be/38qKXPienqs | J't'emmène au vent | Louise Attaque",
+   "https://youtu.be/IEGW_z9CL6U | Tu m'oublieras | Larusso",
+   "https://youtu.be/ewB1nWV8fEk | Sur la route | Gérald de Palmas",
+   "https://youtu.be/QrqkV1onHgw | L'important c'est d'aimer | Pascal Obispo"
+  ],
+  "nplp": [
+   "https://youtu.be/vv61g2ihNn8 | Place des grands hommes | Patrick Bruel",
+   "https://youtu.be/Vmwt0rQJCzA | Savoir aimer | Florent Pagny",
+   "https://youtu.be/4Xl2kSKBC0A | À nos actes manqués | Fredericks Goldman Jones",
+   "https://youtu.be/GAbNfIddaP8 | La Corrida | Francis Cabrel",
+   "https://youtu.be/nC04l4IvQ2c | Tout | Lara Fabian"
+  ]
+ },
+ {
+  "id": "18",
+  "nom": "Variété française années 2000",
+  "karaoke": [
+   "https://youtu.be/jCoC0Oz0nTE | Seul | Garou",
+   "https://youtu.be/9evvI9HdbYw | Manhattan-Kaboul | Renaud et Axelle Red",
+   "https://youtu.be/11iyBDqvjp8 | Quelqu'un m'a dit | Carla Bruni",
+   "https://youtu.be/MiCUZlFY6NM | Cassé | Nolwenn Leroy",
+   "https://youtu.be/Mavy0ggrBPo | Toi + Moi | Grégoire"
+  ],
+  "blind": [
+   "https://youtu.be/jCoC0Oz0nTE | Seul | Garou",
+   "https://youtu.be/9evvI9HdbYw | Manhattan-Kaboul | Renaud et Axelle Red",
+   "https://youtu.be/11iyBDqvjp8 | Quelqu'un m'a dit | Carla Bruni",
+   "https://youtu.be/MiCUZlFY6NM | Cassé | Nolwenn Leroy",
+   "https://youtu.be/Mavy0ggrBPo | Toi + Moi | Grégoire",
+   "https://youtu.be/JpfB2dh6oL0 | Double je | Christophe Willem",
+   "https://youtu.be/1IRfT9UHxvA | Face à la mer | Calogero et Passi",
+   "https://youtu.be/NfJ9kJuZCk0 | La femme chocolat | Olivia Ruiz",
+   "https://youtu.be/z33lJ67631A | Les mots | Mylène Farmer et Seal",
+   "https://youtu.be/10zs2ukFyCg | J'ai tout oublié | Marc Lavoine"
+  ],
+  "nplp": [
+   "https://youtu.be/jCoC0Oz0nTE | Seul | Garou",
+   "https://youtu.be/9evvI9HdbYw | Manhattan-Kaboul | Renaud et Axelle Red",
+   "https://youtu.be/11iyBDqvjp8 | Quelqu'un m'a dit | Carla Bruni",
+   "https://youtu.be/MiCUZlFY6NM | Cassé | Nolwenn Leroy",
+   "https://youtu.be/Mavy0ggrBPo | Toi + Moi | Grégoire"
+  ]
+ },
+ {
+  "id": "19",
+  "nom": "Variété française années 2010",
+  "karaoke": [
+   "https://youtu.be/hcBG0PtdIZo | Jour 1 | Louane",
+   "https://youtu.be/YkekEJv4nlU | Color Gitano | Kendji Girac",
+   "https://youtu.be/hsfDq30EZGQ | Est-ce que tu m'aimes ? | Maître Gims",
+   "https://youtu.be/Yvjctl4scYk | Christine | Christine and the Queens",
+   "https://youtu.be/5tRfDU93mcQ | Pas là | Vianney"
+  ],
+  "blind": [
+   "https://youtu.be/hcBG0PtdIZo | Jour 1 | Louane",
+   "https://youtu.be/YkekEJv4nlU | Color Gitano | Kendji Girac",
+   "https://youtu.be/hsfDq30EZGQ | Est-ce que tu m'aimes ? | Maître Gims",
+   "https://youtu.be/Yvjctl4scYk | Christine | Christine and the Queens",
+   "https://youtu.be/5tRfDU93mcQ | Pas là | Vianney",
+   "https://youtu.be/5VhxVKBY1UA | La grenade | Clara Luciani",
+   "https://youtu.be/JxAQfKGppfc | J'ai cherché | Amir",
+   "https://youtu.be/4ha1Zx0vPdE | Balance ton quoi | Angèle",
+   "https://youtu.be/PZh4thnUpRc | Sur ma route | Black M",
+   "https://youtu.be/WDEczSyj9O4 | Paris-Seychelles | Julien Doré"
+  ],
+  "nplp": [
+   "https://youtu.be/hcBG0PtdIZo | Jour 1 | Louane",
+   "https://youtu.be/YkekEJv4nlU | Color Gitano | Kendji Girac",
+   "https://youtu.be/hsfDq30EZGQ | Est-ce que tu m'aimes ? | Maître Gims",
+   "https://youtu.be/Yvjctl4scYk | Christine | Christine and the Queens",
+   "https://youtu.be/5tRfDU93mcQ | Pas là | Vianney"
+  ]
+ },
+ {
+  "id": "20",
+  "nom": "Variété française années 2020",
+  "karaoke": [
+   "https://youtu.be/kvbPnAMnQ4A | Le reste | Clara Luciani",
+   "https://youtu.be/6eoBZTOhMfQ | Bruxelles je t'aime | Angèle",
+   "https://youtu.be/BsD3KOII3Y0 | Le dernier jour du disco | Juliette Armanet",
+   "https://youtu.be/TF6Z5h_iTlQ | La symphonie des éclairs | Zaho de Sagazan",
+   "https://youtu.be/ggtBkWnDXH4 | Un jour je marierai un ange | Pierre de Maere"
+  ],
+  "blind": [
+   "https://youtu.be/kvbPnAMnQ4A | Le reste | Clara Luciani",
+   "https://youtu.be/6eoBZTOhMfQ | Bruxelles je t'aime | Angèle",
+   "https://youtu.be/BsD3KOII3Y0 | Le dernier jour du disco | Juliette Armanet",
+   "https://youtu.be/TF6Z5h_iTlQ | La symphonie des éclairs | Zaho de Sagazan",
+   "https://youtu.be/ggtBkWnDXH4 | Un jour je marierai un ange | Pierre de Maere",
+   "https://youtu.be/Gjv7EXT0VmI | L'enfer | Stromae",
+   "https://youtu.be/kk9XD6EB1X4 | Popcorn salé | Santa",
+   "https://youtu.be/sFFqPopWw-Q | Mon amour | Slimane",
+   "https://youtu.be/g5_777SwsUM | Amour censure | Hoshi",
+   "https://youtu.be/3pQ2Evhn8gs | La Quête | Orelsan"
+  ],
+  "nplp": [
+   "https://youtu.be/kvbPnAMnQ4A | Le reste | Clara Luciani",
+   "https://youtu.be/6eoBZTOhMfQ | Bruxelles je t'aime | Angèle",
+   "https://youtu.be/BsD3KOII3Y0 | Le dernier jour du disco | Juliette Armanet",
+   "https://youtu.be/TF6Z5h_iTlQ | La symphonie des éclairs | Zaho de Sagazan",
+   "https://youtu.be/ggtBkWnDXH4 | Un jour je marierai un ange | Pierre de Maere"
+  ]
+ },
+ {
+  "id": "21",
+  "nom": "Génériques de séries cultes",
+  "karaoke": [
+   "https://youtu.be/Acg1ZWHlM_I | I'll Be There for You (Friends) | The Rembrandts",
+   "https://youtu.be/RpLmddoexFw | The Fresh Prince of Bel-Air (Le Prince de Bel-Air) | Will Smith",
+   "https://youtu.be/Wqbjbwd41MY | Premier Baiser (Premiers Baisers) | Emmanuelle",
+   "https://youtu.be/kpIf5VQ373k | I Don't Want to Wait (Dawson) | Paula Cole",
+   "https://youtu.be/Asiyu-wnYOo | California (Newport Beach) | Phantom Planet"
+  ],
+  "blind": [
+   "https://youtu.be/Acg1ZWHlM_I | I'll Be There for You (Friends) | The Rembrandts",
+   "https://youtu.be/RpLmddoexFw | The Fresh Prince of Bel-Air (Le Prince de Bel-Air) | Will Smith",
+   "https://youtu.be/Wqbjbwd41MY | Premier Baiser (Premiers Baisers) | Emmanuelle",
+   "https://youtu.be/kpIf5VQ373k | I Don't Want to Wait (Dawson) | Paula Cole",
+   "https://youtu.be/Asiyu-wnYOo | California (Newport Beach) | Phantom Planet",
+   "https://youtu.be/ZVMoxovpO_M | Save Me (Smallville) | Remy Zero",
+   "https://youtu.be/X_SsN1NqWrE | I'm Always Here (Alerte à Malibu) | Jimi Jamison",
+   "https://youtu.be/flQDUcCiivA | Where You Lead (Gilmore Girls) | Carole King",
+   "https://youtu.be/Msvv_1cXi5c | How Soon Is Now (Charmed) | Love Spit Love",
+   "https://youtu.be/xYcX534JqG4 | Where Everybody Knows Your Name (Cheers) | Gary Portnoy"
+  ],
+  "nplp": [
+   "https://youtu.be/Acg1ZWHlM_I | I'll Be There for You (Friends) | The Rembrandts",
+   "https://youtu.be/RpLmddoexFw | The Fresh Prince of Bel-Air (Le Prince de Bel-Air) | Will Smith",
+   "https://youtu.be/Wqbjbwd41MY | Premier Baiser (Premiers Baisers) | Emmanuelle",
+   "https://youtu.be/kpIf5VQ373k | I Don't Want to Wait (Dawson) | Paula Cole",
+   "https://youtu.be/Asiyu-wnYOo | California (Newport Beach) | Phantom Planet"
+  ]
  }
 ];

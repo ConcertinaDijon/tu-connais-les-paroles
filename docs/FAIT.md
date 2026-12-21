@@ -116,3 +116,6 @@
 - **Vote du karaoké** : quand la chanson lancée a un chanteur qui est un joueur (proposition d'un joueur, ou champ « chanteur » = son pseudo), les autres joueurs notent 1 à 5 étoiles sur leur téléphone (pas de vote pour soi). Points = moyenne × 2 (0 à 10) ajoutés aux points de karaoké du chanteur. Clôture : quand tous ont voté, avec « 🗳 Clôturer le vote », ou au passage à la chanson suivante (alors sans bannière). Bannière TV + fanfare avec le résultat.
 - Les récapitulatifs de session (session 9) utilisent maintenant les points du jeu de la session (une session karaoké = classement du karaoké).
 - Test `docs/test-e2e-session10.mjs` OK.
+
+## Session 8 — 21/12/2026
+- 7 nouveaux thèmes (15 à 21) : rap français, R&B 2000, variété 1990/2000/2010/2020, génériques de séries. 69 titres. Liens choisis d'après le titre des vidéos (Premiers Baisers : version karaoké officielle), non testés.

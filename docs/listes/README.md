@@ -20,3 +20,10 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Années 60 et yéyé](12-annees-60-yeye.md) : 18 blind test, 5 karaoké, 5 NPLP
 - [Comédies musicales françaises](13-comedies-musicales.md) : 15 blind test, 5 karaoké, 5 NPLP
 - [Tubes français des années 2000](14-francais-annees-2000.md) : 20 blind test, 5 karaoké, 5 NPLP
+- [Les classiques du rap français](15-rap-francais.md) : 10 blind test, 5 karaoké, 5 NPLP
+- [R&B des années 2000](16-rnb-annees-2000.md) : 10 blind test, 5 karaoké, 5 NPLP
+- [Variété française années 1990](17-variete-annees-90.md) : 9 blind test, 5 karaoké, 5 NPLP
+- [Variété française années 2000](18-variete-annees-2000.md) : 10 blind test, 5 karaoké, 5 NPLP
+- [Variété française années 2010](19-variete-annees-2010.md) : 10 blind test, 5 karaoké, 5 NPLP
+- [Variété française années 2020](20-variete-annees-2020.md) : 10 blind test, 5 karaoké, 5 NPLP
+- [Génériques de séries cultes](21-series-cultes.md) : 10 blind test, 5 karaoké, 5 NPLP

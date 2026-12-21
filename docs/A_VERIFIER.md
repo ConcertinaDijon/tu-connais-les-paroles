@@ -81,3 +81,4 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Vote du karaoké en vraie soirée : les étoiles sont-elles faciles à toucher ? Moyenne × 2 : barème correct (0 à 10 points) ?
 - [ ] Un chanteur ajouté par l'animateur avec un pseudo mal écrit n'est pas reconnu : le vote ne s'ouvre pas (comportement voulu, à signaler ?).
 - [ ] Lisibilité des détails 🎧📝🎤 sur la vraie TV (écran des scores).
+- [ ] Thèmes 15 à 21 : « 🔍 Tester les vidéos » et vérifier que les paroles s'affichent.
