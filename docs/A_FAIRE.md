@@ -44,3 +44,4 @@
 ## Session 8
 - ✅ Blind test : LiLoo a choisi (21/12/2026) « correction automatique + l'animateur corrige d'un toucher avant d'attribuer les points, scores en direct dans la barre TV » : c'est le fonctionnement actuel, rien à changer.
 - Option : fond uni à la place de la vignette en TCLP si elle montre des paroles.
+- Liste des 230 vidéos de blind test (thèmes 1 à 10) à vérifier : voir `docs/VIDEOS_A_VERIFIER.md` (créée le 21/12/2026).
