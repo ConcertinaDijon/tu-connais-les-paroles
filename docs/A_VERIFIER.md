@@ -53,3 +53,9 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] **Veille** : laisser un téléphone joueur et le téléphone animateur posés 5 min pendant une partie : l'écran reste-t-il allumé (Android et iPhone) ? Le mode économie d'énergie peut l'empêcher.
 - [ ] **Rechargement animateur** en vraie partie : recharger la page pendant un extrait, vérifier que la manche continue (testé en local seulement).
 - [ ] Scores et salon avec beaucoup de joueurs **sur la vraie TV** (testé à 1280×720 avec 24 joueurs simulés) : lisible depuis le canapé ?
+
+## Session 6 (quiz à 4 choix)
+- [x] TV + animateur + 3 joueurs : ouverture à l'arrêt, aides, points, fin du temps (test auto, démo sans vidéo).
+- [ ] Avec de vraies chansons (.lrc + vidéo) : les 4 choix sont-ils assez crédibles ? Les lignes longues tiennent-elles sur la TV ?
+- [ ] Sur de vrais téléphones : lisibilité des choix et du chrono.
+- [ ] 20 secondes : trop court ou trop long ?

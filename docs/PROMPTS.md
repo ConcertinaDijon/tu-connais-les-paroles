@@ -15,3 +15,5 @@ Chaque prompt commence par la même phrase pour que la session lise le contexte.
 - [x] (fait, session 3) **Fichiers MP3 locaux** : « Permets d'importer un fichier audio MP3 local avec son .lrc, pour jouer sans YouTube. »
 - [ ] **Karaoké MIDI** : « Ajoute la lecture des fichiers .kar / .mid avec affichage des paroles intégrées. »
 - [ ] **Minuteur candidat** : « Ajoute un minuteur visible sur la TV pendant que le candidat cherche les paroles. »
+- [x] (fait, session 6) **Quiz « complète les paroles »** à 4 choix sur les téléphones.
+- [ ] **Progression** : « Ajoute au quiz des niveaux et des succès par joueur (voir replica/features.csv), gardés d'une soirée à l'autre. »

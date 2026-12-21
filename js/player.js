@@ -111,12 +111,55 @@
       $('a-heard').textContent = '🗣 « ' + m.text + ' »  ' + (m.vt ? '🎵✓ ' : '') + (m.va ? '🎤✓' : '');
       if (m.vt && m.va) { $('a-status').textContent = '🎯 Bravo, tu as tout trouvé !'; stopMic(); }
     }
+    if (m.t === 'ackQuiz' && m.key === quizKey) {
+      if (m.ok) myChoice = m.c;
+      $('qz-status').textContent = m.ok ? '✓ Réponse enregistrée. Regarde l\'écran !' : '⚠ ' + m.reason;
+      renderQuiz();
+    }
+    if (m.t === 'joker' && m.key === quizKey) {
+      jokers[m.k] = true; saveJokers();
+      if (m.k === 'fifty') removed = m.remove; else $('qz-status').textContent = '💡 La réponse commence par « ' + m.word + ' »';
+      renderQuiz();
+    }
     if (m.t === 'ackSuggest') {
       $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
     if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
   }
+
+  /* ---------- Quiz à 4 choix ---------- */
+  let quizKey = null, myChoice = null, removed = [], quizEnd = 0;
+  let jokers = {};                  // aides utilisées (pour griser les boutons ; l'animateur fait foi)
+  try { jokers = JSON.parse(sessionStorage.getItem('tclp-jokers') || '{}'); } catch (e) {}
+  const saveJokers = () => { try { sessionStorage.setItem('tclp-jokers', JSON.stringify(jokers)); } catch (e) {} };
+  function renderQuiz() {
+    const q = state && state.quiz;
+    $('quiz-box').classList.toggle('hidden', !q);
+    if (!q) return;
+    if (q.key !== quizKey) {
+      quizKey = q.key; myChoice = null; removed = []; quizEnd = Date.now() + q.left * 1000;
+      $('qz-status').textContent = '1 point par bonne réponse, +1 pour le plus rapide. Un seul essai !';
+      setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
+    }
+    const r = q.results && q.results[me.id];
+    if (r) myChoice = r.c;
+    $('qz-choices').innerHTML = q.choices.map((c, i) => {
+      const cls = [myChoice === i ? 'mine' : '', !q.open && i === q.answer ? 'good' : '', removed.includes(i) ? 'gone' : ''].join(' ');
+      return `<button class="qz ${cls}" data-c="${i}" ${!q.open || myChoice != null || removed.includes(i) ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${esc(c)}</span></button>`;
+    }).join('');
+    $('qz-choices').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+      if (!send({ t: 'quiz', key: q.key, c: Number(b.dataset.c) })) $('qz-status').textContent = '⚠ Pas de connexion, réessaie.';
+    });
+    $('qz-fifty').disabled = !q.open || myChoice != null || !!jokers.fifty;
+    $('qz-hint').disabled = !q.open || myChoice != null || !!jokers.hint;
+    if (!q.open) $('qz-status').textContent = r ? (r.pts ? '🎉 Bravo ! +' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté !') : 'Tu n\'as pas répondu à temps.';
+    tickQuiz();
+  }
+  function tickQuiz() { const q = state && state.quiz; $('qz-time').textContent = q && q.open ? Math.max(0, Math.ceil((quizEnd - Date.now()) / 1000)) + ' s' : ''; }
+  setInterval(tickQuiz, 500);
+  $('qz-fifty').onclick = () => { if (state && state.quiz) send({ t: 'joker', key: state.quiz.key, k: 'fifty' }); };
+  $('qz-hint').onclick = () => { if (state && state.quiz) send({ t: 'joker', key: state.quiz.key, k: 'hint' }); };
 
   /* ---------- Envois ---------- */
   $('a-send').onclick = () => {
@@ -172,7 +215,10 @@
     $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${srcOf(p.id, p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
 
     const b = state && state.blind;
-    $('idle').classList.toggle('hidden', !!b);
+    const moi = board.find(p => p.id === me.id);
+    if (moi && moi.jokers) jokers = moi.jokers;
+    renderQuiz();
+    $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz));
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
     if (b) {

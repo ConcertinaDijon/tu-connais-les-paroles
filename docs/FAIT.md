@@ -77,3 +77,9 @@
 - **Rechargement de la page animateur** : scène, manche de blind test (réponses comprises) et manche « Paroles » gardées 3 h dans `localStorage['tclp-session-v1']`.
 - Nouveau test `docs/test-e2e-reprise.mjs`. Les 5 tests automatiques passent (sans YouTube ni PeerJS public).
 - Constat : le dépôt GitHub est **public** au 21/12 (les notes du 20/12 le disaient privé). Décision de LiLoo : **il reste public pour l'instant**. Sur la TV, elle ouvre `…/tv.html`.
+
+## Session 6 — 21/12/2026 (Claude, fil du projet : clone des mécaniques de « Don't Forget the Lyrics »)
+- Demande de LiLoo : cloner cette appli avec les skills « replica ». Choix : **enrichir la soirée TV**, fonction **compléter les paroles**. Mécaniques reprises seulement (voir `replica/recon.md`).
+- **Quiz à 4 choix sur les téléphones** dans « N'oubliez pas les paroles » : s'ouvre à l'arrêt sur la ligne cachée (ou bouton « Lancer le quiz »), chrono réglable (20 s), 1 point par bonne réponse et +1 au plus rapide, un seul essai, aides 50/50 et 1er mot (une fois chacune par soirée), révélation quand tous ont répondu ou à la fin du temps.
+- Désactivé par défaut : sans lui, le jeu est comme avant.
+- Nouveau test `docs/test-e2e-quiz.mjs` ; les 6 tests automatiques passent (sans YouTube ni PeerJS public).

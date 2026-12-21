@@ -134,7 +134,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -393,16 +393,34 @@
     if (scene.verdict) { $('verdict').textContent = scene.verdict === 'good' ? '🎉 BRAVO !' : '😬 PERDU…'; $('verdict').className = 'layer ' + scene.verdict; }
 
     setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar, scene.banner && scene.banner.pid);
+    renderQuiz();
     renderScores();
     renderLyrics();
+  }
+
+  /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */
+  let quizKey = '', quizEnd = 0;
+  function renderQuiz() {
+    const q = scene.mode === 'lyrics' ? scene.quiz : null, el = $('quiz');
+    $('stage').classList.toggle('quizon', !!q);
+    if (!q) { el.classList.add('hidden'); quizKey = ''; return; }
+    if (q.key !== quizKey) { quizKey = q.key; quizEnd = performance.now() + q.left * 1000; hide('stopflash'); }
+    el.innerHTML = '<div id="quiz-time"></div><div class="choices">' + q.choices.map((c, i) =>
+      `<div class="ch ${q.open ? '' : i === q.answer ? 'good' : 'off'}"><b>${'ABCD'[i]}</b><span>${TCLP.esc(c)}</span></div>`).join('') + '</div>';
+    el.classList.remove('hidden'); tickQuiz();
+  }
+  function tickQuiz() {
+    const el = $('quiz-time'), q = scene.quiz;
+    if (el && q) el.textContent = q.open ? Math.max(0, Math.ceil((quizEnd - performance.now()) / 1000)) + ' s' : '';
   }
 
   function renderScores() {
     const pl = scene.players || [], teams = scene.teams || [];
     const entries = pl.length ? pl : teams.map(t => ({ pseudo: t.name, score: t.score }));
     const b = scene.mode === 'blind' ? (scene.blind || {}) : {};
-    const answered = new Set(b.revealed ? [] : (b.answered || []));
-    const pts = new Map((b.results || []).map(r => [r.id, r.pts]));
+    const q = scene.mode === 'lyrics' && scene.quiz;
+    const answered = new Set(q ? (q.open ? q.answered : []) : b.revealed ? [] : (b.answered || []));
+    const pts = new Map(((q ? q.results : b.results) || []).map(r => [r.id, r.pts]));
     const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
       (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
     const fnd = (b.found || []).filter(f => b.revealed);
@@ -462,6 +480,7 @@
     let idx = currentIndex(now());
     const hideIdx = scene.mode === 'lyrics' ? ly.hideIndex : null;
     if (hideIdx != null && (ly.check || ly.proposal || ly.revealAll || ly.hints || stoppedAt === hideIdx) && idx < hideIdx) idx = hideIdx;
+    if (scene.quiz && hideIdx != null) idx = hideIdx;          // pendant le quiz, la ligne à trouver reste à l'écran
     const rows = [];
     for (let k = -1; k <= 2; k++) {
       const i = idx + k;
@@ -526,6 +545,7 @@
       }
     }
     renderLyrics();
+    tickQuiz();
     if (performance.now() - lastStatus > 500) { lastStatus = performance.now(); sendStatus(); }
   }, 100);
 

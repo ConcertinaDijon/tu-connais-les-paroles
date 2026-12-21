@@ -82,6 +82,13 @@ TV → télécommande :
 - `{t:'hello'|'status', status:{time,playing,videoId,duration,error}}` (toutes les 0,5 s)
 - `{t:'stopped', index}` (arrêt sur la ligne cachée), `{t:'blindEnd'}`, `{t:'checkDone', id}`, `{t:'error', error:{code,msg,videoId}}`
 
+## Quiz à 4 choix (session 6, onglet Paroles)
+- L'animateur détient la manche `Q = {key, open, choices, answer, answers{pid:{c,ms}}, t0, dur, results}` et le minuteur ; gardée dans `tclp-session-v1`.
+- Leurres : lignes au nombre de mots le plus proche, de la même chanson puis des autres chansons « Paroles ».
+- `scene.quiz = {key, choices, open, left, dur, answer, answered, results}` (TV) et `pstate.quiz` (joueurs). `answer` vaut `null` tant que le quiz est ouvert.
+- Joueur → animateur : `{t:'quiz', key, c}`, `{t:'joker', key, k:'fifty'|'hint'}`. Retour (via `toPlayer`) : `ackQuiz{ok,c,reason}`, `joker{k, remove|word}`.
+- `data.players[id].jokers` (aides utilisées, remises à zéro avec « Scores à 0 ») ; `settings.quiz` (faux par défaut), `settings.quizTime` (20).
+
 ## Fichiers audio/vidéo locaux (session 3)
 - `song.media = {id, name, kind:'audio'|'video', size, mime}` remplace `yt`. Les octets restent dans IndexedDB (`tclp-media`, clé = `media.id`) sur le téléphone (copie) et sur la TV (lecture) ; jamais dans l'export JSON.
 - `load` accepte `video:{media:id, kind, start, autoplay}` ; sinon comme avant (`id` YouTube ou horloge interne). Si la TV n'a pas le fichier : `{t:'mediaMissing', id}` → la télécommande l'envoie.

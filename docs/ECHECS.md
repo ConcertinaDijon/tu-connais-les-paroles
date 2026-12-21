@@ -19,3 +19,8 @@
 ## Session 5
 - **Bloqueur de pubs** (navigateur sur la Freebox Pop) : il gênait l'ouverture des vidéos YouTube. Si une vidéo ne s'ouvre pas, le désactiver pour le site avant de chercher un bug.
 - Élément d'une colonne flex (liste des joueurs au salon) qui rétrécit et se fait recouvrir : mettre `flex-shrink:0` et vérifier les chevauchements, pas seulement « reste dans l'écran ».
+
+## Session 6
+- Skills « replica » : ni installés sur le compte ni dans le dépôt ; lus depuis https://github.com/Jakeschincariol/replica-skill.
+- Quiz : si la chanson avait dépassé la ligne cachée, la TV ne l'affichait plus. Corrigé (`scene.quiz` force la ligne affichée).
+- Sur la démo (une seule chanson chargée), les leurres peuvent être des lignes déjà vues : charger plusieurs chansons avec paroles donne de meilleurs choix.

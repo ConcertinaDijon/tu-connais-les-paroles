@@ -35,3 +35,7 @@
 4. ✅ Bouton LRCLIB fait (session 3), reste à tester par LiLoo.
 5. Lecture des `.kar`/`.mid` (répertoire du karaoké).
 6. ✅ Liens YouTube des titres de blind test ajoutés (session 4) ; reste à les tester (A_VERIFIER.md).
+
+## Quiz à 4 choix (session 6)
+- Retours de LiLoo après essai (durée, points, difficulté).
+- Autres fonctions de l'original, non demandées à ce stade (voir `replica/features.csv`) : expérience/niveaux/succès, quiz à choix sur le titre.

@@ -63,6 +63,7 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 - **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.
 - **N'oubliez pas les paroles** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
   💡 *1 mot* donne un indice. *Décalage paroles* corrige des paroles en avance ou en retard.
+  📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
 
 ## Limites connues

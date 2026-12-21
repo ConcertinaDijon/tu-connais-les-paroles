@@ -253,3 +253,20 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
   .remote .list li{font-size:16px}
   .remote .kbd-hint{display:block}
 }
+
+/* ---------- Quiz à 4 choix ---------- */
+.tv #quiz{position:absolute;left:4vw;right:4vw;bottom:calc(var(--sbh,0px) + 3vh);z-index:11;text-align:center}
+.tv #quiz-time{font-size:3vw;font-weight:800;color:var(--gold);min-height:4vw}
+.tv #quiz .choices{display:grid;grid-template-columns:1fr 1fr;gap:1.2vw}
+.tv #quiz .ch{display:flex;align-items:center;gap:1.2vw;text-align:left;font-size:2.2vw;background:rgba(11,8,32,.9);border:.25vw solid var(--line);border-radius:1.2vw;padding:1.4vh 1.5vw}
+.tv #quiz .ch b{color:var(--gold);font-size:2.8vw}
+.tv #quiz .ch.good{border-color:var(--ok);background:#0f4d33}
+.tv #quiz .ch.off{opacity:.35}
+.tv #stage.quizon #lyrics{justify-content:flex-start;padding-top:8vh}
+.tv #stage.quizon #lyrics .l:not(.cur):not(.past){display:none}
+.tv #stage.quizon #banner{display:none}
+.qz{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:#120d2e;color:var(--txt);border:2px solid var(--line);border-radius:12px;padding:14px 12px;margin-bottom:8px;font-size:17px}
+.qz b{color:var(--gold)}
+.qz.mine{border-color:var(--gold);background:#3a3170}
+.qz.good{border-color:var(--ok);background:#0f4d33}
+.qz.gone{visibility:hidden}

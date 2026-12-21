@@ -8,7 +8,7 @@
   /* ---------- Données ---------- */
   function blank() {
     return { karaoke: [], blind: [], lyrics: [], teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
-      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true }, cur: { karaoke: null, blind: null, lyrics: null } };
+      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20 }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   let data;
   try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { data = blank(); }
@@ -129,7 +129,7 @@
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
       markVideo(m.error.videoId, 'ko');
     }
-    if (m.t === 'stopped') { $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); }
+    if (m.t === 'stopped') { $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q) startQuiz(); }
     if (m.t === 'blindEnd') { $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100); }
   }
 
@@ -147,6 +147,8 @@
     scene.teams = data.teams;
     scene.players = scenePlayers();
     if (scene.mode === 'blind' && scene.blind && B) { scene.blind.found = (B.found || []).map(f => ({ id: f.id, ms: f.ms })); scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
+    if (scene.mode !== 'lyrics') cancelQuiz();
+    scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
     schedulePush();
     if (scene.mode === 'home') { scene.title = data.settings.title; scene.sub = data.settings.sub; }
     send({ t: 'scene', scene });
@@ -192,8 +194,9 @@
     const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
       cur: i === data.cur.karaoke, done: !!s.done, pending: isPending(s) })).filter(q => !q.done);
     const board = playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).sort((a, b) => b.score - a.score)
-      .map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score }));
-    send({ t: 'pstate', state: { mode: scene.mode, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false } });
+      .map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, jokers: p.jokers || {} }));
+    const quiz = scene.mode === 'lyrics' && Q ? { key: Q.key, n: (data.cur.lyrics || 0) + 1, open: Q.open, choices: Q.choices, left: quizLeft(), answer: Q.open ? null : Q.answer, results: Q.results } : null;
+    send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false } });
   }
 
   let noticeTimer = null;
@@ -223,6 +226,7 @@
       if (a.vt && (a.va || !s.artist) && a.ms == null) { a.ms = Math.max(a.tt || 0, a.ta || 0); onFound(pid, a.ms); }
       renderBlindPanel(); sendScene();
     }
+    if (m.t === 'quiz' || m.t === 'joker') { onQuizMsg(p, m); return; }
     if (m.t === 'suggest') {
       const title = clip(m.title), artist = clip(m.artist);
       const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
@@ -293,6 +297,75 @@
     }
     B.awarded = true; save(); sendScene(); render();
   }
+
+  /* ---------- Quiz à 4 choix sur les téléphones (« complète les paroles ») ----------
+     La bonne réponse (Q.answer) n'est envoyée à personne avant la clôture. */
+  let Q = null;                      // {key, open, choices, answer, answers{pid:{c,ms}}, t0, dur, results, resultsArr}
+  let quizTimer = null;
+  const quizLeft = () => Q && Q.open ? Math.max(0, Math.round(Q.dur - (Date.now() - Q.t0) / 1000)) : 0;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Leurres : les lignes dont le nombre de mots est le plus proche, d'abord dans la même chanson, sinon dans les autres
+  function quizChoices(truth) {
+    const key = t => TCLP.words(t).map(TCLP.norm).join('');
+    const n = TCLP.words(truth).length, seen = new Set([key(truth)]), pool = [];
+    const add = (lines, malus) => { for (const l of lines) { const k = key(l.text); if (!k || seen.has(k)) continue; seen.add(k); pool.push({ text: l.text, d: Math.abs(TCLP.words(l.text).length - n) + malus + Math.random() * .5 }); } };
+    add(parsed.lines, 0);
+    data.lyrics.forEach((s, i) => { if (i !== data.cur.lyrics) add(TCLP.parseLrc(s.lrc).lines, 2); });
+    const wrong = pool.sort((a, b) => a.d - b.d).slice(0, 3).map(x => x.text);
+    return wrong.length ? shuffle([truth, ...wrong]) : null;
+  }
+  function startQuiz() {
+    if (scene.mode !== 'lyrics' || !L || L.hideIndex == null) { alert('Choisissez d\'abord une chanson (▶) et lancez la manche.'); return; }
+    const truth = parsed.lines[L.hideIndex].text, choices = quizChoices(truth);
+    if (!choices) { alert('Pas assez de lignes différentes pour proposer des choix.'); return; }
+    clearTimeout(quizTimer);
+    Q = { key: TCLP.uid(), open: true, choices, answer: choices.indexOf(truth), answers: {}, t0: Date.now(), dur: data.settings.quizTime || 20, results: null, resultsArr: null };
+    armQuiz(); L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; clearVerdict(); pushLyrics();
+  }
+  function armQuiz() { clearTimeout(quizTimer); if (Q && Q.open) quizTimer = setTimeout(closeQuiz, Math.max(0, Q.t0 + Q.dur * 1000 - Date.now())); }
+  function cancelQuiz() { clearTimeout(quizTimer); Q = null; }
+  function closeQuiz() {             // 1 point par bonne réponse, +1 pour la plus rapide
+    if (!Q || !Q.open) return;
+    clearTimeout(quizTimer); Q.open = false; Q.results = {};
+    const good = Object.entries(Q.answers).filter(([, a]) => a.c === Q.answer).sort((a, b) => a[1].ms - b[1].ms);
+    for (const [pid, a] of Object.entries(Q.answers)) Q.results[pid] = { c: a.c, pts: 0 };
+    good.forEach(([pid], i) => { const pts = i === 0 ? 2 : 1; Q.results[pid].pts = pts; if (data.players[pid]) data.players[pid].score += pts; });
+    Q.resultsArr = Object.entries(Q.results).map(([id, r]) => ({ id, pts: r.pts }));
+    L.revealAll = true; save(); pushLyrics(); render();
+  }
+  function onQuizMsg(p, m) {
+    const nak = reason => toPlayer(p.id, { t: 'ackQuiz', ok: false, key: m.key, reason });
+    if (!Q || !Q.open || m.key !== Q.key) return nak('Le temps est écoulé.');
+    const mine = Q.answers[p.id];
+    if (mine) return toPlayer(p.id, { t: 'ackQuiz', ok: true, key: Q.key, c: mine.c });      // premier choix définitif
+    if (m.t === 'joker') {                                // chaque aide sert une fois par soirée et par joueur
+      const used = p.jokers || (p.jokers = {});
+      if (!['fifty', 'hint'].includes(m.k) || used[m.k]) return nak('Aide déjà utilisée.');
+      used[m.k] = true; save();
+      const r = { t: 'joker', key: Q.key, k: m.k };
+      if (m.k === 'fifty') r.remove = shuffle(Q.choices.map((c, i) => i).filter(i => i !== Q.answer)).slice(0, Math.max(0, Q.choices.length - 2));
+      else r.word = TCLP.words(Q.choices[Q.answer])[0];
+      return toPlayer(p.id, r);
+    }
+    const c = Number(m.c);
+    if (!Number.isInteger(c) || c < 0 || c >= Q.choices.length) return;
+    Q.answers[p.id] = { c, ms: Date.now() - Q.t0 };
+    toPlayer(p.id, { t: 'ackQuiz', ok: true, key: Q.key, c });
+    const online = playersArr().filter(x => x.online);
+    if (online.length && online.every(x => Q.answers[x.id])) closeQuiz(); else { sendScene(); renderQuizPanel(); }
+  }
+  function renderQuizPanel() {
+    $('q-auto').textContent = data.settings.quiz ? '📱 Quiz à l\'arrêt : activé' : '📱 Quiz à l\'arrêt : désactivé';
+    $('q-auto').classList.toggle('ok', !!data.settings.quiz);
+    $('q-go').textContent = Q && Q.open ? '⏹ Clore et révéler' : '🅰 Lancer le quiz';
+    const online = playersArr().filter(p => p.online).length;
+    $('q-state').textContent = !Q ? '' : Q.open ? `${Object.keys(Q.answers).length} réponse(s) sur ${online} joueur(s)`
+      : `Bonne réponse : ${'ABCD'[Q.answer]} · ${(Q.resultsArr || []).filter(r => r.pts).length} joueur(s) ont trouvé`;
+  }
+  $('q-auto').onclick = () => { data.settings.quiz = !data.settings.quiz; save(); renderQuizPanel(); };
+  $('q-go').onclick = () => { if (needTv()) return; if (Q && Q.open) closeQuiz(); else { send({ t: 'pause' }); startQuiz(); } };
+  $('q-time').value = data.settings.quizTime;
+  $('q-time').onchange = e => { data.settings.quizTime = Math.min(90, Math.max(5, Number(e.target.value) || 20)); e.target.value = data.settings.quizTime; save(); };
 
   /* ---------- Onglets ---------- */
   let tab = 'karaoke';
@@ -636,6 +709,7 @@
     const s = data.lyrics[data.cur.lyrics];
     L = { key: TCLP.uid(), hideIndex: L && keepHide ? L.hideIndex : (s.hideIndex ?? null), hints: 0, proposal: '', check: null, revealAll: false,
       continued: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
+    cancelQuiz();
     if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); s.hideIndex = L.hideIndex; save(); }
     $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer);
   }
@@ -678,10 +752,10 @@
     verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; pushLyrics(); }, 700 + cmp.words.length * 900 + 300);
   };
   $('l-hint').onclick = () => { if (!needSong()) return; clearVerdict(); L.hints++; L.proposal = ''; L.check = null; pushLyrics(); };
-  $('l-revealall').onclick = () => { if (!needSong()) return; clearVerdict(); L.revealAll = true; L.check = null; L.proposal = ''; pushLyrics(); };
+  $('l-revealall').onclick = () => { if (!needSong()) return; clearVerdict(); if (Q && Q.open) return closeQuiz(); L.revealAll = true; L.check = null; L.proposal = ''; pushLyrics(); };
   $('l-continue').onclick = () => {
     if (!needSong()) return;
-    clearVerdict();
+    clearVerdict(); if (Q && Q.open) closeQuiz(); cancelQuiz();
     L.continued = true; L.revealAll = true; L.check = null; L.proposal = ''; L.verdict = null;
     $('l-stop-alert').classList.add('hidden'); pushLyrics(); send({ t: 'continue' });
   };
@@ -700,11 +774,13 @@
   $('l-nextline').onclick = () => {
     if (!needSong()) return;
     L.manualIndex = Math.min(parsed.lines.length - 1, L.manualIndex + 1);
-    if (L.manualIndex === L.hideIndex) $('l-stop-alert').classList.remove('hidden');
+    const stop = L.manualIndex === L.hideIndex; if (stop) $('l-stop-alert').classList.remove('hidden');
     pushLyrics();
+    if (stop && data.settings.quiz && !Q) startQuiz();
   };
 
   function renderLyricsPanel() {
+    renderQuizPanel();
     const s = data.lyrics[data.cur.lyrics];
     if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
     $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
@@ -717,7 +793,7 @@
     $('l-lines').querySelectorAll('[data-line]').forEach(d => d.onclick = () => {
       const i = Number(d.dataset.line);
       L.hideIndex = i; s.hideIndex = i; save();
-      L.key = TCLP.uid(); L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
+      cancelQuiz(); L.key = TCLP.uid(); L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
       pushLyrics();
     });
     highlightLine();
@@ -755,7 +831,7 @@
     });
   }
   $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
-  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => p.score = 0); save(); sendScene(); render(); };
+  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; delete p.jokers; }); save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
       <div class="team"><input value="${esc(t.name)}" data-name="${i}"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${t.score}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}">🗑</button></div>`).join('') || '<p class="muted">Aucune équipe.</p>';
@@ -801,11 +877,11 @@
   let resume = null;                 // à faire une fois reconnecté à la TV
   function saveSession() {
     try {
-      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L,
+      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q,
         scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { foundTimer: undefined }) }));
     } catch (e) {}                   // stockage plein : la partie continue, sans reprise possible
   }
-  function forgetSession() { B = null; L = null; scene = { mode: 'home' }; sendScene(); }
+  function forgetSession() { cancelQuiz(); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
   function restoreSession() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}
@@ -814,10 +890,11 @@
     const cur = data[mode] && data.cur[mode] != null ? data[mode][data.cur[mode]] : null;
     if (mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
     scene = s.scene; B = s.B || null;
-    if (s.L && parsed && parsed.lines.length) { L = s.L; $('l-prop').value = L.proposal || ''; }
+    if (s.L && parsed && parsed.lines.length) { L = s.L; Q = s.Q || null; $('l-prop').value = L.proposal || ''; }
     if (cur) $('now-label').innerHTML = ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' })[mode] + ' : <b>' + esc(songLine(cur)) + '</b>';
     if (mode === 'blind') $('b-now').innerHTML = '▶ Extrait ' + (data.cur.blind + 1) + '/' + data.blind.length + '. ' + blindLabel();
     resume = () => {
+      armQuiz();
       // révélation ou verdict qui attendaient un minuteur au moment du rechargement
       if (scene.mode === 'blind' && B && B.open && (B.found || []).length) B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500);
       if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = TCLP.compare(L.check.proposal, parsed.lines[L.hideIndex].text).win ? 'good' : 'bad'; pushLyrics(); }

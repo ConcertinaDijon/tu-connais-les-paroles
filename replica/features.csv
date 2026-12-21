@@ -1,0 +1,10 @@
+feature,area,priority,original,clone,notes
+Compléter les paroles à choix multiples,quiz,must,yes,yes,4 choix tirés des .lrc importés
+Chronomètre,quiz,must,unknown,yes,réglable 5 à 90 s
+Aides,quiz,should,yes,yes,50/50 et 1er mot ; une fois chacune par soirée
+Points et bonus de rapidité,quiz,should,unknown,yes,1 point ; 2 pour le plus rapide
+Deviner le titre,blind test,could,yes,partial,blind test existant (saisie libre ou micro)
+Expérience / niveaux / succès,progression,could,yes,no,non demandé
+Défis entre amis sur playlists,social,could,yes,partial,listes et joueurs de la soirée
+Parties en ligne contre des inconnus,social,skip,yes,no,demande un serveur
+Catalogue de chansons,contenu,skip,yes,no,contenu sous licence ; LiLoo importe ses .lrc
