@@ -90,3 +90,4 @@
 - Liens choisis d'après le titre des résultats de recherche, non lus ni testés dans l'appli.
 - Onglet Paroles : « Coller une liste » avec les thèmes et recherche automatique des paroles sur LRCLIB ; bouton « ⬇ Paroles manquantes ». Testé avec LRCLIB simulé (70 chansons), pas avec le vrai service.
 - Bouton « Coller une liste » renommé « Charger une liste ». Nouvelles listes : seuls les liens dont le titre annonce des paroles sont gardés (8 remplacés, 3 chansons retirées : 74 titres). Listes 1 à 10 non revérifiées.
+- Anciens thèmes (1 à 10) : les 50 chansons de karaoké et NPLP vérifiées d'après le titre des résultats de recherche (13 liens gardés, 37 remplacés, y compris dans les listes blind test). Les autres titres de blind test ne sont pas revérifiés.

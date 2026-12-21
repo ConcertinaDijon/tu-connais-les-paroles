@@ -4,18 +4,18 @@ const TCLP_LISTES = [
   "id": "01",
   "nom": "Tubes français des années 80",
   "karaoke": [
-   "https://youtu.be/M_7G-FXQK3c | Quand la musique est bonne | Jean-Jacques Goldman",
-   "https://youtu.be/ygc9dzuJIoI | Les Lacs du Connemara | Michel Sardou",
+   "https://youtu.be/pMmIzjO0Ofw | Quand la musique est bonne | Jean-Jacques Goldman",
+   "https://youtu.be/3eBjYYA5jaM | Les Lacs du Connemara | Michel Sardou",
    "https://youtu.be/gps1ex_lOso | Mistral gagnant | Renaud",
-   "https://youtu.be/pRtlnvhDR5o | Voyage voyage | Desireless",
-   "https://youtu.be/Ft-xVMq7CBs | Ella, elle l'a | France Gall"
+   "https://youtu.be/wXrJVc4oemo | Voyage voyage | Desireless",
+   "https://youtu.be/u_moNXS5VoY | Ella, elle l'a | France Gall"
   ],
   "blind": [
    "Words | Indochine",
    "https://youtu.be/zMbtRY6gAO8 | L'Aventurier | Indochine",
-   "https://youtu.be/Ft-xVMq7CBs | Ella, elle l'a | France Gall",
+   "https://youtu.be/u_moNXS5VoY | Ella, elle l'a | France Gall",
    "https://youtu.be/AorWSDSLDno | Résiste | France Gall",
-   "https://youtu.be/pRtlnvhDR5o | Voyage voyage | Desireless",
+   "https://youtu.be/wXrJVc4oemo | Voyage voyage | Desireless",
    "https://youtu.be/d73t4rLyebA | Joe le taxi | Vanessa Paradis",
    "https://youtu.be/H5KzF0AJV_w | Marcia Baïla | Les Rita Mitsouko",
    "https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images",
@@ -23,7 +23,7 @@ const TCLP_LISTES = [
    "https://youtu.be/_u26N91kSAA | Né quelque part | Maxime Le Forestier",
    "https://youtu.be/u3WStojAPP0 | L'Aziza | Daniel Balavoine",
    "https://youtu.be/3IcdhsChZgQ | Je te donne | Jean-Jacques Goldman",
-   "https://youtu.be/M_7G-FXQK3c | Quand la musique est bonne | Jean-Jacques Goldman",
+   "https://youtu.be/pMmIzjO0Ofw | Quand la musique est bonne | Jean-Jacques Goldman",
    "https://youtu.be/Rnz39VzD5Nk | Il suffira d'un signe | Jean-Jacques Goldman",
    "https://youtu.be/s0Gl-7_6oJk | Cargo de nuit | Axel Bauer",
    "https://youtu.be/t6q_5d1EvEQ | Ça c'est vraiment toi | Téléphone",
@@ -31,7 +31,7 @@ const TCLP_LISTES = [
    "https://youtu.be/sLPFlmxJUzw | Pour que tu m'aimes encore | Céline Dion",
    "https://youtu.be/XewBNI0c5PE | Libertine | Mylène Farmer",
    "https://youtu.be/guL-T_TkqrY | Sans contrefaçon | Mylène Farmer",
-   "https://youtu.be/ygc9dzuJIoI | Les Lacs du Connemara | Michel Sardou",
+   "https://youtu.be/3eBjYYA5jaM | Les Lacs du Connemara | Michel Sardou",
    "https://youtu.be/W6O28FSX4NU | Être une femme | Michel Sardou",
    "https://youtu.be/iCq2FECDh7s | Tombé pour la France | Étienne Daho",
    "https://youtu.be/pLVyJVHPTOM | Elle a les yeux revolver | Marc Lavoine",
@@ -42,30 +42,30 @@ const TCLP_LISTES = [
    "https://youtu.be/0AevUi2PMkY | Le Téléphone pleure | Claude François"
   ],
   "nplp": [
-   "https://youtu.be/M_7G-FXQK3c | Quand la musique est bonne | Jean-Jacques Goldman",
-   "https://youtu.be/ygc9dzuJIoI | Les Lacs du Connemara | Michel Sardou",
+   "https://youtu.be/pMmIzjO0Ofw | Quand la musique est bonne | Jean-Jacques Goldman",
+   "https://youtu.be/3eBjYYA5jaM | Les Lacs du Connemara | Michel Sardou",
    "https://youtu.be/gps1ex_lOso | Mistral gagnant | Renaud",
-   "https://youtu.be/pRtlnvhDR5o | Voyage voyage | Desireless",
-   "https://youtu.be/Ft-xVMq7CBs | Ella, elle l'a | France Gall"
+   "https://youtu.be/wXrJVc4oemo | Voyage voyage | Desireless",
+   "https://youtu.be/u_moNXS5VoY | Ella, elle l'a | France Gall"
   ]
  },
  {
   "id": "02",
   "nom": "Variété française 90-2000",
   "karaoke": [
-   "https://youtu.be/jo_EOdR8o04 | Foule sentimentale | Alain Souchon",
-   "https://youtu.be/yGiFNZHDDVw | Papaoutai | Stromae",
-   "https://youtu.be/3P6a7Ihi1f8 | Alors on danse | Stromae",
+   "https://youtu.be/unss4bqcfQc | Foule sentimentale | Alain Souchon",
+   "https://youtu.be/P37HapmwH3Q | Papaoutai | Stromae",
+   "https://youtu.be/u7t6oV6J4R8 | Alors on danse | Stromae",
    "https://youtu.be/Cd-Gga7Smyg | Le Vent nous portera | Noir Désir",
-   "https://youtu.be/U1RfYvznXys | Aïcha | Khaled"
+   "https://youtu.be/YP_sNcZfV4o | Aïcha | Khaled"
   ],
   "blind": [
-   "https://youtu.be/jo_EOdR8o04 | Foule sentimentale | Alain Souchon",
-   "https://youtu.be/U1RfYvznXys | Aïcha | Khaled",
+   "https://youtu.be/unss4bqcfQc | Foule sentimentale | Alain Souchon",
+   "https://youtu.be/YP_sNcZfV4o | Aïcha | Khaled",
    "https://youtu.be/HLCqZxwB290 | Dernière danse | Indila",
    "https://youtu.be/2B0mMBTwQqA | Tourner dans le vide | Indila",
-   "https://youtu.be/3P6a7Ihi1f8 | Alors on danse | Stromae",
-   "https://youtu.be/yGiFNZHDDVw | Papaoutai | Stromae",
+   "https://youtu.be/u7t6oV6J4R8 | Alors on danse | Stromae",
+   "https://youtu.be/P37HapmwH3Q | Papaoutai | Stromae",
    "https://youtu.be/j6yQlTrTxxk | Formidable | Stromae",
    "https://youtu.be/8ZwGgh8-z_8 | Tostaky | Noir Désir",
    "https://youtu.be/Cd-Gga7Smyg | Le Vent nous portera | Noir Désir",
@@ -89,45 +89,45 @@ const TCLP_LISTES = [
    "https://youtu.be/S7cP8jGMtAE | Déjeuner en paix | Stephan Eicher"
   ],
   "nplp": [
-   "https://youtu.be/jo_EOdR8o04 | Foule sentimentale | Alain Souchon",
-   "https://youtu.be/yGiFNZHDDVw | Papaoutai | Stromae",
-   "https://youtu.be/3P6a7Ihi1f8 | Alors on danse | Stromae",
+   "https://youtu.be/unss4bqcfQc | Foule sentimentale | Alain Souchon",
+   "https://youtu.be/P37HapmwH3Q | Papaoutai | Stromae",
+   "https://youtu.be/u7t6oV6J4R8 | Alors on danse | Stromae",
    "https://youtu.be/Cd-Gga7Smyg | Le Vent nous portera | Noir Désir",
-   "https://youtu.be/U1RfYvznXys | Aïcha | Khaled"
+   "https://youtu.be/YP_sNcZfV4o | Aïcha | Khaled"
   ]
  },
  {
   "id": "03",
   "nom": "Tubes internationaux des années 80",
   "karaoke": [
-   "https://youtu.be/9fiRtYcjhJ4 | Girls Just Want to Have Fun | Cyndi Lauper",
-   "https://youtu.be/kmDBDn8Ju6w | Take On Me | a-ha",
-   "https://youtu.be/ohFtQIPqGSo | Livin' on a Prayer | Bon Jovi",
-   "https://youtu.be/-BDJgp3t5qA | Never Gonna Give You Up | Rick Astley",
-   "https://youtu.be/DWfY9GRe7SI | Africa | Toto"
+   "https://youtu.be/8zlzD8wmRrM | Girls Just Want to Have Fun | Cyndi Lauper",
+   "https://youtu.be/n-Xp75yJ6xc | Take On Me | a-ha",
+   "https://youtu.be/6WBQQaTvvyw | Livin' on a Prayer | Bon Jovi",
+   "https://youtu.be/SbYXkOAoZpI | Never Gonna Give You Up | Rick Astley",
+   "https://youtu.be/FkVjZVJGzHk | Africa | Toto"
   ],
   "blind": [
    "https://youtu.be/QRidtXn0u7k | Billie Jean | Michael Jackson",
    "https://youtu.be/8fO8jVZ3T9g | Beat It | Michael Jackson",
    "https://youtu.be/xgMb_WDypEg | Thriller | Michael Jackson",
-   "https://youtu.be/kmDBDn8Ju6w | Take On Me | a-ha",
+   "https://youtu.be/n-Xp75yJ6xc | Take On Me | a-ha",
    "https://youtu.be/bG9z-atG7gc | Sweet Dreams | Eurythmics",
-   "https://youtu.be/9fiRtYcjhJ4 | Girls Just Want to Have Fun | Cyndi Lauper",
+   "https://youtu.be/8zlzD8wmRrM | Girls Just Want to Have Fun | Cyndi Lauper",
    "https://youtu.be/w1G-g3MptSw | Time After Time | Cyndi Lauper",
    "https://youtu.be/oC-0K2Dm5XQ | Like a Virgin | Madonna",
    "https://youtu.be/PJ0sdXc4CmI | Material Girl | Madonna",
-   "https://youtu.be/ohFtQIPqGSo | Livin' on a Prayer | Bon Jovi",
+   "https://youtu.be/6WBQQaTvvyw | Livin' on a Prayer | Bon Jovi",
    "https://youtu.be/_qDML_BCju8 | Eye of the Tiger | Survivor",
    "https://youtu.be/iDVVI9-cRRM | Don't You Want Me | The Human League",
    "https://youtu.be/qSiD4RZiunU | Karma Chameleon | Culture Club",
    "https://youtu.be/XoUZszm0Alg | Girls on Film | Duran Duran",
    "https://youtu.be/SSPexYpGF3U | Hungry Like the Wolf | Duran Duran",
-   "https://youtu.be/DWfY9GRe7SI | Africa | Toto",
+   "https://youtu.be/FkVjZVJGzHk | Africa | Toto",
    "https://youtu.be/rGWF3ZsZPYs | Every Breath You Take | The Police",
    "https://youtu.be/gD46ahbN7yo | Roxanne | The Police",
    "https://youtu.be/rTjpOOpSn5c | Wake Me Up Before You Go-Go | Wham!",
    "https://youtu.be/KhqNTjbQ71A | Last Christmas | Wham!",
-   "https://youtu.be/-BDJgp3t5qA | Never Gonna Give You Up | Rick Astley",
+   "https://youtu.be/SbYXkOAoZpI | Never Gonna Give You Up | Rick Astley",
    "https://youtu.be/qK5KhQG06xU | Walking on Sunshine | Katrina and the Waves",
    "https://youtu.be/xW78U6Gh76o | Tainted Love | Soft Cell",
    "https://youtu.be/Pze8Dyqiky8 | Don't Stop Believin' | Journey",
@@ -138,11 +138,11 @@ const TCLP_LISTES = [
    "https://youtu.be/plVuZGAMrpU | Total Eclipse of the Heart | Bonnie Tyler"
   ],
   "nplp": [
-   "https://youtu.be/9fiRtYcjhJ4 | Girls Just Want to Have Fun | Cyndi Lauper",
-   "https://youtu.be/kmDBDn8Ju6w | Take On Me | a-ha",
-   "https://youtu.be/ohFtQIPqGSo | Livin' on a Prayer | Bon Jovi",
-   "https://youtu.be/-BDJgp3t5qA | Never Gonna Give You Up | Rick Astley",
-   "https://youtu.be/DWfY9GRe7SI | Africa | Toto"
+   "https://youtu.be/8zlzD8wmRrM | Girls Just Want to Have Fun | Cyndi Lauper",
+   "https://youtu.be/n-Xp75yJ6xc | Take On Me | a-ha",
+   "https://youtu.be/6WBQQaTvvyw | Livin' on a Prayer | Bon Jovi",
+   "https://youtu.be/SbYXkOAoZpI | Never Gonna Give You Up | Rick Astley",
+   "https://youtu.be/FkVjZVJGzHk | Africa | Toto"
   ]
  },
  {
@@ -150,9 +150,9 @@ const TCLP_LISTES = [
   "nom": "Pop et rock 90s-2000s",
   "karaoke": [
    "https://youtu.be/2AwgAisWCAU | Wonderwall | Oasis",
-   "https://youtu.be/V8DfNMgnTng | ...Baby One More Time | Britney Spears",
-   "https://youtu.be/BxrLVldZtmg | Zombie | The Cranberries",
-   "https://youtu.be/j8tZs6G_h7U | Mr. Brightside | The Killers",
+   "https://youtu.be/kAJz7c97Cyo | ...Baby One More Time | Britney Spears",
+   "https://youtu.be/d19aPtziMbs | Zombie | The Cranberries",
+   "https://youtu.be/nxTa_xAdOCA | Mr. Brightside | The Killers",
    "https://youtu.be/_lof1pYtL9Q | Basket Case | Green Day"
   ],
   "blind": [
@@ -160,14 +160,14 @@ const TCLP_LISTES = [
    "https://youtu.be/ccJzB-N75W8 | Don't Look Back in Anger | Oasis",
    "https://youtu.be/69Wqhhun5_o | Smells Like Teen Spirit | Nirvana",
    "https://youtu.be/9I9c20LHmzY | Come As You Are | Nirvana",
-   "https://youtu.be/BxrLVldZtmg | Zombie | The Cranberries",
+   "https://youtu.be/d19aPtziMbs | Zombie | The Cranberries",
    "https://youtu.be/_lof1pYtL9Q | Basket Case | Green Day",
    "https://youtu.be/fhrK0i-2Nes | Good Riddance | Green Day",
    "https://youtu.be/D7E93GMGy2g | Song 2 | Blur",
    "https://youtu.be/SLbSsv_2u4A | Creep | Radiohead",
    "https://youtu.be/tvx_W4UFVDc | Bitter Sweet Symphony | The Verve",
    "https://youtu.be/Rj8k5oync78 | Wannabe | Spice Girls",
-   "https://youtu.be/V8DfNMgnTng | ...Baby One More Time | Britney Spears",
+   "https://youtu.be/kAJz7c97Cyo | ...Baby One More Time | Britney Spears",
    "https://youtu.be/gmWlNI4Zl2s | Oops!... I Did It Again | Britney Spears",
    "https://youtu.be/jLR4MgGktsQ | Livin' la Vida Loca | Ricky Martin",
    "https://youtu.be/is6AYSCWwKM | Mambo No. 5 | Lou Bega",
@@ -176,7 +176,7 @@ const TCLP_LISTES = [
    "https://youtu.be/d49USeHogUs | Truly Madly Deeply | Savage Garden",
    "https://youtu.be/qjlVAsvQLM8 | I Want It That Way | Backstreet Boys",
    "https://youtu.be/2ydCvkxuNm4 | Bye Bye Bye | NSYNC",
-   "https://youtu.be/j8tZs6G_h7U | Mr. Brightside | The Killers",
+   "https://youtu.be/nxTa_xAdOCA | Mr. Brightside | The Killers",
    "https://youtu.be/KcZ73FRFLzY | Seven Nation Army | The White Stripes",
    "https://youtu.be/3A3hgfstCxE | Clocks | Coldplay",
    "https://youtu.be/q7mlB-adMBc | Yellow | Coldplay",
@@ -189,9 +189,9 @@ const TCLP_LISTES = [
   ],
   "nplp": [
    "https://youtu.be/2AwgAisWCAU | Wonderwall | Oasis",
-   "https://youtu.be/V8DfNMgnTng | ...Baby One More Time | Britney Spears",
-   "https://youtu.be/BxrLVldZtmg | Zombie | The Cranberries",
-   "https://youtu.be/j8tZs6G_h7U | Mr. Brightside | The Killers",
+   "https://youtu.be/kAJz7c97Cyo | ...Baby One More Time | Britney Spears",
+   "https://youtu.be/d19aPtziMbs | Zombie | The Cranberries",
+   "https://youtu.be/nxTa_xAdOCA | Mr. Brightside | The Killers",
    "https://youtu.be/_lof1pYtL9Q | Basket Case | Green Day"
   ]
  },
@@ -199,21 +199,21 @@ const TCLP_LISTES = [
   "id": "05",
   "nom": "Disco, funk et soul",
   "karaoke": [
-   "https://youtu.be/ihUF8pbphbk | I Will Survive | Gloria Gaynor",
-   "https://youtu.be/3qiMJt-JBb4 | Dancing Queen | ABBA",
-   "https://youtu.be/aqZxIL4YE2I | September | Earth, Wind & Fire",
-   "https://youtu.be/xXdu3j1bnmA | Stayin' Alive | Bee Gees",
-   "https://youtu.be/A134hShx_gw | Respect | Aretha Franklin"
+   "https://youtu.be/zOmnugGSU8U | I Will Survive | Gloria Gaynor",
+   "https://youtu.be/GWq6rNauoAA | Dancing Queen | ABBA",
+   "https://youtu.be/v8Mw-Kw2ITk | September | Earth, Wind & Fire",
+   "https://youtu.be/_Kxd8xYXDhQ | Stayin' Alive | Bee Gees",
+   "https://youtu.be/0FGgRPwapSs | Respect | Aretha Franklin"
   ],
   "blind": [
-   "https://youtu.be/xXdu3j1bnmA | Stayin' Alive | Bee Gees",
+   "https://youtu.be/_Kxd8xYXDhQ | Stayin' Alive | Bee Gees",
    "https://youtu.be/tdMs3-OV8ko | Night Fever | Bee Gees",
-   "https://youtu.be/ihUF8pbphbk | I Will Survive | Gloria Gaynor",
-   "https://youtu.be/3qiMJt-JBb4 | Dancing Queen | ABBA",
+   "https://youtu.be/zOmnugGSU8U | I Will Survive | Gloria Gaynor",
+   "https://youtu.be/GWq6rNauoAA | Dancing Queen | ABBA",
    "https://youtu.be/xaKbb6M-b40 | Gimme! Gimme! Gimme! | ABBA",
    "https://youtu.be/Ygkbq_7la-k | Mamma Mia | ABBA",
    "https://youtu.be/4nvlEH4xxjM | Waterloo | ABBA",
-   "https://youtu.be/aqZxIL4YE2I | September | Earth, Wind & Fire",
+   "https://youtu.be/v8Mw-Kw2ITk | September | Earth, Wind & Fire",
    "https://youtu.be/EXanXGVWjJ0 | Boogie Wonderland | Earth, Wind & Fire",
    "https://youtu.be/4jEgM53SRbI | Le Freak | Chic",
    "https://youtu.be/8lCNzQ6sYxo | Good Times | Chic",
@@ -230,7 +230,7 @@ const TCLP_LISTES = [
    "https://youtu.be/Q_A-VchVkI0 | Sir Duke | Stevie Wonder",
    "https://youtu.be/uaVJ7xLz3yw | Sexual Healing | Marvin Gaye",
    "https://youtu.be/r7aDBgUUs3A | Let's Get It On | Marvin Gaye",
-   "https://youtu.be/A134hShx_gw | Respect | Aretha Franklin",
+   "https://youtu.be/0FGgRPwapSs | Respect | Aretha Franklin",
    "https://youtu.be/U-wZa6RZgQA | I Got You (I Feel Good) | James Brown",
    "https://youtu.be/Elj6ZTEtko4 | Ain't No Mountain High Enough | Marvin Gaye",
    "https://youtu.be/aRzg4X29RfE | Celebration | Kool & The Gang",
@@ -238,11 +238,11 @@ const TCLP_LISTES = [
    "https://youtu.be/rcrvVuaQtgw | We Are Family | Sister Sledge"
   ],
   "nplp": [
-   "https://youtu.be/ihUF8pbphbk | I Will Survive | Gloria Gaynor",
-   "https://youtu.be/3qiMJt-JBb4 | Dancing Queen | ABBA",
-   "https://youtu.be/aqZxIL4YE2I | September | Earth, Wind & Fire",
-   "https://youtu.be/xXdu3j1bnmA | Stayin' Alive | Bee Gees",
-   "https://youtu.be/A134hShx_gw | Respect | Aretha Franklin"
+   "https://youtu.be/zOmnugGSU8U | I Will Survive | Gloria Gaynor",
+   "https://youtu.be/GWq6rNauoAA | Dancing Queen | ABBA",
+   "https://youtu.be/v8Mw-Kw2ITk | September | Earth, Wind & Fire",
+   "https://youtu.be/_Kxd8xYXDhQ | Stayin' Alive | Bee Gees",
+   "https://youtu.be/0FGgRPwapSs | Respect | Aretha Franklin"
   ]
  },
  {
@@ -250,14 +250,14 @@ const TCLP_LISTES = [
   "nom": "Grands classiques de la chanson française",
   "karaoke": [
    "https://youtu.be/0feNVUwQA8U | La Vie en rose | Édith Piaf",
-   "https://youtu.be/ud4bokfVe9Y | Non, je ne regrette rien | Édith Piaf",
+   "https://youtu.be/wTXhPCjOQis | Non, je ne regrette rien | Édith Piaf",
    "https://youtu.be/a8ZdxSk1nZY | Les Copains d'abord | Georges Brassens",
-   "https://youtu.be/T9wGpsuixsw | La Mer | Charles Trenet",
-   "https://youtu.be/_lmrVrCT7tQ | Que je t'aime | Johnny Hallyday"
+   "https://youtu.be/ka--QM_tJ-s | La Mer | Charles Trenet",
+   "https://youtu.be/HIIX2b_UNt4 | Que je t'aime | Johnny Hallyday"
   ],
   "blind": [
    "https://youtu.be/0feNVUwQA8U | La Vie en rose | Édith Piaf",
-   "https://youtu.be/ud4bokfVe9Y | Non, je ne regrette rien | Édith Piaf",
+   "https://youtu.be/wTXhPCjOQis | Non, je ne regrette rien | Édith Piaf",
    "https://youtu.be/MyQj-DQ9xmk | L'Hymne à l'amour | Édith Piaf",
    "https://youtu.be/e0esAGxzP6Y | Ne me quitte pas | Jacques Brel",
    "https://youtu.be/OjYtY1CQXHQ | Amsterdam | Jacques Brel",
@@ -265,7 +265,7 @@ const TCLP_LISTES = [
    "https://youtu.be/2RDS_oxYmO4 | La Bohème | Charles Aznavour",
    "https://youtu.be/-wvEnQcwJ0c | Hier encore | Charles Aznavour",
    "https://youtu.be/SsZC__2pyy4 | Comme ils disent | Charles Aznavour",
-   "https://youtu.be/T9wGpsuixsw | La Mer | Charles Trenet",
+   "https://youtu.be/ka--QM_tJ-s | La Mer | Charles Trenet",
    "https://youtu.be/TPbzEsmR_tA | Douce France | Charles Trenet",
    "https://youtu.be/x9zqPuTM6FA | Je t'aime... moi non plus | Serge Gainsbourg",
    "https://youtu.be/IenrHuerjss | La Javanaise | Serge Gainsbourg",
@@ -273,7 +273,7 @@ const TCLP_LISTES = [
    "https://youtu.be/a8ZdxSk1nZY | Les Copains d'abord | Georges Brassens",
    "https://youtu.be/s9NQlhId3ow | Le Gorille | Georges Brassens",
    "https://youtu.be/Q_TB_r5-cf4 | La Mauvaise Réputation | Georges Brassens",
-   "https://youtu.be/_lmrVrCT7tQ | Que je t'aime | Johnny Hallyday",
+   "https://youtu.be/HIIX2b_UNt4 | Que je t'aime | Johnny Hallyday",
    "https://youtu.be/nYSIWoSNgHY | Allumer le feu | Johnny Hallyday",
    "https://youtu.be/k4poZAZPiiE | Le Sud | Nino Ferrer",
    "https://youtu.be/FNh9e-osV8s | Il est mort le soleil | Nicoletta",
@@ -289,30 +289,30 @@ const TCLP_LISTES = [
   ],
   "nplp": [
    "https://youtu.be/0feNVUwQA8U | La Vie en rose | Édith Piaf",
-   "https://youtu.be/ud4bokfVe9Y | Non, je ne regrette rien | Édith Piaf",
+   "https://youtu.be/wTXhPCjOQis | Non, je ne regrette rien | Édith Piaf",
    "https://youtu.be/a8ZdxSk1nZY | Les Copains d'abord | Georges Brassens",
-   "https://youtu.be/T9wGpsuixsw | La Mer | Charles Trenet",
-   "https://youtu.be/_lmrVrCT7tQ | Que je t'aime | Johnny Hallyday"
+   "https://youtu.be/ka--QM_tJ-s | La Mer | Charles Trenet",
+   "https://youtu.be/HIIX2b_UNt4 | Que je t'aime | Johnny Hallyday"
   ]
  },
  {
   "id": "07",
   "nom": "Rock légendaire",
   "karaoke": [
-   "https://youtu.be/axAtWjn3MfI | Bohemian Rhapsody | Queen",
+   "https://youtu.be/GaLnO13Gia8 | Bohemian Rhapsody | Queen",
    "https://youtu.be/E5nFPKQ1d4I | Hey Jude | The Beatles",
-   "https://youtu.be/8y7WGPWYsa0 | Hotel California | Eagles",
-   "https://youtu.be/qoflJn7zkFM | Sweet Child o' Mine | Guns N' Roses",
-   "https://youtu.be/5AnNkJ_VK9E | Let It Be | The Beatles"
+   "https://youtu.be/8TzWHf_KYzs | Hotel California | Eagles",
+   "https://youtu.be/LzbRZh0K33w | Sweet Child o' Mine | Guns N' Roses",
+   "https://youtu.be/NMeDt3ZP7cs | Let It Be | The Beatles"
   ],
   "blind": [
-   "https://youtu.be/axAtWjn3MfI | Bohemian Rhapsody | Queen",
+   "https://youtu.be/GaLnO13Gia8 | Bohemian Rhapsody | Queen",
    "https://youtu.be/TXGbhniTBrU | We Will Rock You | Queen",
    "https://youtu.be/aJez0ljzSQw | Don't Stop Me Now | Queen",
    "https://youtu.be/x8z6iqeiOIU | Stairway to Heaven | Led Zeppelin",
    "https://youtu.be/8HEuzJm4knQ | Whole Lotta Love | Led Zeppelin",
-   "https://youtu.be/8y7WGPWYsa0 | Hotel California | Eagles",
-   "https://youtu.be/qoflJn7zkFM | Sweet Child o' Mine | Guns N' Roses",
+   "https://youtu.be/8TzWHf_KYzs | Hotel California | Eagles",
+   "https://youtu.be/LzbRZh0K33w | Sweet Child o' Mine | Guns N' Roses",
    "https://youtu.be/WmPCWdgVe5o | Paradise City | Guns N' Roses",
    "https://youtu.be/VYtZWDiHi8o | Smoke on the Water | Deep Purple",
    "https://youtu.be/rrim6_9VSeM | Back in Black | AC/DC",
@@ -322,7 +322,7 @@ const TCLP_LISTES = [
    "https://youtu.be/O4irXQhgMqg | Paint It Black | The Rolling Stones",
    "https://youtu.be/oWRr03VcA-0 | Angie | The Rolling Stones",
    "https://youtu.be/E5nFPKQ1d4I | Hey Jude | The Beatles",
-   "https://youtu.be/5AnNkJ_VK9E | Let It Be | The Beatles",
+   "https://youtu.be/NMeDt3ZP7cs | Let It Be | The Beatles",
    "https://youtu.be/ogKi-58S26Y | Yesterday | The Beatles",
    "https://youtu.be/FQPleNP1zRU | Come Together | The Beatles",
    "https://youtu.be/bNnFFKv_NyI | Imagine | John Lennon",
@@ -338,11 +338,11 @@ const TCLP_LISTES = [
    "https://youtu.be/R2T98ac-cUI | With or Without You | U2"
   ],
   "nplp": [
-   "https://youtu.be/axAtWjn3MfI | Bohemian Rhapsody | Queen",
+   "https://youtu.be/GaLnO13Gia8 | Bohemian Rhapsody | Queen",
    "https://youtu.be/E5nFPKQ1d4I | Hey Jude | The Beatles",
-   "https://youtu.be/8y7WGPWYsa0 | Hotel California | Eagles",
-   "https://youtu.be/qoflJn7zkFM | Sweet Child o' Mine | Guns N' Roses",
-   "https://youtu.be/5AnNkJ_VK9E | Let It Be | The Beatles"
+   "https://youtu.be/8TzWHf_KYzs | Hotel California | Eagles",
+   "https://youtu.be/LzbRZh0K33w | Sweet Child o' Mine | Guns N' Roses",
+   "https://youtu.be/NMeDt3ZP7cs | Let It Be | The Beatles"
   ]
  },
  {
@@ -350,17 +350,17 @@ const TCLP_LISTES = [
   "nom": "Dessins animés, films et génériques",
   "karaoke": [
    "https://youtu.be/ak7RX33lwfA | Libérée, délivrée | La Reine des neiges",
-   "https://youtu.be/P0wSusDVqAU | Hakuna Matata | Le Roi Lion",
-   "https://youtu.be/YoetUvUfgUI | Il en faut peu pour être heureux | Le Livre de la jungle",
-   "https://youtu.be/1Pnntm21dxw | Les Mystérieuses Cités d'or | Générique",
-   "https://youtu.be/arg-TuFxmq0 | Reality | Richard Sanderson"
+   "https://youtu.be/e83DEoKWMKA | Hakuna Matata | Le Roi Lion",
+   "https://youtu.be/0GVwDMOIPAY | Il en faut peu pour être heureux | Le Livre de la jungle",
+   "https://youtu.be/qBYnY3l5zTA | Les Mystérieuses Cités d'or | Générique",
+   "https://youtu.be/d1eWwgGI_84 | Reality | Richard Sanderson"
   ],
   "blind": [
    "https://youtu.be/ak7RX33lwfA | Libérée, délivrée | La Reine des neiges",
-   "https://youtu.be/P0wSusDVqAU | Hakuna Matata | Le Roi Lion",
+   "https://youtu.be/e83DEoKWMKA | Hakuna Matata | Le Roi Lion",
    "https://youtu.be/yJ3nmtsg-zg | L'Histoire de la vie | Le Roi Lion",
    "https://youtu.be/6s89XDbgg9A | Ce rêve bleu | Aladdin",
-   "https://youtu.be/YoetUvUfgUI | Il en faut peu pour être heureux | Le Livre de la jungle",
+   "https://youtu.be/0GVwDMOIPAY | Il en faut peu pour être heureux | Le Livre de la jungle",
    "https://youtu.be/_IXSKwujXdw | Tout le monde veut devenir un cat | Les Aristochats",
    "https://youtu.be/WduzGfFO8eU | Comme un homme | Mulan",
    "https://youtu.be/ILKGQBWUfNY | Belle | La Belle et la Bête",
@@ -369,7 +369,7 @@ const TCLP_LISTES = [
    "https://youtu.be/_C8ng_SgK3I | Goldorak | Générique",
    "https://youtu.be/_T3g4G5bqBU | Albator | Générique",
    "https://youtu.be/zNg7kIIW2-I | Candy | Générique",
-   "https://youtu.be/1Pnntm21dxw | Les Mystérieuses Cités d'or | Générique",
+   "https://youtu.be/qBYnY3l5zTA | Les Mystérieuses Cités d'or | Générique",
    "https://youtu.be/8l-Cisa-CVk | Pokémon | Générique",
    "https://youtu.be/ZqLM6HyejKA | Inspecteur Gadget | Générique",
    "https://youtu.be/gS2Ztt3sc5k | Ghostbusters | Ray Parker Jr.",
@@ -378,7 +378,7 @@ const TCLP_LISTES = [
    "https://youtu.be/4BQLE_RrTSU | (I've Had) The Time of My Life | Bill Medley et Jennifer Warnes",
    "https://youtu.be/p79GmLNLMrY | My Heart Will Go On | Céline Dion",
    "https://youtu.be/7oKPYe53h78 | You're the One That I Want | John Travolta et Olivia Newton-John",
-   "https://youtu.be/arg-TuFxmq0 | Reality | Richard Sanderson",
+   "https://youtu.be/d1eWwgGI_84 | Reality | Richard Sanderson",
    "Un monde parfait | Aladdin",
    "https://youtu.be/L0MK7qz13bU | Let It Go | Idina Menzel",
    "https://youtu.be/s9U0UB3Knog | Je suis ton ami | Toy Story",
@@ -387,10 +387,10 @@ const TCLP_LISTES = [
   ],
   "nplp": [
    "https://youtu.be/ak7RX33lwfA | Libérée, délivrée | La Reine des neiges",
-   "https://youtu.be/P0wSusDVqAU | Hakuna Matata | Le Roi Lion",
-   "https://youtu.be/YoetUvUfgUI | Il en faut peu pour être heureux | Le Livre de la jungle",
-   "https://youtu.be/1Pnntm21dxw | Les Mystérieuses Cités d'or | Générique",
-   "https://youtu.be/arg-TuFxmq0 | Reality | Richard Sanderson"
+   "https://youtu.be/e83DEoKWMKA | Hakuna Matata | Le Roi Lion",
+   "https://youtu.be/0GVwDMOIPAY | Il en faut peu pour être heureux | Le Livre de la jungle",
+   "https://youtu.be/qBYnY3l5zTA | Les Mystérieuses Cités d'or | Générique",
+   "https://youtu.be/d1eWwgGI_84 | Reality | Richard Sanderson"
   ]
  },
  {
@@ -399,18 +399,18 @@ const TCLP_LISTES = [
   "karaoke": [
    "https://youtu.be/KmAbeMvjBmk | Happy | Pharrell Williams",
    "https://youtu.be/8xG7mH8i-WE | Shake It Off | Taylor Swift",
-   "https://youtu.be/A4-zE7Dh534 | Someone Like You | Adele",
-   "https://youtu.be/liTfD88dbCo | Shape of You | Ed Sheeran",
-   "https://youtu.be/IX2r_aF8leU | Firework | Katy Perry"
+   "https://youtu.be/yrUalaWPRsM | Someone Like You | Adele",
+   "https://youtu.be/OcGe6Hy8qOE | Shape of You | Ed Sheeran",
+   "https://youtu.be/ZqLOT9ThPmU | Firework | Katy Perry"
   ],
   "blind": [
    "https://youtu.be/KmAbeMvjBmk | Happy | Pharrell Williams",
    "https://youtu.be/W8FUmkw3a4U | Uptown Funk | Mark Ronson",
    "https://youtu.be/8xG7mH8i-WE | Shake It Off | Taylor Swift",
    "https://youtu.be/nAQ_1lTDvPQ | Blank Space | Taylor Swift",
-   "https://youtu.be/liTfD88dbCo | Shape of You | Ed Sheeran",
+   "https://youtu.be/OcGe6Hy8qOE | Shape of You | Ed Sheeran",
    "https://youtu.be/kPhpHvnnn0Q | Perfect | Ed Sheeran",
-   "https://youtu.be/A4-zE7Dh534 | Someone Like You | Adele",
+   "https://youtu.be/yrUalaWPRsM | Someone Like You | Adele",
    "https://youtu.be/AIYpdjQVidc | Rolling in the Deep | Adele",
    "https://youtu.be/be12BC5pQLE | Hello | Adele",
    "https://youtu.be/8CLkVWB_Lj8 | Don't Start Now | Dua Lipa",
@@ -418,7 +418,7 @@ const TCLP_LISTES = [
    "https://youtu.be/XwxLwG2_Sxk | Blinding Lights | The Weeknd",
    "https://youtu.be/0Ui-QzihJGo | Can't Stop the Feeling! | Justin Timberlake",
    "https://youtu.be/CevxZvSJLk8 | Roar | Katy Perry",
-   "https://youtu.be/IX2r_aF8leU | Firework | Katy Perry",
+   "https://youtu.be/ZqLOT9ThPmU | Firework | Katy Perry",
    "https://youtu.be/NoEMIVx4J78 | Rude | Magic!",
    "https://youtu.be/Y-pEoGvuWKk | Sugar | Maroon 5",
    "https://youtu.be/hT_nvWreIhg | Counting Stars | OneRepublic",
@@ -438,27 +438,27 @@ const TCLP_LISTES = [
   "nplp": [
    "https://youtu.be/KmAbeMvjBmk | Happy | Pharrell Williams",
    "https://youtu.be/8xG7mH8i-WE | Shake It Off | Taylor Swift",
-   "https://youtu.be/A4-zE7Dh534 | Someone Like You | Adele",
-   "https://youtu.be/liTfD88dbCo | Shape of You | Ed Sheeran",
-   "https://youtu.be/IX2r_aF8leU | Firework | Katy Perry"
+   "https://youtu.be/yrUalaWPRsM | Someone Like You | Adele",
+   "https://youtu.be/OcGe6Hy8qOE | Shape of You | Ed Sheeran",
+   "https://youtu.be/ZqLOT9ThPmU | Firework | Katy Perry"
   ]
  },
  {
   "id": "10",
   "nom": "Soirée, danse et réveillon",
   "karaoke": [
-   "https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François",
-   "https://youtu.be/3l-WFZki9bU | Macarena | Los del Río",
+   "https://youtu.be/YVlpxFDdGhM | Alexandrie Alexandra | Claude François",
+   "https://youtu.be/2zvd1JQ0EKY | Macarena | Los del Río",
    "https://youtu.be/8HhBvBTULAI | Vogue | Madonna",
    "https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images",
    "https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga"
   ],
   "blind": [
    "https://youtu.be/y1UVNqHlw8o | Les Sunlights des tropiques | Gilbert Montagné",
-   "https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François",
+   "https://youtu.be/YVlpxFDdGhM | Alexandrie Alexandra | Claude François",
    "https://youtu.be/Md3YtO3fI2U | Cette année-là | Claude François",
    "https://youtu.be/V33qYERqWS0 | Le Lundi au soleil | Claude François",
-   "https://youtu.be/3l-WFZki9bU | Macarena | Los del Río",
+   "https://youtu.be/2zvd1JQ0EKY | Macarena | Los del Río",
    "La Bamba | Ritchie Valens",
    "https://youtu.be/ZESyq7kvjeE | Danza Kuduro | Don Omar",
    "https://youtu.be/TZlIXGUXct0 | Mambo Italiano | Rosemary Clooney",
@@ -485,8 +485,8 @@ const TCLP_LISTES = [
    "https://youtu.be/qJYlqu7VSI0 | Tout oublier | Angèle"
   ],
   "nplp": [
-   "https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François",
-   "https://youtu.be/3l-WFZki9bU | Macarena | Los del Río",
+   "https://youtu.be/YVlpxFDdGhM | Alexandrie Alexandra | Claude François",
+   "https://youtu.be/2zvd1JQ0EKY | Macarena | Los del Río",
    "https://youtu.be/8HhBvBTULAI | Vogue | Madonna",
    "https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images",
    "https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga"

@@ -3,10 +3,10 @@
 ## Blind test (30 titres, ~20 min avec extraits courts)
 ```
 https://youtu.be/y1UVNqHlw8o | Les Sunlights des tropiques | Gilbert Montagné
-https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François
+https://youtu.be/YVlpxFDdGhM | Alexandrie Alexandra | Claude François
 https://youtu.be/Md3YtO3fI2U | Cette année-là | Claude François
 https://youtu.be/V33qYERqWS0 | Le Lundi au soleil | Claude François
-https://youtu.be/3l-WFZki9bU | Macarena | Los del Río
+https://youtu.be/2zvd1JQ0EKY | Macarena | Los del Río
 La Bamba | Ritchie Valens
 https://youtu.be/ZESyq7kvjeE | Danza Kuduro | Don Omar
 https://youtu.be/TZlIXGUXct0 | Mambo Italiano | Rosemary Clooney
@@ -35,8 +35,8 @@ https://youtu.be/qJYlqu7VSI0 | Tout oublier | Angèle
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François
-https://youtu.be/3l-WFZki9bU | Macarena | Los del Río
+https://youtu.be/YVlpxFDdGhM | Alexandrie Alexandra | Claude François
+https://youtu.be/2zvd1JQ0EKY | Macarena | Los del Río
 https://youtu.be/8HhBvBTULAI | Vogue | Madonna
 https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images
 https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga
@@ -44,8 +44,8 @@ https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/tkToDbvpOe0 | Alexandrie Alexandra | Claude François
-https://youtu.be/3l-WFZki9bU | Macarena | Los del Río
+https://youtu.be/YVlpxFDdGhM | Alexandrie Alexandra | Claude François
+https://youtu.be/2zvd1JQ0EKY | Macarena | Los del Río
 https://youtu.be/8HhBvBTULAI | Vogue | Madonna
 https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images
 https://youtu.be/4S_vclBlGZo | Born This Way | Lady Gaga

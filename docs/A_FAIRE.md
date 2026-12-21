@@ -39,4 +39,4 @@
 ## Quiz à 4 choix (session 6)
 - Retours de LiLoo après essai (durée, points, difficulté).
 - Autres fonctions de l'original, non demandées à ce stade (voir `replica/features.csv`) : expérience/niveaux/succès, quiz à choix sur le titre.
-- [ ] Listes 1 à 10 : confirmer que chaque lien YouTube montre les paroles (commencer par karaoké et NPLP).
+- [ ] Listes 1 à 10 : confirmer que chaque lien YouTube montre les paroles (karaoké et NPLP faits le 21/12/2026 ; restent les titres de blind test seul).
