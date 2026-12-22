@@ -93,9 +93,12 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] « Vider la liste » : tester sur téléphone, en particulier pendant qu'une chanson joue (la TV est mise en pause) et avec un fichier audio importé.
 - [ ] « Annuler » : tester sur téléphone après un « Charger une liste » (le bouton apparaît à côté de « Vider la liste »). Pas d'annulation de « Vider la liste » (volontaire : confirmation demandée avant).
 - [ ] « Chanson suivante » de la barre de lecture : tester sur téléphone dans les 3 onglets, avec la TV (surtout le passage d'une manche TCLP à la suivante).
-- [ ] Nouveau buzzer (bouton 📯 de la télécommande) : écouter sur la vraie TV ; si le son ne plaît pas, ajuster `buzz(196…)` / `buzz(147…)` dans `playCue` (js/tv.js).
+- [ ] Nouveau buzzer (bouton 📯 de la télécommande) : écouter sur la vraie TV ; remplacé à la session 13 (voir ci-dessous).
 
 ## Session 12 — thème visuel
 - [x] (test auto, 22/12) Captures TV / télécommande / joueurs / ordinateur ; salon avec 6 et 30 joueurs ; 12 tests e2e (dont 4 sur des copies adaptées, voir ECHECS.md).
 - [ ] (LiLoo) TV (navigateur de la Freebox) : couleurs, fonds et police corrects (le thème utilise `color-mix`, Chrome 111 ou plus récent).
 - [ ] (LiLoo) Téléphones : lisibilité des boutons et des couleurs.
+
+## Session 13 — son de mauvaise réponse
+- [ ] (LiLoo) Écouter l'aperçu, puis le bouton 📯 sur la vraie TV (note grave à 74 Hz : une petite enceinte de télé peut l'atténuer). Réglages : `BUZZ`, `buzz()` et `playCue` dans `js/tv.js`.

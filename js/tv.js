@@ -412,7 +412,7 @@
     el.classList.toggle('hidden', !!el.dataset.bad);
   }
 
-  /* Sons et lumières des réponses : cuivres + lumière verte (bonne), buzzer « bip, biiip » + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
+  /* Sons et lumières des réponses : cuivres + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
   let actx = null;
   function audioCtx() {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -432,18 +432,23 @@
     }
     f.connect(g); g.connect(c.destination);
   }
-  // Buzzer de mauvaise réponse : « bip, biiip » (carrés désaccordés, attaque et coupure nettes)
-  function buzz(freq, t0, dur, vol) {
+  // Buzzer de mauvaise réponse : très grave (74 Hz) et rugueux, un coup bref puis un long qui faiblit.
+  // BUZZ = force de chaque harmonique, mesurée sur le son modèle choisi par LiLoo (aucun fichier audio dans le dépôt).
+  const BUZZ = [100,53,69,23,98,26,7,44,88,56,57,96,84,35,20,70,76,53,21,46,29,22,18,46,54,21,15,47,6,30,35,66,53,51,47,23,34,34,25,50,
+    19,30,53,15,18,48,50,24,73,16,19,16,19,14,69,20,19,5,8,28,8,24,28,4,28,13,14,34,15,17,56,40,19,13,11,28,9,11,16,16];
+  let buzzWave = null;
+  function buzz(t0, dur, vol, fin) {          // fin = volume à la fin, par rapport au début (0 à 1)
     const c = audioCtx(); if (!c) return;
-    const g = c.createGain(), f = c.createBiquadFilter();
-    f.type = 'lowpass'; f.frequency.value = 2600;
-    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
-    g.gain.setValueAtTime(vol, t0 + dur - 0.02); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    for (const d of [-14, 0, 14]) {
-      const o = c.createOscillator(); o.type = 'square'; o.frequency.value = freq; o.detune.value = d;
-      o.connect(f); o.start(t0); o.stop(t0 + dur + 0.05);
+    if (!buzzWave) {
+      const re = new Float32Array(BUZZ.length + 1), im = new Float32Array(BUZZ.length + 1);
+      BUZZ.forEach((a, i) => { const ph = Math.PI * i * i / BUZZ.length; re[i + 1] = a * Math.cos(ph); im[i + 1] = a * Math.sin(ph); });
+      buzzWave = c.createPeriodicWave(re, im);
     }
-    f.connect(g); g.connect(c.destination);
+    const o = c.createOscillator(), g = c.createGain();
+    o.setPeriodicWave(buzzWave); o.frequency.value = 74;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(vol * fin, t0 + dur - 0.025); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
   }
   function playCue(kind) {
     const c = audioCtx(), t = c ? c.currentTime + 0.05 : 0;
@@ -451,7 +456,7 @@
       [[392, 0, .16], [523.25, .16, .16], [659.25, .32, .16]].forEach(([f, d, l]) => note(f, t + d, l, 'sawtooth', .16, 3200));
       [523.25, 659.25, 783.99, 1046.5].forEach(f => note(f, t + .5, .9, 'sawtooth', .13, 3600));
     } else if (c) {
-      buzz(196, t, .22, .10); buzz(147, t + .34, .85, .10);   // bip ... biiip
+      buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45);     // bê ... bêêêê
     }
     const el = $('cue'); el.className = ''; void el.offsetWidth; el.className = kind === 'good' ? 'good' : 'bad';
   }
