@@ -8,7 +8,7 @@
   /* ---------- Données ---------- */
   function blank() {
     return { karaoke: [], blind: [], lyrics: [], teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
-      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20 }, cur: { karaoke: null, blind: null, lyrics: null } };
+      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2 }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   let data;
   try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { data = blank(); }
@@ -139,7 +139,7 @@
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
       markVideo(m.error.videoId, 'ko');
     }
-    if (m.t === 'stopped') { $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q) startQuiz(); }
+    if (m.t === 'stopped') { markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
     if (m.t === 'blindEnd') { $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100); }
   }
 
@@ -367,6 +367,7 @@
 
   /* ---------- Quiz à 4 choix sur les téléphones (« complète les paroles ») ----------
      La bonne réponse (Q.answer) n'est envoyée à personne avant la clôture. */
+  const quizAllowed = () => !level() || level().quiz;
   let Q = null;                      // {key, open, choices, answer, answers{pid:{c,ms}}, t0, dur, results, resultsArr}
   let quizTimer = null;
   const quizLeft = () => Q && Q.open ? Math.max(0, Math.round(Q.dur - (Date.now() - Q.t0) / 1000)) : 0;
@@ -391,12 +392,12 @@
   }
   function armQuiz() { clearTimeout(quizTimer); if (Q && Q.open) quizTimer = setTimeout(closeQuiz, Math.max(0, Q.t0 + Q.dur * 1000 - Date.now())); }
   function cancelQuiz() { clearTimeout(quizTimer); Q = null; }
-  function closeQuiz() {             // 1 point par bonne réponse, +1 pour la plus rapide
+  function closeQuiz() {             // points du niveau (1 sans niveaux), bonus de moitié pour la plus rapide (+1 sans niveaux)
     if (!Q || !Q.open) return;
     clearTimeout(quizTimer); Q.open = false; Q.results = {};
     const good = Object.entries(Q.answers).filter(([, a]) => a.c === Q.answer).sort((a, b) => a[1].ms - b[1].ms);
     for (const [pid, a] of Object.entries(Q.answers)) Q.results[pid] = { c: a.c, pts: 0 };
-    good.forEach(([pid], i) => { const pts = i === 0 ? 2 : 1; Q.results[pid].pts = pts; addPts(pid, 'lyrics', pts); });
+    good.forEach(([pid], i) => { const base = (L && L.pts) || 1, pts = i === 0 ? base + Math.max(1, Math.round(base / 2)) : base; Q.results[pid].pts = pts; addPts(pid, 'lyrics', pts); });
     Q.resultsArr = Object.entries(Q.results).map(([id, r]) => ({ id, pts: r.pts }));
     L.revealAll = true; save(); pushLyrics(); render();
     cue(good.length ? 'good' : 'bad');
@@ -754,6 +755,7 @@
     const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
     sessions()[game] = { name, base, active: true, startedAt: Date.now() };
     if (game !== 'lyrics') list.forEach(s => s.done = false);
+    else data.lv = { i: 0, played: [] };
     data.cur[game] = null; save();
     send({ t: 'pause' });
     setScene({ mode: 'home', title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
@@ -940,7 +942,56 @@
   let L = null;          // état de la manche en cours
   let parsed = null;
   let verdictTimer = null;
+  /* ---------- Niveaux « Tu connais les paroles ? » (communs à toute la partie) ----------
+     data.lv = {i: niveau 0..3, played: [chansons jouées à ce niveau]} ; on monte après settings.perLevel chansons. */
+  const LEVELS = [
+    { nom: 'Niveau 1', court: '1', min: 2, max: 4, pts: 1, mots: '2 à 4 mots', quiz: true, hint: true },
+    { nom: 'Niveau 2', court: '2', min: 5, max: 6, pts: 2, mots: '5 à 6 mots', quiz: false, hint: true },
+    { nom: 'Niveau 3', court: '3', min: 7, max: 8, pts: 5, mots: '7 à 8 mots', quiz: false, hint: true },
+    { nom: 'Finale', court: 'Finale', min: 9, max: 999, pts: 10, mots: '9 mots et plus', quiz: false, hint: false }];
+  const lv = () => data.lv || (data.lv = { i: 0, played: [] });
+  const level = () => data.settings.levels ? LEVELS[lv().i] : null;
+  const songId = () => { const s = data.lyrics[data.cur.lyrics]; return s ? s.id || data.cur.lyrics : null; };
+  function markPlayed() { const id = songId(); if (level() && id != null && !lv().played.includes(id)) { lv().played.push(id); save(); renderLevels(); } }
+  function advanceLevel() {          // appelé quand on choisit une nouvelle chanson
+    const v = lv();
+    if (!data.settings.levels || v.i >= LEVELS.length - 1 || v.played.length < data.settings.perLevel || v.played.includes(songId())) return;
+    v.i++; v.played = []; save(); notice('⬆ ' + levelText(LEVELS[v.i]));
+  }
+  const plur = n => n + (n > 1 ? ' points' : ' point');
+  const levelText = l => l.nom + ' · ' + plur(l.pts);
+  function renderLevels() {
+    const l = level();
+    document.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('ok', l ? Number(b.dataset.lv) === lv().i : b.dataset.lv === '-1'));
+    $('lv-info').textContent = l ? `${plur(l.pts)} · ${l.mots} · ${lv().played.length} chanson(s) jouée(s) sur ${data.settings.perLevel}${l.quiz ? ' · quiz possible' : ''}${l.hint ? '' : ' · sans aide'}`
+      : 'Sans niveaux : 1 point par réponse, quiz et indice toujours possibles.';
+    $('lv-per').value = data.settings.perLevel;
+    $('l-hint').disabled = !!l && !l.hint;
+    $('q-go').disabled = !!l && !l.quiz;
+  }
+  function setLevel(i) {
+    data.settings.levels = i >= 0;
+    if (i >= 0) data.lv = { i, played: [] };
+    save();
+    if (L && data.lyrics[data.cur.lyrics]) { L = null; newRound(false); if (scene.mode === 'lyrics') pushLyrics(); }
+    render();
+  }
+  document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => setLevel(Number(b.dataset.lv)));
+  $('lv-per').onchange = e => { data.settings.perLevel = Number(e.target.value) || 2; save(); renderLevels(); };
   function autoPick(lines) {
+    const l = level();
+    if (l) {
+      const all = lines.map((x, i) => ({ i, n: TCLP.words(x.text).length })).filter(x => x.n >= 2);
+      if (!all.length) return null;
+      const fit = x => x.n >= l.min && x.n <= l.max, mid = x => x.i >= lines.length * 0.3 && x.i <= lines.length * 0.85;
+      let pool = all.filter(x => fit(x) && mid(x));
+      if (!pool.length) pool = all.filter(fit);
+      if (!pool.length) {                        // aucune ligne de cette longueur : la plus proche
+        const gap = x => x.n < l.min ? l.min - x.n : x.n - l.max, best = Math.min(...all.map(gap));
+        pool = all.filter(x => gap(x) === best);
+      }
+      return pool[Math.floor(Math.random() * pool.length)].i;
+    }
     const cand = [];
     lines.forEach((l, i) => { if (TCLP.words(l.text).length >= 3 && i >= lines.length * 0.3 && i <= lines.length * 0.85) cand.push(i); });
     if (!cand.length) lines.forEach((l, i) => { if (TCLP.words(l.text).length >= 2) cand.push(i); });
@@ -952,10 +1003,12 @@
   }
   function newRound(keepHide) {
     const s = data.lyrics[data.cur.lyrics];
-    L = { key: TCLP.uid(), hideIndex: L && keepHide ? L.hideIndex : (s.hideIndex ?? null), hints: 0, proposal: '', check: null, revealAll: false,
+    const lvl = level(), keep = L && keepHide;
+    L = { key: TCLP.uid(), level: keep ? L.level : lvl ? levelText(lvl) : '', pts: keep ? L.pts : lvl ? lvl.pts : 1,
+      hideIndex: keep ? L.hideIndex : lvl && !s.hideManual ? null : (s.hideIndex ?? null), hints: 0, proposal: '', check: null, revealAll: false,
       continued: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
     cancelQuiz();
-    if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); s.hideIndex = L.hideIndex; save(); }
+    if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
     $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer);
   }
   function selectLyrics(i, announce) {
@@ -963,9 +1016,10 @@
     data.cur.lyrics = i; save();
     parsed = TCLP.parseLrc(s.lrc);
     if (!parsed.lines.length) { alert('Cette chanson n\'a pas de paroles. Modifiez-la (✎) pour en ajouter.'); return; }
+    advanceLevel();
     L = null; newRound(false);
     scene = lyricsScene();
-    if (announce) scene.banner = { title: songLine(s), sub: 'Tu connais les paroles ?' };
+    if (announce) scene.banner = { title: songLine(s), sub: L.level || 'Tu connais les paroles ?' };
     sendScene();
     send({ t: 'load', video: videoOf(s, false) });
     if (announce) { clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { if (scene.mode === 'lyrics') { scene.banner = null; sendScene(); } }, 6000); }
@@ -980,7 +1034,7 @@
   $('l-start').onclick = () => {
     if (!needSong()) return;
     const s = data.lyrics[data.cur.lyrics];
-    newRound(true); scene = lyricsScene(); sendScene();
+    markPlayed(); newRound(true); scene = lyricsScene(); sendScene();
     send({ t: 'load', video: videoOf(s, true) });
     renderLyricsPanel();
   };
@@ -1021,11 +1075,12 @@
     L.manualIndex = Math.min(parsed.lines.length - 1, L.manualIndex + 1);
     const stop = L.manualIndex === L.hideIndex; if (stop) $('l-stop-alert').classList.remove('hidden');
     pushLyrics();
-    if (stop && data.settings.quiz && !Q) startQuiz();
+    if (stop) markPlayed();
+    if (stop && data.settings.quiz && !Q && quizAllowed()) startQuiz();
   };
 
   function renderLyricsPanel() {
-    renderQuizPanel();
+    renderQuizPanel(); renderLevels();
     const s = data.lyrics[data.cur.lyrics];
     if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
     $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
@@ -1037,7 +1092,7 @@
       `<div data-line="${i}" class="${i === L.hideIndex ? 'sel' : ''}"><small>${l.t != null ? TCLP.fmt(l.t) : '#' + (i + 1)}</small><span>${esc(l.text) || '♪'}</span></div>`).join('');
     $('l-lines').querySelectorAll('[data-line]').forEach(d => d.onclick = () => {
       const i = Number(d.dataset.line);
-      L.hideIndex = i; s.hideIndex = i; save();
+      L.hideIndex = i; s.hideIndex = i; s.hideManual = true; save();
       cancelQuiz(); L.key = TCLP.uid(); L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
       pushLyrics();
     });
@@ -1053,14 +1108,15 @@
 
   /* ---------- Équipes & scores ---------- */
   function teamButtons(el) {
+    const n = el.id === 'l-teams' ? (L && L.pts) || (level() || { pts: 1 }).pts : 1;
     const pl = playersArr().filter(p => p.pseudo && p.online);
     if (pl.length) {
-      el.innerHTML = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +1 ${esc(p.pseudo)} (${p.score})</button>`).join('');
-      el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { addPts(b.dataset.pp, gameNow(), 1); save(); sendScene(); render(); });
+      el.innerHTML = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${n} ${esc(p.pseudo)} (${p.score})</button>`).join('');
+      el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { addPts(b.dataset.pp, gameNow(), n); save(); sendScene(); render(); });
       return;
     }
-    el.innerHTML = data.teams.map((t, i) => `<button class="btn s ok" data-pt="${i}">+1 ${esc(t.name)} (${t.score})</button>`).join('');
-    el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.pt)].score++; save(); sendScene(); render(); });
+    el.innerHTML = data.teams.map((t, i) => `<button class="btn s ok" data-pt="${i}">+${n} ${esc(t.name)} (${t.score})</button>`).join('');
+    el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.pt)].score += n; save(); sendScene(); render(); });
   }
   function renderPlayers() {
     const pl = playersArr().filter(p => p.pseudo).sort((a, b) => b.score - a.score);
@@ -1076,7 +1132,7 @@
     });
   }
   $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
-  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; }); save(); sendScene(); render(); };
+  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; }); data.lv = { i: 0, played: [] }; save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
       <div class="team"><input value="${esc(t.name)}" data-name="${i}"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${t.score}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}">🗑</button></div>`).join('') || '<p class="muted">Aucune équipe.</p>';
@@ -1154,6 +1210,7 @@
     teamButtons($('b-teams')); teamButtons($('l-teams'));
     renderTeams(); renderPlayers(); renderBlindPanel();
     if (tab === 'lyrics') renderLyricsPanel();
+    renderLevels();
   }
 
   // Restaure la chanson de la manche « Paroles » sans rien envoyer

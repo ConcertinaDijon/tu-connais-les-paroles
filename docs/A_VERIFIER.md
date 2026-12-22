@@ -107,3 +107,7 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 ## Ajouts session 15 (navigation)
 - [ ] Sur un vrai téléphone (surtout iPhone/Safari) : la barre « Sur la TV » reste au-dessus des onglets, sans les chevaucher ; « ▲ Plus » s'ouvre et se ferme ; le bas des listes reste accessible.
 - [ ] Le clavier du téléphone ouvert (proposition du candidat) : la barre fixe ne gêne pas la saisie.
+
+## Ajouts session 16 (niveaux)
+- [ ] Avec de vraies chansons : la longueur de la ligne choisie convient à chaque niveau (surtout 9 mots et plus, rare : la plus proche est prise).
+- [ ] Rythme de montée (2 chansons par niveau) et équilibre des points avec le blind test.

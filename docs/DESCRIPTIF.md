@@ -136,3 +136,9 @@ song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration 
 Sans accès à 0.peerjs.com (bac à sable Claude) : lancer un serveur PeerJS local (`npm i peer`, `PeerServer({port:9000,path:'/',host:'127.0.0.1'})`)
 et définir `localStorage['tclp-peer'] = '{"host":"127.0.0.1","port":9000,"path":"/","secure":false}'` sur les deux pages.
 Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chrome).
+
+## Niveaux « Tu connais les paroles ? » (session 16)
+- `LEVELS` (remote.js) : mots de la ligne, points, aides. État de la partie : `data.lv = {i: 0..3, played: [chansons]}` ; réglages `settings.levels` (vrai par défaut) et `settings.perLevel` (2). Remis à zéro au démarrage d'une session Paroles et par « Scores à 0 ».
+- `L.level` (texte affiché par la TV) et `L.pts` sont fixés à l'ouverture de la manche ; ils voyagent dans `scene.lyrics`.
+- `song.hideManual` : ligne choisie à la main, prioritaire sur le tirage par niveau.
+- Quiz : points du niveau, +moitié (au moins 1) pour le plus rapide ; disponible au niveau 1 seulement.

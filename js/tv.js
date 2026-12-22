@@ -533,6 +533,10 @@
 
   /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */
   let quizKey = '', quizEnd = 0;
+  function levelTag() {             // niveau en cours à côté de l'étiquette du jeu
+    const l = scene.mode === 'lyrics' && scene.lyrics && scene.lyrics.level;
+    if (l) $('zonetag').textContent += ' · ' + l;
+  }
   function renderQuiz() {
     const q = scene.mode === 'lyrics' ? scene.quiz : null, el = $('quiz');
     $('stage').classList.toggle('quizon', !!q);
@@ -554,6 +558,7 @@
     if (scene.mode === 'recap') z = { 'Karaoké': 'karaoke', 'Blind test': 'blind', 'Paroles': 'lyrics' }[(scene.recap || {}).game] || 'scores';
     $('stage').dataset.zone = ZONES[z] ? z : 'home';
     $('zonetag').textContent = ZONES[z] || '';
+    levelTag();
   }
 
   function renderScores() {

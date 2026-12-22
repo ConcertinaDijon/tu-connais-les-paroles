@@ -65,7 +65,8 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 - **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.
 - **Tu connais les paroles ?** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
   💡 *Indice : 1 mot* aide le candidat. *Décalage paroles* corrige des paroles en avance ou en retard.
-  📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
+  📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. niveau 1 : 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
+- **Niveaux** (communs à toute la partie) : 1 (ligne de 2 à 4 mots, **1 point**, quiz ou indice) · 2 (5-6 mots, **2 points**, indice) · 3 (7-8 mots, **5 points**, indice) · Finale (9 mots et plus, **10 points**, sans aide). On monte après 2 chansons (réglable de 1 à 5) ; niveau modifiable à la main, ou « Sans niveaux ». Une ligne choisie à la main reste prioritaire.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
 
 ## Repères de couleur
