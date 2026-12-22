@@ -9,7 +9,8 @@
 - **lrcmux** — https://lrcmux.dev (code : https://github.com/f1nniboy/lrcmux) : API sans clé, appelable depuis le navigateur, interroge plusieurs services ; utilisée par l'appli en secours depuis la session 18.
 - **Megalobiz** — https://megalobiz.com/developers : API gratuite sans clé (30 requêtes/min, 1 000/jour par IP), usage personnel et non commercial, lien vers la fiche demandé, pas de téléchargement en masse ; ajoutée en session 19 (CORS non testé).
 - **Lyricsify** — https://www.lyricsify.com : bouton dans l'appli, copier-coller à la main (pas d'API, protection anti-robots).
-- Non retenus : NetEase / QQ Music (pas d'API officielle), LastWave (petit projet, gain sans doute limité).
+- **LyricsPlus** (https://github.com/ibratabian17/lyricsplus) et **LrcApi** (https://github.com/HisAtri/LrcApi, api.lrc.cx) : secours ajoutés à la session 21.
+- Non retenus : NetEase (pas d'API officielle), Better Lyrics (clé exigée hors cache), Unison (format à convertir), LastWave (gain sans doute limité).
 
 ## Fichiers karaoké (.kar / .mid / .cdg / .kfn)
 - **Le répertoire du karaoké** — https://www.lerepertoiredukaraoke.ca : annonce plus de 62 000 titres .kar/.mid et 21 000 .cdg/.kfn à usage personnel ; inscription gratuite requise, recherche réservée aux membres, règles à respecter ; certains packs semblent payants (« prix abordable ») : à vérifier à l'inscription. **L'appli ne lit pas encore les .kar/.mid** (voir A_FAIRE.md).

@@ -4,6 +4,8 @@
      lien vers la fiche demandé par leurs conditions (gardé dans la balise [re:…] du .lrc).
    - lrcmux (lrcmux.dev) : 2e secours, interroge plusieurs services (Deezer, KuGou, YouTube Music…).
      Limité à quelques dizaines de recherches par heure.
+   - LyricsPlus : 3e secours (Apple Music, Spotify, QQ Music, Deezer…), serveurs publics tenus par des bénévoles.
+   - LrcApi (api.lrc.cx) : 4e secours (KuGou et autres catalogues chinois), parfois lent.
    - Lyricsify : pas d'API et protégé contre les robots ; on ouvre seulement sa page de recherche.
    Résultat : { source, track, artist, duration (s), lrc, url? }  */
 window.TCLP_PAROLES = (function () {
@@ -89,25 +91,65 @@ window.TCLP_PAROLES = (function () {
     }];
   }
 
-  // Une seule réponse (ajout automatique) : LRCLIB, puis Megalobiz, puis lrcmux ; seulement si l'artiste correspond.
+  const delai = () => AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+  const versLrc = lignes => lignes.map(l => '[' + horo(Math.max(0, l.time)) + ']' + l.text).join('\n');
+
+  const PLUS = ['https://lyricsplus.binimum.org', 'https://lyricsplus.prjktla.workers.dev'];
+  async function chercheLyricsPlus(title, artist) {
+    const t = nettoie(title), a = premier(artist);
+    if (!t || !a) return [];                                   // titre et artiste obligatoires
+    let erreur;
+    for (const serveur of PLUS) {                              // le second sert si le premier ne répond pas
+      try {
+        const r = await fetch(serveur + '/v2/lyrics/get?' + new URLSearchParams({ title: t, artist: a }), { signal: delai() });
+        if (r.status === 404) return [];
+        if (!r.ok) throw new Error('LyricsPlus ' + r.status);
+        const j = await r.json(), m = j.metadata || {};
+        const lignes = (j.lyrics || []).filter(l => typeof l.time === 'number' && typeof l.text === 'string');
+        if (j.type === 'None' || !lignes.some(l => l.text.trim())) return [];
+        return [{ source: 'LyricsPlus' + (m.source ? ' (' + m.source + ')' : ''), track: m.title || t, artist: m.artist || a,
+          duration: 0, lrc: versLrc(lignes.map(l => ({ time: l.time, text: l.text.trim() }))) }];
+      } catch (e) { erreur = e; }
+    }
+    throw erreur;
+  }
+
+  async function chercheLrcApi(title, artist) {
+    const t = nettoie(title), a = premier(artist);
+    if (!t) return [];
+    const r = await fetch('https://api.lrc.cx/api/v1/lyrics/advance?' + new URLSearchParams({ title: t, artist: a }), { signal: delai() });
+    if (r.status === 404) return [];
+    if (!r.ok) throw new Error('LrcApi ' + r.status);
+    const j = await r.json();
+    return (Array.isArray(j) ? j : []).filter(x => x && /\[\d+:\d\d/.test(x.lyrics || '') && TCLP.fuzzy(t, nettoie(x.title), true)).map(x => ({
+      source: 'LrcApi', track: x.title || '', artist: x.artist || '', duration: 0,
+      // retire les lignes de générique en chinois (auteur, compositeur…)
+      lrc: x.lyrics.replace(/^.*(作词|作詞|作曲|编曲|編曲|制作人)\s*[:：].*(\r?\n|$)/gm, '')
+    }));
+  }
+
+  const SOURCES = [['LRCLIB', chercheLrclib], ['Megalobiz', chercheMegalobiz], ['lrcmux', chercheLrcmux],
+    ['LyricsPlus', chercheLyricsPlus], ['LrcApi', chercheLrcApi]];
+  const memeTitre = (title, track) => TCLP.fuzzy(nettoie(title), nettoie(track));
+
+  // Une seule réponse (ajout automatique) : les sources dans l'ordre ; seulement si titre ET artiste correspondent.
   async function meilleure(title, artist) {
-    const a = premier(artist), ok = h => !a || TCLP.fuzzy(a, h.artist, true);
+    const a = premier(artist), ok = h => memeTitre(title, h.track) && (!a || TCLP.fuzzy(a, h.artist, true));
     let erreur = null;
-    for (const source of [chercheLrclib, chercheMegalobiz, chercheLrcmux]) {
+    for (const [nom, source] of SOURCES) {
       try { const hit = (await source(title, artist)).find(ok); if (hit) return hit; }
-      // Megalobiz injoignable (ex. refus du navigateur) : les autres sources suffisent, pas d'erreur
-      catch (e) { if (!(source === chercheMegalobiz && e instanceof TypeError)) erreur = e; }
+      // un secours injoignable (refus du navigateur, trop lent) : les autres suffisent, pas d'erreur
+      catch (e) { if (nom === 'LRCLIB' || nom === 'lrcmux' || !/^(TypeError|TimeoutError|AbortError)$/.test(e.name)) erreur = e; }
     }
     if (erreur) throw erreur;
     return null;
   }
   // Tous les résultats à proposer au choix
   async function toutes(title, artist) {
-    const noms = ['LRCLIB', 'Megalobiz', 'lrcmux'];
-    const r = await Promise.allSettled([chercheLrclib, chercheMegalobiz, chercheLrcmux].map(f => f(title, artist)));
+    const r = await Promise.allSettled(SOURCES.map(([, f]) => f(title, artist)));
     return {
       resultats: r.flatMap(x => x.status === 'fulfilled' ? x.value.slice(0, 5) : []),
-      pannes: noms.filter((n, i) => r[i].status === 'rejected')
+      pannes: SOURCES.map(([n]) => n).filter((n, i) => r[i].status === 'rejected')
     };
   }
   const lienLyricsify = (title, artist) =>

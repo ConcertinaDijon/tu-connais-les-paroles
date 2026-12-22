@@ -129,3 +129,9 @@ Site inaccessible depuis le bac à sable : réponses simulées d'après la page 
 
 ## Session 20 — pastilles et collage
 - [ ] (LiLoo) « 📋 Coller » sur le téléphone après un « Copy » sur Lyricsify (le navigateur peut demander une autorisation).
+
+## Session 21 — LyricsPlus, LrcApi
+Serveurs inaccessibles depuis le bac à sable : réponses simulées d'après le code des projets.
+- [ ] (LiLoo) « 🔎 Chercher en ligne » : des résultats LyricsPlus et LrcApi apparaissent ? Noter les « Sans réponse : … » (LrcApi public pourrait exiger une clé).
+- [ ] (LiLoo) LyricsPlus n'indique pas toujours titre/artiste du morceau trouvé (l'appli les suppose alors corrects) : vérifier les paroles ajoutées automatiquement.
+- [ ] (LiLoo) Durée de « Paroles manquantes » sur une grosse liste (jusqu'à 5 sources par chanson introuvable).

@@ -675,12 +675,18 @@
       st.textContent = `Recherche des paroles ${i + 1}/${todo.length}…`;
       try {
         const hit = await TCLP_PAROLES.meilleure(s.title, s.artist);
-        if (!hit) missing.push(s.title);
+        if (!hit) missing.push(s);
         else if (!(s.lrc || '').trim()) { s.lrc = hit.lrc; delete s.hideIndex; ok++; save(); renderList(game); }
       } catch (e) { errors++; }
     }
     fetching = false; btn.disabled = false;
-    st.textContent = `✓ ${ok} ajoutée(s)` + (missing.length ? ` · introuvables : ${missing.join(', ')}` : '') + (errors ? ` · ${errors} erreur(s) réseau, réessayez` : '');
+    st.textContent = `✓ ${ok} ajoutée(s)` + (errors ? ` · ${errors} erreur(s) réseau, réessayez` : '') + (missing.length ? ' · introuvables (touchez pour chercher sur Lyricsify) : ' : '');
+    missing.forEach((s, i) => {
+      const a = document.createElement('a');
+      a.href = TCLP_PAROLES.lienLyricsify(s.title, s.artist); a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = s.title + ' ↗';
+      st.append(i ? ', ' : '', a);
+    });
     render();
   }
   $('l-fetch').onclick = () => fetchMissingLrc('lyrics');

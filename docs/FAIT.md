@@ -189,3 +189,9 @@
 ## Session 20 — 22/12/2026 (voir et ajouter les paroles)
 - Demande de LiLoo : voir quelles chansons ont des paroles, ajout manuel plus simple.
 - Pastille sous chaque chanson (Karaoké, Paroles) et bilan en tête de liste ; la toucher ouvre la fenêtre réduite aux paroles ; bouton « 📋 Coller ».
+
+## Session 21 — 22/12/2026 (LyricsPlus, LrcApi, liens Lyricsify)
+- Demande de LiLoo : ajouter les sources proposées, et Lyricsify.
+- `js/paroles.js` : LyricsPlus et LrcApi en 3e et 4e secours (délai maxi 15 s). L'ajout automatique exige maintenant titre ET artiste concordants, pour toutes les sources.
+- Lyricsify ne peut pas être automatique (anti-robots) : lien direct pour chaque chanson introuvable après « Paroles manquantes ».
+- `docs/test-e2e-paroles.mjs` (sources simulées) : OK.

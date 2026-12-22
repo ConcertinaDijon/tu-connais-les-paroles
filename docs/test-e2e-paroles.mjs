@@ -23,6 +23,12 @@ await c.route('https://lrcmux.dev/**', r => {
   if (mode === 'limite') return r.fulfill({ status: 429, headers: { ...cors, 'Retry-After': '600' }, body: '' });
   r.fulfill({ headers: cors, json: { track: { title: 'Essai', artist: 'Testeur', duration: 101 }, meta: { level: 'line', source: { name: 'Factice' } }, lines: [{ start: 61500, text: 'ligne mux' }] } });
 });
+let appelsPlus = 0;
+await c.route(/lyricsplus\./, r => { appelsPlus++; if (mode !== 'plus') return r.fulfill({ status: 404, headers: cors, json: {} });
+  r.fulfill({ headers: cors, json: { type: 'Line', metadata: { source: 'Factice' }, lyrics: [{ time: 2000, text: 'ligne plus' }] } }); });
+await c.route('https://api.lrc.cx/**', r => r.fulfill({ headers: cors, json: mode !== 'cx' ? [] : [
+  { title: 'Autre chose', artist: 'Testeur', lyrics: '[00:01.00]mauvais titre' },
+  { title: 'Essai', artist: 'Testeur', lyrics: '[00:00.00]作词 : x\n[00:03.00]ligne cx' }] }));
 const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
 await p.goto('http://localhost:8080/remote.html');
 const clic = sel => p.$eval(sel, e => e.click());
@@ -52,5 +58,11 @@ check('mauvais artiste refusé en automatique', r === null);
 mode = 'limite'; appelsMux = 0;
 for (let i = 0; i < 3; i++) await p.evaluate(() => TCLP_PAROLES.meilleure('Essai', 'Testeur').catch(() => null));
 check('pause après « trop de demandes »', appelsMux === 1, String(appelsMux));
+mode = 'plus';
+let q = await p.evaluate(() => TCLP_PAROLES.meilleure('Essai', 'Testeur'));
+check('LyricsPlus en secours', q && q.lrc === '[00:02.00]ligne plus', q && q.lrc);
+mode = 'cx';
+q = await p.evaluate(() => TCLP_PAROLES.meilleure('Essai', 'Testeur'));
+check('LrcApi en secours, bon titre, sans générique', q && q.lrc === '[00:03.00]ligne cx', q && q.lrc);
 check('aucune erreur JavaScript', !errors.length, errors.join(' | '));
 await b.close(); process.exit(fails.length ? 1 : 0);
