@@ -155,3 +155,10 @@
 - Demande de LiLoo : « wow » + quelques applaudissements + 2 ou 3 notes de victoire, assez court (environ 2 s). Fonctions `victoire()`, `wow()`, `applause()` dans `js/tv.js`, tout synthétisé.
 - Version 2 validée par LiLoo et **publiée dans `main` le 22/12**.
 - Retour de LiLoo : « wow » gardé, cuivres remplacés par une harpe, applaudissements refaits (32 « mains » avec écho de salle).
+
+## Session 15 — 22/12/2026 (navigation de la télécommande)
+- Demande de LiLoo : une navigation plus claire, plus fluide, plus explicite. Aperçu montré, puis **validé et publié dans `main` le 22/12**.
+- Barre **« Sur la TV »** fixée au-dessus des onglets (`#transport`) : Pause / lecture, Accueil TV, Chanson suivante ; « ▲ Plus » (`#btn-more`) déplie ±10 s, volume et effets TV. Sur ordinateur (≥ 1000 px) elle reste à gauche, toujours dépliée.
+- Barre du bas à 4 onglets ; « Données » devient « ⚙️ Réglages » en haut. « Salle » devient « Connecter la TV » (puis « TV » + point vert). « 1 mot » devient « Indice : 1 mot ». Titre d'en-tête raccourci à 🎤.
+- Karaoké : un seul « Chanson suivante » (`#k-next` gardé mais caché, la barre le déclenche).
+- Vérifié en navigateur (390 px, 360 px, 1280 px, TV connectée en local). Tests e2e : mêmes résultats avant et après (`test-e2e-joueurs` : photo `/tmp/photo-test.jpg` absente ; `test-e2e-reprise` : délai dépassé ; `test-e2e` : 2 échecs ; YouTube et LRCLIB bloqués).

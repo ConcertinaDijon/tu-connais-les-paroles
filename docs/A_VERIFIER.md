@@ -103,3 +103,7 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 ## Session 13 — son de mauvaise réponse
 - [ ] (LiLoo) Écouter l'aperçu, puis le bouton 📯 sur la vraie TV (note grave à 74 Hz : une petite enceinte de télé peut l'atténuer). Réglages : `BUZZ`, `buzz()` et `playCue` dans `js/tv.js`.
 - [ ] (LiLoo) Son de bonne réponse (aperçu puis bouton 🎺 sur la vraie TV) : le « wow » synthétique est-il convaincant, volume correct ? (non écouté par Claude)
+
+## Ajouts session 15 (navigation)
+- [ ] Sur un vrai téléphone (surtout iPhone/Safari) : la barre « Sur la TV » reste au-dessus des onglets, sans les chevaucher ; « ▲ Plus » s'ouvre et se ferme ; le bas des listes reste accessible.
+- [ ] Le clavier du téléphone ouvert (proposition du candidat) : la barre fixe ne gêne pas la saisie.

@@ -11,10 +11,9 @@
 </head>
 <body class="remote" data-zone="karaoke">
 <header>
-  <span class="dot" id="dot"></span>
-  <h1>🎤 Télécommande</h1>
-  <span class="muted" id="room-label"></span>
-  <button class="btn s" id="btn-room">Salle</button>
+  <h1 title="Télécommande">🎤</h1>
+  <button class="btn s" id="btn-room"><span class="dot" id="dot"></span> <span id="room-text">Connecter la TV</span> <span id="room-label"></span></button>
+  <button class="btn s" data-tab="data" aria-label="Données et réglages">⚙️ Réglages</button>
 </header>
 
 <div id="connect-box" class="card hidden" style="margin:12px">
@@ -24,22 +23,25 @@
 </div>
 <div id="global-alert" class="alert hidden" style="margin:12px"></div>
 
-<!-- Barre de lecture commune -->
-<div class="card" style="margin:12px 12px 0" id="transport">
-  <div class="row" style="justify-content:space-between">
+<!-- Mini-barre : ce qui passe sur la TV -->
+<div class="card" id="transport">
+  <div class="row tr-head">
+    <span class="tr-on">Sur la TV</span>
     <div class="now" id="now-label">Rien en cours</div>
     <div class="big-time" id="time">0:00</div>
   </div>
-  <div class="grid" style="margin-top:8px">
-    <button class="btn" data-cmd="rel" data-d="-10">⏪ 10</button>
-    <button class="btn p" data-cmd="toggle">⏯</button>
-    <button class="btn" data-cmd="rel" data-d="10">10 ⏩</button>
-    <button class="btn" id="btn-home" title="Écran d'accueil">🏠</button>
+  <div class="tr-main">
+    <button class="btn" data-cmd="toggle">⏯ Pause / lecture</button>
+    <button class="btn" id="btn-home">🏠 Accueil TV</button>
+    <button class="btn p" id="btn-next">⏭ Chanson suivante</button>
+    <button class="btn" id="btn-more" aria-expanded="false" aria-controls="tr-more">▲ Plus</button>
   </div>
-  <div class="row" style="margin-top:8px"><button class="btn p" id="btn-next" style="flex:1">⏭ Chanson suivante</button></div>
-  <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
-  <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s ko" id="cue-bad">📯 Mauvaise réponse</button></div>
-  <div class="kbd-hint">⌨ Espace : lecture/pause · ← → : ∓10 s · H : accueil TV</div>
+  <div id="tr-more">
+    <div class="row"><button class="btn" data-cmd="rel" data-d="-10">⏪ Reculer 10 s</button><button class="btn" data-cmd="rel" data-d="10">Avancer 10 s ⏩</button></div>
+    <div class="row"><span class="muted">🔈 Volume</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
+    <div class="row"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s ko" id="cue-bad">📯 Mauvaise réponse</button></div>
+    <div class="kbd-hint">⌨ Espace : lecture/pause · ← → : ∓10 s · H : accueil TV</div>
+  </div>
 </div>
 
 <!-- KARAOKÉ -->
@@ -47,7 +49,7 @@
   <h2>🎤 Karaoké</h2>
   <div class="card">
     <div class="row">
-      <button class="btn p" id="k-next">⏭ Chanson suivante</button>
+      <button class="btn p" id="k-next" hidden>⏭ Chanson suivante</button>
       <button class="btn" id="k-lyrics">📝 Paroles à l'écran</button>
       <button class="btn" id="k-vote-end">🗳 Clôturer le vote</button>
     </div>
@@ -100,7 +102,7 @@
     <div class="grid3" style="margin-top:8px">
       <button class="btn" id="l-showprop">📺 Afficher</button>
       <button class="btn g" id="l-check">✔ Vérifier</button>
-      <button class="btn" id="l-hint">💡 1 mot</button>
+      <button class="btn" id="l-hint">💡 Indice : 1 mot</button>
       <button class="btn" id="l-revealall">👁 Tout révéler</button>
       <button class="btn p" id="l-continue">▶ Suite</button>
       <button class="btn" id="l-reset">↺ Rejouer</button>
@@ -158,7 +160,6 @@
   <button data-tab="blind"><span>🎧</span>Blind test</button>
   <button data-tab="lyrics"><span>📝</span>Paroles</button>
   <button data-tab="scores"><span>🏆</span>Scores</button>
-  <button data-tab="data"><span>⚙️</span>Données</button>
 </nav>
 
 <!-- Fenêtre d'édition d'une chanson -->

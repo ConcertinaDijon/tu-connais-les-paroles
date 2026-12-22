@@ -36,7 +36,7 @@
   const params = new URLSearchParams(location.search);
   room = (params.get('room') || localStorage.getItem('tclp-room') || '').toUpperCase();
 
-  function setDot(on) { $('dot').classList.toggle('on', on); }
+  function setDot(on) { $('dot').classList.toggle('on', on); $('room-text').textContent = on ? 'TV' : 'Connecter la TV'; }
   function alertMsg(txt, err) {
     const a = $('global-alert');
     if (!txt) return a.classList.add('hidden');
@@ -437,12 +437,12 @@
 
   /* ---------- Onglets ---------- */
   let tab = 'karaoke';
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('button[data-tab]').forEach(b => b.onclick = () => {
     tab = b.dataset.tab;
     document.body.dataset.zone = tab;          // couleur de la zone (css/theme.css)
-    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
+    document.querySelectorAll('button[data-tab]').forEach(x => x.classList.toggle('act', x === b));
     document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
-    $('transport').classList.toggle('hidden', tab === 'scores' || tab === 'data');
+    $('btn-next').hidden = tab === 'scores' || tab === 'data';
     render();
   });
 
@@ -450,6 +450,11 @@
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => send({ t: b.dataset.cmd, d: Number(b.dataset.d || 0) }));
   $('volume').oninput = e => send({ t: 'volume', v: Number(e.target.value) });
   $('btn-home').onclick = goHome;
+  $('btn-more').onclick = () => {
+    const open = $('transport').classList.toggle('open');
+    $('btn-more').textContent = open ? '▼ Moins' : '▲ Plus';
+    $('btn-more').setAttribute('aria-expanded', open);
+  };
   function goHome() { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'home' }); $('now-label').textContent = 'Écran d\'accueil'; }
   $('btn-room').onclick = () => { $('connect-box').classList.toggle('hidden'); $('room-input').value = room; };
   $('room-go').onclick = () => {

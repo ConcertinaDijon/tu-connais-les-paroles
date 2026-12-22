@@ -52,3 +52,7 @@
 - Étoffer en blind test les thèmes courts (15 à 21 : 9 à 15 titres) si LiLoo veut les jouer seuls ; sinon passer par leur famille.
 - Idée : tirage aléatoire de N titres dans la famille.
 - Pimba : 32 liens ajoutés (12 avec paroles, 20 audios officiels), à tester ; confirmer les décennies avec LiLoo ; voir si LRCLIB a les .lrc.
+
+## Navigation (suite de la session 15, à décider avec LiLoo)
+- Séparer « Préparer » et « Animer » dans chaque jeu (Ajouter, Charger, Tester, Vider d'un côté).
+- Un gros bouton pour l'étape suivante (blind test : Extrait → Révéler → Points → Suivant).

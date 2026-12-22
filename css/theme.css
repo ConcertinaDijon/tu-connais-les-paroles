@@ -161,3 +161,28 @@ body[data-zone] .muted{color:#d3cee4}
 .tv #stage[data-zone=home]{background:radial-gradient(circle at 12% 10%,rgba(255,92,174,.3),transparent 45%),radial-gradient(circle at 92% 40%,rgba(47,216,245,.22),transparent 45%),radial-gradient(circle at 45% 105%,rgba(255,182,39,.24),transparent 45%),#1b1236}
 .tv #mask,.tv #scores{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--z) 30%,transparent),transparent 65%),var(--zbg)}
 .tv #still{opacity:.3}          /* « Tu connais les paroles ? » : la vignette laisse voir le fond ambre */
+
+/* ========== Navigation : mini-barre « Sur la TV » au-dessus des onglets ========== */
+[data-tab=data]{--t:var(--c-data)}
+.remote header h1{white-space:nowrap}
+.remote header .btn{white-space:nowrap}
+.remote header [data-tab=data].act{background:var(--c-data);color:var(--ink)}
+.remote [hidden]{display:none!important}
+body[data-zone] #transport{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:9;max-width:720px;margin:0 auto;padding:8px 10px;border-radius:16px 16px 0 0;background:#1b1428;max-height:60vh;overflow:auto}
+#transport .tr-head{flex-wrap:nowrap}
+#transport .tr-on{font-size:11px;font-weight:900;background:var(--z);color:var(--ink);border-radius:20px;padding:2px 8px;white-space:nowrap}
+#transport .now{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#transport .big-time{font-size:16px}
+.tr-main{display:flex;gap:6px;margin-top:6px}
+.tr-main .btn{flex:1;min-height:48px;padding:6px 4px;font-size:13px;font-weight:700}
+#transport #btn-next{min-height:48px;font-size:13px}
+#tr-more{display:none}
+#transport.open #tr-more{display:block}
+#tr-more .row{margin-top:8px}
+body.remote{padding-bottom:210px}
+@media (min-width:1000px){
+  body.remote{padding-bottom:24px}
+  body[data-zone] #transport{position:sticky;top:64px;bottom:auto;margin:12px 0 0 12px;border-radius:14px;max-height:calc(100vh - 80px)}
+  .tr-main{flex-wrap:wrap}.tr-main .btn{flex:1 1 45%}
+  #tr-more{display:block}#btn-more{display:none}
+}

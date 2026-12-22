@@ -31,14 +31,14 @@ Solutions gratuites :
    - Freebox Pop (Android TV) : fonctionne avec un navigateur installé sur la box (ex. TV Bro), à l'adresse `…/tv.html`. **Si les vidéos ne s'ouvrent pas, désactivez le bloqueur de pubs** du navigateur pour ce site.
    - Ou caster l'onglet Chrome d'un PC vers la Freebox Pop (Chromecast intégré) : menu ⋮ → Caster → Caster l'onglet.
 2. **Télécommande** : scannez le QR code affiché sur la télé avec votre téléphone (ou ouvrez `…/remote.html` et tapez le code à 4 caractères).
-3. Le point en haut à gauche de la télécommande devient **vert** quand c'est connecté.
+3. En haut de la télécommande, le bouton affiche **TV** avec un point **vert** quand c'est connecté.
 
 Les écrans restent allumés pendant la partie (si le navigateur le permet). Si le téléphone de l'animateur recharge la page, la manche en cours est retrouvée.
 
 ## 3. Préparer ses listes (avant la soirée)
 
 Tout se prépare sur la télécommande, et reste enregistré dans le navigateur du téléphone.
-Pensez à **Exporter** (onglet ⚙️ Données) pour garder une sauvegarde.
+Pensez à **Exporter** (bouton ⚙️ Réglages, en haut) pour garder une sauvegarde.
 
 - **Karaoké** : ＋ Ajouter → lien d'une vidéo YouTube « karaoké » (paroles incrustées). Champ *Chanteur* facultatif (affiché à la télé).
   Vous pouvez aussi mettre une vidéo normale + un fichier `.lrc` : les paroles s'affichent par-dessus.
@@ -60,10 +60,11 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 
 ## 4. Pendant le jeu
 
-- Barre du haut : ⏪ 10 s · ⏯ lecture/pause · 10 s ⏩ · 🏠 écran d'accueil · volume.
+- En bas de la télécommande, au-dessus des onglets, la barre **« Sur la TV »** : ce qui passe, ⏯ Pause / lecture · 🏠 Accueil TV · ⏭ Chanson suivante. **▲ Plus** déplie ⏪ / ⏩ 10 s, le volume et les effets « Bonne / Mauvaise réponse ».
+- En haut : **Connecter la TV** (affiche **TV** avec un point vert une fois connecté) et **⚙️ Réglages**. En bas : Karaoké, Blind test, Paroles, Scores.
 - **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.
 - **Tu connais les paroles ?** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
-  💡 *1 mot* donne un indice. *Décalage paroles* corrige des paroles en avance ou en retard.
+  💡 *Indice : 1 mot* aide le candidat. *Décalage paroles* corrige des paroles en avance ou en retard.
   📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
 

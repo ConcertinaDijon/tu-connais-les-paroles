@@ -42,4 +42,4 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande. **Le titre et l'artiste sont indispensables** : ils servent à corriger les réponses des joueurs (variantes possibles avec « / », ex. `Daft Punk / Thomas Bangalter`).
 - [ ] Trouver ou créer les fichiers **.lrc** pour Tu connais les paroles ? (une ligne = `[mm:ss.xx]texte`).
 - [ ] Créer les équipes dans l'onglet Scores.
-- [ ] **Exporter** les données (onglet ⚙️ Données) et garder le fichier `.json` en sauvegarde.
+- [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde.
