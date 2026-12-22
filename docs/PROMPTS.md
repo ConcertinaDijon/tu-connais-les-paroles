@@ -9,7 +9,7 @@ Chaque prompt commence par la même phrase pour que la session lise le contexte.
 
 - [ ] **Retours de test** : « Voici mes retours après avoir testé le site sur la TV et le téléphone : [coller les retours]. Corrige ce qui ne marche pas et mets à jour docs/A_VERIFIER.md. »
 - [ ] **Préparer la playlist blind test** : « Aide-moi à remplir le blind test : voici une liste de chansons [titres/artistes ou liens]. Prépare un texte à coller dans "📋 Coller une liste" (lien | titre | artiste | début). »
-- [ ] **Points façon émission** : « Ajoute au jeu N'oubliez pas les paroles des paliers de points (10, 20, 30… 50 000) et un écran de cagnotte sur la TV. »
+- [ ] **Points façon émission** : « Ajoute au jeu Tu connais les paroles ? des paliers de points (10, 20, 30… 50 000) et un écran de cagnotte sur la TV. »
 - [ ] **Avatars** : « Voici mes retours sur les avatars (docs/AVATARS.md) : [garder/remplacer/ajouter]. Modifie tools/make_avatars.py, régénère et montre-moi la planche. »
 - [ ] **Buzzers** : « Ajoute un mode buzzer : chaque équipe ouvre une page buzzer.html sur son téléphone (même code de salle) ; le premier qui buzze est affiché sur la TV et met la musique en pause. »
 - [x] (fait, session 3) **Fichiers MP3 locaux** : « Permets d'importer un fichier audio MP3 local avec son .lrc, pour jouer sans YouTube. »

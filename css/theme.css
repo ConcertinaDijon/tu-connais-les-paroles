@@ -1,0 +1,163 @@
+/* Thème visuel (session 12) : chargé APRÈS style.css.
+   style.css = mise en page ; theme.css = couleurs par jeu, boutons, police.
+   La zone affichée est donnée par data-zone (body, ou #stage sur la TV) : tout ce qui utilise --z change de couleur. */
+@font-face{font-family:Outfit;src:url(../vendor/fonts/outfit-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Outfit;src:url(../vendor/fonts/outfit-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  /* un code couleur par zone */
+  --c-kara:#ff5cae; --c-blind:#2fd8f5; --c-lyrics:#ffb627; --c-scores:#a98bff; --c-data:#9fb0cc; --c-home:#ff5cae;
+  --bg:#0c0a17; --bg2:#141124; --card:#1a172c; --line:#332e50; --txt:#f7f5ff; --muted:#aba5c8;
+  --ink:#140b1f;                 /* texte foncé posé sur les couleurs vives */
+  --z:var(--c-home);
+}
+[data-zone=karaoke]{--z:var(--c-kara)}
+[data-zone=blind]{--z:var(--c-blind)}
+[data-zone=lyrics]{--z:var(--c-lyrics)}
+[data-zone=scores]{--z:var(--c-scores)}
+[data-zone=data]{--z:var(--c-data)}
+/* couleur de FOND de chaque zone (valeurs fixes : visibles même sur un navigateur ancien) */
+[data-zone]{--zbg:#1b1236}
+[data-zone=karaoke]{--zbg:#4a0f35}
+[data-zone=blind]{--zbg:#06394a}
+[data-zone=lyrics]{--zbg:#4a2d03}
+[data-zone=scores]{--zbg:#2a1864}
+[data-zone=data]{--zbg:#212d45}
+
+html,body,button,input,select,textarea{font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+textarea,.tv .code,.lines div small{font-family:ui-monospace,monospace}
+input[type=range],input[type=file]{accent-color:var(--z)}
+
+/* ========== Boutons ========== */
+/* base : volume (liseré + tranche sombre), enfoncement au toucher */
+.btn{background:linear-gradient(#3b3561,#2e294d);color:var(--txt);border:1px solid #5a5288;border-radius:12px;font-weight:600;min-height:46px;
+  box-shadow:0 3px 0 #161229,inset 0 1px 0 rgba(255,255,255,.1);transition:transform .08s,box-shadow .08s,filter .15s;-webkit-tap-highlight-color:transparent}
+.btn:hover{filter:brightness(1.1)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 #161229}
+button:focus-visible,a:focus-visible,label.btn:focus-within,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn:disabled{opacity:.38;box-shadow:none}
+.btn.s{min-height:36px;border-radius:10px}
+/* action principale : couleur pleine de la zone */
+.btn.p{background:var(--z);border-color:var(--z);color:var(--ink);font-weight:800;box-shadow:0 3px 0 color-mix(in srgb,var(--z) 45%,#000),inset 0 1px 0 rgba(255,255,255,.45)}
+/* action importante : contour et fond teinté de la zone */
+.btn.g{background:color-mix(in srgb,var(--z) 20%,#1a172c);border:2px solid var(--z);color:var(--txt);font-weight:700;box-shadow:0 3px 0 color-mix(in srgb,var(--z) 35%,#000)}
+.btn.ok{background:#2ee88f;border-color:#2ee88f;color:#04291a;font-weight:700;box-shadow:0 3px 0 #116b42}
+.btn.ko{background:#e63950;border-color:#e63950;color:#fff;font-weight:700;box-shadow:0 3px 0 #7c1524}
+/* suppression : rouge discret, pour ne pas être confondue avec le reste */
+.btn[data-clear],.btn[data-del],#d-clear{background:#2a1521;border:1px solid #a3384c;color:#ffc2ca;box-shadow:0 3px 0 #14090f}
+
+/* ========== Champs et cartes ========== */
+input,textarea,select{background:#0f0d1d;border:1px solid #474070;border-radius:10px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--z);border-color:transparent}
+.card{border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.alert{border:1px solid rgba(255,226,168,.35)}
+
+/* ========== Accueil ========== */
+.home{background:radial-gradient(circle at 15% 5%,rgba(255,92,174,.28),transparent 45%),radial-gradient(circle at 90% 35%,rgba(47,216,245,.2),transparent 45%),radial-gradient(circle at 40% 100%,rgba(255,182,39,.2),transparent 45%),var(--bg)}
+.home h1,.tv h1.logo,.player main>h1{font-weight:900;letter-spacing:-.01em;color:#fff;text-shadow:none;
+  background:linear-gradient(90deg,var(--c-kara),var(--c-lyrics) 55%,var(--c-blind));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-wrap:balance}
+.games{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.games span{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:40px;font-weight:700;color:var(--ink);white-space:nowrap}
+.games .k{background:var(--c-kara)}.games .b{background:var(--c-blind)}.games .l{background:var(--c-lyrics)}
+.home a.big{background:var(--card);border:2px solid var(--line);border-top:6px solid var(--c-kara);box-shadow:0 6px 0 #07050f;font-weight:800;transition:transform .1s,border-color .15s}
+.home a.big+a.big{border-top-color:var(--c-blind)}
+.home a.big:hover,.home a.big:focus{border-color:var(--c-lyrics);transform:translateY(-2px)}
+.home a.big:active{transform:translateY(4px);box-shadow:0 2px 0 #07050f}
+
+/* ========== Télécommande et joueur : bandeau, titres, cartes aux couleurs du jeu ========== */
+body.remote,body.player{background:linear-gradient(color-mix(in srgb,var(--z) 14%,var(--bg)),var(--bg) 320px) fixed,var(--bg)}
+.remote header,.player header{background:color-mix(in srgb,var(--z) 16%,var(--bg2));border-bottom:3px solid var(--z)}
+.remote header h1{color:var(--txt);font-weight:800}
+.remote section>h2{display:flex;align-items:center;gap:10px;background:var(--z);color:var(--ink);font-weight:900;font-size:21px;padding:12px 16px;border-radius:16px;margin:0 0 12px;line-height:1.15}
+.remote section>.card,.player section .card{border-top:4px solid var(--z)}
+#tab-karaoke{--z:var(--c-kara)}#tab-blind{--z:var(--c-blind)}#tab-lyrics{--z:var(--c-lyrics)}#tab-scores{--z:var(--c-scores)}#tab-data{--z:var(--c-data)}
+#transport{border-top:4px solid var(--z)}
+#transport .grid .btn{min-height:54px}
+#btn-next{min-height:52px;font-size:17px}
+#l-truth{color:var(--c-lyrics)!important;font-weight:700}
+.list li.cur{background:color-mix(in srgb,var(--z) 18%,transparent);box-shadow:inset 4px 0 0 var(--z);border-radius:10px}
+.list [data-play]{min-width:42px}
+.lines div.sel{background:color-mix(in srgb,var(--z) 30%,transparent)}
+.lines div.cur{outline-color:var(--z)}
+.team .sc,.player header .score b,.player .list .pt{color:var(--z)}
+.chip{border:1px solid #5a5288}
+
+/* onglets du bas : chaque jeu garde sa couleur, l'onglet actif est rempli */
+[data-tab=karaoke],[data-tab=kara]{--t:var(--c-kara)}[data-tab=blind]{--t:var(--c-blind)}[data-tab=lyrics]{--t:var(--c-lyrics)}
+[data-tab=scores],[data-tab=board]{--t:var(--c-scores)}[data-tab=data]{--t:var(--c-data)}[data-tab=jeu]{--t:var(--c-home)}
+.player[data-game=blind] [data-tab=jeu]{--t:var(--c-blind)}.player[data-game=lyrics] [data-tab=jeu]{--t:var(--c-lyrics)}
+.remote nav,.player nav{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
+.remote nav button,.player nav button{border-radius:14px;color:var(--txt);font-weight:600;padding:7px 2px 6px;border-bottom:4px solid var(--t)}
+.remote nav button.act,.player nav button.act{background:var(--t);color:var(--ink);font-weight:900;border-bottom-color:color-mix(in srgb,var(--t) 55%,#000)}
+body.remote{padding-bottom:100px}
+body.player{padding-bottom:96px}
+
+/* ========== Joueur ========== */
+.player #s-join .card{border-top:4px solid var(--c-kara)}
+.player .phase{background:var(--z);color:var(--ink);font-weight:900;margin-top:10px}
+.player .btn.big{min-height:56px;font-weight:800}
+.player label.btn{display:inline-flex;align-items:center;margin:0 6px 6px 0}
+#quiz-box{--z:var(--c-lyrics)}#blind-box{--z:var(--c-blind)}#kv-box{--z:var(--c-kara)}
+#quiz-box,#blind-box,#kv-box{border-top:6px solid var(--z)}
+.player #a-mic{background:var(--z);border-color:var(--z);color:var(--ink);font-weight:900;border-radius:20px;min-height:96px;box-shadow:0 5px 0 color-mix(in srgb,var(--z) 45%,#000)}
+.player #a-mic.on{background:#e63950;border-color:#e63950;color:#fff;box-shadow:0 1px 0 #7c1524;transform:translateY(4px)}
+.qz{background:linear-gradient(#2b2648,#231f3c);border:2px solid #5a5288;box-shadow:0 4px 0 #0f0c1e;font-weight:600}
+.qz:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0f0c1e}
+.qz b{flex:none;width:34px;height:34px;line-height:34px;border-radius:10px;text-align:center;background:var(--c-lyrics);color:var(--ink)}
+.qz.mine{border-color:var(--c-lyrics);background:#4a3710}
+.qz.good{border-color:var(--ok);background:#0f4d33}
+.av-btn.sel{border-color:var(--c-kara);background:#4a1c3a}
+.big-time{color:var(--z)}
+
+/* ========== Écran TV ========== */
+.tv #stage{background:radial-gradient(circle at 25% 15%,color-mix(in srgb,var(--z) 34%,transparent),transparent 58%),radial-gradient(circle at 80% 90%,color-mix(in srgb,var(--z) 20%,transparent),transparent 55%),var(--bg)}
+.tv #stage[data-zone=home]{background:radial-gradient(circle at 12% 10%,rgba(255,92,174,.3),transparent 45%),radial-gradient(circle at 92% 40%,rgba(47,216,245,.22),transparent 45%),radial-gradient(circle at 45% 105%,rgba(255,182,39,.24),transparent 45%),var(--bg)}
+/* repère du jeu en cours : liseré en haut + étiquette */
+.tv #zonebar{position:absolute;left:0;right:0;top:0;height:.7vh;background:var(--z);z-index:45;pointer-events:none}
+.tv #zonetag{position:absolute;left:1.5vw;top:2vh;z-index:30;background:var(--z);color:var(--ink);font-weight:900;font-size:1.5vw;padding:.5vh 1.4vw;border-radius:4vw;box-shadow:0 .5vh 2vw rgba(0,0,0,.4)}
+.tv #stage[data-zone=home] :is(#zonebar,#zonetag){display:none}
+.tv .games{margin-top:-1vh;gap:1vw}.tv .games span{font-size:1.7vw;padding:.6vh 1.6vw;gap:.5vw}
+.tv .codebox{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:0 2vh 6vh rgba(0,0,0,.35)}
+.tv #start button,.tv .addfile{font-weight:800}
+.tv #start button{background:var(--c-kara);border-color:#fff;color:var(--ink);box-shadow:0 1vh 0 #7d1d50}
+.tv #titlecard h2,.tv #scores h2,.tv #mask .num,.tv #banner b,.tv #stopflash{color:var(--z)}
+.tv #titlecard h2,.tv #scores h2,.tv #mask .num{font-weight:900}
+.tv #mask{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--z) 36%,#0c0a17) 0,#0c0a17 72%)}
+.tv .eq i{background:linear-gradient(var(--z),color-mix(in srgb,var(--z) 30%,#6a4bff))}
+.tv #banner div{border-color:var(--z);box-shadow:0 1vh 4vh rgba(0,0,0,.5)}
+.tv #lyrics .l.cur{font-weight:800;text-shadow:0 0 1.5vw color-mix(in srgb,var(--z) 85%,transparent)}
+.tv .blank{border-bottom-color:var(--z)}
+.tv #quiz-time{color:var(--z)}
+.tv #quiz .ch{border-color:color-mix(in srgb,var(--z) 55%,transparent);font-weight:600}
+.tv #quiz .ch b{flex:none;width:3.6vw;height:3.6vw;line-height:3.6vw;border-radius:.9vw;text-align:center;background:var(--z);color:var(--ink);font-size:2.2vw}
+.tv #quiz .ch.good{border-color:var(--ok)}
+.tv #scorebar .pc{border:1px solid color-mix(in srgb,var(--z) 55%,transparent);background:rgba(12,10,23,.82)}
+.tv #scorebar .pc b{color:var(--z)}
+.tv #scores{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--z) 30%,#0c0a17),#0c0a17 70%)}
+.tv #scores .row b{color:var(--z)}
+.tv #scores .row:first-child{background:color-mix(in srgb,var(--z) 24%,transparent);box-shadow:inset .5vw 0 0 var(--z)}
+
+@media (min-width:1000px){ body.remote{padding-bottom:24px} .remote nav{padding:6px;border-radius:18px} }
+@media (prefers-reduced-motion:reduce){ .btn,.home a.big{transition:none} }
+
+/* Salon : avec la pastille des 3 jeux, on resserre pour que tout tienne en 16:9 */
+.tv #lobby{gap:2vh}
+.tv #lobby h1.logo{font-size:4.6vw;margin:0;line-height:1.1}
+.tv .games{margin:0}
+.tv #lobby .codebox{padding:2vh 3vw}
+.tv #lobby .plist{margin-top:.4vh}
+.tv #lobby.crowd{gap:1vh}
+.tv #lobby.crowd h1.logo{font-size:3.6vw}
+.tv #lobby.crowd .games{display:none}
+
+/* ========== Fonds par jeu : toute la page prend la couleur ========== */
+body.remote,body.player{background:var(--zbg);height:auto;min-height:100%}   /* la couleur couvre toute la page, même en défilant */
+.remote header,.player header,.remote nav,.player nav{background:#120d1d}
+.remote header,.player header{background:color-mix(in srgb,var(--zbg) 55%,#000)}
+body[data-zone] .card{background:rgba(10,6,18,.55);border-color:rgba(255,255,255,.14)}
+body[data-zone] .card{border-top-color:var(--z)}
+body[data-zone] .muted{color:#d3cee4}
+.tv #stage[data-zone]{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--z) 30%,transparent),transparent 60%),var(--zbg)}
+.tv #stage[data-zone=home]{background:radial-gradient(circle at 12% 10%,rgba(255,92,174,.3),transparent 45%),radial-gradient(circle at 92% 40%,rgba(47,216,245,.22),transparent 45%),radial-gradient(circle at 45% 105%,rgba(255,182,39,.24),transparent 45%),#1b1236}
+.tv #mask,.tv #scores{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--z) 30%,transparent),transparent 65%),var(--zbg)}
+.tv #still{opacity:.3}          /* « Tu connais les paroles ? » : la vignette laisse voir le fond ambre */

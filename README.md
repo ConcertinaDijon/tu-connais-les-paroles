@@ -1,6 +1,6 @@
-# 🎤 Tu connais les paroles ?
+# 🎤 Viens on chante
 
-Site web gratuit pour animer une soirée avec trois jeux : **Karaoké**, **Blind test** et **N'oubliez pas les paroles**.
+Site web gratuit pour animer une soirée avec trois jeux : **Karaoké**, **Blind test** et **Tu connais les paroles ?**.
 Un écran (la télé) affiche, un téléphone (l'animateur) commande. Aucune installation, aucun compte.
 
 > **Développeurs / sessions Claude** : lisez d'abord [`CLAUDE.md`](CLAUDE.md), puis les fichiers de suivi dans [`docs/`](docs/) :
@@ -43,7 +43,7 @@ Pensez à **Exporter** (onglet ⚙️ Données) pour garder une sauvegarde.
 - **Karaoké** : ＋ Ajouter → lien d'une vidéo YouTube « karaoké » (paroles incrustées). Champ *Chanteur* facultatif (affiché à la télé).
   Vous pouvez aussi mettre une vidéo normale + un fichier `.lrc` : les paroles s'affichent par-dessus.
 - **Blind test** : ＋ Ajouter ou 📋 *Charger une liste* (`lien | titre | artiste | début`). Le *début* (ex. `0:45`) évite les intros trop longues.
-- **N'oubliez pas les paroles** : lien YouTube (version originale, pas karaoké) + paroles synchronisées `.lrc` (importer le fichier ou coller le texte).
+- **Tu connais les paroles ?** : lien YouTube (version originale, pas karaoké) + paroles synchronisées `.lrc` (importer le fichier ou coller le texte).
   📋 *Charger une liste* → choisir un thème : les chansons sont ajoutées et les paroles cherchées automatiquement sur LRCLIB (gardées sur votre appareil). **⬇ Paroles manquantes** relance la recherche.
   Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
 - Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
@@ -62,10 +62,14 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 
 - Barre du haut : ⏪ 10 s · ⏯ lecture/pause · 10 s ⏩ · 🏠 écran d'accueil · volume.
 - **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.
-- **N'oubliez pas les paroles** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
+- **Tu connais les paroles ?** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
   💡 *1 mot* donne un indice. *Décalage paroles* corrige des paroles en avance ou en retard.
   📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
+
+## Repères de couleur
+
+Chaque jeu a sa couleur, sur la TV, la télécommande et les téléphones : **rose** = Karaoké · **turquoise** = Blind test · **ambre** = Tu connais les paroles ? · **violet** = Scores.
 
 ## Limites connues
 - Internet obligatoire (YouTube + service de connexion PeerJS gratuit).

@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1a1240">
-<title>Télécommande · Tu connais les paroles ?</title>
+<title>Télécommande · Viens on chante</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body class="remote">
+<body class="remote" data-zone="karaoke">
 <header>
   <span class="dot" id="dot"></span>
   <h1>🎤 Télécommande</h1>
@@ -37,7 +38,7 @@
   </div>
   <div class="row" style="margin-top:8px"><button class="btn p" id="btn-next" style="flex:1">⏭ Chanson suivante</button></div>
   <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
-  <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s" id="cue-bad" style="background:#7a1a28">📯 Mauvaise réponse</button></div>
+  <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s ko" id="cue-bad">📯 Mauvaise réponse</button></div>
   <div class="kbd-hint">⌨ Espace : lecture/pause · ← → : ∓10 s · H : accueil TV</div>
 </div>
 
@@ -81,9 +82,9 @@
   <ul class="list" id="list-blind"></ul>
 </section>
 
-<!-- N'OUBLIEZ PAS LES PAROLES -->
+<!-- TU CONNAIS LES PAROLES ? -->
 <section id="tab-lyrics" class="hidden">
-  <h2>📝 N'oubliez pas les paroles</h2>
+  <h2>📝 Tu connais les paroles ?</h2>
   <div class="card" id="l-panel">
     <div class="now" id="l-now">Choisissez une chanson dans la liste.</div>
     <div class="grid3" style="margin-top:8px">
@@ -145,7 +146,7 @@
   <div class="card">
     <h2>Écran TV</h2>
     <label>Titre affiché sur l'écran d'accueil</label>
-    <input id="d-title" placeholder="🎤 Tu connais les paroles ?">
+    <input id="d-title" placeholder="🎤 Viens on chante">
     <label>Sous-titre</label>
     <input id="d-sub" placeholder="Bonne année 2027 !">
     <div class="row" style="margin-top:8px"><button class="btn p" id="d-home">Afficher l'accueil</button><button class="btn" id="d-lobby">Afficher le QR code</button></div>

@@ -34,3 +34,5 @@
 
 ## Recherche de liens avec paroles pour la musique pimba (21/12/2026)
 - La plupart des vidéos pimba sur YouTube sont des clips officiels ou des « Art Track » sans paroles à l'écran : seuls 12 titres sur 32 ont une vidéo dont le titre annonce letra/lyrics/legendado. Pour le reste, chercher à la main ou accepter un clip.
+
+- (session 12) `test-e2e.mjs`, `-joueurs`, `-media`, `-reprise` échouent aussi sur `main` : ils cliquent sur un bouton ▶ caché sous la barre d'onglets (utiliser `dispatchEvent('click')`) et remplissent la saisie écrite repliée (ouvrir `#a-manual` avant). `-joueurs` a besoin de `/tmp/photo-test.jpg`.

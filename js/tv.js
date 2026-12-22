@@ -359,7 +359,7 @@
     if (mode === 'home' || mode === 'lobby') {
       pw.classList.add('off');
       if (mode === 'lobby') { show('lobby'); hide('corner-code'); }
-      else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
+      else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Viens on chante'; $('tc-sub').textContent = scene.sub || ''; }
     }
 
     if (mode === 'recap') pw.classList.add('off');
@@ -396,12 +396,13 @@
 
     setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar, scene.banner && scene.banner.pid);
     updateStill();
+    setZone();
     renderQuiz();
     renderScores();
     renderLyrics();
   }
 
-  /* Image fixe pendant « N'oubliez pas les paroles » : la vidéo reste cachée (même floutée, on lirait les paroles incrustées) */
+  /* Image fixe pendant « Tu connais les paroles ? » : la vidéo reste cachée (même floutée, on lirait les paroles incrustées) */
   function updateStill() {
     const el = $('still');
     const on = scene.mode === 'lyrics' && !(scene.lyrics && scene.lyrics.showVideo) && video && video.id;
@@ -469,6 +470,15 @@
   function tickQuiz() {
     const el = $('quiz-time'), q = scene.quiz;
     if (el && q) el.textContent = q.open ? Math.max(0, Math.ceil((quizEnd - performance.now()) / 1000)) + ' s' : '';
+  }
+
+  /* Couleur et étiquette du jeu affiché (css/theme.css) */
+  const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?', scores: '🏆 Scores' };
+  function setZone() {
+    let z = scene.showScores ? 'scores' : scene.mode;
+    if (scene.mode === 'recap') z = { 'Karaoké': 'karaoke', 'Blind test': 'blind', 'Paroles': 'lyrics' }[(scene.recap || {}).game] || 'scores';
+    $('stage').dataset.zone = ZONES[z] ? z : 'home';
+    $('zonetag').textContent = ZONES[z] || '';
   }
 
   function renderScores() {

@@ -210,7 +210,7 @@
       return { ok: true };
     }
     if (scene.mode === 'blind' && scene.blind && !scene.blind.revealed) return { ok: false, reason: 'Blind test en cours : tu pourras proposer une chanson après la révélation.' };
-    if (scene.mode === 'lyrics' && L && !(L.revealAll || L.continued)) return { ok: false, reason: 'Une manche « N\'oubliez pas les paroles » est en cours : patiente un peu.' };
+    if (scene.mode === 'lyrics' && L && !(L.revealAll || L.continued)) return { ok: false, reason: 'Une manche « Tu connais les paroles ? » est en cours : patiente un peu.' };
     return { ok: true };
   }
   function schedulePush() { clearTimeout(pushT); pushT = setTimeout(pushPlayers, 150); }
@@ -439,6 +439,7 @@
   let tab = 'karaoke';
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
     tab = b.dataset.tab;
+    document.body.dataset.zone = tab;          // couleur de la zone (css/theme.css)
     document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
     document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
     $('transport').classList.toggle('hidden', tab === 'scores' || tab === 'data');
@@ -553,7 +554,7 @@
   function openSong(game, i) {
     editing = { game, i };
     const s = i == null ? {} : data[game][i];
-    $('dlg-title').textContent = (i == null ? 'Ajouter' : 'Modifier') + ' — ' + ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'N\'oubliez pas les paroles' })[game];
+    $('dlg-title').textContent = (i == null ? 'Ajouter' : 'Modifier') + ' — ' + ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Tu connais les paroles ?' })[game];
     form.yt.value = s.yt ? 'https://youtu.be/' + s.yt : '';
     form.title.value = s.title || ''; form.artist.value = s.artist || '';
     form.start.value = s.start ? TCLP.fmt(s.start) : '';
@@ -930,7 +931,7 @@
   $('b-duration').value = data.settings.blindDuration;
   $('b-duration').onchange = e => { data.settings.blindDuration = Math.max(5, Number(e.target.value) || 20); save(); };
 
-  /* ---------- N'OUBLIEZ PAS LES PAROLES ---------- */
+  /* ---------- TU CONNAIS LES PAROLES ? ---------- */
   let L = null;          // état de la manche en cours
   let parsed = null;
   let verdictTimer = null;
@@ -959,7 +960,7 @@
     if (!parsed.lines.length) { alert('Cette chanson n\'a pas de paroles. Modifiez-la (✎) pour en ajouter.'); return; }
     L = null; newRound(false);
     scene = lyricsScene();
-    if (announce) scene.banner = { title: songLine(s), sub: 'N\'oubliez pas les paroles !' };
+    if (announce) scene.banner = { title: songLine(s), sub: 'Tu connais les paroles ?' };
     sendScene();
     send({ t: 'load', video: videoOf(s, false) });
     if (announce) { clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { if (scene.mode === 'lyrics') { scene.banner = null; sendScene(); } }, 6000); }

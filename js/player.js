@@ -12,7 +12,7 @@
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
   let lastKey = null, answeredKey = null, tab = 'jeu', lastMode = null;
-  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : N\'oubliez pas les paroles' };
+  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?' };
 
   /* ---------- Écran « rejoindre » ---------- */
   function buildAvatars() {
@@ -232,12 +232,19 @@
     tab = t;
     document.querySelectorAll('.player nav button').forEach(b => b.classList.toggle('act', b.dataset.tab === t));
     for (const x of ['jeu', 'kara', 'board']) $('tab-' + x).classList.toggle('hidden', x !== t);
+    setZone();
+  }
+  // Couleur de la zone (css/theme.css) : suit l'onglet, et le jeu lancé par l'animateur sur l'onglet « Jeu »
+  function setZone() {
+    const game = state && ['karaoke', 'blind', 'lyrics'].includes(state.mode) ? state.mode : 'home';
+    document.body.dataset.game = game;
+    document.body.dataset.zone = tab === 'kara' ? 'karaoke' : tab === 'board' ? 'scores' : game;
   }
   document.querySelectorAll('.player nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
   /* ---------- Affichage ---------- */
   const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Karaoké !',
-    lyrics: '📝 N\'oubliez pas les paroles : regarde l\'écran !', blind: '🎧 Blind test' };
+    lyrics: '📝 Tu connais les paroles ? Regarde l\'écran !', blind: '🎧 Blind test' };
   function render() {
     if (!me || !joined) return;
     $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo;
@@ -245,6 +252,7 @@
       const first = lastMode === null; lastMode = state.mode;
       setTab('jeu'); if (!first) navigator.vibrate && navigator.vibrate(120);
     }
+    setZone();
     const ph = $('phase'), PH = PHASES[state ? state.mode : 'lobby'];
     ph.classList.toggle('hidden', !PH); if (PH) ph.textContent = PH;
     const board = (state && state.board) || [];
