@@ -1,4 +1,4 @@
-# Descriptif de l'application — « Tu connais les paroles ? »
+# Descriptif de l'application — « Viens on chante »
 
 > Fichiers de suivi pour reprendre le travail depuis n'importe quel compte ou session Claude :
 > `CLAUDE.md` (consignes, à la racine) · `DESCRIPTIF.md` (ce fichier) · `FAIT.md` · `A_VERIFIER.md` · `ECHECS.md` · `A_FAIRE.md` · `PROMPTS.md`.

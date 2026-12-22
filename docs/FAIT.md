@@ -145,3 +145,4 @@
 - Police Outfit (licence OFL, copiée dans `vendor/fonts/`). Tout le thème est dans `css/theme.css`.
 - Publication : sur la branche `theme-couleurs-par-jeu`, **en attente de l'accord de LiLoo** avant fusion dans `main`.
 - Retours de LiLoo (22/12) : couleurs validées ; ajout d'un **fond plein à la couleur de chaque jeu** (variable `--zbg` dans `css/theme.css`) ; le jeu « N'oubliez pas les paroles » est **renommé « Tu connais les paroles ? »** (interface et docs ; les noms internes `lyrics` / `nplp` ne changent pas).
+- Titre de la soirée / de l'application : **« Viens on chante »** (demande de LiLoo, 22/12). Le nom du dépôt et son adresse ne changent pas.

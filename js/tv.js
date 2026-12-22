@@ -359,7 +359,7 @@
     if (mode === 'home' || mode === 'lobby') {
       pw.classList.add('off');
       if (mode === 'lobby') { show('lobby'); hide('corner-code'); }
-      else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
+      else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Viens on chante'; $('tc-sub').textContent = scene.sub || ''; }
     }
 
     if (mode === 'recap') pw.classList.add('off');
