@@ -185,7 +185,7 @@
     <input name="yt" placeholder="https://www.youtube.com/watch?v=...">
     <label>…ou un fichier audio / vidéo à vous (MP3, M4A, MP4…)</label>
     <div class="row" style="margin-bottom:6px"><label class="btn s" style="margin:0;color:var(--txt)">🎵 Choisir un fichier<input type="file" id="media-file" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.mp4,.webm" class="hidden"></label><span class="muted" id="media-name">aucun fichier</span><button type="button" class="btn s" id="media-clear">✕</button></div>
-    <p class="muted">Le fichier est envoyé à la TV par le Wi-Fi et reste sur vos appareils (jamais sur Internet, jamais dans l\'export JSON).</p>
+    <p class="muted">Le fichier est envoyé à la TV par le Wi-Fi et reste sur vos appareils (jamais sur Internet, jamais dans l'export JSON).</p>
     <div class="row"><div style="flex:1"><label>Titre</label><input name="title"></div><div style="flex:1"><label>Artiste</label><input name="artist"></div></div>
     <div class="row">
       <div style="flex:1"><label>Début (m:ss)</label><input name="start" placeholder="0:00"></div>
@@ -195,7 +195,9 @@
     </div>
     <div data-only="karaoke lyrics">
       <label>Paroles synchronisées (.lrc) <span data-only="karaoke">— facultatif</span></label>
-      <div class="row" style="margin-bottom:6px"><label class="btn s" style="margin:0;color:var(--txt)">📂 Importer un .lrc / .txt<input type="file" id="lrc-file" accept=".lrc,.txt,text/plain" class="hidden"></label><button type="button" class="btn s" id="lrc-search">🔎 Chercher sur LRCLIB</button><span class="muted" id="lrc-status">ou collez le texte ci-dessous</span></div>
+      <div class="row" style="margin-bottom:6px"><label class="btn s" style="margin:0;color:var(--txt)">📂 Importer un .lrc / .txt<input type="file" id="lrc-file" accept=".lrc,.txt,text/plain" class="hidden"></label><button type="button" class="btn s" id="lrc-search">🔎 Chercher en ligne</button><button type="button" class="btn s" id="lrc-lyricsify">↗ Lyricsify</button></div>
+      <p class="muted" id="lrc-status">ou collez le texte ci-dessous</p>
+      <div id="lrc-results"></div>
       <textarea name="lrc" placeholder="[00:12.30]Première ligne&#10;[00:15.80]Deuxième ligne"></textarea>
       <p class="muted">Sans horodatage [mm:ss], les lignes défilent à la main depuis la télécommande.</p>
     </div>
@@ -226,6 +228,7 @@
 <script src="js/avatars.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/listes.js"></script>
+<script src="js/paroles.js"></script>
 <script src="js/remote.js"></script>
 </body>
 </html>

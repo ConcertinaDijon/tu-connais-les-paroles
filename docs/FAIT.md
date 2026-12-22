@@ -172,3 +172,11 @@
 - Aperçu montré puis **validé par LiLoo et publié dans `main` le 22/12**.
 - Deux modes par jeu ; gros bouton avec repère d'étapes (blind test et paroles).
 - Tests e2e adaptés (`test-e2e`, `test-e2e-quiz` : clic sur des boutons désormais masqués) et OK. `test-e2e-reprise` (#a-title) et `test-e2e-joueurs` (photo absente) échouent comme avant.
+
+## Session 18 — 22/12/2026 (plusieurs sources de paroles)
+- Demande de LiLoo : ajouter des sources de `.lrc`, dont Lyricsify. Publié dans `main` le 22/12.
+- Nouveau `js/paroles.js` : LRCLIB (titre nettoyé : « (Remastered) », « feat. »…), secours lrcmux, lien Lyricsify.
+- Fenêtre d'une chanson : « Chercher en ligne » affiche la liste des résultats avec leur source ; bouton « ↗ Lyricsify ».
+- L'ajout automatique n'accepte que les paroles dont l'artiste concorde (avant : premier résultat).
+- Corrigé au passage : « l\\'export » affiché avec une barre oblique dans la fenêtre.
+- Test auto `docs/test-e2e-paroles.mjs` (sources simulées) OK ; `test-e2e-quiz` et `test-e2e-listes` OK.

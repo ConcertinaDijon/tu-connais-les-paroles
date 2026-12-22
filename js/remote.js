@@ -624,11 +624,11 @@
     form.chorus.value = s.chorus ? TCLP.fmt(s.chorus) : '';
     form.singer.value = s.singer || ''; form.duration.value = s.duration || '';
     form.lrc.value = s.lrc || '';
+    videResultats(); $('lrc-status').textContent = 'ou collez le texte ci-dessous';
     mediaDraft = s.media ? { meta: s.media } : null; showMediaName();
     document.querySelectorAll('#dlg [data-only]').forEach(el => el.classList.toggle('hidden', !el.dataset.only.split(' ').includes(game)));
     $('dlg').showModal();
   }
-  /* Recherche des paroles synchronisées sur LRCLIB (base ouverte, gratuite). Nécessite Internet. */
   // Raccourcis clavier (ordinateur) : ignorés pendant la saisie de texte ou quand une fenêtre est ouverte
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
@@ -639,17 +639,6 @@
     else if (e.key === 'h' || e.key === 'H') $('btn-home').click();
   });
 
-  async function findLrc(title, artist) {
-    const q = new URLSearchParams({ track_name: title, artist_name: artist });
-    const r = artist ? await fetch('https://lrclib.net/api/get?' + q) : null;
-    let hit = r && r.ok ? await r.json() : null;
-    if (!hit || !hit.syncedLyrics) {
-      const res = await fetch('https://lrclib.net/api/search?' + new URLSearchParams({ q: (title + ' ' + artist).trim() }));
-      if (!res.ok) throw new Error('LRCLIB ' + res.status);
-      hit = (await res.json() || []).find(x => x.syncedLyrics) || null;
-    }
-    return hit && hit.syncedLyrics ? hit : null;
-  }
   /* Ajoute d'un coup les paroles des chansons « Paroles » qui n'en ont pas (gardées sur cet appareil seulement). */
   let fetching = false;
   async function fetchMissingLrc(game) {
@@ -665,10 +654,9 @@
       const s = todo[i];
       st.textContent = `Recherche des paroles ${i + 1}/${todo.length}…`;
       try {
-        // « artiste / spectacle » : on ne cherche qu'avec le premier nom
-        const hit = await findLrc(s.title, (s.artist || '').split(' / ')[0]);
+        const hit = await TCLP_PAROLES.meilleure(s.title, s.artist);
         if (!hit) missing.push(s.title);
-        else if (!(s.lrc || '').trim()) { s.lrc = hit.syncedLyrics; delete s.hideIndex; ok++; save(); renderList(game); }
+        else if (!(s.lrc || '').trim()) { s.lrc = hit.lrc; delete s.hideIndex; ok++; save(); renderList(game); }
       } catch (e) { errors++; }
     }
     fetching = false; btn.disabled = false;
@@ -678,18 +666,40 @@
   $('l-fetch').onclick = () => fetchMissingLrc('lyrics');
   $('k-fetch').onclick = () => fetchMissingLrc('karaoke');
 
+  const resultats = $('lrc-results');
+  let recherche = 0;                     // ignore la réponse d'une recherche périmée
+  function videResultats() { recherche++; resultats.textContent = ''; }
+  function choisir(hit) {
+    form.lrc.value = hit.lrc;
+    if (!form.artist.value && hit.artist) form.artist.value = hit.artist;
+    $('lrc-status').textContent = '✓ Paroles de ' + hit.source + ' : « ' + hit.track + ' » — ' + hit.artist + (hit.duration ? ' (durée ' + TCLP.fmt(hit.duration) + ')' : '') + '. Vérifiez que cela correspond à votre version.';
+  }
   $('lrc-search').onclick = async () => {
     const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');
     if (!title) { st.textContent = 'Renseignez d\'abord le titre (et l\'artiste).'; return; }
-    if (form.lrc.value.trim() && !confirm('Remplacer les paroles déjà saisies ?')) return;
+    videResultats();
+    const n = recherche;
     st.textContent = 'Recherche…';
-    try {
-      const hit = await findLrc(title, artist);
-      if (!hit || !hit.syncedLyrics) { st.textContent = 'Rien de synchronisé trouvé : essayez un autre titre ou importez un .lrc.'; return; }
-      form.lrc.value = hit.syncedLyrics;
-      if (!form.artist.value && hit.artistName) form.artist.value = hit.artistName;
-      st.textContent = '✓ Trouvé : « ' + hit.trackName + ' » — ' + hit.artistName + '. Vérifiez que cela correspond à votre version (durée ' + TCLP.fmt(hit.duration || 0) + ').';
-    } catch (e) { st.textContent = 'Recherche impossible (pas d\'Internet ?).'; }
+    const { resultats: liste, pannes } = await TCLP_PAROLES.toutes(title, artist);
+    if (n !== recherche) return;
+    st.textContent = (liste.length ? 'Touchez un résultat pour le reprendre.' : 'Rien de synchronisé trouvé : essayez Lyricsify ou importez un .lrc.')
+      + (pannes.length ? ' Sans réponse : ' + pannes.join(', ') + '.' : '');
+    liste.forEach(hit => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn s';
+      b.textContent = hit.source + ' · ' + hit.track + ' — ' + hit.artist + (hit.duration ? ' · ' + TCLP.fmt(hit.duration) : '');
+      b.onclick = () => {
+        if (form.lrc.value.trim() && form.lrc.value !== hit.lrc && !confirm('Remplacer les paroles déjà saisies ?')) return;
+        choisir(hit);
+      };
+      resultats.appendChild(b);
+    });
+  };
+  $('lrc-lyricsify').onclick = () => {
+    const title = form.title.value.trim();
+    if (!title) { $('lrc-status').textContent = 'Renseignez d\'abord le titre (et l\'artiste).'; return; }
+    window.open(TCLP_PAROLES.lienLyricsify(title, form.artist.value), '_blank', 'noopener');
+    $('lrc-status').textContent = 'Sur Lyricsify : ouvrez la chanson, touchez « Copy », puis collez ci-dessous.';
   };
   $('lrc-file').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;

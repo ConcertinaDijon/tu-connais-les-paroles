@@ -116,3 +116,9 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] **Partie complète sur téléphone avec la TV**, dans les trois jeux : le gros bouton propose la bonne étape à chaque fois.
 - [ ] Paroles avec une vraie vidéo : le bouton passe de « En écoute… » à « Taper la proposition » à l'arrêt automatique.
 - [ ] Rechargement de la télécommande en pleine manche : le gros bouton retrouve la bonne étape.
+
+## Session 18 — sources de paroles
+Les trois sites étaient inaccessibles depuis le bac à sable : seules des réponses simulées ont été testées.
+- [ ] (LiLoo) « 🔎 Chercher en ligne » sur quelques chansons (dont une portugaise) : LRCLIB et lrcmux répondent-ils ? paroles calées sur la vidéo ?
+- [ ] (LiLoo) « ↗ Lyricsify » : la recherche s'ouvre ? « Copy » puis coller fonctionne sur le téléphone ?
+- [ ] (LiLoo) « ⬇ Paroles manquantes » sur une grosse liste : lrcmux limite à quelques dizaines de recherches par heure ; relancer plus tard pour le reste.

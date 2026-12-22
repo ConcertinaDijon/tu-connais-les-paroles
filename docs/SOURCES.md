@@ -6,6 +6,10 @@
 - **LRCLIB** — https://lrclib.net : base ouverte et gratuite de paroles synchronisées, API publique (`https://lrclib.net/api/get?artist_name=…&track_name=…` renvoie `syncedLyrics` au format LRC), sauvegardes de la base téléchargeables (https://lrclib.net/db-dumps). Le logiciel **LRCGET** (https://github.com/tranxuanthang/lrcget) télécharge les .lrc pour toute une bibliothèque de fichiers audio. Source n°1 pour les .lrc de la plupart des chansons ; fournies par la communauté, pas de garantie d'exactitude ni de droits.
 - **Éditeurs de .lrc** pour fabriquer ou recaler ses fichiers : KaraLyric Editor (https://sourceforge.net/projects/karlyriceditor/), ou à la main (format `[mm:ss.xx]texte`).
 
+- **lrcmux** — https://lrcmux.dev (code : https://github.com/f1nniboy/lrcmux) : API sans clé, appelable depuis le navigateur, interroge plusieurs services ; utilisée par l'appli en secours depuis la session 18.
+- **Lyricsify** — https://www.lyricsify.com : bouton dans l'appli, copier-coller à la main (pas d'API, protection anti-robots).
+- Non retenus : NetEase / QQ Music (pas d'API officielle), LastWave (petit projet, gain sans doute limité).
+
 ## Fichiers karaoké (.kar / .mid / .cdg / .kfn)
 - **Le répertoire du karaoké** — https://www.lerepertoiredukaraoke.ca : annonce plus de 62 000 titres .kar/.mid et 21 000 .cdg/.kfn à usage personnel ; inscription gratuite requise, recherche réservée aux membres, règles à respecter ; certains packs semblent payants (« prix abordable ») : à vérifier à l'inscription. **L'appli ne lit pas encore les .kar/.mid** (voir A_FAIRE.md).
 - **KaraFun** (https://www.karafun.fr) et **Version Karaoké** (https://www.version-karaoke.fr) : catalogues très grands, mais **payants** (abonnement ou achat de playbacks MP3) ; leurs chaînes YouTube (KaraFun, Sing King, Karaoke Version…) donnent des versions karaoké gratuites à intégrer par lien.

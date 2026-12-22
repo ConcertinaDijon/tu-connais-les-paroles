@@ -32,6 +32,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
+| `js/paroles.js` | Recherche de `.lrc` en ligne : LRCLIB, puis lrcmux (≈ 45 recherches/h, pause après un 429) ; lien vers Lyricsify (pas d'API, Cloudflare) |
 | `js/media.js` | Fichiers audio/vidéo importés : stockage IndexedDB (`tclp-media`) + envoi par morceaux via PeerJS |
 | `js/listes.js` | Thèmes de chansons (karaoké/blind/NPLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Charger une liste » |
 | `js/demo.js` | Données de démo (comptines domaine public) |
@@ -129,7 +130,7 @@ song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration 
 ```
 
 ## Paroles automatiques (session 7)
-- « Charger une liste » dans l'onglet Paroles charge la clé `nplp` des thèmes, puis `fetchMissingLrc()` (remote.js) interroge LRCLIB pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
+- « Charger une liste » dans l'onglet Paroles charge la clé `nplp` des thèmes, puis `fetchMissingLrc()` (remote.js) interroge LRCLIB puis lrcmux (`TCLP_PAROLES.meilleure`, artiste obligatoirement concordant) pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
 
 ## Tester en local
 `python3 -m http.server 8080` dans le dossier, ouvrir `http://localhost:8080/tv.html` puis `remote.html?room=CODE` dans un autre onglet.
