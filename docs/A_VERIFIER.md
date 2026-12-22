@@ -135,3 +135,8 @@ Serveurs inaccessibles depuis le bac à sable : réponses simulées d'après le 
 - [ ] (LiLoo) « 🔎 Chercher en ligne » : des résultats LyricsPlus et LrcApi apparaissent ? Noter les « Sans réponse : … » (LrcApi public pourrait exiger une clé).
 - [ ] (LiLoo) LyricsPlus n'indique pas toujours titre/artiste du morceau trouvé (l'appli les suppose alors corrects) : vérifier les paroles ajoutées automatiquement.
 - [ ] (LiLoo) Durée de « Paroles manquantes » sur une grosse liste (jusqu'à 5 sources par chanson introuvable).
+
+## Session 22 — paroles en ligne
+Testé avec un GitHub simulé seulement.
+- [ ] (LiLoo) Avec la vraie clé : « Enregistrer » affiche ✓ sur le téléphone, puis les paroles arrivent sur un 2e appareil.
+- [ ] (LiLoo) « Retirer les paroles de cet appareil » puis « Synchroniser ».

@@ -195,3 +195,8 @@
 - `js/paroles.js` : LyricsPlus et LrcApi en 3e et 4e secours (délai maxi 15 s). L'ajout automatique exige maintenant titre ET artiste concordants, pour toutes les sources.
 - Lyricsify ne peut pas être automatique (anti-robots) : lien direct pour chaque chanson introuvable après « Paroles manquantes ».
 - `docs/test-e2e-paroles.mjs` (sources simulées) : OK.
+
+## Session 22 — 23/12/2026 (paroles en ligne)
+- Demande de LiLoo : ne plus garder les paroles seulement sur l'appareil, les synchroniser et les réutiliser. Choix : dépôt GitHub privé, copie temporaire sur l'appareil.
+- `js/synchro.js`, carte « ☁️ Paroles en ligne » dans Réglages ; synchro au démarrage, après chaque modification, et avant « Paroles manquantes ».
+- `docs/test-e2e-synchro.mjs` (GitHub simulé) OK ; `test-e2e`, `-quiz`, `-listes`, `-paroles` OK.

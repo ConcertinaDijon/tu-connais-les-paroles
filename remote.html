@@ -161,6 +161,17 @@
     <div class="row" style="margin-top:8px"><button class="btn" id="d-demo">Charger la démo</button><button class="btn ko" id="d-clear">Tout effacer</button></div>
   </div>
   <div class="card">
+    <h2>☁️ Paroles en ligne</h2>
+    <p class="muted">Retrouvez les paroles sur tous vos appareils et d'une soirée à l'autre, dans un dépôt GitHub privé. Collez la clé une fois sur chaque appareil ; ne la partagez pas.</p>
+    <label>Clé d'accès GitHub</label>
+    <input id="s-token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <label>Dépôt privé</label>
+    <input id="s-repo" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button class="btn g" id="s-save">Enregistrer</button><button class="btn" id="s-sync">⟳ Synchroniser</button></div>
+    <p class="muted" id="s-status" aria-live="polite"></p>
+    <button class="btn" id="s-purge">Retirer les paroles de cet appareil</button>
+  </div>
+  <div class="card">
     <h2>Écran TV</h2>
     <label>Titre affiché sur l'écran d'accueil</label>
     <input id="d-title" placeholder="🎤 Viens on chante">
@@ -236,6 +247,7 @@
 <script src="js/demo.js"></script>
 <script src="js/listes.js"></script>
 <script src="js/paroles.js"></script>
+<script src="js/synchro.js"></script>
 <script src="js/remote.js"></script>
 </body>
 </html>

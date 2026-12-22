@@ -20,7 +20,7 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 - **Site statique**, sans build ni framework : HTML + CSS + JavaScript simple. Les librairies sont copiées dans `vendor/` (pas de CDN obligatoire).
 - **Tout doit rester gratuit** (hébergement, services, librairies).
 - **Usage strictement privé** : l'appli est réservée à un usage personnel, non commercial, sans diffusion publique (mention dans `README.md`). Ne pas ajouter de licence libre ni de promotion publique du site sans l'accord de LiLoo.
-- Ne jamais ajouter de paroles protégées par le droit d'auteur dans le dépôt : l'utilisateur importe ses `.lrc`. Démo = domaine public uniquement.
+- Ne jamais ajouter de paroles protégées par le droit d'auteur dans le dépôt : l'utilisateur importe ses `.lrc` (la synchro écrit dans un dépôt **privé** distinct, jamais dans celui-ci). Démo = domaine public uniquement.
 - Compatibilité des données : la clé `localStorage` `tclp-data-v1` et le format JSON d'export doivent continuer à se charger (convertir si le format change).
 - Écran TV : pensé pour une télé 16:9 (unités `vw`/`vh`), utilisable sans souris (un seul bouton « Démarrer », focus visible).
 - Télécommande : pensée pour un téléphone (gros boutons).

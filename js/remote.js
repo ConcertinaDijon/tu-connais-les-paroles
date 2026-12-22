@@ -16,7 +16,10 @@
   data.cur = Object.assign(blank().cur, data.cur || {});
   if (!localStorage.getItem(STORE)) { data.lyrics = JSON.parse(JSON.stringify(TCLP_DEMO.lyrics)); }
   if (!data.players || typeof data.players !== 'object') data.players = {};
-  const save = () => { localStorage.setItem(STORE, JSON.stringify(data)); schedulePush(); };
+  const persist = () => localStorage.setItem(STORE, JSON.stringify(data));
+  const synchro = TCLP_SYNCHRO({ data: () => data, persist, changed: () => render(), skip: new Set(TCLP_DEMO.lyrics.map(s => s.id)),
+    status: t => { $('s-status').textContent = t; } });
+  const save = () => { synchro.note(); persist(); schedulePush(); };
   const playersArr = () => Object.values(data.players);
   /* Points par jeu : p.sc = {blind, lyrics, karaoke}. Le total (p.score) = blind + paroles ; les points de karaoké (votes) restent à part. */
   const GAMES3 = ['blind', 'lyrics', 'karaoke'];
@@ -666,6 +669,13 @@
     if (game !== 'karaoke') game = 'lyrics';
     const st = $(game === 'karaoke' ? 'k-fetch-status' : 'l-fetch-status');
     const btn = $(game === 'karaoke' ? 'k-fetch' : 'l-fetch');
+    // d'abord les paroles déjà en ligne (autre appareil, autre soirée)
+    if (synchro.config().token) {
+      fetching = true; btn.disabled = true; st.textContent = 'Récupération des paroles en ligne…';
+      synchro.setConfig(Object.assign(synchro.config(), { pause: false }));
+      try { await synchro.sync(); } catch (e) {}
+      fetching = false; btn.disabled = false;
+    }
     const todo = data[game].filter(s => !(s.lrc || '').trim() && s.title);
     if (!todo.length) { st.textContent = 'Toutes les chansons ont déjà leurs paroles.'; return; }
     fetching = true; btn.disabled = true;
@@ -1264,7 +1274,7 @@
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.karaoke) || !Array.isArray(d.blind) || !Array.isArray(d.lyrics)) throw new Error('format inattendu');
       data = Object.assign(blank(), d); data.settings = Object.assign(blank().settings, d.settings || {}); data.cur = blank().cur; if (!data.players) data.players = {};
-      forgetSession(); save(); render(); alert('Import réussi ✅');
+      synchro.reinit(); forgetSession(); save(); render(); alert('Import réussi ✅');
     } catch (err) { alert('Fichier invalide : ' + err.message); }
     e.target.value = '';
   };
@@ -1274,6 +1284,30 @@
     save(); render(); alert('Chansons de démo ajoutées dans l\'onglet Paroles.');
   };
   $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); forgetSession(); save(); render(); };
+  /* ---------- Paroles en ligne (synchro.js) ---------- */
+  $('s-token').value = synchro.config().token || '';
+  $('s-repo').value = synchro.config().repo || synchro.DEPOT;
+  const reessayer = () => synchro.sync().catch(() => {});
+  $('s-save').onclick = () => {
+    const token = $('s-token').value.trim(), repo = $('s-repo').value.trim() || synchro.DEPOT;
+    synchro.setConfig({ token, repo });
+    if (token) reessayer(); else $('s-status').textContent = 'Synchronisation désactivée sur cet appareil.';
+  };
+  $('s-sync').onclick = () => {
+    if (!synchro.config().token) { $('s-status').textContent = 'Collez d\'abord la clé, puis « Enregistrer ».'; return; }
+    synchro.setConfig(Object.assign(synchro.config(), { pause: false })); reessayer();
+  };
+  $('s-purge').onclick = async () => {
+    if (!synchro.config().token) { $('s-status').textContent = 'Sans synchronisation, les paroles seraient perdues : rien n\'a été effacé.'; return; }
+    if (!confirm('Retirer les paroles de cet appareil ? Elles restent en ligne.')) return;
+    try {
+      const { n, gardees } = await synchro.effacer();
+      Object.keys(undo).forEach(g => delete undo[g]);
+      forgetSession(); localStorage.removeItem(SESSION); parsed = null; render();
+      $('s-status').textContent = `✓ ${n} paroles retirées de cet appareil` + (gardees ? ` (${gardees} sans titre gardées)` : '') + '. « Synchroniser » les fera revenir.';
+    } catch (e) {}                                        // échec : message déjà affiché, rien n'est effacé
+  };
+  window.addEventListener('online', () => { if (!synchro.config().pause) reessayer(); });
   $('d-title').value = data.settings.title; $('d-sub').value = data.settings.sub;
   $('d-title').onchange = e => { data.settings.title = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-sub').onchange = e => { data.settings.sub = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
@@ -1326,6 +1360,7 @@
   if (data.cur.lyrics != null && data.lyrics[data.cur.lyrics]) { parsed = TCLP.parseLrc(data.lyrics[data.cur.lyrics].lrc); if (parsed.lines.length) { L = null; newRound(false); } }
   restoreSession();
   render();
+  if (!synchro.config().pause) reessayer();
   setMode('karaoke');
   connect();
   TCLP.keepAwake();

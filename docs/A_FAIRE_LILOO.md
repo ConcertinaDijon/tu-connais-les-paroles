@@ -3,6 +3,11 @@
 Liste des actions que Claude ne peut pas faire à votre place. Cochez au fur et à mesure,
 et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 
+## Paroles en ligne (23/12)
+- [ ] Créer le dépôt **privé** `tclp-paroles` : https://github.com/new
+- [ ] Créer la clé : https://github.com/settings/personal-access-tokens/new (seulement ce dépôt, *Contents : Read and write*, expiration après la soirée).
+- [ ] La coller dans ⚙️ Réglages sur chaque appareil. Ne pas l'envoyer à Claude ni l'écrire dans un dépôt.
+
 ## 0. Avant tout
 - [ ] Revérifier le **bloqueur de pubs** du navigateur de la Freebox (le désactiver pour le site), puis relancer une vidéo.
 - [x] (21/12) Sur la TV : page `…/tv.html`. Dépôt gardé **public** pour l'instant.

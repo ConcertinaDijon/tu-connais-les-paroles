@@ -52,6 +52,10 @@ Sous chaque chanson (Karaoké et Paroles), une pastille indique **✓ Paroles** 
 
 Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les résultats de LRCLIB, Megalobiz, lrcmux, LyricsPlus et LrcApi (touchez celui qui convient) ; **↗ Lyricsify** ouvre la recherche du site : ouvrez la chanson, « Copy », puis collez dans le champ des paroles. Après **⬇ Paroles manquantes**, chaque chanson introuvable a un lien direct vers Lyricsify. Les services en ligne reçoivent le titre et l'artiste cherchés.
 
+**☁️ Paroles en ligne** (⚙️ Réglages) : les paroles sont gardées dans un dépôt GitHub **privé** et retrouvées sur vos autres appareils et aux soirées suivantes (rapprochement par titre + artiste ; les listes de chansons, elles, ne sont pas synchronisées).
+Une seule fois : 1. créer un dépôt privé `tclp-paroles` sur https://github.com/new ; 2. créer une clé sur https://github.com/settings/personal-access-tokens/new (*Only select repositories* → `tclp-paroles` ; *Repository permissions → Contents : Read and write*) ; 3. coller la clé dans ⚙️ Réglages sur chaque appareil, puis « Enregistrer ».
+Une copie reste sur l'appareil pendant la soirée ; « Retirer les paroles de cet appareil » l'efface (elles restent en ligne, « Synchroniser » les fait revenir).
+
 Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposent ; le format est simple :
 `[01:23.45]La ligne chantée à 1 min 23,45 s`. Le site n'en fournit pas (droits d'auteur), à part deux comptines du domaine public en démo.
 
