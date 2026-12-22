@@ -142,3 +142,8 @@ Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chr
 - `L.level` (texte affiché par la TV) et `L.pts` sont fixés à l'ouverture de la manche ; ils voyagent dans `scene.lyrics`.
 - `song.hideManual` : ligne choisie à la main, prioritaire sur le tirage par niveau.
 - Quiz : points du niveau, +moitié (au moins 1) pour le plus rapide ; disponible au niveau 1 seulement.
+
+## Modes et étape suivante (session 17)
+- `section[data-mode=anim|prep]` : les classes `.anim-only` / `.prep-only` choisissent ce qui s'affiche. Mode initial : « Préparer » si la liste est vide, sinon « Animer » ; lancer une chanson depuis la liste repasse en « Animer ».
+- `renderStep()` (remote.js) calcule l'action du gros bouton (`karaokeStep`, `blindStep`, `lyricsStep`) ; il déclenche le bouton existant, masqué par `.is-big` tant qu'il est doublé. La barre « Sur la TV » cache « Chanson suivante » quand le gros bouton fait déjà la même chose.
+- `L.started` / `L.stopped` : avancement de la manche Paroles.

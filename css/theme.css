@@ -186,3 +186,21 @@ body.remote{padding-bottom:210px}
   .tr-main{flex-wrap:wrap}.tr-main .btn{flex:1 1 45%}
   #tr-more{display:block}#btn-more{display:none}
 }
+
+/* ========== Modes « Animer / Préparer » et gros bouton ========== */
+.modes{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(10,6,18,.55);margin-bottom:10px}
+.modes button{flex:1;border:0;border-radius:11px;padding:10px;font:inherit;font-weight:700;background:none;color:var(--txt)}
+.modes button.act{background:var(--z);color:var(--ink);font-weight:900}
+section[data-mode=anim] .prep-only,section[data-mode=prep] .anim-only,section[data-mode=prep] [id^=sess-]{display:none!important}
+section[data-mode=anim] .list :is([data-edit],[data-del],[data-up]){display:none}
+.step-box{margin-bottom:12px}
+.steps{display:flex;gap:4px;list-style:none;margin:0 0 6px;padding:0}
+.steps:empty{display:none}
+.steps li{flex:1;text-align:center;font-size:12px;padding:4px 2px;border-bottom:4px solid rgba(255,255,255,.18);color:#d3cee4}
+.steps li.act{border-bottom-color:var(--z);color:#fff;font-weight:900}
+.bigbtn{display:block;width:100%;min-height:76px;font-size:21px;font-weight:900;border-radius:20px}
+.step-hint{margin-top:4px;text-align:center}
+.step-hint:empty{display:none}
+#tab-karaoke .btn.is-big,#tab-blind .btn.is-big,#tab-lyrics .btn.is-big{display:none}
+/* dans les cartes, les boutons deviennent secondaires : le gros bouton est le seul plein */
+#tab-blind .card .grid3 .btn.p,#tab-lyrics .card .grid3 .btn.p{background:#3a3170;color:var(--txt);box-shadow:none}

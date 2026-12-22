@@ -47,25 +47,30 @@
 <!-- KARAOKÉ -->
 <section id="tab-karaoke">
   <h2>🎤 Karaoké</h2>
-  <div class="card">
+  <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
+  <div class="step-box anim-only" id="step-karaoke"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div class="card anim-only">
     <div class="row">
       <button class="btn p" id="k-next" hidden>⏭ Chanson suivante</button>
       <button class="btn" id="k-lyrics">📝 Paroles à l'écran</button>
       <button class="btn" id="k-vote-end">🗳 Clôturer le vote</button>
+      <button class="btn" id="k-suggest">🙋 Propositions</button>
     </div>
     <div class="row" style="margin-top:8px"><span class="muted">Décalage paroles de cette chanson :</span><button class="btn s" data-koff="-0.25">−0,25 s</button><b id="k-offset">—</b><button class="btn s" data-koff="0.25">+0,25 s</button></div>
     <div class="muted" id="k-offset-note">Le réglage est gardé pour cette chanson seulement (utile avec un .lrc).</div>
-    <p class="muted">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
-  </div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-clear="karaoke">🗑 Vider la liste</button><button class="btn" data-undo="karaoke" hidden>↩ Annuler l'ajout</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-suggest">🙋 Propositions</button><button class="btn" id="k-fetch">⬇ Paroles manquantes</button></div>
-  <div class="muted" id="k-fetch-status" style="margin-bottom:8px"></div>
+    </div>
+  <p class="muted prep-only">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
+  <div class="row prep-only" style="margin-bottom:8px"><button class="btn g" data-add="karaoke">＋ Ajouter</button><button class="btn" data-bulk="karaoke">📋 Charger une liste</button><button class="btn" data-clear="karaoke">🗑 Vider la liste</button><button class="btn" data-undo="karaoke" hidden>↩ Annuler l'ajout</button><button class="btn" data-test="karaoke">🔍 Tester les vidéos</button><button class="btn" id="k-fetch">⬇ Paroles manquantes</button></div>
+  <div class="muted prep-only" id="k-fetch-status" style="margin-bottom:8px"></div>
   <ul class="list" id="list-karaoke"></ul>
 </section>
 
 <!-- BLIND TEST -->
 <section id="tab-blind" class="hidden">
   <h2>🎧 Blind test</h2>
-  <div class="card">
+  <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
+  <div class="step-box anim-only" id="step-blind"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div class="card anim-only">
     <div class="now" id="b-now">Choisissez un morceau ou lancez le suivant.</div>
     <div class="grid3" style="margin-top:8px">
       <button class="btn p" id="b-play">▶ Extrait</button>
@@ -76,22 +81,25 @@
       <button class="btn" id="b-hide">🙈 Cacher</button>
     </div>
     <div id="b-teams" class="row" style="margin-top:10px"></div>
-    <label>Durée des extraits (secondes)</label>
+  </div>
+  <div class="card prep-only">
+    <label style="margin-top:0">Durée des extraits (secondes)</label>
     <input type="number" id="b-duration" min="5" max="120" value="20">
   </div>
-  <div class="card hidden" id="b-answers-card"><h2 style="margin-top:0">📱 Réponses des joueurs</h2><div id="b-answers"></div></div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="blind">＋ Ajouter</button><button class="btn" data-bulk="blind">📋 Charger une liste</button><button class="btn" data-clear="blind">🗑 Vider la liste</button><button class="btn" data-undo="blind" hidden>↩ Annuler l'ajout</button><button class="btn" data-test="blind">🔍 Tester les vidéos</button><button class="btn" id="b-shuffle">🔀 Mélanger</button></div>
+  <div class="card hidden anim-only" id="b-answers-card"><h2 style="margin-top:0">📱 Réponses des joueurs</h2><div id="b-answers"></div></div>
+  <div class="row prep-only" style="margin-bottom:8px"><button class="btn g" data-add="blind">＋ Ajouter</button><button class="btn" data-bulk="blind">📋 Charger une liste</button><button class="btn" data-clear="blind">🗑 Vider la liste</button><button class="btn" data-undo="blind" hidden>↩ Annuler l'ajout</button><button class="btn" data-test="blind">🔍 Tester les vidéos</button><button class="btn" id="b-shuffle">🔀 Mélanger</button></div>
   <ul class="list" id="list-blind"></ul>
 </section>
 
 <!-- TU CONNAIS LES PAROLES ? -->
 <section id="tab-lyrics" class="hidden">
   <h2>📝 Tu connais les paroles ?</h2>
-  <div class="card" id="l-panel">
+  <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
+  <div class="step-box anim-only" id="step-lyrics"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div class="card anim-only" id="l-panel">
     <label style="margin-top:0">Niveau de la partie</label>
     <div class="row" id="lv-row"><button class="btn s" data-lv="0">1</button><button class="btn s" data-lv="1">2</button><button class="btn s" data-lv="2">3</button><button class="btn s" data-lv="3">Finale</button><button class="btn s" data-lv="-1">Sans niveaux</button></div>
     <div class="muted" id="lv-info" style="margin-top:4px"></div>
-    <div class="row" style="margin:6px 0 10px"><span class="muted">Monter après</span><select id="lv-per" style="width:auto"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="muted">chanson(s)</span></div>
     <div class="now" id="l-now">Choisissez une chanson dans la liste.</div>
     <div class="grid3" style="margin-top:8px">
       <button class="btn p" id="l-start">▶ Depuis le début</button>
@@ -120,8 +128,11 @@
     <label>Ligne à trouver (touchez une ligne pour la choisir)</label>
     <div class="lines" id="l-lines"></div>
   </div>
-  <div class="row" style="margin-bottom:8px"><button class="btn g" data-add="lyrics">＋ Ajouter</button><button class="btn" data-bulk="lyrics">📋 Charger une liste</button><button class="btn" data-clear="lyrics">🗑 Vider la liste</button><button class="btn" data-undo="lyrics" hidden>↩ Annuler l'ajout</button><button class="btn" id="l-fetch">⬇ Paroles manquantes</button><button class="btn" data-test="lyrics">🔍 Tester les vidéos</button></div>
-  <div class="muted" id="l-fetch-status" style="margin-bottom:8px"></div>
+  <div class="card prep-only">
+    <div class="row" style="margin:0"><span class="muted">Monter après</span><select id="lv-per" style="width:auto"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="muted">chanson(s)</span></div>
+  </div>
+  <div class="row prep-only" style="margin-bottom:8px"><button class="btn g" data-add="lyrics">＋ Ajouter</button><button class="btn" data-bulk="lyrics">📋 Charger une liste</button><button class="btn" data-clear="lyrics">🗑 Vider la liste</button><button class="btn" data-undo="lyrics" hidden>↩ Annuler l'ajout</button><button class="btn" id="l-fetch">⬇ Paroles manquantes</button><button class="btn" data-test="lyrics">🔍 Tester les vidéos</button></div>
+  <div class="muted prep-only" id="l-fetch-status" style="margin-bottom:8px"></div>
   <ul class="list" id="list-lyrics"></ul>
 </section>
 

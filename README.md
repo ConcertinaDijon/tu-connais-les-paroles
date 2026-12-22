@@ -60,6 +60,8 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 
 ## 4. Pendant le jeu
 
+Chaque jeu a deux modes, en haut de l'écran : **▶ Animer** (jouer) et **🛠 Préparer** (ajouter, charger, tester, supprimer, réglages). En mode Animer, **le gros bouton donne l'étape suivante** ; les autres boutons restent disponibles en dessous.
+
 - En bas de la télécommande, au-dessus des onglets, la barre **« Sur la TV »** : ce qui passe, ⏯ Pause / lecture · 🏠 Accueil TV · ⏭ Chanson suivante. **▲ Plus** déplie ⏪ / ⏩ 10 s, le volume et les effets « Bonne / Mauvaise réponse ».
 - En haut : **Connecter la TV** (affiche **TV** avec un point vert une fois connecté) et **⚙️ Réglages**. En bas : Karaoké, Blind test, Paroles, Scores.
 - **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.

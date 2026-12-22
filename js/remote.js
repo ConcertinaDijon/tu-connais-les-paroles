@@ -139,7 +139,7 @@
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
       markVideo(m.error.videoId, 'ko');
     }
-    if (m.t === 'stopped') { markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
+    if (m.t === 'stopped') { if (L) { L.started = L.stopped = true; laterStep(); } markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
     if (m.t === 'blindEnd') { $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100); }
   }
 
@@ -154,6 +154,7 @@
     return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, sc: scOf(p) }));
   }
   function sendScene() {
+    laterStep();
     scene.teams = data.teams;
     scene.players = scenePlayers();
     if (scene.mode === 'blind' && scene.blind && B) { scene.blind.found = (B.found || []).map(f => ({ id: f.id, ms: f.ms })); scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
@@ -436,6 +437,62 @@
   $('q-time').value = data.settings.quizTime;
   $('q-time').onchange = e => { data.settings.quizTime = Math.min(90, Math.max(5, Number(e.target.value) || 20)); e.target.value = data.settings.quizTime; save(); };
 
+  /* ---------- Modes « Animer / Préparer » et gros bouton de l'étape suivante ---------- */
+  const modeSel = {};
+  function setMode(g, m) {
+    modeSel[g] = m || modeSel[g] || (data[g].length ? 'anim' : 'prep');
+    const sec = $('tab-' + g); sec.dataset.mode = modeSel[g];
+    sec.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === modeSel[g]; b.classList.toggle('act', on); b.setAttribute('aria-pressed', on); });
+    renderStep();
+  }
+  document.querySelectorAll('button[data-mode]').forEach(b => b.onclick = () => setMode(b.closest('section').id.slice(4), b.dataset.mode));
+
+  const click = id => () => $(id).click();
+  const empty = g => ({ label: '🛠 Ajouter des chansons', run: () => setMode(g, 'prep') });
+  function karaokeStep() {
+    if (!data.karaoke.length) return empty('karaoke');
+    if (KV && KV.open) return { label: '🗳 Clôturer le vote', target: 'k-vote-end' };
+    return { label: scene.mode === 'karaoke' ? '⏭ Chanson suivante' : '▶ Lancer une chanson', target: 'k-next', next: true };
+  }
+  function blindStep() {
+    if (!data.blind.length) return empty('blind');
+    const cur = data.blind[data.cur.blind];
+    if (scene.mode !== 'blind' || !scene.blind) return cur && cur.done ? { step: 3, label: '⏭ Morceau suivant', target: 'b-next', next: true } : { step: 0, label: '▶ Lancer l\'extrait', target: 'b-play' };
+    if (!scene.blind.revealed) return { step: 1, label: '👁 Révéler la réponse', target: 'b-reveal' };
+    if (B && !B.awarded && Object.keys(B.answers).length) return { step: 2, label: '✔ Attribuer les points', run: awardPoints };
+    const manual = !(B && B.awarded);                  // sans réponse sur téléphone : points à la main, juste en dessous
+    return { step: manual ? 2 : 3, label: '⏭ Morceau suivant', target: 'b-next', next: true, hint: manual ? 'Donnez d\'abord les points avec les boutons verts.' : '' };
+  }
+  function lyricsStep() {
+    if (!data.lyrics.length) return empty('lyrics');
+    if (!L) return { step: 0, label: '▶ Préparer la première chanson', run: nextLyrics };
+    if (scene.mode !== 'lyrics' || !L.started) return { step: 0, label: '▶ Lancer la chanson', target: 'l-start', hint: L.level || '' };
+    if (L.continued) return { step: 3, label: '⏭ Chanson suivante', run: nextLyrics, next: true };
+    if (Q && Q.open) return { step: 1, label: '⏹ Clore le quiz et révéler', target: 'q-go' };
+    if (L.check || L.revealAll) return { step: 2, label: '▶ Finir la chanson', target: 'l-continue', hint: 'Donnez les points avec les boutons verts.' };
+    if (!L.stopped) return parsed.timed ? { step: 0, label: '🎵 En écoute… arrêt automatique', off: true } : { step: 0, label: 'Ligne suivante ▶', target: 'l-nextline' };
+    if (!$('l-prop').value.trim()) return { step: 1, label: '⌨ Taper la proposition', run: () => $('l-prop').focus() };
+    return { step: 1, label: '✔ Vérifier la proposition', target: 'l-check' };
+  }
+  const STEPS = { karaoke: [], blind: ['Extrait', 'Révéler', 'Points', 'Suivant'], lyrics: ['Écouter', 'Proposition', 'Réponse', 'Suivante'] };
+  const stepFns = { karaoke: karaokeStep, blind: blindStep, lyrics: lyricsStep };
+  function renderStep() {
+    const fn = stepFns[tab]; let doubled = false;
+    document.querySelectorAll('.is-big').forEach(e => e.classList.remove('is-big'));
+    if (fn) {
+      const box = $('step-' + tab), a = fn(), btn = box.querySelector('.bigbtn');
+      box.querySelector('.steps').innerHTML = STEPS[tab].map((n, i) => `<li class="${i === a.step ? 'act' : ''}">${i + 1}. ${n}</li>`).join('');
+      btn.textContent = a.label; btn.disabled = !!a.off;
+      btn.onclick = () => { if (a.run) a.run(); else $(a.target).click(); renderStep(); };
+      box.querySelector('.step-hint').textContent = a.hint || '';
+      if (modeSel[tab] === 'anim') { if (a.target) $(a.target).classList.add('is-big'); doubled = !!a.next; }
+    }
+    $('btn-next').hidden = !fn || doubled;           // pas deux « suivant » à l'écran
+  }
+  let stepT = null;
+  const laterStep = () => { clearTimeout(stepT); stepT = setTimeout(renderStep, 0); };
+  $('l-prop').addEventListener('input', renderStep);
+
   /* ---------- Onglets ---------- */
   let tab = 'karaoke';
   document.querySelectorAll('button[data-tab]').forEach(b => b.onclick = () => {
@@ -443,8 +500,8 @@
     document.body.dataset.zone = tab;          // couleur de la zone (css/theme.css)
     document.querySelectorAll('button[data-tab]').forEach(x => x.classList.toggle('act', x === b));
     document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
-    $('btn-next').hidden = tab === 'scores' || tab === 'data';
     render();
+    if (stepFns[tab]) setMode(tab); else renderStep();
   });
 
   /* ---------- Barre de lecture ---------- */
@@ -488,7 +545,7 @@
         <button class="btn s" data-edit="${i}">✎</button>
         <button class="btn s" data-del="${i}">🗑</button>
       </li>`).join('');
-    ul.querySelectorAll('[data-play]').forEach(b => b.onclick = () => play(game, Number(b.dataset.play)));
+    ul.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { setMode(game, 'anim'); play(game, Number(b.dataset.play)); });
     ul.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.edit)));
     ul.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
       const i = Number(b.dataset.up); if (i < 1) return;
@@ -1006,7 +1063,7 @@
     const lvl = level(), keep = L && keepHide;
     L = { key: TCLP.uid(), level: keep ? L.level : lvl ? levelText(lvl) : '', pts: keep ? L.pts : lvl ? lvl.pts : 1,
       hideIndex: keep ? L.hideIndex : lvl && !s.hideManual ? null : (s.hideIndex ?? null), hints: 0, proposal: '', check: null, revealAll: false,
-      continued: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
+      continued: false, started: false, stopped: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
     cancelQuiz();
     if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
     $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer);
@@ -1034,7 +1091,7 @@
   $('l-start').onclick = () => {
     if (!needSong()) return;
     const s = data.lyrics[data.cur.lyrics];
-    markPlayed(); newRound(true); scene = lyricsScene(); sendScene();
+    markPlayed(); newRound(true); L.started = true; scene = lyricsScene(); sendScene();
     send({ t: 'load', video: videoOf(s, true) });
     renderLyricsPanel();
   };
@@ -1060,7 +1117,7 @@
   };
   $('l-reset').onclick = () => {
     if (!needSong()) return;
-    newRound(true); pushLyrics();
+    newRound(true); L.started = true; pushLyrics();
     const line = parsed.lines[L.hideIndex];
     if (parsed.timed && line) { send({ t: 'seek', s: Math.max(0, line.t + L.offset - 15) }); send({ t: 'play' }); }
   };
@@ -1072,10 +1129,11 @@
   $('l-prevline').onclick = () => { if (!needSong()) return; L.manualIndex = Math.max(0, L.manualIndex - 1); pushLyrics(); };
   $('l-nextline').onclick = () => {
     if (!needSong()) return;
+    L.started = true; laterStep();
     L.manualIndex = Math.min(parsed.lines.length - 1, L.manualIndex + 1);
     const stop = L.manualIndex === L.hideIndex; if (stop) $('l-stop-alert').classList.remove('hidden');
     pushLyrics();
-    if (stop) markPlayed();
+    if (stop) { L.started = L.stopped = true; laterStep(); markPlayed(); }
     if (stop && data.settings.quiz && !Q && quizAllowed()) startQuiz();
   };
 
@@ -1093,7 +1151,7 @@
     $('l-lines').querySelectorAll('[data-line]').forEach(d => d.onclick = () => {
       const i = Number(d.dataset.line);
       L.hideIndex = i; s.hideIndex = i; s.hideManual = true; save();
-      cancelQuiz(); L.key = TCLP.uid(); L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
+      cancelQuiz(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
       pushLyrics();
     });
     highlightLine();
@@ -1162,6 +1220,7 @@
     e.target.value = '';
   };
   $('d-demo').onclick = () => {
+    Object.keys(modeSel).forEach(g => delete modeSel[g]);
     for (const s of TCLP_DEMO.lyrics) if (!data.lyrics.some(x => x.id === s.id)) data.lyrics.push(JSON.parse(JSON.stringify(s)));
     save(); render(); alert('Chansons de démo ajoutées dans l\'onglet Paroles.');
   };
@@ -1211,12 +1270,14 @@
     renderTeams(); renderPlayers(); renderBlindPanel();
     if (tab === 'lyrics') renderLyricsPanel();
     renderLevels();
+    laterStep();
   }
 
   // Restaure la chanson de la manche « Paroles » sans rien envoyer
   if (data.cur.lyrics != null && data.lyrics[data.cur.lyrics]) { parsed = TCLP.parseLrc(data.lyrics[data.cur.lyrics].lrc); if (parsed.lines.length) { L = null; newRound(false); } }
   restoreSession();
   render();
+  setMode('karaoke');
   connect();
   TCLP.keepAwake();
   setInterval(() => send({ t: 'ping' }), 15000);

@@ -54,5 +54,5 @@
 - Pimba : 32 liens ajoutés (12 avec paroles, 20 audios officiels), à tester ; confirmer les décennies avec LiLoo ; voir si LRCLIB a les .lrc.
 
 ## Navigation (suite de la session 15, à décider avec LiLoo)
-- Séparer « Préparer » et « Animer » dans chaque jeu (Ajouter, Charger, Tester, Vider d'un côté).
-- Un gros bouton pour l'étape suivante (blind test : Extrait → Révéler → Points → Suivant).
+- [x] (22/12) Séparer « Préparer » et « Animer » dans chaque jeu.
+- [x] (22/12) Un gros bouton pour l'étape suivante.

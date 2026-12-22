@@ -111,3 +111,8 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 ## Ajouts session 16 (niveaux)
 - [ ] Avec de vraies chansons : la longueur de la ligne choisie convient à chaque niveau (surtout 9 mots et plus, rare : la plus proche est prise).
 - [ ] Rythme de montée (2 chansons par niveau) et équilibre des points avec le blind test.
+
+## Ajouts session 17 (modes et gros bouton)
+- [ ] **Partie complète sur téléphone avec la TV**, dans les trois jeux : le gros bouton propose la bonne étape à chaque fois.
+- [ ] Paroles avec une vraie vidéo : le bouton passe de « En écoute… » à « Taper la proposition » à l'arrêt automatique.
+- [ ] Rechargement de la télécommande en pleine manche : le gros bouton retrouve la bonne étape.

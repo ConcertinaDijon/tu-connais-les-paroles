@@ -20,7 +20,7 @@ const host = await mk(mob); await host.goto('http://localhost:8080/remote.html?r
 await host.click('nav [data-tab=lyrics]'); await host.click('#q-auto'); await host.click('#list-lyrics [data-play="0"]');
 const cur = () => host.evaluate(() => JSON.parse(localStorage.getItem('tclp-session-v1')));
 // arrêt automatique sur la ligne cachée -> le quiz s'ouvre tout seul
-await host.click('#l-start');
+await host.$eval('#l-start', e => e.click());
 await ps[0].waitForSelector('#quiz-box:not(.hidden)', { timeout: 40000 });
 const q = (await cur()).Q;
 assert.ok(q.choices.length >= 2 && q.open);

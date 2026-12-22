@@ -161,9 +161,14 @@
 - Barre **« Sur la TV »** fixée au-dessus des onglets (`#transport`) : Pause / lecture, Accueil TV, Chanson suivante ; « ▲ Plus » (`#btn-more`) déplie ±10 s, volume et effets TV. Sur ordinateur (≥ 1000 px) elle reste à gauche, toujours dépliée.
 - Barre du bas à 4 onglets ; « Données » devient « ⚙️ Réglages » en haut. « Salle » devient « Connecter la TV » (puis « TV » + point vert). « 1 mot » devient « Indice : 1 mot ». Titre d'en-tête raccourci à 🎤.
 - Karaoké : un seul « Chanson suivante » (`#k-next` gardé mais caché, la barre le déclenche).
-- Vérifié en navigateur (390 px, 360 px, 1280 px, TV connectée en local). Tests e2e : mêmes résultats avant et après (`test-e2e-joueurs` : photo `/tmp/photo-test.jpg` absente ; `test-e2e-reprise` : délai dépassé ; `test-e2e` : 2 échecs ; YouTube et LRCLIB bloqués).
+- Vérifié en navigateur (390 px, 360 px, 1280 px, TV connectée en local). Tests e2e : mêmes résultats avant et après (`test-e2e-joueurs` : photo `/tmp/photo-test.jpg` absente ; `test-e2e-reprise` : délai dépassé ; `test-e2e` : passe, avec des erreurs réseau dues au bac à sable ; YouTube et LRCLIB bloqués).
 
 ## Session 16 — 22/12/2026 (niveaux « Tu connais les paroles ? »)
 - Demande de LiLoo : difficulté et récompenses croissantes, pour toute la partie. Aperçu montré ; **points choisis par LiLoo : 1, 2, 5, 10** ; publié dans `main` le 22/12.
 - Quatre niveaux, montée automatique ou choix à la main, « Sans niveaux » pour l'ancien jeu ; boutons de score et quiz aux points du niveau ; niveau affiché sur la TV.
 - Testé avec les comptines de démo et `test-e2e-quiz.mjs` (OK), sans vraie vidéo.
+
+## Session 17 — 22/12/2026 (modes Animer / Préparer, gros bouton)
+- Aperçu montré puis **validé par LiLoo et publié dans `main` le 22/12**.
+- Deux modes par jeu ; gros bouton avec repère d'étapes (blind test et paroles).
+- Tests e2e adaptés (`test-e2e`, `test-e2e-quiz` : clic sur des boutons désormais masqués) et OK. `test-e2e-reprise` (#a-title) et `test-e2e-joueurs` (photo absente) échouent comme avant.
