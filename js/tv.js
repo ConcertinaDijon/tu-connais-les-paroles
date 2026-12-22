@@ -402,7 +402,7 @@
     renderLyrics();
   }
 
-  /* Image fixe pendant « N'oubliez pas les paroles » : la vidéo reste cachée (même floutée, on lirait les paroles incrustées) */
+  /* Image fixe pendant « Tu connais les paroles ? » : la vidéo reste cachée (même floutée, on lirait les paroles incrustées) */
   function updateStill() {
     const el = $('still');
     const on = scene.mode === 'lyrics' && !(scene.lyrics && scene.lyrics.showVideo) && video && video.id;
@@ -473,7 +473,7 @@
   }
 
   /* Couleur et étiquette du jeu affiché (css/theme.css) */
-  const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 N\'oubliez pas les paroles', scores: '🏆 Scores' };
+  const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?', scores: '🏆 Scores' };
   function setZone() {
     let z = scene.showScores ? 'scores' : scene.mode;
     if (scene.mode === 'recap') z = { 'Karaoké': 'karaoke', 'Blind test': 'blind', 'Paroles': 'lyrics' }[(scene.recap || {}).game] || 'scores';

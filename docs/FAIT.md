@@ -139,8 +139,9 @@
 
 ## Session 12 — 22/12/2026 (Claude : identité visuelle)
 - Demande de LiLoo : mieux différencier les zones, un code couleur par jeu, des boutons plus marqués ; moderne, fun et qualitatif.
-- Code couleur : **Karaoké rose · Blind test turquoise · N'oubliez pas les paroles ambre · Scores violet · Données gris bleu** (télécommande, joueurs, TV, accueil).
+- Code couleur : **Karaoké rose · Blind test turquoise · Tu connais les paroles ? ambre · Scores violet · Données gris bleu** (télécommande, joueurs, TV, accueil).
 - TV : liseré et étiquette du jeu en cours, fonds et textes forts à la couleur du jeu ; pastilles des 3 jeux dans le salon.
 - Boutons en relief (action principale pleine, importante avec contour, suppression en rouge discret, effet d'enfoncement).
 - Police Outfit (licence OFL, copiée dans `vendor/fonts/`). Tout le thème est dans `css/theme.css`.
 - Publication : sur la branche `theme-couleurs-par-jeu`, **en attente de l'accord de LiLoo** avant fusion dans `main`.
+- Retours de LiLoo (22/12) : couleurs validées ; ajout d'un **fond plein à la couleur de chaque jeu** (variable `--zbg` dans `css/theme.css`) ; le jeu « N'oubliez pas les paroles » est **renommé « Tu connais les paroles ? »** (interface et docs ; les noms internes `lyrics` / `nplp` ne changent pas).

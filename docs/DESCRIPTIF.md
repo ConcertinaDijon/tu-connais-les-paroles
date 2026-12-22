@@ -5,7 +5,7 @@
 > Mettez-les à jour à la fin de chaque session.
 
 ## But
-Animation de soirée (Nouvel An) avec 3 jeux : Karaoké, Blind test, N'oubliez pas les paroles (NOPLP).
+Animation de soirée (Nouvel An) avec 3 jeux : Karaoké, Blind test, Tu connais les paroles ? (NOPLP).
 Contraintes de la propriétaire (LiLoo) : tout gratuit, vidéos YouTube de préférence, import possible de fichiers paroles/karaoké,
 la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (téléphone, PC, Chromebook ou tablette).
 

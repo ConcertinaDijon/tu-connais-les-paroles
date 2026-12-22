@@ -12,7 +12,7 @@
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
   let lastKey = null, answeredKey = null, tab = 'jeu', lastMode = null;
-  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : N\'oubliez pas les paroles' };
+  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?' };
 
   /* ---------- Écran « rejoindre » ---------- */
   function buildAvatars() {
@@ -244,7 +244,7 @@
 
   /* ---------- Affichage ---------- */
   const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Karaoké !',
-    lyrics: '📝 N\'oubliez pas les paroles : regarde l\'écran !', blind: '🎧 Blind test' };
+    lyrics: '📝 Tu connais les paroles ? Regarde l\'écran !', blind: '🎧 Blind test' };
   function render() {
     if (!me || !joined) return;
     $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo;
