@@ -153,5 +153,5 @@
 
 ## Session 14 — 22/12/2026 (son de bonne réponse)
 - Demande de LiLoo : « wow » + quelques applaudissements + 2 ou 3 notes de victoire, assez court (environ 2 s). Fonctions `victoire()`, `wow()`, `applause()` dans `js/tv.js`, tout synthétisé.
-- Sur la branche `son-bonne-reponse`, **en attente de l'accord de LiLoo** avant `main`.
+- Version 2 validée par LiLoo et **publiée dans `main` le 22/12**.
 - Retour de LiLoo : « wow » gardé, cuivres remplacés par une harpe, applaudissements refaits (32 « mains » avec écho de salle).
