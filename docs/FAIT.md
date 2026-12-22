@@ -178,5 +178,5 @@
 - Nouveau `js/paroles.js` : LRCLIB (titre nettoyé : « (Remastered) », « feat. »…), secours lrcmux, lien Lyricsify.
 - Fenêtre d'une chanson : « Chercher en ligne » affiche la liste des résultats avec leur source ; bouton « ↗ Lyricsify ».
 - L'ajout automatique n'accepte que les paroles dont l'artiste concorde (avant : premier résultat).
-- Corrigé au passage : « l\\'export » affiché avec une barre oblique dans la fenêtre.
+- Corrigé au passage : « l'export » affiché avec une barre oblique dans la fenêtre.
 - Test auto `docs/test-e2e-paroles.mjs` (sources simulées) OK ; `test-e2e-quiz` et `test-e2e-listes` OK.

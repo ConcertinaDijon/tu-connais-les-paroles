@@ -1,6 +1,7 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
+- [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
 - [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.
 - [ ] Réparer les 4 tests e2e en retard sur l'interface (voir ECHECS.md).
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
