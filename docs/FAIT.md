@@ -136,3 +136,11 @@
 - Bouton **« ↩ Annuler : … »** dans chaque onglet : après l'ajout d'une chanson ou le chargement d'une liste, il revient à la liste d'avant (chansons, position, session ; fichiers locaux ajoutés supprimés). Un seul niveau d'annulation par jeu, perdu au rechargement de la page. Test `docs/test-e2e-vider.mjs` étendu, OK.
 - Bouton **« ⏭ Chanson suivante »** dans la barre de lecture commune (karaoké, blind test, paroles) : déclenche le « suivant » du jeu de l'onglet affiché. Il n'existait pas pour l'onglet Paroles (TCLP) : `nextLyrics()` passe à la chanson suivante de la session (ou de la liste) ayant des paroles, avec proposition de terminer la session à la fin. Test `docs/test-e2e-suivante.mjs` OK.
 - **Son de mauvaise réponse** : remplacé par un buzzer « bip, biiip » (fonction `buzz()` de `js/tv.js` : ondes carrées désaccordées, bip court à 196 Hz de 0,22 s puis bip long à 147 Hz de 0,85 s, attaque et coupure nettes). Le signal a été rendu hors ligne pour vérifier sa forme (bip, silence, long bip), pas écouté.
+
+## Session 12 — 22/12/2026 (Claude : identité visuelle)
+- Demande de LiLoo : mieux différencier les zones, un code couleur par jeu, des boutons plus marqués ; moderne, fun et qualitatif.
+- Code couleur : **Karaoké rose · Blind test turquoise · N'oubliez pas les paroles ambre · Scores violet · Données gris bleu** (télécommande, joueurs, TV, accueil).
+- TV : liseré et étiquette du jeu en cours, fonds et textes forts à la couleur du jeu ; pastilles des 3 jeux dans le salon.
+- Boutons en relief (action principale pleine, importante avec contour, suppression en rouge discret, effet d'enfoncement).
+- Police Outfit (licence OFL, copiée dans `vendor/fonts/`). Tout le thème est dans `css/theme.css`.
+- Publication : sur la branche `theme-couleurs-par-jeu`, **en attente de l'accord de LiLoo** avant fusion dans `main`.

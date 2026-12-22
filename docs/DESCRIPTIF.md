@@ -36,6 +36,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `js/listes.js` | Thèmes de chansons (karaoké/blind/NPLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Charger une liste » |
 | `js/demo.js` | Données de démo (comptines domaine public) |
 | `css/style.css` | Styles TV (unités vw/vh, 16:9) et télécommande (mobile) |
+| `css/theme.css` | Thème : couleurs par jeu (`--z`, attribut `data-zone` sur `body` ou `#stage`), boutons, police ; chargé après `style.css` |
 | `vendor/` | peerjs.min.js 1.5.5, qrcode.js (qrcode-generator 1.4.4) |
 | `exemples/` | Exemples de fichiers : `.lrc`, liste à coller |
 

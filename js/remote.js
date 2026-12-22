@@ -439,6 +439,7 @@
   let tab = 'karaoke';
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
     tab = b.dataset.tab;
+    document.body.dataset.zone = tab;          // couleur de la zone (css/theme.css)
     document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
     document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
     $('transport').classList.toggle('hidden', tab === 'scores' || tab === 'data');

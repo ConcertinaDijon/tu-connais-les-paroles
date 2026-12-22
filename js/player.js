@@ -232,6 +232,13 @@
     tab = t;
     document.querySelectorAll('.player nav button').forEach(b => b.classList.toggle('act', b.dataset.tab === t));
     for (const x of ['jeu', 'kara', 'board']) $('tab-' + x).classList.toggle('hidden', x !== t);
+    setZone();
+  }
+  // Couleur de la zone (css/theme.css) : suit l'onglet, et le jeu lancé par l'animateur sur l'onglet « Jeu »
+  function setZone() {
+    const game = state && ['karaoke', 'blind', 'lyrics'].includes(state.mode) ? state.mode : 'home';
+    document.body.dataset.game = game;
+    document.body.dataset.zone = tab === 'kara' ? 'karaoke' : tab === 'board' ? 'scores' : game;
   }
   document.querySelectorAll('.player nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
@@ -245,6 +252,7 @@
       const first = lastMode === null; lastMode = state.mode;
       setTab('jeu'); if (!first) navigator.vibrate && navigator.vibrate(120);
     }
+    setZone();
     const ph = $('phase'), PH = PHASES[state ? state.mode : 'lobby'];
     ph.classList.toggle('hidden', !PH); if (PH) ph.textContent = PH;
     const board = (state && state.board) || [];

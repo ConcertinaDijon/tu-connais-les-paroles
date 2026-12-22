@@ -396,6 +396,7 @@
 
     setBanner(scene.banner && scene.banner.title, scene.banner && scene.banner.sub, scene.banner && scene.banner.avatar, scene.banner && scene.banner.pid);
     updateStill();
+    setZone();
     renderQuiz();
     renderScores();
     renderLyrics();
@@ -469,6 +470,15 @@
   function tickQuiz() {
     const el = $('quiz-time'), q = scene.quiz;
     if (el && q) el.textContent = q.open ? Math.max(0, Math.ceil((quizEnd - performance.now()) / 1000)) + ' s' : '';
+  }
+
+  /* Couleur et étiquette du jeu affiché (css/theme.css) */
+  const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 N\'oubliez pas les paroles', scores: '🏆 Scores' };
+  function setZone() {
+    let z = scene.showScores ? 'scores' : scene.mode;
+    if (scene.mode === 'recap') z = { 'Karaoké': 'karaoke', 'Blind test': 'blind', 'Paroles': 'lyrics' }[(scene.recap || {}).game] || 'scores';
+    $('stage').dataset.zone = ZONES[z] ? z : 'home';
+    $('zonetag').textContent = ZONES[z] || '';
   }
 
   function renderScores() {

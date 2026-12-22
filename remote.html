@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#1a1240">
 <title>Télécommande · Tu connais les paroles ?</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
-<body class="remote">
+<body class="remote" data-zone="karaoke">
 <header>
   <span class="dot" id="dot"></span>
   <h1>🎤 Télécommande</h1>
@@ -37,7 +38,7 @@
   </div>
   <div class="row" style="margin-top:8px"><button class="btn p" id="btn-next" style="flex:1">⏭ Chanson suivante</button></div>
   <div class="row" style="margin-top:8px"><span class="muted">🔈</span><input type="range" id="volume" min="0" max="100" value="100" style="flex:1;padding:0"></div>
-  <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s" id="cue-bad" style="background:#7a1a28">📯 Mauvaise réponse</button></div>
+  <div class="row" style="margin-top:8px"><span class="muted">Effet TV :</span><button class="btn s ok" id="cue-good">🎺 Bonne réponse</button><button class="btn s ko" id="cue-bad">📯 Mauvaise réponse</button></div>
   <div class="kbd-hint">⌨ Espace : lecture/pause · ← → : ∓10 s · H : accueil TV</div>
 </div>
 

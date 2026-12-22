@@ -67,6 +67,10 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
   📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
 
+## Repères de couleur
+
+Chaque jeu a sa couleur, sur la TV, la télécommande et les téléphones : **rose** = Karaoké · **turquoise** = Blind test · **ambre** = N'oubliez pas les paroles · **violet** = Scores.
+
 ## Limites connues
 - Internet obligatoire (YouTube + service de connexion PeerJS gratuit).
 - Certaines vidéos YouTube interdisent l'intégration, ou affichent des pubs.
