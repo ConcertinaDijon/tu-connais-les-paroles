@@ -412,7 +412,7 @@
     el.classList.toggle('hidden', !!el.dataset.bad);
   }
 
-  /* Sons et lumières des réponses : cuivres + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
+  /* Sons et lumières des réponses : notes, « wow » et applaudissements + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
   let actx = null;
   function audioCtx() {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -450,11 +450,58 @@
     g.gain.exponentialRampToValueAtTime(vol * fin, t0 + dur - 0.025); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
   }
+  // Bonne réponse : trois notes de victoire, un « wow ! » de public et quelques applaudissements (tout est synthétisé)
+  function wow(t0) {
+    const c = audioCtx(); if (!c) return;
+    const sortie = c.createGain();
+    sortie.gain.setValueAtTime(0.0001, t0); sortie.gain.linearRampToValueAtTime(1.7, t0 + 0.16);
+    sortie.gain.setValueAtTime(1.7, t0 + 0.55); sortie.gain.exponentialRampToValueAtTime(0.001, t0 + 1.05);
+    sortie.connect(c.destination);
+    // deux « formants » qui glissent ou → a → ou : c'est ce qui fait entendre « wow » [début, milieu, fin, volume]
+    const voix = c.createGain();
+    [[320, 800, 380, 1.5], [650, 1250, 720, 1.1]].forEach(([a, b, z, vol]) => {
+      const f = c.createBiquadFilter(), g = c.createGain();
+      f.type = 'bandpass'; f.Q.value = 5; g.gain.value = vol;
+      f.frequency.setValueAtTime(a, t0); f.frequency.exponentialRampToValueAtTime(b, t0 + 0.38);
+      f.frequency.exponentialRampToValueAtTime(z, t0 + 1.0);
+      voix.connect(f); f.connect(g); g.connect(sortie);
+    });
+    [131, 156, 196, 233, 262, 311, 349].forEach((freq, i) => {      // sept personnes, pas tout à fait ensemble
+      const o = c.createOscillator(), g = c.createGain(), d = t0 + (i % 3) * 0.03;
+      o.type = 'sawtooth'; g.gain.value = 0.09; o.detune.value = (i % 2 ? 1 : -1) * 4 * i;
+      o.frequency.setValueAtTime(freq * 0.88, d); o.frequency.exponentialRampToValueAtTime(freq * 1.18, d + 0.4);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.92, d + 1.0);
+      o.connect(g); g.connect(voix); o.start(d); o.stop(t0 + 1.1);
+    });
+  }
+  let claps = null;
+  function applause(t0) {
+    const c = audioCtx(); if (!c) return;
+    if (!claps) {                                   // fabriqués une fois : 9 personnes qui frappent chacune à leur rythme
+      const sr = c.sampleRate, dur = 1.7;
+      claps = c.createBuffer(1, Math.round(sr * dur), sr);
+      const x = claps.getChannelData(0);
+      for (let p = 0; p < 9; p++) {
+        for (let t = Math.random() * 0.15; t < dur - 0.05; t += 0.15 + Math.random() * 0.07) {
+          const force = (0.35 + Math.random() * 0.35) * Math.min(1, t / 0.2 + 0.4) * Math.min(1, (dur - t) / 0.7);
+          const i0 = Math.round(t * sr), n = Math.round(sr * 0.03);
+          for (let i = 0; i < n && i0 + i < x.length; i++) x[i0 + i] += (Math.random() * 2 - 1) * force * Math.exp(-i / (sr * 0.006));
+        }
+      }
+    }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = claps; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.7; g.gain.value = 1.8;
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0);
+  }
+  function victoire(t0) {
+    note(523.25, t0, .14, 'sawtooth', .16, 3200); note(659.25, t0 + .14, .14, 'sawtooth', .16, 3200);
+    note(783.99, t0 + .28, .55, 'sawtooth', .15, 3600); note(1046.5, t0 + .28, .55, 'triangle', .14, 5000);
+    wow(t0 + .45); applause(t0 + .6);
+  }
   function playCue(kind) {
     const c = audioCtx(), t = c ? c.currentTime + 0.05 : 0;
     if (c && kind === 'good') {
-      [[392, 0, .16], [523.25, .16, .16], [659.25, .32, .16]].forEach(([f, d, l]) => note(f, t + d, l, 'sawtooth', .16, 3200));
-      [523.25, 659.25, 783.99, 1046.5].forEach(f => note(f, t + .5, .9, 'sawtooth', .13, 3600));
+      victoire(t);
     } else if (c) {
       buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45);     // bê ... bêêêê
     }
