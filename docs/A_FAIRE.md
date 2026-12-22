@@ -1,7 +1,7 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
-- [ ] Valider le nouveau thème (branche `theme-couleurs-par-jeu`) puis le fusionner dans `main`.
+- [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.
 - [ ] Réparer les 4 tests e2e en retard sur l'interface (voir ECHECS.md).
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
 1. Dépôt **public pour l'instant** (choix de LiLoo, 21/12/2026) ; le passage en privé sera revu plus tard (il faudrait alors Cloudflare Pages, voir docs/A_FAIRE_LILOO.md). Sur la TV, LiLoo ouvre la page `…/tv.html`.
