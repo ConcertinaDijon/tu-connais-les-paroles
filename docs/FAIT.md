@@ -185,3 +185,7 @@
 - Demande de LiLoo : ajouter Megalobiz et garder Lyricsify (bouton inchangé).
 - `js/paroles.js` : LRCLIB, puis Megalobiz, puis lrcmux ; titre vérifié sur les résultats Megalobiz ; lien vers la fiche dans la fenêtre d'une chanson et dans la balise `[re:…]` du .lrc (pas affiché sur la TV).
 - Test auto `docs/test-e2e-paroles.mjs` (sources simulées).
+
+## Session 20 — 22/12/2026 (voir et ajouter les paroles)
+- Demande de LiLoo : voir quelles chansons ont des paroles, ajout manuel plus simple.
+- Pastille sous chaque chanson (Karaoké, Paroles) et bilan en tête de liste ; la toucher ouvre la fenêtre réduite aux paroles ; bouton « 📋 Coller ».

@@ -204,3 +204,15 @@ section[data-mode=anim] .list :is([data-edit],[data-del],[data-up]){display:none
 #tab-karaoke .btn.is-big,#tab-blind .btn.is-big,#tab-lyrics .btn.is-big{display:none}
 /* dans les cartes, les boutons deviennent secondaires : le gros bouton est le seul plein */
 #tab-blind .card .grid3 .btn.p,#tab-lyrics .card .grid3 .btn.p{background:#3a3170;color:var(--txt);box-shadow:none}
+
+/* Pastille « paroles » des listes et ajout de paroles */
+.lrc-tag{display:block;margin-top:4px;padding:5px 10px;border-radius:8px;border:1px solid;font-size:13px;font-weight:700;background:none;color:var(--txt)}
+.lrc-tag.ok{border-color:#2ee88f;color:#2ee88f}
+.lrc-tag.sans{background:#e63950;border-color:#e63950;color:#fff}
+.lrc-tag.brut{border-color:#ffb627;color:#ffb627}
+.lrc-tag.sans.facultatif{background:none;border-color:var(--muted);color:var(--muted)}
+.list li.done .lrc-tag{display:none}
+.list li.lrc-bilan{color:var(--muted);font-weight:700}
+.lrc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.lrc-actions label.btn{display:flex;align-items:center;justify-content:center;margin:0;color:var(--txt);font-size:15px}
+#dlg.paroles-seules .hors-paroles{display:none}

@@ -181,6 +181,7 @@
 <dialog id="dlg">
   <form method="dialog" id="dlg-form">
     <h2 id="dlg-title">Chanson</h2>
+    <div class="hors-paroles">
     <label>Lien YouTube (ou identifiant)</label>
     <input name="yt" placeholder="https://www.youtube.com/watch?v=...">
     <label>…ou un fichier audio / vidéo à vous (MP3, M4A, MP4…)</label>
@@ -193,9 +194,15 @@
       <div style="flex:1" data-only="blind"><label>Refrain à (m:ss)</label><input name="chorus" placeholder="1:05"></div>
       <div style="flex:1" data-only="blind"><label>Durée extrait (s, vide = défaut)</label><input name="duration" type="number"></div>
     </div>
+    </div>
     <div data-only="karaoke lyrics">
       <label>Paroles synchronisées (.lrc) <span data-only="karaoke">— facultatif</span></label>
-      <div class="row" style="margin-bottom:6px"><label class="btn s" style="margin:0;color:var(--txt)">📂 Importer un .lrc / .txt<input type="file" id="lrc-file" accept=".lrc,.txt,text/plain" class="hidden"></label><button type="button" class="btn s" id="lrc-search">🔎 Chercher en ligne</button><button type="button" class="btn s" id="lrc-lyricsify">↗ Lyricsify</button></div>
+      <div class="lrc-actions">
+        <button type="button" class="btn" id="lrc-search">🔎 Chercher en ligne</button>
+        <button type="button" class="btn" id="lrc-paste">📋 Coller</button>
+        <button type="button" class="btn" id="lrc-lyricsify">↗ Lyricsify</button>
+        <label class="btn">📂 Fichier .lrc<input type="file" id="lrc-file" accept=".lrc,.txt,text/plain" class="hidden"></label>
+      </div>
       <p class="muted" id="lrc-status">ou collez le texte ci-dessous</p>
       <div id="lrc-results"></div>
       <textarea name="lrc" placeholder="[00:12.30]Première ligne&#10;[00:15.80]Deuxième ligne"></textarea>

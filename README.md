@@ -48,7 +48,9 @@ Pensez à **Exporter** (bouton ⚙️ Réglages, en haut) pour garder une sauveg
   Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
 - Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
 
-Dans la fenêtre ✎ d'une chanson : **🔎 Chercher en ligne** propose les résultats de LRCLIB, Megalobiz et lrcmux (touchez celui qui convient) ; **↗ Lyricsify** ouvre la recherche du site : ouvrez la chanson, « Copy », puis collez dans le champ des paroles. Les services en ligne reçoivent le titre et l'artiste cherchés.
+Sous chaque chanson (Karaoké et Paroles), une pastille indique **✓ Paroles** ou **✗ Sans paroles** ; touchez-la pour les ajouter (chercher en ligne, **📋 Coller**, Lyricsify ou fichier .lrc), puis « Enregistrer ».
+
+Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les résultats de LRCLIB, Megalobiz et lrcmux (touchez celui qui convient) ; **↗ Lyricsify** ouvre la recherche du site : ouvrez la chanson, « Copy », puis collez dans le champ des paroles. Les services en ligne reçoivent le titre et l'artiste cherchés.
 
 Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposent ; le format est simple :
 `[01:23.45]La ligne chantée à 1 min 23,45 s`. Le site n'en fournit pas (droits d'auteur), à part deux comptines du domaine public en démo.

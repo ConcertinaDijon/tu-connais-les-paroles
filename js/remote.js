@@ -533,19 +533,37 @@
     if (s.check === 'ko') return '<span class="tag ko">bloquée</span>';
     return '';
   }
+  // Pastille « paroles » sous chaque chanson (Karaoké et Paroles) : on la touche pour les ajouter ou les corriger.
+  function etatLrc(s) {
+    if (!(s.lrc || '').trim()) return 'sans';
+    return TCLP.parseLrc(s.lrc).timed ? 'ok' : 'brut';
+  }
+  function pastilleLrc(game, s, i) {
+    if (game === 'blind') return '';
+    const e = etatLrc(s);
+    const texte = e === 'ok' ? '✓ Paroles' : e === 'brut' ? '⚠ Paroles sans minutage'
+      : game === 'karaoke' ? '＋ Paroles (facultatif)' : '✗ Sans paroles : ajouter';
+    return `<button class="lrc-tag ${e}${game === 'karaoke' ? ' facultatif' : ''}" data-lrc="${i}">${texte}</button>`;
+  }
+  function bilanLrc(game, list) {
+    if (game === 'blind') return '';
+    const n = list.filter(s => etatLrc(s) !== 'sans').length, m = list.length - n;
+    return `<li class="lrc-bilan">${n} avec paroles · ${m} sans paroles</li>`;
+  }
   function renderList(game) {
     const ul = $('list-' + game), list = data[game];
     if (!list.length) { ul.innerHTML = '<li class="muted">Liste vide. Ajoutez des chansons avec ＋.</li>'; return; }
-    ul.innerHTML = list.map((s, i) => `
+    ul.innerHTML = bilanLrc(game, list) + list.map((s, i) => `
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
-        <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}${s.lrc ? 'paroles · ' : ''}</small>${checkTag(s)}</div>
+        <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
         ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
         <button class="btn s" data-del="${i}">🗑</button>
       </li>`).join('');
     ul.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { setMode(game, 'anim'); play(game, Number(b.dataset.play)); });
+    ul.querySelectorAll('[data-lrc]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.lrc), true));
     ul.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.edit)));
     ul.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
       const i = Number(b.dataset.up); if (i < 1) return;
@@ -614,10 +632,12 @@
   $('media-clear').onclick = () => { mediaDraft = null; showMediaName(); };
   const form = $('dlg-form');
   document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openSong(b.dataset.add, null));
-  function openSong(game, i) {
+  function openSong(game, i, parolesSeules = false) {
+    $('dlg').classList.toggle('paroles-seules', parolesSeules);   // fenêtre réduite aux paroles
     editing = { game, i };
     const s = i == null ? {} : data[game][i];
     $('dlg-title').textContent = (i == null ? 'Ajouter' : 'Modifier') + ' — ' + ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Tu connais les paroles ?' })[game];
+    if (parolesSeules) $('dlg-title').textContent = 'Paroles — ' + songLine(s);
     form.yt.value = s.yt ? 'https://youtu.be/' + s.yt : '';
     form.title.value = s.title || ''; form.artist.value = s.artist || '';
     form.start.value = s.start ? TCLP.fmt(s.start) : '';
@@ -699,6 +719,14 @@
       };
       resultats.appendChild(b);
     });
+  };
+  $('lrc-paste').onclick = async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch (e) { /* accès refusé : collage à la main */ }
+    if (!t.trim()) { form.lrc.focus(); $('lrc-status').textContent = 'Collage automatique impossible : appuyez longuement dans la case, puis « Coller ».'; return; }
+    if (form.lrc.value.trim() && form.lrc.value !== t && !confirm('Remplacer les paroles déjà saisies ?')) return;
+    form.lrc.value = t;
+    $('lrc-status').textContent = '✓ Texte collé : touchez « Enregistrer ».';
   };
   $('lrc-lyricsify').onclick = () => {
     const title = form.title.value.trim();
