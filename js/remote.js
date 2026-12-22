@@ -673,6 +673,11 @@
     form.lrc.value = hit.lrc;
     if (!form.artist.value && hit.artist) form.artist.value = hit.artist;
     $('lrc-status').textContent = '✓ Paroles de ' + hit.source + ' : « ' + hit.track + ' » — ' + hit.artist + (hit.duration ? ' (durée ' + TCLP.fmt(hit.duration) + ')' : '') + '. Vérifiez que cela correspond à votre version.';
+    if (hit.url) {
+      const l = document.createElement('a');
+      l.href = hit.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = ' Fiche sur Megalobiz ↗';
+      $('lrc-status').appendChild(l);
+    }
   }
   $('lrc-search').onclick = async () => {
     const title = form.title.value.trim(), artist = form.artist.value.trim(), st = $('lrc-status');

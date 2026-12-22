@@ -44,11 +44,11 @@ Pensez à **Exporter** (bouton ⚙️ Réglages, en haut) pour garder une sauveg
   Vous pouvez aussi mettre une vidéo normale + un fichier `.lrc` : les paroles s'affichent par-dessus.
 - **Blind test** : ＋ Ajouter ou 📋 *Charger une liste* (`lien | titre | artiste | début`). Le *début* (ex. `0:45`) évite les intros trop longues.
 - **Tu connais les paroles ?** : lien YouTube (version originale, pas karaoké) + paroles synchronisées `.lrc` (importer le fichier ou coller le texte).
-  📋 *Charger une liste* → choisir un thème : les chansons sont ajoutées et les paroles cherchées automatiquement sur LRCLIB puis, à défaut, sur lrcmux (gardées sur votre appareil). **⬇ Paroles manquantes** relance la recherche.
+  📋 *Charger une liste* → choisir un thème : les chansons sont ajoutées et les paroles cherchées automatiquement sur LRCLIB puis, à défaut, sur Megalobiz et lrcmux (gardées sur votre appareil). **⬇ Paroles manquantes** relance la recherche.
   Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
 - Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
 
-Dans la fenêtre ✎ d'une chanson : **🔎 Chercher en ligne** propose les résultats de LRCLIB et lrcmux (touchez celui qui convient) ; **↗ Lyricsify** ouvre la recherche du site : ouvrez la chanson, « Copy », puis collez dans le champ des paroles. Les services en ligne reçoivent le titre et l'artiste cherchés.
+Dans la fenêtre ✎ d'une chanson : **🔎 Chercher en ligne** propose les résultats de LRCLIB, Megalobiz et lrcmux (touchez celui qui convient) ; **↗ Lyricsify** ouvre la recherche du site : ouvrez la chanson, « Copy », puis collez dans le champ des paroles. Les services en ligne reçoivent le titre et l'artiste cherchés.
 
 Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposent ; le format est simple :
 `[01:23.45]La ligne chantée à 1 min 23,45 s`. Le site n'en fournit pas (droits d'auteur), à part deux comptines du domaine public en démo.

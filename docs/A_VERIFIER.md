@@ -122,3 +122,7 @@ Les trois sites étaient inaccessibles depuis le bac à sable : seules des répo
 - [ ] (LiLoo) « 🔎 Chercher en ligne » sur quelques chansons (dont une portugaise) : LRCLIB et lrcmux répondent-ils ? paroles calées sur la vidéo ?
 - [ ] (LiLoo) « ↗ Lyricsify » : la recherche s'ouvre ? « Copy » puis coller fonctionne sur le téléphone ?
 - [ ] (LiLoo) « ⬇ Paroles manquantes » sur une grosse liste : lrcmux limite à quelques dizaines de recherches par heure ; relancer plus tard pour le reste.
+
+## Session 19 — Megalobiz
+Site inaccessible depuis le bac à sable : réponses simulées d'après la page développeurs.
+- [ ] (LiLoo) « 🔎 Chercher en ligne » : des résultats « Megalobiz » apparaissent ? Si « Sans réponse : Megalobiz », le navigateur est peut-être refusé (CORS).

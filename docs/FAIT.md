@@ -180,3 +180,8 @@
 - L'ajout automatique n'accepte que les paroles dont l'artiste concorde (avant : premier résultat).
 - Corrigé au passage : « l'export » affiché avec une barre oblique dans la fenêtre.
 - Test auto `docs/test-e2e-paroles.mjs` (sources simulées) OK ; `test-e2e-quiz` et `test-e2e-listes` OK.
+
+## Session 19 — 22/12/2026 (source Megalobiz)
+- Demande de LiLoo : ajouter Megalobiz et garder Lyricsify (bouton inchangé).
+- `js/paroles.js` : LRCLIB, puis Megalobiz, puis lrcmux ; titre vérifié sur les résultats Megalobiz ; lien vers la fiche dans la fenêtre d'une chanson et dans la balise `[re:…]` du .lrc (pas affiché sur la TV).
+- Test auto `docs/test-e2e-paroles.mjs` (sources simulées).

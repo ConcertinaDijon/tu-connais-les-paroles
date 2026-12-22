@@ -7,6 +7,7 @@
 - **Éditeurs de .lrc** pour fabriquer ou recaler ses fichiers : KaraLyric Editor (https://sourceforge.net/projects/karlyriceditor/), ou à la main (format `[mm:ss.xx]texte`).
 
 - **lrcmux** — https://lrcmux.dev (code : https://github.com/f1nniboy/lrcmux) : API sans clé, appelable depuis le navigateur, interroge plusieurs services ; utilisée par l'appli en secours depuis la session 18.
+- **Megalobiz** — https://megalobiz.com/developers : API gratuite sans clé (30 requêtes/min, 1 000/jour par IP), usage personnel et non commercial, lien vers la fiche demandé, pas de téléchargement en masse ; ajoutée en session 19 (CORS non testé).
 - **Lyricsify** — https://www.lyricsify.com : bouton dans l'appli, copier-coller à la main (pas d'API, protection anti-robots).
 - Non retenus : NetEase / QQ Music (pas d'API officielle), LastWave (petit projet, gain sans doute limité).
 

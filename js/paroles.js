@@ -1,9 +1,11 @@
 /* Recherche de paroles synchronisées (.lrc) sur plusieurs sources. Nécessite Internet.
    - LRCLIB (lrclib.net) : source principale.
-   - lrcmux (lrcmux.dev) : secours, interroge plusieurs services (Deezer, KuGou, YouTube Music…).
+   - Megalobiz (api.megalobiz.com) : 1er secours, sans clé (30 requêtes/min, 1 000/jour), usage non commercial,
+     lien vers la fiche demandé par leurs conditions (gardé dans la balise [re:…] du .lrc).
+   - lrcmux (lrcmux.dev) : 2e secours, interroge plusieurs services (Deezer, KuGou, YouTube Music…).
      Limité à quelques dizaines de recherches par heure.
    - Lyricsify : pas d'API et protégé contre les robots ; on ouvre seulement sa page de recherche.
-   Résultat : { source, track, artist, duration (s), lrc }  */
+   Résultat : { source, track, artist, duration (s), lrc, url? }  */
 window.TCLP_PAROLES = (function () {
   // « Titre (Remastered) - Radio Edit feat. X » → « Titre »
   function nettoie(t) {
@@ -38,6 +40,35 @@ window.TCLP_PAROLES = (function () {
     return res;
   }
 
+  let pauseMega = 0;
+  async function megalobiz(chemin) {
+    if (Date.now() < pauseMega) throw new Error('Megalobiz en pause');
+    const r = await fetch('https://api.megalobiz.com/api/public/v1/' + chemin);
+    if (r.status === 404) return null;
+    if (r.status === 429) pauseMega = Date.now() + 1000 * (Number(r.headers.get('Retry-After')) || 60);
+    if (!r.ok) throw new Error('Megalobiz ' + r.status);
+    return r.json();
+  }
+  async function chercheMegalobiz(title, artist, max = 3) {
+    const t = nettoie(title), a = premier(artist);
+    if (!t) return [];
+    const q = new URLSearchParams({ title: t, limit: 10 });
+    if (a) q.set('artist', a);
+    const j = await megalobiz('search?' + q);
+    // bon titre seulement, bon artiste d'abord ; chaque fiche coûte une requête de plus
+    const fiches = ((j && j.results) || []).filter(x => TCLP.fuzzy(t, nettoie(x.title), true));
+    if (a) fiches.sort((x, y) => TCLP.fuzzy(a, y.artist, true) - TCLP.fuzzy(a, x.artist, true));
+    const res = [];
+    for (const x of fiches.slice(0, max)) {
+      const f = await megalobiz('lrc/' + encodeURIComponent(x.id));
+      if (!f || !/\[\d+:\d\d/.test(f.lrc || '')) continue;
+      const url = /^https:\/\//.test(f.url || x.url || '') ? (f.url || x.url) : '';
+      res.push({ source: 'Megalobiz', track: f.title || x.title || t, artist: f.artist || x.artist || '',
+        duration: f.duration || x.duration || 0, url, lrc: (url ? '[re:' + url + ']\n' : '') + f.lrc });
+    }
+    return res;
+  }
+
   let pause = 0;      // lrcmux a répondu « trop de demandes » : on attend
   const horo = ms => String(Math.floor(ms / 60000)).padStart(2, '0') + ':' + (ms % 60000 / 1000).toFixed(2).padStart(5, '0');
   async function chercheLrcmux(title, artist) {
@@ -58,23 +89,25 @@ window.TCLP_PAROLES = (function () {
     }];
   }
 
-  // Une seule réponse (ajout automatique) : LRCLIB, puis lrcmux ; seulement si l'artiste correspond.
+  // Une seule réponse (ajout automatique) : LRCLIB, puis Megalobiz, puis lrcmux ; seulement si l'artiste correspond.
   async function meilleure(title, artist) {
     const a = premier(artist), ok = h => !a || TCLP.fuzzy(a, h.artist, true);
     let erreur = null;
-    for (const source of [chercheLrclib, chercheLrcmux]) {
+    for (const source of [chercheLrclib, chercheMegalobiz, chercheLrcmux]) {
       try { const hit = (await source(title, artist)).find(ok); if (hit) return hit; }
-      catch (e) { erreur = e; }
+      // Megalobiz injoignable (ex. refus du navigateur) : les autres sources suffisent, pas d'erreur
+      catch (e) { if (!(source === chercheMegalobiz && e instanceof TypeError)) erreur = e; }
     }
     if (erreur) throw erreur;
     return null;
   }
   // Tous les résultats à proposer au choix
   async function toutes(title, artist) {
-    const [a, b] = await Promise.allSettled([chercheLrclib(title, artist), chercheLrcmux(title, artist)]);
+    const noms = ['LRCLIB', 'Megalobiz', 'lrcmux'];
+    const r = await Promise.allSettled([chercheLrclib, chercheMegalobiz, chercheLrcmux].map(f => f(title, artist)));
     return {
-      resultats: [].concat(a.status === 'fulfilled' ? a.value.slice(0, 5) : [], b.status === 'fulfilled' ? b.value : []),
-      pannes: [a.status === 'rejected' && 'LRCLIB', b.status === 'rejected' && 'lrcmux'].filter(Boolean)
+      resultats: r.flatMap(x => x.status === 'fulfilled' ? x.value.slice(0, 5) : []),
+      pannes: noms.filter((n, i) => r[i].status === 'rejected')
     };
   }
   const lienLyricsify = (title, artist) =>
