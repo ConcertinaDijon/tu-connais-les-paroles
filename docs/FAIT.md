@@ -149,4 +149,4 @@
 
 ## Session 13 — 22/12/2026 (son de mauvaise réponse)
 - Nouveau buzzer imitant le son envoyé par LiLoo : grave (74 Hz), un coup bref puis un long qui faiblit. Toujours synthétisé dans `js/tv.js` (le fichier modèle n'est pas dans le dépôt).
-- Sur la branche `son-mauvaise-reponse`, **en attente de l'accord de LiLoo** avant `main`.
+- Son validé par LiLoo et **publié dans `main` le 22/12**.
