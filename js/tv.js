@@ -412,25 +412,12 @@
     el.classList.toggle('hidden', !!el.dataset.bad);
   }
 
-  /* Sons et lumières des réponses : notes, « wow » et applaudissements + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
+  /* Sons et lumières des réponses : harpe, « wow » et applaudissements + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
   let actx = null;
   function audioCtx() {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
     return actx;
-  }
-  function note(freq, t0, dur, type, vol, cutoff) {
-    const c = audioCtx(); if (!c) return;
-    const g = c.createGain(), f = c.createBiquadFilter();
-    f.type = 'lowpass'; f.Q.value = 2;
-    f.frequency.setValueAtTime(cutoff * 0.35, t0); f.frequency.exponentialRampToValueAtTime(cutoff, t0 + 0.08);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.04);
-    g.gain.setValueAtTime(vol, t0 + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    for (const d of [-6, 6]) {                     // deux oscillateurs légèrement désaccordés : son plus « cuivré »
-      const o = c.createOscillator(); o.type = type; o.frequency.value = freq; o.detune.value = d;
-      o.connect(f); o.start(t0); o.stop(t0 + dur + 0.05);
-    }
-    f.connect(g); g.connect(c.destination);
   }
   // Buzzer de mauvaise réponse : très grave (74 Hz) et rugueux, un coup bref puis un long qui faiblit.
   // BUZZ = force de chaque harmonique, mesurée sur le son modèle choisi par LiLoo (aucun fichier audio dans le dépôt).
@@ -450,7 +437,7 @@
     g.gain.exponentialRampToValueAtTime(vol * fin, t0 + dur - 0.025); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
   }
-  // Bonne réponse : trois notes de victoire, un « wow ! » de public et quelques applaudissements (tout est synthétisé)
+  // Bonne réponse : une montée de harpe, un « wow ! » de public et quelques applaudissements (tout est synthétisé)
   function wow(t0) {
     const c = audioCtx(); if (!c) return;
     const sortie = c.createGain();
@@ -474,29 +461,65 @@
       o.connect(g); g.connect(voix); o.start(d); o.stop(t0 + 1.1);
     });
   }
+  // Harpe : montée rapide de cordes pincées qui résonnent ensemble (calculée une fois)
+  let harpe = null;
+  function harp(t0) {
+    const c = audioCtx(); if (!c) return;
+    if (!harpe) {
+      const sr = c.sampleRate, dur = 1.9;
+      harpe = c.createBuffer(1, Math.round(sr * dur), sr);
+      const x = harpe.getChannelData(0);
+      [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, n) => {       // do mi sol do mi sol do
+        const d = Math.round(sr * n * 0.06);
+        for (let k = 1; k <= 7; k++) {            // les harmoniques aiguës s'éteignent plus vite : timbre de corde pincée
+          const a = Math.sin(k * Math.PI / 5) / Math.pow(k, 1.5), tau = 0.65 / Math.pow(k, 0.9), w = 2 * Math.PI * f * k / sr;
+          for (let i = 0; d + i < x.length; i++) x[d + i] += a * Math.sin(w * i) * Math.exp(-i / (sr * tau)) * Math.min(1, i / (sr * 0.003));
+        }
+      });
+      normaliser(x, 0.9, sr);
+    }
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = harpe; g.gain.value = 0.6; s.connect(g); g.connect(c.destination); s.start(t0);
+  }
+  function normaliser(x, pic, sr) {               // volume maximal fixé, fin adoucie
+    let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+    const fin = sr * 0.25;
+    for (let i = 0; i < x.length; i++) x[i] *= (pic / (m || 1)) * Math.min(1, (x.length - i) / fin);
+  }
+  // Applaudissements : une trentaine de personnes, chacune avec le timbre de ses mains et son rythme, dans une salle
   let claps = null;
   function applause(t0) {
     const c = audioCtx(); if (!c) return;
-    if (!claps) {                                   // fabriqués une fois : 9 personnes qui frappent chacune à leur rythme
-      const sr = c.sampleRate, dur = 1.7;
+    if (!claps) {
+      const sr = c.sampleRate, dur = 1.9;
       claps = c.createBuffer(1, Math.round(sr * dur), sr);
       const x = claps.getChannelData(0);
-      for (let p = 0; p < 9; p++) {
-        for (let t = Math.random() * 0.15; t < dur - 0.05; t += 0.15 + Math.random() * 0.07) {
-          const force = (0.35 + Math.random() * 0.35) * Math.min(1, t / 0.2 + 0.4) * Math.min(1, (dur - t) / 0.7);
-          const i0 = Math.round(t * sr), n = Math.round(sr * 0.03);
-          for (let i = 0; i < n && i0 + i < x.length; i++) x[i0 + i] += (Math.random() * 2 - 1) * force * Math.exp(-i / (sr * 0.006));
+      for (let p = 0; p < 32; p++) {
+        const f = 700 + Math.random() * 1800, r = Math.exp(-Math.PI * f / (1.6 * sr)), a1 = 2 * r * Math.cos(2 * Math.PI * f / sr);
+        const loin = 0.25 + Math.random() * 0.75, rythme = 0.19 + Math.random() * 0.09;
+        for (let t = Math.random() * 0.25; t < dur - 0.3; t += rythme * (0.9 + Math.random() * 0.2)) {
+          const force = loin * (0.7 + Math.random() * 0.3) * Math.min(1, t / 0.3 + 0.35) * Math.min(1, (dur - t) / 0.8);
+          const i0 = Math.round(t * sr), tau = sr * (0.002 + Math.random() * 0.003);
+          let y1 = 0, y2 = 0;                     // un claquement = souffle très bref qui résonne (la paume des mains)
+          for (let i = 0; i < sr * 0.04 && i0 + i < x.length; i++) {
+            const y = (Math.random() * 2 - 1) * Math.exp(-i / tau) + a1 * y1 - r * r * y2;
+            y2 = y1; y1 = y;
+            x[i0 + i] += y * force * (1 - r);
+          }
         }
       }
+      // l'écho de la salle : quelques réflexions qui lient les claquements entre eux
+      for (const [ms, k] of [[17, .35], [29, .3], [43, .25], [61, .2], [89, .15]]) {
+        const d = Math.round(sr * ms / 1000);
+        for (let i = x.length - 1; i >= d; i--) x[i] += x[i - d] * k;
+      }
+      normaliser(x, 0.9, sr);
     }
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = claps; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.7; g.gain.value = 1.8;
-    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0);
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = claps; g.gain.value = 0.75; s.connect(g); g.connect(c.destination); s.start(t0);
   }
   function victoire(t0) {
-    note(523.25, t0, .14, 'sawtooth', .16, 3200); note(659.25, t0 + .14, .14, 'sawtooth', .16, 3200);
-    note(783.99, t0 + .28, .55, 'sawtooth', .15, 3600); note(1046.5, t0 + .28, .55, 'triangle', .14, 5000);
-    wow(t0 + .45); applause(t0 + .6);
+    harp(t0); wow(t0 + .45); applause(t0 + .7);
   }
   function playCue(kind) {
     const c = audioCtx(), t = c ? c.currentTime + 0.05 : 0;
