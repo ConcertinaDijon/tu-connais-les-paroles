@@ -1,6 +1,37 @@
-# Vidéos à vérifier (thèmes 1 à 10)
+# Vidéos à vérifier (thèmes 1 à 10 et 24 à 26)
 
 Ouvrez chaque lien : si les paroles ne s'affichent pas, notez le titre.
+
+## Titres sans lien, à ajouter (9)
+
+Collez le lien d'une vidéo « paroles » après les deux-points (tous les thèmes).
+
+### Tubes français des années 80
+
+- [ ] Words – Indochine : 
+
+### Variété française 90-2000
+
+- [ ] Pour que tu restes – Johnny Hallyday : 
+
+### Dessins animés, films et génériques
+
+- [ ] Un monde parfait – Aladdin : 
+- [ ] Vers l'infini et au-delà – Toy Story : 
+
+### Soirée, danse et réveillon
+
+- [ ] La Bamba – Ritchie Valens : 
+- [ ] Ça fait rire les oiseaux – Michel Sardou : 
+
+### Chansons pour mettre l'ambiance
+
+- [ ] Il est vraiment phénoménal – Patrick Sébastien : 
+- [ ] La Danse des canards – J.J. Lionel : 
+
+### Chansons en duo
+
+- [ ] Un homme et une femme – Nicole Croisille et Pierre Barouh : 
 
 ## Tubes français des années 80 (22)
 
@@ -261,3 +292,99 @@ Ouvrez chaque lien : si les paroles ne s'affichent pas, notez le titre.
 - [ ] [Ma Baker – Boney M.](https://youtu.be/-G8urYNrDPs)
 - [ ] [La Isla Bonita – Madonna](https://youtu.be/UWov7-qFxKk)
 - [ ] [Tout oublier – Angèle](https://youtu.be/qJYlqu7VSI0)
+
+## Chansons pleines d'émotion (30)
+
+- [ ] [Puisque tu pars – Jean-Jacques Goldman](https://youtu.be/UpIjgUXjCdQ)
+- [ ] [Si maman si – France Gall](https://youtu.be/OkV_Sqa9Ya0)
+- [ ] [Évidemment – France Gall](https://youtu.be/k6mzGqXxAfs)
+- [ ] [Le Chanteur – Daniel Balavoine](https://youtu.be/IQKK1bx4_Bc)
+- [ ] [Mon fils ma bataille – Daniel Balavoine](https://youtu.be/uAlfeAwGsUU)
+- [ ] [Avec le temps – Léo Ferré](https://youtu.be/vIVafGRu6K4)
+- [ ] [Ma plus belle histoire d'amour – Barbara](https://youtu.be/xuwlkN3HeW0)
+- [ ] [Je suis malade – Serge Lama](https://youtu.be/tl4QxW4HTus)
+- [ ] [Manureva – Alain Chamfort](https://youtu.be/ay0p01hu7Eg)
+- [ ] [Morgane de toi – Renaud](https://youtu.be/StTAbeEJ4ZU)
+- [ ] [Je l'aime à mourir – Francis Cabrel](https://youtu.be/MzvlalfN0Es)
+- [ ] [C'est écrit – Francis Cabrel](https://youtu.be/0bupXTkn5vA)
+- [ ] [Caruso – Lara Fabian](https://youtu.be/mWDpIZ0nsjM)
+- [ ] [Je vole – Louane](https://youtu.be/rh5bHR6liqo)
+- [ ] [Si t'étais là – Louane](https://youtu.be/Q_GXa2s2rAc)
+- [ ] [Je sais pas – Céline Dion](https://youtu.be/2VNvqXgOZAA)
+- [ ] [S'il suffisait d'aimer – Céline Dion](https://youtu.be/WybYRuooncs)
+- [ ] [Papa – Bigflo & Oli](https://youtu.be/qPRvD5Fs55Q)
+- [ ] [Ton héritage – Benjamin Biolay](https://youtu.be/W7Nf34HGA3Q)
+- [ ] [Pardonne-moi – Johnny Hallyday](https://youtu.be/T0CjjmCVR_o)
+- [ ] [Sang pour sang – David et Johnny Hallyday](https://youtu.be/K5iqznuTQQw)
+- [ ] [All of Me – John Legend](https://youtu.be/R21EU8SKUM0)
+- [ ] [Tears in Heaven – Eric Clapton](https://youtu.be/iy5jMN_YcNU)
+- [ ] [Fix You – Coldplay](https://youtu.be/MNBCtaq2RIQ)
+- [ ] [I Will Always Love You – Whitney Houston](https://youtu.be/bBGlfDAhimw)
+- [ ] [Nothing Compares 2 U – Sinéad O'Connor](https://youtu.be/3UnpdC0S5l0)
+- [ ] [Hallelujah – Jeff Buckley](https://youtu.be/_ETDygQ1vsE)
+- [ ] [Someone You Loved – Lewis Capaldi](https://youtu.be/BJf91Co9rEg)
+- [ ] [Everybody Hurts – R.E.M.](https://youtu.be/uhgq2EH-taM)
+- [ ] [Pas toi – Jean-Jacques Goldman](https://youtu.be/etx-WQfcG-Y)
+
+## Chansons pour mettre l'ambiance (28)
+
+- [ ] [Les Sardines – Patrick Sébastien](https://youtu.be/t_clTVw4ikc)
+- [ ] [Le petit bonhomme en mousse – Patrick Sébastien](https://youtu.be/e9fX4x9NsE8)
+- [ ] [La Chenille – La Bande à Basile](https://youtu.be/u3wzE9lUlHM)
+- [ ] [Tourner les serviettes – Patrick Sébastien](https://youtu.be/gbTeQcEAcQY)
+- [ ] [I Gotta Feeling – The Black Eyed Peas](https://youtu.be/sSQxCQlDdJo)
+- [ ] [Waka Waka – Shakira](https://youtu.be/zhh3iUuCntU)
+- [ ] [Timber – Pitbull](https://youtu.be/pzeGGTT69A4)
+- [ ] [Party Rock Anthem – LMFAO](https://youtu.be/RXM2TkDOK4Y)
+- [ ] [We No Speak Americano – Yolanda Be Cool](https://youtu.be/WQgutjDwGPQ)
+- [ ] [Follow the Leader – The Soca Boys](https://youtu.be/intZNyQtNDU)
+- [ ] [La Bomba – King Africa](https://youtu.be/22j50RtCylI)
+- [ ] [Chihuahua – DJ BoBo](https://youtu.be/x4KEHQvQcfA)
+- [ ] [Cotton Eye Joe – Rednex](https://youtu.be/5Z0SSOwIIbA)
+- [ ] [Blue (Da Ba Dee) – Eiffel 65](https://youtu.be/6DBA5Wx9T7U)
+- [ ] [What Is Love – Haddaway](https://youtu.be/G8RY_XOqJf4)
+- [ ] [Freed from Desire – Gala](https://youtu.be/0WEA3zHJl28)
+- [ ] [Rhythm Is a Dancer – Snap!](https://youtu.be/DMiREvBzGY0)
+- [ ] [Sapés comme jamais – Maître Gims](https://youtu.be/TFtx2XdzAEg)
+- [ ] [Djadja – Aya Nakamura](https://youtu.be/6PrxgRUeAt8)
+- [ ] [On va s'aimer – Gilbert Montagné](https://youtu.be/V-X8inzvorY)
+- [ ] [Big Bisous – Carlos](https://youtu.be/ho56a6fPc5k)
+- [ ] [Chaud cacao – Annie Cordy](https://youtu.be/hVz9ywVLSKQ)
+- [ ] [La Bonne du curé – Annie Cordy](https://youtu.be/IrnOZoExavQ)
+- [ ] [Born to Be Alive – Patrick Hernandez](https://youtu.be/Cgq3yb2MPIk)
+- [ ] [La Camisa negra – Juanes](https://youtu.be/LccDzl_HAXs)
+- [ ] [Magic in the Air – Magic System](https://youtu.be/DR5Znr7BZkE)
+- [ ] [Sweet Caroline – Neil Diamond](https://youtu.be/0iN-hemcKc8)
+- [ ] [Dragostea din tei – O-Zone](https://youtu.be/PSg7Zs5vlBQ)
+
+## Chansons en duo (29)
+
+- [ ] [J'irai où tu iras – Céline Dion et Jean-Jacques Goldman](https://youtu.be/gRCqaOE5nQ8)
+- [ ] [La Seine – Vanessa Paradis et -M-](https://youtu.be/w2t29tlZ758)
+- [ ] [Avant toi – Vitaa et Slimane](https://youtu.be/V7O5hszdxt4)
+- [ ] [Ça va ça vient – Vitaa et Slimane](https://youtu.be/VswJfgdnUvg)
+- [ ] [De l'or – Vitaa et Slimane](https://youtu.be/0Y56AuwrRbw)
+- [ ] [Je te le donne – Vitaa et Slimane](https://youtu.be/lJy381M5GO4)
+- [ ] [Tu es mon autre – Lara Fabian et Maurane](https://youtu.be/HPETm78TQfo)
+- [ ] [Joue pas – François Feldman et Joniece Jamison](https://youtu.be/GcEbB0tYoy8)
+- [ ] [Shallow – Lady Gaga et Bradley Cooper](https://youtu.be/aU_bj9SxvdU)
+- [ ] [Under Pressure – Queen et David Bowie](https://youtu.be/6zP1WzvaKbQ)
+- [ ] [Don't Go Breaking My Heart – Elton John et Kiki Dee](https://youtu.be/NgNm1ADpQO0)
+- [ ] [Islands in the Stream – Kenny Rogers et Dolly Parton](https://youtu.be/KSc9TCFuuJM)
+- [ ] [Up Where We Belong – Joe Cocker et Jennifer Warnes](https://youtu.be/rFzOISbN9x8)
+- [ ] [Endless Love – Diana Ross et Lionel Richie](https://youtu.be/RZoIXfAUP7Q)
+- [ ] [Somethin' Stupid – Frank et Nancy Sinatra](https://youtu.be/idQ3pvuPNGg)
+- [ ] [I Got You Babe – Sonny & Cher](https://youtu.be/LsSqguUAaTQ)
+- [ ] [Señorita – Shawn Mendes et Camila Cabello](https://youtu.be/Pq00afEHgl0)
+- [ ] [Un peu de rêve – Vitaa et Claudio Capéo](https://youtu.be/hNjfG4FM3bg)
+- [ ] [A Whole New World – Peabo Bryson et Regina Belle](https://youtu.be/IiT9V6fGPpw)
+- [ ] [Beauty and the Beast – Céline Dion et Peabo Bryson](https://youtu.be/mmmONLeTSDs)
+- [ ] [The Prayer – Céline Dion et Andrea Bocelli](https://youtu.be/CZTfinZlXb4)
+- [ ] [Say Something – A Great Big World et Christina Aguilera](https://youtu.be/PoewBAWKix4)
+- [ ] [FourFiveSeconds – Rihanna, Kanye West et Paul McCartney](https://youtu.be/D8DI4-jljow)
+- [ ] [Empire State of Mind – Jay-Z et Alicia Keys](https://youtu.be/XOuH0QLYwXo)
+- [ ] [Dernier métro – Kendji Girac et Gims](https://youtu.be/0JYzwadfLBk)
+- [ ] [Lucky – Jason Mraz et Colbie Caillat](https://youtu.be/k2UXI3rFmlk)
+- [ ] [Nothing's Gonna Stop Us Now – Starship](https://youtu.be/8OVNzadVgSM)
+- [ ] [Bonnie and Clyde – Serge Gainsbourg et Brigitte Bardot](https://youtu.be/oL_x1_pu2r0)
+- [ ] [Reste – Maître Gims et Sting](https://youtu.be/ghrAwk0jFwQ)

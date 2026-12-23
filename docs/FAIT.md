@@ -214,3 +214,4 @@
 - Demande de LiLoo : 3 nouveaux thèmes de 30 titres, sans chanson déjà présente (`docs/listes/24` à `26`), regroupés dans la famille « Émotion, ambiance et duos ».
 - 87 titres sur 90 ont un lien. Sans lien : « Il est vraiment phénoménal », « La Danse des canards », « Un homme et une femme ».
 - Liens choisis d'après le titre des vidéos (YouTube inaccessible) : à vérifier (voir A_VERIFIER).
+- `docs/VIDEOS_A_VERIFIER.md` complété : 87 liens des thèmes 24 à 26 et 9 titres sans lien à fournir par LiLoo.
