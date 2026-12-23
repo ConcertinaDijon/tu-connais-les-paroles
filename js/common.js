@@ -74,10 +74,11 @@ const TCLP = (() => {
       .replace(/[^a-z0-9]/g, '');
   }
   // Comparaison mot à mot. Les mots vides après normalisation (ponctuation seule) sont ignorés.
+  // Découpage en mots commun aux blancs de la TV, au remplissage et à la vérification :
+  // on coupe aussi après les apostrophes et traits d'union (« n'ai » = « n' » + « ai ») ; la ponctuation seule est ignorée.
+  function tokens(x) { return String(x || '').split(/\s+|(?<=['’-])/).filter(w => norm(w)); }
   function compare(proposal, truth) {
-    // on coupe aussi après les apostrophes et traits d'union : « n'ai » = « n' » + « ai »
-    const tok = x => String(x || '').split(/\s+|(?<=['’-])/).filter(w => norm(w));
-    const P = tok(proposal), T = tok(truth);
+    const P = tokens(proposal), T = tokens(truth);
     const n = Math.max(P.length, T.length);
     const res = [];
     for (let i = 0; i < n; i++) {
@@ -278,7 +279,7 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Empêche l'écran de se mettre en veille (Wake Lock). Sans effet si le navigateur ne le permet pas.

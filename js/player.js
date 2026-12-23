@@ -239,6 +239,40 @@
   mic.addEventListener('contextmenu', e => e.preventDefault());
   mic.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) micDown(e); });
   mic.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') micUp(); });
+  /* ---------- Candidat « Tu connais les paroles ? » (P4) ----------
+     Le texte (dictée + saisie) est cumulé sur le téléphone et envoyé en entier à chaque changement : {t:'lwords', key, text}.
+     Le téléphone ne reçoit jamais la ligne à trouver. */
+  let lcKey = null, lcBase = '', lcRec = null, lcWanted = false;
+  const lcText = () => $('lc-heard').textContent;
+  function lcSend(t) {
+    const lc = state && state.lcand; if (!lc || lc.pid !== me.id || !lc.open) return;
+    t = t.replace(/\s+/g, ' ').trim(); $('lc-heard').textContent = t;
+    $('lc-status').textContent = send({ t: 'lwords', key: lc.key, text: t }) ? '' : '⚠ Pas de connexion, réessaie dans un instant.';
+  }
+  if (!SR) { $('lc-mic').classList.add('hidden'); $('lc-manual').open = true; }
+  function lcStart() {
+    const lc = state && state.lcand; if (!lc || !lc.open || lcRec || !SR) return;
+    lcRec = new SR(); lcRec.lang = 'fr-FR'; lcRec.interimResults = true; lcRec.continuous = true;
+    lcRec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += ' ' + e.results[i][0].transcript; lcSend(lcBase + ' ' + t); };
+    lcRec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { lcWanted = false; $('lc-manual').open = true; $('lc-status').textContent = '⚠ Autorise le micro (ou écris les paroles ci-dessous).'; } };
+    lcRec.onend = () => { lcRec = null; lcBase = lcText(); $('lc-mic').textContent = '🎤 Maintiens appuyé et chante'; $('lc-mic').classList.remove('on'); if (lcWanted) setTimeout(lcStart, 250); };
+    try { lcRec.start(); $('lc-mic').textContent = '🎙 J\'écoute… (relâche quand tu as fini)'; $('lc-mic').classList.add('on'); } catch (e) { lcRec = null; }
+  }
+  const lcStop = () => { lcWanted = false; if (lcRec) { try { lcRec.stop(); } catch (e) {} } };
+  const lm = $('lc-mic');
+  lm.addEventListener('pointerdown', e => { e.preventDefault(); try { lm.setPointerCapture(e.pointerId); } catch (er) {} lcWanted = true; lcStart(); });
+  ['pointerup', 'pointercancel'].forEach(ev => lm.addEventListener(ev, lcStop));
+  lm.addEventListener('contextmenu', e => e.preventDefault());
+  $('lc-clear').onclick = () => { lcStop(); lcBase = ''; $('lc-text').value = ''; lcSend(''); };
+  $('lc-send').onclick = () => { const t = $('lc-text').value.trim(); if (!t) return; lcBase = t; lcSend(t); };
+  $('lc-text').addEventListener('keydown', e => { if (e.key === 'Enter') $('lc-send').click(); });
+  function renderCand() {
+    const lc = state && state.lcand, mine = !!(lc && lc.pid === me.id && lc.open);
+    $('lc-box').classList.toggle('hidden', !mine);
+    if (!mine) { lcStop(); return false; }
+    if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; $('lc-heard').textContent = ''; $('lc-text').value = ''; $('lc-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
+    return true;
+  }
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
@@ -283,8 +317,8 @@
     const b = state && state.blind;
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
-    renderQuiz(); renderKvote();
-    $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz));
+    renderQuiz(); renderKvote(); const cand = renderCand();
+    $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz) || cand);
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
     if (b) {

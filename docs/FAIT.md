@@ -256,3 +256,12 @@
 - Révélation automatique : 3 joueurs ont tout trouvé, ou tous les joueurs connectés ont une réponse validée (2,5 s après), ou fin de l'extrait (s'il y a des réponses), ou l'animateur. Fini le minuteur sur le 1er qui trouve.
 - Les boutons +1 du blind test sont repliés quand des joueurs sont connectés.
 - Tests : `docs/test-e2e-blind-auto.mjs` OK ; `test-e2e-voix` adapté (la révélation arrive 2,5 s après), OK ; `-session8`, `-quiz`, `-pauses` OK.
+
+## Session 29 (suite) — 23/12/2026 (P4 : TCLP, les mots remplissent les blancs)
+- Demande de LiLoo : exécuter le prompt P4.
+- TV : la proposition remplit la ligne mot par mot ; les blancs restants restent visibles ; les mots en trop sont barrés en orange ; « n' » + « ai » sont collés à l'affichage. Blancs, remplissage et vérification utilisent le même découpage (`TCLP.tokens`, aussi utilisé par `TCLP.compare`).
+- Candidat : l'animateur le choisit dans la liste des joueurs (`data.lcand`). Son téléphone affiche « C'est à toi ! » : dictée en maintenant le bouton (les mots s'ajoutent), ou saisie ; il ne reçoit jamais la ligne.
+- Animateur : les mots arrivent dans « Proposition du candidat » ; s'il les a retouchés, seuls les nouveaux mots s'ajoutent. 📺 Afficher, ou « Envoi direct à la TV » (`settings.lDirect`).
+- ✔ Vérifier : si toute la ligne est juste, les points du niveau vont automatiquement au candidat, avec un bouton « Annuler ». Sans candidat : boutons verts comme avant.
+- Règle « Qui donne les points ? » dans l'onglet Scores (animateur), l'onglet Scores (joueurs) et le README.
+- Tests : `docs/test-e2e-candidat.mjs` OK ; `-session8`, `-quiz`, `-session9` OK.

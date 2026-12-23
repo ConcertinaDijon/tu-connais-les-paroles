@@ -158,7 +158,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -631,20 +631,26 @@
   /* Ligne cachée : blancs, indices, proposition ou vérification animée */
   function hiddenLineHtml(text) {
     const ly = scene.lyrics || {};
-    const truth = TCLP.words(text);
+    const truth = TCLP.tokens(text);                  // même découpage que TCLP.compare (apostrophes, traits d'union)
+    const glue = (arr, i) => i > 0 && /['’-]$/.test(arr[i - 1]) ? ' cont' : '';     // « n' » + « ai » collés
     if (ly.check) {
       const cmp = TCLP.compare(ly.check.proposal, text);
       return cmp.words.map((r, i) => {
-        if (i > checkAnim.step) return `<span class="w pending">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
-        if (r.ok) return `<span class="w good">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
-        return `<span class="w bad"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
+        const c = glue(cmp.words.map(x => x.truth || x.said), i);
+        if (i > checkAnim.step) return `<span class="w pending${c}">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
+        if (r.ok) return `<span class="w good${c}">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
+        if (!r.truth) return `<span class="w bad extra"><s>${TCLP.esc(r.said)}</s><em>en trop</em></span>`;
+        return `<span class="w bad${c}"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
       }).join('');
     }
-    if (ly.revealAll) return truth.map(w => `<span class="w good">${TCLP.esc(w)}</span>`).join('');
-    if (ly.proposal) return TCLP.words(ly.proposal).map(w => `<span class="w prop">${TCLP.esc(w)}</span>`).join('');
-    const n = ly.hints || 0;
-    return truth.map((w, i) => i < n ? `<span class="w good">${TCLP.esc(w)}</span>`
-      : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`).join('');
+    if (ly.revealAll) return truth.map((w, i) => `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`).join('');
+    // Proposition : chaque mot prend sa place dans les blancs, les blancs restants restent visibles, les mots en trop sont signalés
+    const prop = TCLP.tokens(ly.proposal || ''), n = ly.hints || 0;
+    const cells = truth.map((w, i) => prop[i] ? `<span class="w prop${glue(prop, i)}">${TCLP.esc(prop[i])}</span>`
+      : i < n ? `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`
+      : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`);
+    for (let i = truth.length; i < prop.length; i++) cells.push(`<span class="w extra">${TCLP.esc(prop[i])}</span>`);
+    return cells.join('');
   }
 
   function currentIndex(t) {

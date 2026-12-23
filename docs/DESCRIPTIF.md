@@ -68,6 +68,13 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - `scene.blind.bubbles = [{id, ok, t, a, ms, rank, pts}]` (TV, `#found` à droite) ; `scene.blind.results = [{id, pts}]`. `pstate.blind.results[pid] = {t, a, pts, base, bonus, rank}` dès l'ouverture (booléens seulement : jamais le texte de la solution avant la révélation).
 - Révélation auto (`checkAutoReveal`, 2,5 s) : 3 joueurs ont tout trouvé, ou tous les joueurs connectés « finis » ; `blindEnd` de la TV révèle aussi s'il y a des réponses.
 
+## Candidat TCLP (session 29)
+- `data.lcand` = id du joueur candidat (exporté avec les données) ; `settings.lDirect` = envoi direct de la proposition à la TV.
+- `pstate.lcand = {pid, key, open}` ; `key` = id de la chanson + `:` + ligne cachée (stable pour ▶ / Rejouer). Le téléphone n'a jamais la ligne.
+- Joueur → TV → animateur : `{t:'lwords', key, text}` (texte complet, dictée cumulée + saisie). L'animateur le met dans `#l-prop` (n'ajoute que les nouveaux mots si le champ a été retouché).
+- `L.award = {pid, pts}` : points donnés au candidat quand la vérification est juste ; « Annuler » les retire.
+- TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
+
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
 - `TCLP.keepAwake()` (common.js) demande le Wake Lock sur les trois pages (https nécessaire).

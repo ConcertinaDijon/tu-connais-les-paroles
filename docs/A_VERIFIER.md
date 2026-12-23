@@ -182,3 +182,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) En vrai avec 6 à 8 joueurs : les bulles restent lisibles sur la télé (colonne de droite) et ne cachent rien d'important.
 - [ ] (LiLoo) La correction automatique est-elle assez tolérante (fautes, accents, « Michael » seul pour l'artiste) ? Sinon corriger d'un toucher et me le dire.
 - [ ] (LiLoo) Le barème par défaut (1 + 1, bonus 3/2/1) convient-il ?
+
+## Session 29 — TCLP candidat (P4)
+- [x] (test auto) Remplissage mot par mot, mots en trop, envoi direct, points auto + annuler, solution jamais sur le téléphone : `docs/test-e2e-candidat.mjs`.
+- [ ] (LiLoo) Dictée chantée sur un vrai téléphone Android : la reconnaissance vocale suit-elle quand on chante (et pas seulement quand on parle) ?
+- [ ] (LiLoo) Lisibilité sur la télé des mots en trop (orange barré) et des blancs restants.

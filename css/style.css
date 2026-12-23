@@ -91,6 +91,9 @@ body.tv{overflow:hidden;background:#000}
 .tv .w em{display:block;font-style:normal;color:#fff;font-size:.6em}
 .tv .w.good,.tv .w.bad,.tv .w.pending{vertical-align:top}
 .tv .w.pending{color:#fff}
+.tv .w.cont{margin-left:-.5vw}
+.tv .w.extra{color:#ff9f43;text-decoration:line-through;opacity:.9}
+.tv .w.extra::after{content:'?';font-size:.5em;vertical-align:super;margin-left:.2vw}
 .tv #verdict{z-index:14;font-size:9vw;font-weight:900;pointer-events:none;transition:opacity .4s}
 .tv #verdict.good{color:var(--ok);text-shadow:0 0 4vw var(--ok)}
 .tv #verdict.bad{color:var(--ko);text-shadow:0 0 4vw var(--ko)}
@@ -316,3 +319,10 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 .ans .pts{margin-left:auto;color:#2ee66b}
 .ans .pts.ko{color:var(--muted)}
 .manual-pts summary{cursor:pointer;padding:4px 0}
+
+/* TCLP : candidat et règles */
+.rules{margin:0;padding-left:18px;line-height:1.45}
+.rules li{margin:4px 0}
+label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.said{font-size:20px;font-weight:700;color:var(--gold);min-height:1.4em}
+#l-heard{margin-top:6px;color:var(--gold)}

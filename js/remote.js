@@ -251,6 +251,7 @@
     const curK = data.karaoke[data.cur.karaoke];
     send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
       singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null,
+      lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued } : null,
       kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
   }
 
@@ -264,6 +265,7 @@
   function onPlayer(pid, m) {
     const p = data.players[pid]; if (!p || !p.pseudo) return;
     if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); return; }
+    if (m.t === 'lwords') { onCandWords(pid, m); return; }
     if (m.t === 'answer') {                      // réponse écrite : corrigée tout de suite, rang = heure de réception
       if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
       const old = blindEff(pid);
@@ -1242,7 +1244,7 @@
       continued: false, started: false, stopped: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
     cancelQuiz();
     if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
-    $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer);
+    $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer); candPrev = ''; $('l-heard').classList.add('hidden');
   }
   function selectLyrics(i, announce) {
     const s = data.lyrics[i]; if (!s) return;
@@ -1274,6 +1276,45 @@
   };
   $('l-back').onclick = () => send({ t: 'rel', d: -15 });
   $('l-showvid').onclick = () => { if (!needSong()) return; L.showVideo = !L.showVideo; pushLyrics(); };
+  /* ---------- Candidat TCLP (P4) ----------
+     L'animateur choisit le candidat (data.lcand). Le téléphone du candidat envoie le texte dicté ou écrit ({t:'lwords', key, text}),
+     toujours en entier : on l'affiche dans « Proposition du candidat », où l'animateur corrige ou efface avant « Afficher »
+     (ou tout de suite avec « Envoi direct »). Si la ligne est juste, les points du niveau vont au candidat (annulable). */
+  let candPrev = '', directT = null;
+  const candKey = () => ((data.lyrics[data.cur.lyrics] || {}).id || '') + ':' + (L ? L.hideIndex : '');   // stable pour une chanson et une ligne (pas changé par ▶ / Rejouer)
+  function onCandWords(pid, m) {
+    if (!L || pid !== data.lcand || m.key !== candKey() || L.check || L.revealAll || L.continued) return;
+    const text = clip(m.text, 200), f = $('l-prop'), cur = f.value.trim();
+    if (!cur || cur === candPrev) f.value = text;                                 // pas retouché par l'animateur
+    else if (text.startsWith(candPrev)) f.value = (cur + ' ' + text.slice(candPrev.length)).replace(/\s+/g, ' ').trim();   // on ajoute seulement les nouveaux mots
+    candPrev = text;
+    const h = $('l-heard'); h.textContent = '🎙 ' + ((data.players[pid] || {}).pseudo || 'Candidat') + ' : « ' + text + ' »'; h.classList.remove('hidden');
+    if (data.settings.lDirect) showProp(); else renderStep();
+  }
+  function showProp() { if (!L) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); }
+  function awardCand() {
+    const pid = data.lcand, p = data.players[pid];
+    if (!L || L.award || !p || !p.pseudo) return;
+    L.award = { pid, pts: L.pts || 1 }; addPts(pid, 'lyrics', L.award.pts); save(); render();
+    notice('🏆 +' + L.award.pts + ' pour ' + p.pseudo);
+  }
+  function renderAward() {
+    const el = $('l-award'), a = L && L.award, p = a && data.players[a.pid];
+    el.classList.toggle('hidden', !a);
+    if (!a) return;
+    el.innerHTML = `✔ +${a.pts} point${a.pts > 1 ? 's' : ''} donné${a.pts > 1 ? 's' : ''} à <b>${esc(p ? p.pseudo : '?')}</b> (ligne juste). <button class="btn s" id="l-award-undo">Annuler</button>`;
+    $('l-award-undo').onclick = () => { if (!L || !L.award) return; addPts(L.award.pid, 'lyrics', -L.award.pts); L.award = null; L.awardUndone = true; save(); sendScene(); render(); renderAward(); };
+  }
+  function renderCand() {
+    const sel = $('l-cand'), pl = playersArr().filter(p => p.pseudo && (p.online || p.id === data.lcand));
+    const html = '<option value="">— Aucun (points avec les boutons verts) —</option>' + pl.map(p => `<option value="${p.id}">${esc(p.pseudo)}${p.online ? '' : ' (hors ligne)'}</option>`).join('');
+    if (sel.innerHTML !== html) sel.innerHTML = html;
+    sel.value = data.lcand || '';
+    $('l-direct').checked = !!data.settings.lDirect;
+  }
+  $('l-cand').onchange = e => { data.lcand = e.target.value || null; candPrev = ''; save(); schedulePush(); renderStep(); };
+  $('l-direct').onchange = e => { data.settings.lDirect = e.target.checked; save(); if (e.target.checked && $('l-prop').value.trim()) showProp(); };
+  $('l-prop').addEventListener('input', () => { if (data.settings.lDirect) { clearTimeout(directT); directT = setTimeout(showProp, 400); } });
   $('l-showprop').onclick = () => { if (!needSong()) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); };
   $('l-check').onclick = () => {
     if (!needSong() || L.hideIndex == null) return;
@@ -1282,7 +1323,7 @@
     L.proposal = prop; L.check = { id: TCLP.uid(), proposal: prop }; L.verdict = null; pushLyrics();
     const cmp = TCLP.compare(prop, parsed.lines[L.hideIndex].text);
     clearTimeout(verdictTimer);
-    verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
+    verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; if (cmp.win) awardCand(); pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
   };
   $('l-hint').onclick = () => { if (!needSong()) return; clearVerdict(); L.hints++; L.proposal = ''; L.check = null; pushLyrics(); };
   $('l-revealall').onclick = () => { if (!needSong()) return; clearVerdict(); if (Q && Q.open) return closeQuiz(); L.revealAll = true; L.check = null; L.proposal = ''; pushLyrics(); };
@@ -1320,6 +1361,7 @@
     if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
     $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
     $('l-offset').textContent = (L.offset > 0 ? '+' : '') + L.offset + ' s';
+    renderCand(); renderAward();
     $('l-manual').classList.toggle('hidden', parsed.timed);
     $('l-showvid').textContent = L.showVideo ? '🎬 Masquer vidéo' : '🎬 Montrer vidéo';
     $('l-truth').textContent = L.hideIndex != null ? parsed.lines[L.hideIndex].text : '(aucune ligne choisie)';
