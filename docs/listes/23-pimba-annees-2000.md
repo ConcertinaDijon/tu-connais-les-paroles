@@ -5,59 +5,59 @@
 ## Blind test (16 titres)
 ```
 https://youtu.be/T1nrtmx_9J0 | A Garagem da Vizinha | Quim Barreiros
-https://youtu.be/jd3Oxh05yM4 | Baile de Verão | José Malhoa
-https://youtu.be/gtM_JmA_Diw | Põe a Mão na Cabecinha | Victor Rodrigues
-https://youtu.be/LqUuvVlDWwE | A Dança da Mãozinha | Saúl
-https://youtu.be/_c_zBJHEoBw | O Ritmo do Amor | Emanuel
-https://youtu.be/oJ4j3OaYM_k | O bacalhau quer alho | Saul Ricardo
-https://youtu.be/QWwdFVtPxrA | Eu sei, tu és | Santamaria
-https://youtu.be/o09jIgy8TKQ | Falésia do amor | Santamaria
-https://youtu.be/sAp4LL5WUBE | Vai ter que rezar | José Malhoa
+https://youtu.be/doduWsm0pWE | Baile de Verão | José Malhoa
+https://youtu.be/Qg6aGhKO1E8 | Põe a Mão na Cabecinha | Victor Rodrigues
+https://youtu.be/PfZoEhHbnJk | A Dança da Mãozinha | Saúl
+https://youtu.be/4YNT7uYDVfc | O Ritmo do Amor | Emanuel
+https://youtu.be/9ZNtHXN-qLQ | O bacalhau quer alho | Saul Ricardo
+https://youtu.be/OZgdVxQmIy0 | Eu sei, tu és | Santamaria
+https://youtu.be/gVFdNDzILQA | Falésia do amor | Santamaria
+https://youtu.be/fWb5DdBqYnY | Vai ter que rezar | José Malhoa
 https://youtu.be/U1wIpbWURaY | Festa portuguesa | Bandalusa
-https://youtu.be/0BCOhnZoe3I | Bendito seja Agosto | Jorge Ferreira
-https://youtu.be/Xm2-uqAGGEk | Zumba na caneca | Os Carrapatos
-https://youtu.be/XzUh4UNjddE | A cabritinha | Quim Barreiros
-https://youtu.be/wmKX81BiPBc | Vagabundo por amor | Tony Carreira
-https://youtu.be/TxcxUgT52w0 | Depois de ti (mais nada) | Tony Carreira
-https://youtu.be/Em9qja9oyj4 | Ai destino | Tony Carreira
+https://youtu.be/7lyJPEoVsTI | Bendito seja Agosto | Jorge Ferreira
+https://youtu.be/j7X-8Eb8fa8 | Zumba na caneca | Os Carrapatos
+https://youtu.be/Wv0bNGWW424 | A cabritinha | Quim Barreiros
+https://youtu.be/iQ5PM_pl3Q0 | Vagabundo por amor | Tony Carreira
+https://youtu.be/IPs92lyrptA | Depois de ti (mais nada) | Tony Carreira
+https://youtu.be/kT9tG3BBU6I | Ai destino | Tony Carreira
 ```
 
 ## Karaoké (16 titres)
 ```
 https://youtu.be/T1nrtmx_9J0 | A Garagem da Vizinha | Quim Barreiros
-https://youtu.be/jd3Oxh05yM4 | Baile de Verão | José Malhoa
-https://youtu.be/gtM_JmA_Diw | Põe a Mão na Cabecinha | Victor Rodrigues
-https://youtu.be/LqUuvVlDWwE | A Dança da Mãozinha | Saúl
-https://youtu.be/_c_zBJHEoBw | O Ritmo do Amor | Emanuel
-https://youtu.be/oJ4j3OaYM_k | O bacalhau quer alho | Saul Ricardo
-https://youtu.be/QWwdFVtPxrA | Eu sei, tu és | Santamaria
-https://youtu.be/o09jIgy8TKQ | Falésia do amor | Santamaria
-https://youtu.be/sAp4LL5WUBE | Vai ter que rezar | José Malhoa
+https://youtu.be/doduWsm0pWE | Baile de Verão | José Malhoa
+https://youtu.be/Qg6aGhKO1E8 | Põe a Mão na Cabecinha | Victor Rodrigues
+https://youtu.be/PfZoEhHbnJk | A Dança da Mãozinha | Saúl
+https://youtu.be/4YNT7uYDVfc | O Ritmo do Amor | Emanuel
+https://youtu.be/9ZNtHXN-qLQ | O bacalhau quer alho | Saul Ricardo
+https://youtu.be/OZgdVxQmIy0 | Eu sei, tu és | Santamaria
+https://youtu.be/gVFdNDzILQA | Falésia do amor | Santamaria
+https://youtu.be/fWb5DdBqYnY | Vai ter que rezar | José Malhoa
 https://youtu.be/U1wIpbWURaY | Festa portuguesa | Bandalusa
-https://youtu.be/0BCOhnZoe3I | Bendito seja Agosto | Jorge Ferreira
-https://youtu.be/Xm2-uqAGGEk | Zumba na caneca | Os Carrapatos
-https://youtu.be/XzUh4UNjddE | A cabritinha | Quim Barreiros
-https://youtu.be/wmKX81BiPBc | Vagabundo por amor | Tony Carreira
-https://youtu.be/TxcxUgT52w0 | Depois de ti (mais nada) | Tony Carreira
-https://youtu.be/Em9qja9oyj4 | Ai destino | Tony Carreira
+https://youtu.be/7lyJPEoVsTI | Bendito seja Agosto | Jorge Ferreira
+https://youtu.be/j7X-8Eb8fa8 | Zumba na caneca | Os Carrapatos
+https://youtu.be/Wv0bNGWW424 | A cabritinha | Quim Barreiros
+https://youtu.be/iQ5PM_pl3Q0 | Vagabundo por amor | Tony Carreira
+https://youtu.be/IPs92lyrptA | Depois de ti (mais nada) | Tony Carreira
+https://youtu.be/kT9tG3BBU6I | Ai destino | Tony Carreira
 ```
 
 ## NPLP (16 titres)
 ```
 https://youtu.be/T1nrtmx_9J0 | A Garagem da Vizinha | Quim Barreiros
-https://youtu.be/jd3Oxh05yM4 | Baile de Verão | José Malhoa
-https://youtu.be/gtM_JmA_Diw | Põe a Mão na Cabecinha | Victor Rodrigues
-https://youtu.be/LqUuvVlDWwE | A Dança da Mãozinha | Saúl
-https://youtu.be/_c_zBJHEoBw | O Ritmo do Amor | Emanuel
-https://youtu.be/oJ4j3OaYM_k | O bacalhau quer alho | Saul Ricardo
-https://youtu.be/QWwdFVtPxrA | Eu sei, tu és | Santamaria
-https://youtu.be/o09jIgy8TKQ | Falésia do amor | Santamaria
-https://youtu.be/sAp4LL5WUBE | Vai ter que rezar | José Malhoa
+https://youtu.be/doduWsm0pWE | Baile de Verão | José Malhoa
+https://youtu.be/Qg6aGhKO1E8 | Põe a Mão na Cabecinha | Victor Rodrigues
+https://youtu.be/PfZoEhHbnJk | A Dança da Mãozinha | Saúl
+https://youtu.be/4YNT7uYDVfc | O Ritmo do Amor | Emanuel
+https://youtu.be/9ZNtHXN-qLQ | O bacalhau quer alho | Saul Ricardo
+https://youtu.be/OZgdVxQmIy0 | Eu sei, tu és | Santamaria
+https://youtu.be/gVFdNDzILQA | Falésia do amor | Santamaria
+https://youtu.be/fWb5DdBqYnY | Vai ter que rezar | José Malhoa
 https://youtu.be/U1wIpbWURaY | Festa portuguesa | Bandalusa
-https://youtu.be/0BCOhnZoe3I | Bendito seja Agosto | Jorge Ferreira
-https://youtu.be/Xm2-uqAGGEk | Zumba na caneca | Os Carrapatos
-https://youtu.be/XzUh4UNjddE | A cabritinha | Quim Barreiros
-https://youtu.be/wmKX81BiPBc | Vagabundo por amor | Tony Carreira
-https://youtu.be/TxcxUgT52w0 | Depois de ti (mais nada) | Tony Carreira
-https://youtu.be/Em9qja9oyj4 | Ai destino | Tony Carreira
+https://youtu.be/7lyJPEoVsTI | Bendito seja Agosto | Jorge Ferreira
+https://youtu.be/j7X-8Eb8fa8 | Zumba na caneca | Os Carrapatos
+https://youtu.be/Wv0bNGWW424 | A cabritinha | Quim Barreiros
+https://youtu.be/iQ5PM_pl3Q0 | Vagabundo por amor | Tony Carreira
+https://youtu.be/IPs92lyrptA | Depois de ti (mais nada) | Tony Carreira
+https://youtu.be/kT9tG3BBU6I | Ai destino | Tony Carreira
 ```
