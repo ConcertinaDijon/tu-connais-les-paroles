@@ -61,6 +61,13 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Stockage `localStorage['tclp-journal']` (500 entrées, propre à chaque appareil). Entrée : `{id, at, r, k, m, room, p, b, x?}` ; jamais de paroles, photo ni clé (nettoyage dans `clean`).
 - Messages : TV → animateur `{t:'log', list}` (à la connexion de l'animateur puis au fil de l'eau) ; joueur → TV → animateur `{t:'log', list}` (après `joined`, relayé dans `{t:'player'}`).
 
+## Blind test à points automatiques (session 29, remplace « Attribuer les points »)
+- `B = {key, n, t0, open, answers{pid:{title, artist, ms, voice, vt, va, pend}}, grade{pid:{t,a}} (auto), fix{pid:{t?,a?}} (corrections), applied{pid:pts} (déjà ajouté aux scores), doneIds}`.
+- `blindResults()` : points = titre + artiste (`settings.blindScore = {t, a, b:[3,2,1]}`) + bonus selon le rang (ordre de `ms`, parmi ceux qui ont au moins un élément juste). `applyBlind()` ajoute/retire la différence avec `applied` ; appelé à chaque réponse, correction ou changement de barème, même après la révélation.
+- Réponse écrite : un joueur validé ne peut plus renvoyer (`ackAnswer{ok:false}`), un joueur faux peut retenter (`ackAnswer{ok, good, vt, va}`). Micro : `ms` = premier élément trouvé ; tant que rien n'est trouvé, `pend` (pas de bulle).
+- `scene.blind.bubbles = [{id, ok, t, a, ms, rank, pts}]` (TV, `#found` à droite) ; `scene.blind.results = [{id, pts}]`. `pstate.blind.results[pid] = {t, a, pts, base, bonus, rank}` dès l'ouverture (booléens seulement : jamais le texte de la solution avant la révélation).
+- Révélation auto (`checkAutoReveal`, 2,5 s) : 3 joueurs ont tout trouvé, ou tous les joueurs connectés « finis » ; `blindEnd` de la TV révèle aussi s'il y a des réponses.
+
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
 - `TCLP.keepAwake()` (common.js) demande le Wake Lock sur les trois pages (https nécessaire).

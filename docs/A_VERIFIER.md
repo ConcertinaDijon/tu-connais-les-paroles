@@ -176,3 +176,9 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Entrées TV et joueurs reçues par l'animateur, masquage clé/image, limite 500, copier, vider, diagnostic joueur : `docs/test-e2e-journal.mjs`.
 - [ ] (LiLoo) Pendant la soirée, en cas de panne : ⚙️ Réglages → Journal des problèmes → Copier, et coller le texte dans une session Claude.
 - [ ] (LiLoo) Sur la Freebox et les téléphones : le navigateur indiqué dans le journal est-il juste ? Les heures sont-elles à l'heure française ?
+
+## Session 29 — blind test à points automatiques (P3)
+- [x] (test auto) Ordre, bonus, corrections avant et après révélation, barème, bulles, révélation auto : `docs/test-e2e-blind-auto.mjs`.
+- [ ] (LiLoo) En vrai avec 6 à 8 joueurs : les bulles restent lisibles sur la télé (colonne de droite) et ne cachent rien d'important.
+- [ ] (LiLoo) La correction automatique est-elle assez tolérante (fautes, accents, « Michael » seul pour l'artiste) ? Sinon corriger d'un toucher et me le dire.
+- [ ] (LiLoo) Le barème par défaut (1 + 1, bonus 3/2/1) convient-il ?

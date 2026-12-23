@@ -246,3 +246,13 @@
 - La TV envoie ses 150 dernières entrées à l'animateur à sa connexion puis au fil de l'eau ; les joueurs pareil une fois la partie rejointe (relais par la TV). L'animateur fusionne sans doublon.
 - ⚙️ Réglages → « 🩺 Journal des problèmes » : filtre (tout, problèmes, TV, animateur, joueurs), copier, exporter en .txt, vider. Page joueur bloquée ou connexion perdue : bouton « 📋 Copier le diagnostic ».
 - Tests : `docs/test-e2e-journal.mjs` OK ; `test-e2e-connexion`, `-quiz`, `-voix`, `-session10` OK.
+
+## Session 29 (suite) — 23/12/2026 (P3 : blind test à points automatiques)
+- Demande de LiLoo : exécuter le prompt P3.
+- Chaque réponse est corrigée dès son arrivée et classée par heure de réception chez l'animateur (temps en secondes). Points automatiques : titre + artiste + bonus de rapidité aux 3 premiers ayant au moins un élément juste ; barème dans ⚙️ Réglages → « 🎧 Barème du blind test » (1, 1, +3/+2/+1 par défaut).
+- L'animateur corrige d'un toucher (🎵 / 🎤), avant ou après la révélation : rangs, bonus et scores sont recalculés (seule la différence est ajoutée ou retirée). Le bouton « Attribuer les points » a disparu.
+- TV : bulles d'avatars à droite, vertes (au moins un élément juste) ou rouges, avec 🎵 / 🎤, jamais le texte ; après la révélation : rang, temps et points.
+- Joueur : un joueur en rouge peut retenter ; une réponse écrite validée est verrouillée (au micro, on peut encore compléter).
+- Révélation automatique : 3 joueurs ont tout trouvé, ou tous les joueurs connectés ont une réponse validée (2,5 s après), ou fin de l'extrait (s'il y a des réponses), ou l'animateur. Fini le minuteur sur le 1er qui trouve.
+- Les boutons +1 du blind test sont repliés quand des joueurs sont connectés.
+- Tests : `docs/test-e2e-blind-auto.mjs` OK ; `test-e2e-voix` adapté (la révélation arrive 2,5 s après), OK ; `-session8`, `-quiz`, `-pauses` OK.

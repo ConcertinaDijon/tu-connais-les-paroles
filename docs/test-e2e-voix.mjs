@@ -27,7 +27,8 @@ console.log('après titre seul :', await pl.textContent('#a-heard'));
 await pl.evaluate(() => { window.__said = 'words par indochine'; }); await pl.dispatchEvent('#a-mic', 'pointerdown');
 await pl.waitForFunction(() => document.getElementById('c-a').classList.contains('ok'), null, { timeout: 8000 });
 await tv.waitForSelector('#found:not(.hidden)', { timeout: 10000 });
-await tv.waitForTimeout(1500);
+// P3 : la bulle apparaît tout de suite ; temps et points après la révélation automatique (2,5 s)
+await tv.waitForFunction(() => /\d\.\d s/.test(document.getElementById('found').innerText), null, { timeout: 8000 }); await tv.waitForTimeout(800);
 const r = await tv.evaluate(() => ({ found: document.getElementById('found').innerText, t: document.getElementById('mv').currentTime }));
 console.log('TV :', JSON.stringify(r)); await tv.screenshot({ path: '/tmp/voix-tv.png' });
 console.log(logs.length ? logs.join('\n') : 'aucune erreur JS');

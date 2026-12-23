@@ -11,7 +11,7 @@
   let selAvatar = me && me.avatar || null, selPhoto = me && me.photo || '';
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
-  let lastKey = null, answeredKey = null, tab = 'jeu', lastMode = null;
+  let lastKey = null, answeredKey = null, usedVoice = false, tab = 'jeu', lastMode = null;
   const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?' };
 
   /* ---------- Écran « rejoindre » ---------- */
@@ -120,10 +120,14 @@
     if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)) }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
     if (m.t === 'ackAnswer') {
-      $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');
+      $('a-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Réponse refusée.')
+        : m.good ? '✔ Bonne réponse (' + (m.vt ? '🎵 titre' : '') + (m.vt && m.va ? ' + ' : '') + (m.va ? '🎤 artiste' : '') + ') ! Regarde l\'écran.'
+        : '✘ Pas encore… Tu peux retenter !';
       if (m.ok) answeredKey = m.key;
+      if (m.ok && !m.good) navigator.vibrate && navigator.vibrate([60, 60, 60]);
     }
     if (m.t === 'voiceAck') {
+      usedVoice = true;
       $('a-heard').textContent = '🗣 « ' + m.text + ' »';
       $('c-t').classList.toggle('ok', !!m.vt); $('c-a').classList.toggle('ok', !!m.va);
       if (m.vt && m.va) { $('a-status').textContent = '🎯 Bravo, tu as tout trouvé !'; micWanted = false; stopMic(); }
@@ -288,23 +292,24 @@
       if (b.key !== lastKey) {                                    // nouvelle manche
         micWanted = false; stopMic(); $('a-heard').textContent = 'Garde le doigt sur le bouton en disant le titre et/ou l\'artiste : l\'appli reconnaît ce qui est juste.';
         $('c-t').classList.remove('ok'); $('c-a').classList.remove('ok');
-        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null;
-        $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste.'; $('a-manual').open = !SR;
+        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null; usedVoice = false;
+        $('a-status').textContent = 'Titre et artiste rapportent des points, et les 3 plus rapides ont un bonus. Tu peux retenter tant que ta réponse est fausse.'; $('a-manual').open = !SR;
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
       }
       if (!b.open) { micWanted = false; stopMic(); }
-      const form = b.open;
+      const mine = b.results && b.results[me.id], green = !!(mine && (mine.t || mine.a));
+      const form = b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
       $('blind-form').classList.toggle('hidden', !form);
       $('blind-closed').classList.toggle('hidden', form);
       if (!form) {
         let h = '';
         if (b.revealed) {
           h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
-          const r = b.results && b.results[me.id];
-          if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔ +1' : '✘'} · 🎤 Artiste ${r.a ? '✔ +1' : '✘'}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
-          else if (b.results) h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
-          else h += '<p class="muted">L\'animateur compte les points…</p>';
-        } else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
+          const r = mine;
+          if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
+          else h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
+        } else if (b.open && green) h = `<p class="res">✔ Réponse validée : ${mine.t ? '🎵 titre' : ''}${mine.t && mine.a ? ' + ' : ''}${mine.a ? '🎤 artiste' : ''}${mine.rank ? `<br>⚡ ${mine.rank}${mine.rank === 1 ? 'er' : 'e'} à trouver` : ''}</p><p class="muted">Attends la révélation sur l'écran !</p>`;
+        else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
         $('blind-closed').innerHTML = h;
       }
     }

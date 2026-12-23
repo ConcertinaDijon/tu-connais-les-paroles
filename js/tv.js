@@ -596,9 +596,15 @@
     const pts = new Map(((q ? q.results : b.results) || []).map(r => [r.id, r.pts]));
     const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
       (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
-    const fnd = (b.found || []).filter(f => b.revealed);
-    $('found').innerHTML = fnd.map(f => { const p = pl.find(x => x.id === f.id); return p ? `<div class="fd"><img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${(f.ms / 1000).toFixed(1)} s</span></div>` : ''; }).join('');
-    $('found').classList.toggle('hidden', !fnd.length);
+    // Bulles du blind test : avatar vert (au moins un élément juste) ou rouge, 🎵 titre / 🎤 artiste trouvés ; jamais le texte.
+    // Après la révélation : rang, temps et points.
+    const bub = scene.mode === 'blind' ? (b.bubbles || []) : [];
+    $('found').innerHTML = bub.map(f => { const p = pl.find(x => x.id === f.id); if (!p) return '';
+      return `<div class="fd ${f.ok ? 'ok' : 'ko'}">${b.revealed && f.rank ? `<i class="rk">${f.rank}</i>` : ''}<img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b>` +
+        `<span class="ic">${f.t ? '🎵' : ''}${f.a ? '🎤' : ''}${f.ok ? '' : '✘'}</span>` +
+        (b.revealed ? `<span class="tm">${(f.ms / 1000).toFixed(1)} s${f.pts ? ' · +' + f.pts : ''}</span>` : '') + '</div>'; }).join('');
+    $('found').classList.toggle('hidden', !bub.length);
+    $('found').classList.toggle('many', bub.length > 6);
     const sb = $('scorebar');
     if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) {
       sb.innerHTML = entries.map(cell).join(''); sb.classList.toggle('many', entries.length > 6); show('scorebar');

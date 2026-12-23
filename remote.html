@@ -189,6 +189,18 @@
     <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">📋 Copier</button><button class="btn g" id="j-export">⬇ Exporter (.txt)</button><button class="btn ko" id="j-clear">Vider</button></div>
   </div>
   <div class="card">
+    <h2>🎧 Barème du blind test</h2>
+    <p class="muted">Points donnés automatiquement aux joueurs. Le bonus de rapidité va aux 3 premiers qui ont au moins un élément juste (ordre d'arrivée sur ce téléphone).</p>
+    <div class="grid3">
+      <label>🎵 Titre<input type="number" id="bs-t" min="0" max="20"></label>
+      <label>🎤 Artiste<input type="number" id="bs-a" min="0" max="20"></label>
+      <span></span>
+      <label>🥇 Bonus 1er<input type="number" id="bs-1" min="0" max="20"></label>
+      <label>🥈 Bonus 2e<input type="number" id="bs-2" min="0" max="20"></label>
+      <label>🥉 Bonus 3e<input type="number" id="bs-3" min="0" max="20"></label>
+    </div>
+  </div>
+  <div class="card">
     <h2>⏸ Pauses</h2>
     <label>Pendant une session, proposer un bilan provisoire</label>
     <select id="d-pause"><option value="0">Jamais</option><option value="5">Toutes les 5 chansons</option><option value="10">Toutes les 10 chansons</option><option value="15">Toutes les 15 chansons</option><option value="20">Toutes les 20 chansons</option></select>
