@@ -41,6 +41,14 @@ for a in list(anciens):
     vu = {a}
     while anciens[a] in anciens and anciens[a] not in vu:
         vu.add(anciens[a]); anciens[a] = anciens[anciens[a]]
+# Durées des audios YouTube des listes (« id<TAB>secondes<TAB>titre<TAB>artiste ») : comparées à celles des .lrc dans l'appli
+durees = {}
+fd = os.path.join(racine, 'docs/listes/durees.tsv')
+if os.path.exists(fd):
+    for l in open(fd, encoding='utf-8'):
+        p = l.rstrip('\n').split('\t')
+        if len(p) >= 2 and not l.startswith('#') and p[1].isdigit():
+            durees[p[0]] = int(p[1])
 sortie = os.path.join(racine, 'js/listes.js')
 with open(sortie, 'w', encoding='utf-8') as o:
     o.write('/* Généré par tools/make_listes.py depuis docs/listes/*.md : ne pas éditer à la main. */\n')
@@ -48,4 +56,5 @@ with open(sortie, 'w', encoding='utf-8') as o:
     o.write('const TCLP_FAMILLES = ' + json.dumps(familles, ensure_ascii=False) + ';\n')
     o.write('const TCLP_CIBLES = ' + json.dumps(CIBLES) + ';\n')
     o.write('const TCLP_ANCIENS = ' + json.dumps(anciens, sort_keys=True) + ';\n')
-print(len(themes), 'thèmes,', len(anciens), 'anciens liens ->', sortie)
+    o.write('const TCLP_DUREES = ' + json.dumps(durees, sort_keys=True) + ';\n')
+print(len(themes), 'thèmes,', len(anciens), 'anciens liens,', len(durees), 'durées ->', sortie)

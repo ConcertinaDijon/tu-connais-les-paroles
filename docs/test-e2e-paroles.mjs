@@ -38,7 +38,7 @@ await clic('#lrc-search'); await p.waitForSelector('#lrc-results button');
 const noms = await p.$$eval('#lrc-results button', l => l.map(e => e.textContent));
 check('résultats des trois sources', noms.length === 4 && noms[0].startsWith('LRCLIB') && noms[2].startsWith('Megalobiz') && noms[3].startsWith('lrcmux (Factice)'), JSON.stringify(noms));
 await clic('#lrc-results button:last-child');
-check('choix lrcmux converti en .lrc', await p.inputValue('#dlg-form [name=lrc]') === '[01:01.50]ligne mux');
+check('choix lrcmux converti en .lrc', /^(\[length: \d+:\d\d\]\n)?\[01:01\.50\]ligne mux$/.test(await p.inputValue('#dlg-form [name=lrc]')));   // P7 : durée de la source notée en [length:]
 await p.evaluate(() => { window.open = u => { window.__u = u; }; });
 await clic('#lrc-lyricsify');
 check('lien Lyricsify', await p.evaluate(() => window.__u) === 'https://www.lyricsify.com/search?q=Testeur+Essai', await p.evaluate(() => window.__u));

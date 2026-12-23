@@ -52,5 +52,19 @@ ok(await tv.evaluate(() => document.getElementById('nolyrics').classList.contain
 await rm.evaluate(() => document.querySelector('[data-koff="0.25"]').click()); await rm.waitForTimeout(300);
 ok(!(await rm.evaluate(() => JSON.parse(localStorage.getItem('tclp-data-v1')).karaoke[0].aRegler)), 'pastille effacée après réglage du décalage');
 await rm.screenshot({ path: '/tmp/p7-phone.png', fullPage: false });
+// Durées audio ↔ .lrc (LRCLIB simulé) : chanson des listes dont la durée d'audio est connue (TCLP_DUREES)
+const NEWD = await rm.evaluate(n => TCLP_DUREES[n], NEW);
+ok(NEWD > 100, 'durée de l\'audio connue pour le nouveau lien', NEWD);
+const LRC = '[00:01.00]un\n[00:03.00]deux';
+await rm.route('https://lrclib.net/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(r.request().url().includes('/get?') ? { trackName: 'Quand la musique est bonne', artistName: 'Jean-Jacques Goldman', duration: NEWD + 20, syncedLyrics: LRC } : []) }));
+await rm.evaluate(([lrc, n]) => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); d.lyrics[0].lrc = lrc; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); }, [LRC, NEW]);
+await rm.reload(); await rm.waitForTimeout(800);
+ok(!/Durée :/.test(await rm.textContent('#list-lyrics')), 'pas d\'alerte tant que la durée du .lrc est inconnue (dernière ligne avant la fin)');
+await rm.$eval('#m-durees', e => e.click());
+await rm.waitForFunction(() => /écart|Aucun/.test(document.getElementById('m-durees-status').textContent), null, { timeout: 8000 });
+ok(/1 durée\(s\) de paroles retrouvée/.test(await rm.textContent('#m-durees-status')), 'durée du .lrc retrouvée sur LRCLIB', await rm.textContent('#m-durees-status'));
+ok(/écart/.test(await rm.textContent('#m-durees-status')), 'écart de 20 s signalé');
+ok(/⏱ Durée : audio/.test(await rm.textContent('#list-lyrics')), 'pastille « Durée » dans la liste Paroles');
+ok((await rm.evaluate(() => JSON.parse(localStorage.getItem('tclp-data-v1')).lyrics[0].lrc)).startsWith('[length: '), 'balise [length:] ajoutée au .lrc');
 ok(!jsErr.length, 'aucune erreur JS', jsErr);
 await b.close(); srv.kill(); process.exit(fails ? 1 : 0);

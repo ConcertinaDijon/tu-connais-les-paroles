@@ -133,11 +133,18 @@ window.TCLP_PAROLES = (function () {
   const memeTitre = (title, track) => TCLP.fuzzy(nettoie(title), nettoie(track));
 
   // Une seule réponse (ajout automatique) : les sources dans l'ordre ; seulement si titre ET artiste correspondent.
-  async function meilleure(title, artist) {
+  // duree (s, facultatif) : durée de l'audio YouTube ; parmi les bons résultats, on prend celui dont la durée est la plus proche
+  // (un .lrc fait pour une autre version, plus longue ou plus courte, serait décalé).
+  const ecart = (h, duree) => duree && h.duration ? Math.abs(h.duration - duree) : 1e6;
+  async function meilleure(title, artist, duree) {
     const a = premier(artist), ok = h => memeTitre(title, h.track) && (!a || TCLP.fuzzy(a, h.artist, true));
     let erreur = null;
     for (const [nom, source] of SOURCES) {
-      try { const hit = (await source(title, artist)).find(ok); if (hit) return hit; }
+      try {
+        const bons = (await source(title, artist)).filter(ok);
+        if (duree) bons.sort((x, y) => ecart(x, duree) - ecart(y, duree));   // tri stable : l'ordre de la source départage
+        if (bons.length) return bons[0];
+      }
       // un secours injoignable (refus du navigateur, trop lent) : les autres suffisent, pas d'erreur
       catch (e) { if (nom === 'LRCLIB' || nom === 'lrcmux' || !/^(TypeError|TimeoutError|AbortError)$/.test(e.name)) erreur = e; }
     }
@@ -155,5 +162,18 @@ window.TCLP_PAROLES = (function () {
   const lienLyricsify = (title, artist) =>
     'https://www.lyricsify.com/search?q=' + encodeURIComponent((premier(artist) + ' ' + nettoie(title)).trim()).replace(/%20/g, '+');
 
-  return { nettoie, meilleure, toutes, lienLyricsify };
+  // Durée notée dans le .lrc (balise standard [length: m:ss], ajoutée quand la source la donne)
+  function dureeLrc(lrc) { const m = String(lrc || '').match(/^\[length:\s*(\d+):(\d{1,2})(?:[.,]\d+)?\]/im); return m ? Number(m[1]) * 60 + Number(m[2]) : 0; }
+  function avecDuree(lrc, duree) {
+    if (!duree || dureeLrc(lrc)) return lrc;
+    const d = Math.round(duree);
+    return '[length: ' + Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0') + ']\n' + lrc;
+  }
+  // Retrouve sur LRCLIB la durée d'un .lrc déjà enregistré (même texte synchronisé) ; 0 si introuvable
+  const texteSeul = lrc => String(lrc || '').replace(/\r/g, '').split('\n').filter(l => !/^\[[a-z]+:.*\]\s*$/i.test(l)).join('\n').trim();
+  async function dureeDe(title, artist, lrc) {
+    const t = texteSeul(lrc), h = (await chercheLrclib(title, artist)).find(x => texteSeul(x.lrc) === t);
+    return h ? h.duration || 0 : 0;
+  }
+  return { nettoie, meilleure, toutes, lienLyricsify, dureeLrc, avecDuree, dureeDe };
 })();
