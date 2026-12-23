@@ -1335,6 +1335,7 @@
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.karaoke) || !Array.isArray(d.blind) || !Array.isArray(d.lyrics)) throw new Error('format inattendu');
       data = Object.assign(blank(), d); data.settings = Object.assign(blank().settings, d.settings || {}); data.cur = blank().cur; if (!data.players) data.players = {};
+      delete data.listBase; delete data.listMaj;                 // à la prochaine synchro : réunion avec la liste en ligne
       synchro.reinit(); forgetSession(); save(); render(); alert('Import réussi ✅');
     } catch (err) { alert('Fichier invalide : ' + err.message); }
     e.target.value = '';

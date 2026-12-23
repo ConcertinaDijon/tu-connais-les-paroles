@@ -205,3 +205,7 @@
 - Demande de LiLoo : bilans provisoires (bouton + tous les 10 titres) et sessions distinctes dans la liste en mode Préparer.
 - Les listes collées le même jour sont numérotées au lieu de fusionner.
 - `docs/test-e2e-pauses.mjs` et les tests e2e existants (`test-e2e`, `-quiz`, `-listes`, `-paroles`, `-synchro`) OK.
+
+## Session 24 — 23/12/2026 (listes synchronisées)
+- Demande de LiLoo : synchroniser les thèmes (listes). Ajouté à `js/synchro.js` (`listes.json`, même dépôt, même clé).
+- Tests e2e (`-synchro` complété, `test-e2e`, `-quiz`, `-listes`, `-paroles`, `-pauses`) OK, GitHub simulé.

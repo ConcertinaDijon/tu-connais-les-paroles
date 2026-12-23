@@ -145,3 +145,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 23 — pauses et replis
 - [ ] (LiLoo) Sur la vraie TV : « ⏸ Bilan provisoire », puis le gros bouton reprend à la chanson suivante (les 3 jeux).
 - [ ] (LiLoo) Sur le téléphone : replier / déplier les sessions en mode Préparer.
+
+## Session 24 — listes synchronisées
+- [ ] (LiLoo) Recharger la page sur les deux appareils, synchroniser d'abord celui qui a la bonne liste, puis l'autre : mêmes listes et sessions ?
+- [ ] (LiLoo) Supprimer une chanson sur l'un : elle disparaît sur l'autre après « Synchroniser ».
