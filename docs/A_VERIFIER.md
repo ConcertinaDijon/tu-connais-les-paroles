@@ -149,3 +149,8 @@ Testé avec un GitHub simulé seulement.
 ## Session 24 — listes synchronisées
 - [ ] (LiLoo) Recharger la page sur les deux appareils, synchroniser d'abord celui qui a la bonne liste, puis l'autre : mêmes listes et sessions ?
 - [ ] (LiLoo) Supprimer une chanson sur l'un : elle disparaît sur l'autre après « Synchroniser ».
+
+## Ajouts session 25 (listes 24 à 26)
+- [ ] « Tester les vidéos » sur les trois thèmes, puis vérifier que les paroles s'affichent et que c'est la voix d'origine.
+- [ ] En priorité : Tourner les serviettes (karaoké instrumental ?), La Bomba, Chihuahua, Joue pas, La Seine, Ça va ça vient, Un peu de rêve.
+- [ ] Trouver les liens : Il est vraiment phénoménal, La Danse des canards, Un homme et une femme.

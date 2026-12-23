@@ -23,6 +23,7 @@ FAMILLES = [
     ('Fêtes et réveillon', ['10', '11']),
     ('Pimba portugais', ['22', '23']),
     ('Écran et scène', ['08', '13', '21']),
+    ('Émotion, ambiance et duos', ['24', '25', '26']),
 ]
 vus = [i for _, ids in FAMILLES for i in ids]
 assert sorted(vus) == sorted(t['id'] for t in themes), 'chaque thème doit être dans une famille'

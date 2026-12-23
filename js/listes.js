@@ -970,7 +970,157 @@ const TCLP_LISTES = [
    "https://youtu.be/TxcxUgT52w0 | Depois de ti (mais nada) | Tony Carreira",
    "https://youtu.be/Em9qja9oyj4 | Ai destino | Tony Carreira"
   ]
+ },
+ {
+  "id": "24",
+  "nom": "Chansons pleines d'émotion",
+  "karaoke": [
+   "https://youtu.be/MzvlalfN0Es | Je l'aime à mourir | Francis Cabrel",
+   "https://youtu.be/UpIjgUXjCdQ | Puisque tu pars | Jean-Jacques Goldman",
+   "https://youtu.be/tl4QxW4HTus | Je suis malade | Serge Lama",
+   "https://youtu.be/BJf91Co9rEg | Someone You Loved | Lewis Capaldi",
+   "https://youtu.be/WybYRuooncs | S'il suffisait d'aimer | Céline Dion"
+  ],
+  "blind": [
+   "https://youtu.be/UpIjgUXjCdQ | Puisque tu pars | Jean-Jacques Goldman",
+   "https://youtu.be/OkV_Sqa9Ya0 | Si maman si | France Gall",
+   "https://youtu.be/k6mzGqXxAfs | Évidemment | France Gall",
+   "https://youtu.be/IQKK1bx4_Bc | Le Chanteur | Daniel Balavoine",
+   "https://youtu.be/uAlfeAwGsUU | Mon fils ma bataille | Daniel Balavoine",
+   "https://youtu.be/vIVafGRu6K4 | Avec le temps | Léo Ferré",
+   "https://youtu.be/xuwlkN3HeW0 | Ma plus belle histoire d'amour | Barbara",
+   "https://youtu.be/tl4QxW4HTus | Je suis malade | Serge Lama",
+   "https://youtu.be/ay0p01hu7Eg | Manureva | Alain Chamfort",
+   "https://youtu.be/StTAbeEJ4ZU | Morgane de toi | Renaud",
+   "https://youtu.be/MzvlalfN0Es | Je l'aime à mourir | Francis Cabrel",
+   "https://youtu.be/0bupXTkn5vA | C'est écrit | Francis Cabrel",
+   "https://youtu.be/mWDpIZ0nsjM | Caruso | Lara Fabian",
+   "https://youtu.be/rh5bHR6liqo | Je vole | Louane",
+   "https://youtu.be/Q_GXa2s2rAc | Si t'étais là | Louane",
+   "https://youtu.be/2VNvqXgOZAA | Je sais pas | Céline Dion",
+   "https://youtu.be/WybYRuooncs | S'il suffisait d'aimer | Céline Dion",
+   "https://youtu.be/qPRvD5Fs55Q | Papa | Bigflo & Oli",
+   "https://youtu.be/W7Nf34HGA3Q | Ton héritage | Benjamin Biolay",
+   "https://youtu.be/T0CjjmCVR_o | Pardonne-moi | Johnny Hallyday",
+   "https://youtu.be/K5iqznuTQQw | Sang pour sang | David et Johnny Hallyday",
+   "https://youtu.be/R21EU8SKUM0 | All of Me | John Legend",
+   "https://youtu.be/iy5jMN_YcNU | Tears in Heaven | Eric Clapton",
+   "https://youtu.be/MNBCtaq2RIQ | Fix You | Coldplay",
+   "https://youtu.be/bBGlfDAhimw | I Will Always Love You | Whitney Houston",
+   "https://youtu.be/3UnpdC0S5l0 | Nothing Compares 2 U | Sinéad O'Connor",
+   "https://youtu.be/_ETDygQ1vsE | Hallelujah | Jeff Buckley",
+   "https://youtu.be/BJf91Co9rEg | Someone You Loved | Lewis Capaldi",
+   "https://youtu.be/uhgq2EH-taM | Everybody Hurts | R.E.M.",
+   "https://youtu.be/etx-WQfcG-Y | Pas toi | Jean-Jacques Goldman"
+  ],
+  "nplp": [
+   "https://youtu.be/MzvlalfN0Es | Je l'aime à mourir | Francis Cabrel",
+   "https://youtu.be/UpIjgUXjCdQ | Puisque tu pars | Jean-Jacques Goldman",
+   "https://youtu.be/tl4QxW4HTus | Je suis malade | Serge Lama",
+   "https://youtu.be/BJf91Co9rEg | Someone You Loved | Lewis Capaldi",
+   "https://youtu.be/WybYRuooncs | S'il suffisait d'aimer | Céline Dion"
+  ]
+ },
+ {
+  "id": "25",
+  "nom": "Chansons pour mettre l'ambiance",
+  "karaoke": [
+   "https://youtu.be/t_clTVw4ikc | Les Sardines | Patrick Sébastien",
+   "https://youtu.be/sSQxCQlDdJo | I Gotta Feeling | The Black Eyed Peas",
+   "https://youtu.be/0WEA3zHJl28 | Freed from Desire | Gala",
+   "https://youtu.be/V-X8inzvorY | On va s'aimer | Gilbert Montagné",
+   "https://youtu.be/0iN-hemcKc8 | Sweet Caroline | Neil Diamond"
+  ],
+  "blind": [
+   "Il est vraiment phénoménal | Patrick Sébastien",
+   "https://youtu.be/t_clTVw4ikc | Les Sardines | Patrick Sébastien",
+   "https://youtu.be/e9fX4x9NsE8 | Le petit bonhomme en mousse | Patrick Sébastien",
+   "La Danse des canards | J.J. Lionel",
+   "https://youtu.be/u3wzE9lUlHM | La Chenille | La Bande à Basile",
+   "https://youtu.be/gbTeQcEAcQY | Tourner les serviettes | Patrick Sébastien",
+   "https://youtu.be/sSQxCQlDdJo | I Gotta Feeling | The Black Eyed Peas",
+   "https://youtu.be/zhh3iUuCntU | Waka Waka | Shakira",
+   "https://youtu.be/pzeGGTT69A4 | Timber | Pitbull",
+   "https://youtu.be/RXM2TkDOK4Y | Party Rock Anthem | LMFAO",
+   "https://youtu.be/WQgutjDwGPQ | We No Speak Americano | Yolanda Be Cool",
+   "https://youtu.be/intZNyQtNDU | Follow the Leader | The Soca Boys",
+   "https://youtu.be/22j50RtCylI | La Bomba | King Africa",
+   "https://youtu.be/x4KEHQvQcfA | Chihuahua | DJ BoBo",
+   "https://youtu.be/5Z0SSOwIIbA | Cotton Eye Joe | Rednex",
+   "https://youtu.be/6DBA5Wx9T7U | Blue (Da Ba Dee) | Eiffel 65",
+   "https://youtu.be/G8RY_XOqJf4 | What Is Love | Haddaway",
+   "https://youtu.be/0WEA3zHJl28 | Freed from Desire | Gala",
+   "https://youtu.be/DMiREvBzGY0 | Rhythm Is a Dancer | Snap!",
+   "https://youtu.be/TFtx2XdzAEg | Sapés comme jamais | Maître Gims",
+   "https://youtu.be/6PrxgRUeAt8 | Djadja | Aya Nakamura",
+   "https://youtu.be/V-X8inzvorY | On va s'aimer | Gilbert Montagné",
+   "https://youtu.be/ho56a6fPc5k | Big Bisous | Carlos",
+   "https://youtu.be/hVz9ywVLSKQ | Chaud cacao | Annie Cordy",
+   "https://youtu.be/IrnOZoExavQ | La Bonne du curé | Annie Cordy",
+   "https://youtu.be/Cgq3yb2MPIk | Born to Be Alive | Patrick Hernandez",
+   "https://youtu.be/LccDzl_HAXs | La Camisa negra | Juanes",
+   "https://youtu.be/DR5Znr7BZkE | Magic in the Air | Magic System",
+   "https://youtu.be/0iN-hemcKc8 | Sweet Caroline | Neil Diamond",
+   "https://youtu.be/PSg7Zs5vlBQ | Dragostea din tei | O-Zone"
+  ],
+  "nplp": [
+   "https://youtu.be/t_clTVw4ikc | Les Sardines | Patrick Sébastien",
+   "https://youtu.be/sSQxCQlDdJo | I Gotta Feeling | The Black Eyed Peas",
+   "https://youtu.be/0WEA3zHJl28 | Freed from Desire | Gala",
+   "https://youtu.be/V-X8inzvorY | On va s'aimer | Gilbert Montagné",
+   "https://youtu.be/0iN-hemcKc8 | Sweet Caroline | Neil Diamond"
+  ]
+ },
+ {
+  "id": "26",
+  "nom": "Chansons en duo",
+  "karaoke": [
+   "https://youtu.be/gRCqaOE5nQ8 | J'irai où tu iras | Céline Dion et Jean-Jacques Goldman",
+   "https://youtu.be/V7O5hszdxt4 | Avant toi | Vitaa et Slimane",
+   "https://youtu.be/aU_bj9SxvdU | Shallow | Lady Gaga et Bradley Cooper",
+   "https://youtu.be/NgNm1ADpQO0 | Don't Go Breaking My Heart | Elton John et Kiki Dee",
+   "https://youtu.be/LsSqguUAaTQ | I Got You Babe | Sonny & Cher"
+  ],
+  "blind": [
+   "https://youtu.be/gRCqaOE5nQ8 | J'irai où tu iras | Céline Dion et Jean-Jacques Goldman",
+   "https://youtu.be/w2t29tlZ758 | La Seine | Vanessa Paradis et -M-",
+   "https://youtu.be/V7O5hszdxt4 | Avant toi | Vitaa et Slimane",
+   "https://youtu.be/VswJfgdnUvg | Ça va ça vient | Vitaa et Slimane",
+   "https://youtu.be/0Y56AuwrRbw | De l'or | Vitaa et Slimane",
+   "https://youtu.be/lJy381M5GO4 | Je te le donne | Vitaa et Slimane",
+   "https://youtu.be/HPETm78TQfo | Tu es mon autre | Lara Fabian et Maurane",
+   "https://youtu.be/GcEbB0tYoy8 | Joue pas | François Feldman et Joniece Jamison",
+   "https://youtu.be/aU_bj9SxvdU | Shallow | Lady Gaga et Bradley Cooper",
+   "https://youtu.be/6zP1WzvaKbQ | Under Pressure | Queen et David Bowie",
+   "https://youtu.be/NgNm1ADpQO0 | Don't Go Breaking My Heart | Elton John et Kiki Dee",
+   "https://youtu.be/KSc9TCFuuJM | Islands in the Stream | Kenny Rogers et Dolly Parton",
+   "https://youtu.be/rFzOISbN9x8 | Up Where We Belong | Joe Cocker et Jennifer Warnes",
+   "https://youtu.be/RZoIXfAUP7Q | Endless Love | Diana Ross et Lionel Richie",
+   "https://youtu.be/idQ3pvuPNGg | Somethin' Stupid | Frank et Nancy Sinatra",
+   "https://youtu.be/LsSqguUAaTQ | I Got You Babe | Sonny & Cher",
+   "https://youtu.be/Pq00afEHgl0 | Señorita | Shawn Mendes et Camila Cabello",
+   "https://youtu.be/hNjfG4FM3bg | Un peu de rêve | Vitaa et Claudio Capéo",
+   "Un homme et une femme | Nicole Croisille et Pierre Barouh",
+   "https://youtu.be/IiT9V6fGPpw | A Whole New World | Peabo Bryson et Regina Belle",
+   "https://youtu.be/mmmONLeTSDs | Beauty and the Beast | Céline Dion et Peabo Bryson",
+   "https://youtu.be/CZTfinZlXb4 | The Prayer | Céline Dion et Andrea Bocelli",
+   "https://youtu.be/PoewBAWKix4 | Say Something | A Great Big World et Christina Aguilera",
+   "https://youtu.be/D8DI4-jljow | FourFiveSeconds | Rihanna, Kanye West et Paul McCartney",
+   "https://youtu.be/XOuH0QLYwXo | Empire State of Mind | Jay-Z et Alicia Keys",
+   "https://youtu.be/0JYzwadfLBk | Dernier métro | Kendji Girac et Gims",
+   "https://youtu.be/k2UXI3rFmlk | Lucky | Jason Mraz et Colbie Caillat",
+   "https://youtu.be/8OVNzadVgSM | Nothing's Gonna Stop Us Now | Starship",
+   "https://youtu.be/oL_x1_pu2r0 | Bonnie and Clyde | Serge Gainsbourg et Brigitte Bardot",
+   "https://youtu.be/ghrAwk0jFwQ | Reste | Maître Gims et Sting"
+  ],
+  "nplp": [
+   "https://youtu.be/gRCqaOE5nQ8 | J'irai où tu iras | Céline Dion et Jean-Jacques Goldman",
+   "https://youtu.be/V7O5hszdxt4 | Avant toi | Vitaa et Slimane",
+   "https://youtu.be/aU_bj9SxvdU | Shallow | Lady Gaga et Bradley Cooper",
+   "https://youtu.be/NgNm1ADpQO0 | Don't Go Breaking My Heart | Elton John et Kiki Dee",
+   "https://youtu.be/LsSqguUAaTQ | I Got You Babe | Sonny & Cher"
+  ]
  }
 ];
-const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Pimba portugais", "ids": ["22", "23"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}];
+const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Pimba portugais", "ids": ["22", "23"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}, {"nom": "Émotion, ambiance et duos", "ids": ["24", "25", "26"]}];
 const TCLP_CIBLES = {"karaoke": 5, "blind": 30, "nplp": 5};

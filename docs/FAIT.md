@@ -209,3 +209,8 @@
 ## Session 24 — 23/12/2026 (listes synchronisées)
 - Demande de LiLoo : synchroniser les thèmes (listes). Ajouté à `js/synchro.js` (`listes.json`, même dépôt, même clé).
 - Tests e2e (`-synchro` complété, `test-e2e`, `-quiz`, `-listes`, `-paroles`, `-pauses`) OK, GitHub simulé.
+
+## Session 25 — 23/12/2026 (listes émotion, ambiance, duos)
+- Demande de LiLoo : 3 nouveaux thèmes de 30 titres, sans chanson déjà présente (`docs/listes/24` à `26`), regroupés dans la famille « Émotion, ambiance et duos ».
+- 87 titres sur 90 ont un lien. Sans lien : « Il est vraiment phénoménal », « La Danse des canards », « Un homme et une femme ».
+- Liens choisis d'après le titre des vidéos (YouTube inaccessible) : à vérifier (voir A_VERIFIER).
