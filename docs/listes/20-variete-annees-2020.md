@@ -2,32 +2,32 @@
 
 ## Blind test (10 titres)
 ```
-https://youtu.be/kvbPnAMnQ4A | Le reste | Clara Luciani
-https://youtu.be/6eoBZTOhMfQ | Bruxelles je t'aime | Angèle
-https://youtu.be/BsD3KOII3Y0 | Le dernier jour du disco | Juliette Armanet
-https://youtu.be/TF6Z5h_iTlQ | La symphonie des éclairs | Zaho de Sagazan
-https://youtu.be/ggtBkWnDXH4 | Un jour je marierai un ange | Pierre de Maere
-https://youtu.be/Gjv7EXT0VmI | L'enfer | Stromae
-https://youtu.be/kk9XD6EB1X4 | Popcorn salé | Santa
-https://youtu.be/sFFqPopWw-Q | Mon amour | Slimane
-https://youtu.be/g5_777SwsUM | Amour censure | Hoshi
-https://youtu.be/3pQ2Evhn8gs | La Quête | Orelsan
+https://youtu.be/JgCE4IqxeZU | Le reste | Clara Luciani
+https://youtu.be/iNJLlOM7nX8 | Bruxelles je t'aime | Angèle
+https://youtu.be/hwJrQnMRSG4 | Le dernier jour du disco | Juliette Armanet
+https://youtu.be/k7iVAQYpHl4 | La symphonie des éclairs | Zaho de Sagazan
+https://youtu.be/Ncf17L8z1EU | Un jour je marierai un ange | Pierre de Maere
+https://youtu.be/u-V3ZxvcMmk | L'enfer | Stromae
+https://youtu.be/Obs_n2CTOfw | Popcorn salé | Santa
+https://youtu.be/VCzc5C6Gu5M | Mon amour | Slimane
+https://youtu.be/lKE5viqKYMI | Amour censure | Hoshi
+https://youtu.be/be8MsF0lfTE | La Quête | Orelsan
 ```
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/kvbPnAMnQ4A | Le reste | Clara Luciani
-https://youtu.be/6eoBZTOhMfQ | Bruxelles je t'aime | Angèle
-https://youtu.be/BsD3KOII3Y0 | Le dernier jour du disco | Juliette Armanet
-https://youtu.be/TF6Z5h_iTlQ | La symphonie des éclairs | Zaho de Sagazan
-https://youtu.be/ggtBkWnDXH4 | Un jour je marierai un ange | Pierre de Maere
+https://youtu.be/JgCE4IqxeZU | Le reste | Clara Luciani
+https://youtu.be/iNJLlOM7nX8 | Bruxelles je t'aime | Angèle
+https://youtu.be/hwJrQnMRSG4 | Le dernier jour du disco | Juliette Armanet
+https://youtu.be/k7iVAQYpHl4 | La symphonie des éclairs | Zaho de Sagazan
+https://youtu.be/Ncf17L8z1EU | Un jour je marierai un ange | Pierre de Maere
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/kvbPnAMnQ4A | Le reste | Clara Luciani
-https://youtu.be/6eoBZTOhMfQ | Bruxelles je t'aime | Angèle
-https://youtu.be/BsD3KOII3Y0 | Le dernier jour du disco | Juliette Armanet
-https://youtu.be/TF6Z5h_iTlQ | La symphonie des éclairs | Zaho de Sagazan
-https://youtu.be/ggtBkWnDXH4 | Un jour je marierai un ange | Pierre de Maere
+https://youtu.be/JgCE4IqxeZU | Le reste | Clara Luciani
+https://youtu.be/iNJLlOM7nX8 | Bruxelles je t'aime | Angèle
+https://youtu.be/hwJrQnMRSG4 | Le dernier jour du disco | Juliette Armanet
+https://youtu.be/k7iVAQYpHl4 | La symphonie des éclairs | Zaho de Sagazan
+https://youtu.be/Ncf17L8z1EU | Un jour je marierai un ange | Pierre de Maere
 ```

@@ -2,51 +2,51 @@
 
 ## Blind test (29 titres, ~20 min avec extraits courts)
 ```
-https://youtu.be/QRidtXn0u7k | Billie Jean | Michael Jackson
-https://youtu.be/8fO8jVZ3T9g | Beat It | Michael Jackson
-https://youtu.be/xgMb_WDypEg | Thriller | Michael Jackson
-https://youtu.be/n-Xp75yJ6xc | Take On Me | a-ha
-https://youtu.be/bG9z-atG7gc | Sweet Dreams | Eurythmics
-https://youtu.be/8zlzD8wmRrM | Girls Just Want to Have Fun | Cyndi Lauper
-https://youtu.be/w1G-g3MptSw | Time After Time | Cyndi Lauper
-https://youtu.be/oC-0K2Dm5XQ | Like a Virgin | Madonna
-https://youtu.be/PJ0sdXc4CmI | Material Girl | Madonna
-https://youtu.be/6WBQQaTvvyw | Livin' on a Prayer | Bon Jovi
-https://youtu.be/_qDML_BCju8 | Eye of the Tiger | Survivor
-https://youtu.be/iDVVI9-cRRM | Don't You Want Me | The Human League
-https://youtu.be/qSiD4RZiunU | Karma Chameleon | Culture Club
-https://youtu.be/XoUZszm0Alg | Girls on Film | Duran Duran
-https://youtu.be/SSPexYpGF3U | Hungry Like the Wolf | Duran Duran
-https://youtu.be/FkVjZVJGzHk | Africa | Toto
-https://youtu.be/rGWF3ZsZPYs | Every Breath You Take | The Police
-https://youtu.be/gD46ahbN7yo | Roxanne | The Police
-https://youtu.be/rTjpOOpSn5c | Wake Me Up Before You Go-Go | Wham!
-https://youtu.be/KhqNTjbQ71A | Last Christmas | Wham!
-https://youtu.be/SbYXkOAoZpI | Never Gonna Give You Up | Rick Astley
-https://youtu.be/qK5KhQG06xU | Walking on Sunshine | Katrina and the Waves
-https://youtu.be/xW78U6Gh76o | Tainted Love | Soft Cell
-https://youtu.be/Pze8Dyqiky8 | Don't Stop Believin' | Journey
-https://youtu.be/13gc5AfepJY | Another One Bites the Dust | Queen
-https://youtu.be/ZeGqQnR8cAo | I Want to Break Free | Queen
-https://youtu.be/FDMHZFJnk2s | Footloose | Kenny Loggins
-https://youtu.be/cZid3J36wH8 | The Final Countdown | Europe
-https://youtu.be/plVuZGAMrpU | Total Eclipse of the Heart | Bonnie Tyler
+https://youtu.be/7CTJcHjkq0E | Billie Jean | Michael Jackson
+https://youtu.be/WlTlUseVt7E | Beat It | Michael Jackson
+https://youtu.be/Z85lxckrtzg | Thriller | Michael Jackson
+https://youtu.be/HzdD8kbDzZA | Take On Me | a-ha
+https://youtu.be/MmWt_lpYAIs | Sweet Dreams | Eurythmics
+https://youtu.be/gvLMhpzYic0 | Girls Just Want to Have Fun | Cyndi Lauper
+https://youtu.be/7wBgcalM4c4 | Time After Time | Cyndi Lauper
+https://youtu.be/j5Y3u2D8kxg | Like a Virgin | Madonna
+https://youtu.be/IlPCW6nLheM | Material Girl | Madonna
+https://youtu.be/YBdyc1WDlBQ | Livin' on a Prayer | Bon Jovi
+https://youtu.be/S-LO6dctBms | Eye of the Tiger | Survivor
+https://youtu.be/UscEO2ITyug | Don't You Want Me | The Human League
+https://youtu.be/h5WA79F4UCs | Karma Chameleon | Culture Club
+https://youtu.be/EP_kVaENf6Q | Girls on Film | Duran Duran
+https://youtu.be/qumO-vBey2Q | Hungry Like the Wolf | Duran Duran
+https://youtu.be/QAo_Ycocl1E | Africa | Toto
+https://youtu.be/-SaUrDhp034 | Every Breath You Take | The Police
+https://youtu.be/fZheUzgIFEk | Roxanne | The Police
+https://youtu.be/R14lGgHgVJM | Wake Me Up Before You Go-Go | Wham!
+https://youtu.be/GJvGf_ifiKw | Last Christmas | Wham!
+https://youtu.be/lYBUbBu4W08 | Never Gonna Give You Up | Rick Astley
+https://youtu.be/HmR2IZjuMVc | Walking on Sunshine | Katrina and the Waves
+https://youtu.be/22mYcScS_88 | Tainted Love | Soft Cell
+https://youtu.be/sXcyiA38z9I | Don't Stop Believin' | Journey
+https://youtu.be/b72gdhV_rXM | Another One Bites the Dust | Queen
+https://youtu.be/xQQxllqJXLc | I Want to Break Free | Queen
+https://youtu.be/HvropLxYb5c | Footloose | Kenny Loggins
+https://youtu.be/NNiTxUEnmKI | The Final Countdown | Europe
+https://youtu.be/fSeFxzeo5Ts | Total Eclipse of the Heart | Bonnie Tyler
 ```
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/8zlzD8wmRrM | Girls Just Want to Have Fun | Cyndi Lauper
-https://youtu.be/n-Xp75yJ6xc | Take On Me | a-ha
-https://youtu.be/6WBQQaTvvyw | Livin' on a Prayer | Bon Jovi
-https://youtu.be/SbYXkOAoZpI | Never Gonna Give You Up | Rick Astley
-https://youtu.be/FkVjZVJGzHk | Africa | Toto
+https://youtu.be/gvLMhpzYic0 | Girls Just Want to Have Fun | Cyndi Lauper
+https://youtu.be/HzdD8kbDzZA | Take On Me | a-ha
+https://youtu.be/YBdyc1WDlBQ | Livin' on a Prayer | Bon Jovi
+https://youtu.be/lYBUbBu4W08 | Never Gonna Give You Up | Rick Astley
+https://youtu.be/QAo_Ycocl1E | Africa | Toto
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/8zlzD8wmRrM | Girls Just Want to Have Fun | Cyndi Lauper
-https://youtu.be/n-Xp75yJ6xc | Take On Me | a-ha
-https://youtu.be/6WBQQaTvvyw | Livin' on a Prayer | Bon Jovi
-https://youtu.be/SbYXkOAoZpI | Never Gonna Give You Up | Rick Astley
-https://youtu.be/FkVjZVJGzHk | Africa | Toto
+https://youtu.be/gvLMhpzYic0 | Girls Just Want to Have Fun | Cyndi Lauper
+https://youtu.be/HzdD8kbDzZA | Take On Me | a-ha
+https://youtu.be/YBdyc1WDlBQ | Livin' on a Prayer | Bon Jovi
+https://youtu.be/lYBUbBu4W08 | Never Gonna Give You Up | Rick Astley
+https://youtu.be/QAo_Ycocl1E | Africa | Toto
 ```

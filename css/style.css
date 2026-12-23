@@ -350,3 +350,7 @@ label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
 .react-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .react-btns .btn{font-size:17px;padding:12px 6px}
 .react-btns .btn:disabled{opacity:.45}
+
+/* Karaoké sans .lrc (P7) : bandeau discret en bas de la TV */
+.tv #nolyrics{position:fixed;left:50%;transform:translateX(-50%);top:2vh;z-index:12;padding:1vh 2vw;border-radius:1vw;background:rgba(0,0,0,.6);color:#fff;font-size:2vw}
+.list li.lrc-bilan.maj{color:#ffb627}

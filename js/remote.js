@@ -165,6 +165,7 @@
 
   function onStatus() {
     $('time').textContent = TCLP.fmt(tv.time) + (tv.duration ? ' / ' + TCLP.fmt(tv.duration) : '');
+    noteDureeTV();
     if (tab === 'lyrics') highlightLine();
   }
 
@@ -199,7 +200,8 @@
   let pushT = null;
   const pSrc = p => avatarSrc(p.avatar, p.photo);
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
-  const searchUrl = (s, g) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, g === 'karaoke' ? 'karaoké' : 'audio officiel'].filter(Boolean).join(' '));
+  // Recherche de l'audio officiel (chaîne de l'artiste ou « - Topic ») : ni clip, ni vidéo à paroles, ni reprise, ni karaoké, ni live (demande de LiLoo, 23/12/2026)
+  const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.artist, s.title, 'audio officiel'].filter(Boolean).join(' '));
   const isPending = s => !s.yt && !s.lrc && !s.media;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
 
   function applyRoster(list) {
@@ -598,22 +600,52 @@
     if (s.check === 'ko') return '<span class="tag ko">bloquée</span>';
     return '';
   }
+  /* ---------- Durées : audio YouTube ↔ .lrc ----------
+     Durée de l'audio : js/listes.js (TCLP_DUREES, relevée sur YouTube pour les listes fournies) ou, sinon, celle que la TV
+     mesure en jouant la chanson (s.ytDuree, gardée sur l'appareil). Durée du .lrc : balise [length:] (donnée par LRCLIB…),
+     sinon on vérifie seulement que la dernière ligne ne tombe pas après la fin de l'audio. */
+  const TOL_DUREE = 3;                   // secondes d'écart tolérées
+  function dureeAudio(s) { return (s.yt && typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[s.yt]) || s.ytDuree || 0; }
+  function ecartDuree(s) {
+    const audio = dureeAudio(s);
+    if (!audio || !(s.lrc || '').trim() || s.media) return null;
+    const lrc = TCLP_PAROLES.dureeLrc(s.lrc);
+    if (lrc) return Math.abs(audio - lrc) > TOL_DUREE ? { audio, lrc, txt: 'audio ' + TCLP.fmt(audio) + ' ≠ paroles ' + TCLP.fmt(lrc) } : null;
+    const p = TCLP.parseLrc(s.lrc), fin = p.timed && p.lines.length ? p.lines[p.lines.length - 1].t + (s.offset || 0) : 0;
+    return fin > audio + 1 ? { audio, fin, txt: 'dernière ligne à ' + TCLP.fmt(fin) + ', audio de ' + TCLP.fmt(audio) } : null;
+  }
+  // La TV donne la durée de la vidéo en cours : on la garde pour les chansons hors listes fournies
+  function noteDureeTV() {
+    const d = Math.round(tv.duration || 0), id = tv.videoId;
+    if (!d || !id || (typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[id])) return;
+    let change = false;
+    ['karaoke', 'blind', 'lyrics'].forEach(g => data[g].forEach(s => { if (s.yt === id && s.ytDuree !== d) { s.ytDuree = d; change = true; } }));
+    if (change) { persist(); renderList('karaoke'); renderList('lyrics'); }
+  }
+
   // Pastille « paroles » sous chaque chanson (Karaoké et Paroles) : on la touche pour les ajouter ou les corriger.
   function etatLrc(s) {
     if (!(s.lrc || '').trim()) return 'sans';
     return TCLP.parseLrc(s.lrc).timed ? 'ok' : 'brut';
   }
   function pastilleLrc(game, s, i) {
-    if (game === 'blind') return '';
+    // Nouveau lien (audio officiel) : décalage, début ou refrain réglés sur l'ancienne vidéo, à revérifier
+    const regler = s.aRegler ? `<span class="tag ko" title="Le lien YouTube a changé : vérifiez le décalage des paroles, le début et le refrain">⏱ Nouveau lien : ${game === 'blind' ? 'début à revérifier' : 'décalage à re-régler'}</span>` : '';
+    if (game === 'blind') return regler;
     const e = etatLrc(s);
     const texte = e === 'ok' ? '✓ Paroles' : e === 'brut' ? '⚠ Paroles sans minutage'
-      : game === 'karaoke' ? '＋ Paroles (facultatif)' : '✗ Sans paroles : ajouter';
-    return `<button class="lrc-tag ${e}${game === 'karaoke' ? ' facultatif' : ''}" data-lrc="${i}">${texte}</button>`;
+      : game === 'karaoke' ? '✗ Pas de texte sur la TV : ajouter les paroles' : '✗ Sans paroles : ajouter';
+    const ec = ecartDuree(s);
+    const duree = ec ? `<span class="tag ko" title="Les paroles ne correspondent sans doute pas à cette version : cherchez un autre .lrc ou réglez le décalage">⏱ Durée : ${esc(ec.txt)}</span>` : '';
+    return `<button class="lrc-tag ${e}" data-lrc="${i}">${texte}</button>` + regler + duree;
   }
   function bilanLrc(game, list) {
-    if (game === 'blind') return '';
+    const maj = liensAMettreAJour().length;
+    const bandeau = maj ? `<li class="lrc-bilan maj">🔄 ${maj} chanson(s) ont un nouveau lien (audio officiel) dans les listes : ⚙️ Réglages › Base de chansons › « Mettre à jour les liens »</li>` : '';
+    if (game === 'blind') return bandeau;
     const n = list.filter(s => etatLrc(s) !== 'sans').length, m = list.length - n;
-    return `<li class="lrc-bilan">${n} avec paroles · ${m} sans paroles</li>`;
+    const ecarts = list.filter(ecartDuree).length;
+    return bandeau + `<li class="lrc-bilan">${n} avec paroles · ${m} sans paroles${ecarts ? ' · ⏱ ' + ecarts + ' durée(s) incohérente(s)' : ''}${game === 'karaoke' && m ? ' (sans texte sur la TV : les liens sont des audios, sans paroles à l\'écran)' : ''}</li>`;
   }
   let replis = new Set();                // sessions repliées dans les listes
   try { replis = new Set(JSON.parse(localStorage.getItem('tclp-replis') || '[]')); } catch (e) {}
@@ -763,9 +795,9 @@
       const s = todo[i];
       st.textContent = `Recherche des paroles ${i + 1}/${todo.length}…`;
       try {
-        const hit = await TCLP_PAROLES.meilleure(s.title, s.artist);
+        const hit = await TCLP_PAROLES.meilleure(s.title, s.artist, dureeAudio(s));
         if (!hit) missing.push(s);
-        else if (!(s.lrc || '').trim()) { s.lrc = hit.lrc; delete s.hideIndex; ok++; save(); renderList(game); }
+        else if (!(s.lrc || '').trim()) { s.lrc = TCLP_PAROLES.avecDuree(hit.lrc, hit.duration); delete s.hideIndex; ok++; save(); renderList(game); }
       } catch (e) { errors++; }
     }
     fetching = false; btn.disabled = false;
@@ -785,9 +817,10 @@
   let recherche = 0;                     // ignore la réponse d'une recherche périmée
   function videResultats() { recherche++; resultats.textContent = ''; }
   function choisir(hit) {
-    form.lrc.value = hit.lrc;
+    form.lrc.value = TCLP_PAROLES.avecDuree(hit.lrc, hit.duration);
     if (!form.artist.value && hit.artist) form.artist.value = hit.artist;
-    $('lrc-status').textContent = '✓ Paroles de ' + hit.source + ' : « ' + hit.track + ' » — ' + hit.artist + (hit.duration ? ' (durée ' + TCLP.fmt(hit.duration) + ')' : '') + '. Vérifiez que cela correspond à votre version.';
+    $('lrc-status').textContent = '✓ Paroles de ' + hit.source + ' : « ' + hit.track + ' » — ' + hit.artist + (hit.duration ? ' (durée ' + TCLP.fmt(hit.duration) + ')' : '') + '. Vérifiez que cela correspond à votre version.'
+      + (() => { const d = editing && dureeAudio({ yt: TCLP.ytId(form.yt.value), ytDuree: editing.i != null ? data[editing.game][editing.i].ytDuree : 0 }); return d && hit.duration ? (Math.abs(d - hit.duration) > TOL_DUREE ? ' ⚠ L\'audio dure ' + TCLP.fmt(d) + ' : écart de ' + Math.round(Math.abs(d - hit.duration)) + ' s, paroles probablement décalées.' : ' ✓ Même durée que l\'audio.') : ''; })();
     if (hit.url) {
       const l = document.createElement('a');
       l.href = hit.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = ' Fiche sur Megalobiz ↗';
@@ -855,6 +888,7 @@
     if (mediaDraft && !yt) s.media = mediaDraft.meta; else delete s.media;
     if (oldMedia && (!s.media || s.media.id !== oldMedia.id)) dropMedia(oldMedia.id, s);
     if (prev.yt !== yt) delete s.check;
+    if (prev.yt !== yt || prev.start !== s.start || prev.chorus !== s.chorus) delete s.aRegler;   // revu à la main
     if (prev.lrc !== s.lrc) delete s.hideIndex;
     if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
     const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
@@ -1058,7 +1092,8 @@
   /* ---------- KARAOKÉ ---------- */
   function karaokeScene(s) {
     const lyricsOn = !!(s.lrc && data.settings.kLyrics);
-    return { mode: 'karaoke', karaoke: { lyricsOn }, lyrics: s.lrc ? { key: 'k-' + s.id, lrc: s.lrc, offset: s.offset || 0 } : null };
+    // noLyrics : la TV signale qu'il n'y a pas de texte (les liens des listes sont des audios, sans paroles incrustées)
+    return { mode: 'karaoke', karaoke: { lyricsOn, noLyrics: !s.lrc && !!data.settings.kLyrics }, lyrics: s.lrc ? { key: 'k-' + s.id, lrc: s.lrc, offset: s.offset || 0 } : null };
   }
   function playKaraoke(i) {
     const list = data.karaoke, s = list[i]; if (!s) return;
@@ -1107,7 +1142,7 @@
   document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
     const s = data.karaoke[data.cur.karaoke]; if (!s) { alert('Lancez d\'abord une chanson.'); return; }
     const d = Number(b.dataset.koff);                    // 0 = remise à zéro
-    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; save();
+    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; delete s.aRegler; save();
     if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
     renderKOffset();
   });
@@ -1374,7 +1409,7 @@
     // offset > 0 : les paroles s'affichent plus tard (TV : ligne de t − offset) ; l'arrêt automatique (ligne.t + offset) suit
     const d = Number(b.dataset.off);
     L.offset = d === 0 ? 0 : Math.round((L.offset + d) * 100) / 100;
-    data.lyrics[data.cur.lyrics].offset = L.offset; save(); pushLyrics();
+    data.lyrics[data.cur.lyrics].offset = L.offset; delete data.lyrics[data.cur.lyrics].aRegler; save(); pushLyrics();
   });
   $('l-prevline').onclick = () => { if (!needSong()) return; L.manualIndex = Math.max(0, L.manualIndex - 1); pushLyrics(); };
   $('l-nextline').onclick = () => {
@@ -1511,6 +1546,58 @@
   }
   $('b-game').onchange = $('b-search').oninput = () => renderBase();
 
+  /* ---------- Mise à jour des liens YouTube depuis les listes (P7 : audio officiel à la place des vidéos à paroles) ----------
+     Remplace l'ancien lien (TCLP_ANCIENS) ou complète un lien manquant, dans les trois jeux et la base ; paroles, décalage et scores restent.
+     La synchro envoie ensuite les listes modifiées (la liste la plus récente gagne). */
+  function tableListes() {
+    const t = new Map();
+    TCLP_LISTES.forEach(th => ['karaoke', 'blind', 'nplp'].forEach(g => th[g].forEach(l => {
+      const p = l.split('|').map(x => x.trim()), yt = TCLP.ytId(p[0]);
+      if (yt) t.set(TCLP.simplify(p[1]) + '|' + TCLP.simplify(p[2]), yt);
+    })));
+    return t;
+  }
+  function liensAMettreAJour() { return typeof TCLP_ANCIENS === 'undefined' ? [] : synchro.majLiens(TCLP_ANCIENS, tableListes(), false); }
+  function renderMajLiens() {
+    const n = liensAMettreAJour().length;
+    $('m-liens').disabled = !n;
+    if (!$('m-liens-status').dataset.fait) $('m-liens-status').textContent = n ? n + ' chanson(s) enregistrée(s) ont un lien plus récent dans les listes.' : 'Tous les liens de vos chansons sont à jour.';
+  }
+  $('m-liens').onclick = () => {
+    const faits = liensAMettreAJour();
+    if (!faits.length) { renderMajLiens(); return; }
+    if (!confirm('Mettre à jour le lien YouTube de ' + faits.length + ' chanson(s) ? Les paroles, décalages et scores sont gardés.')) return;
+    synchro.majLiens(TCLP_ANCIENS, tableListes(), true);
+    save(); render();
+    const aRegler = [...new Set(TCLP_JEUX_TOUS().filter(s => s.aRegler).map(songLine))];
+    const st = $('m-liens-status'); st.dataset.fait = '1';
+    st.innerHTML = '✓ ' + faits.length + ' lien(s) mis à jour.' + (aRegler.length ? '<br>⏱ Décalage, début ou refrain à re-régler (' + aRegler.length + ') : ' + aRegler.map(esc).join(' · ') : '');
+    renderMajLiens();
+  };
+  $('m-durees').onclick = async () => {
+    const st = $('m-durees-status'), btn = $('m-durees');
+    const chansons = ['karaoke', 'lyrics'].flatMap(g => data[g]).filter(s => (s.lrc || '').trim() && s.title && !TCLP_PAROLES.dureeLrc(s.lrc));
+    btn.disabled = true; let trouves = 0;
+    const vus = new Map();                                   // même chanson dans deux jeux : une seule recherche
+    for (let i = 0; i < chansons.length; i++) {
+      const s = chansons[i], k = TCLP.simplify(s.title + '|' + s.artist) + '|' + s.lrc.length;
+      st.textContent = `Recherche de la durée des paroles ${i + 1}/${chansons.length}…`;
+      try {
+        if (!vus.has(k)) vus.set(k, await TCLP_PAROLES.dureeDe(s.title, s.artist, s.lrc));
+        const d = vus.get(k);
+        if (d) { s.lrc = TCLP_PAROLES.avecDuree(s.lrc, d); trouves++; }
+      } catch (e) {}
+    }
+    btn.disabled = false;
+    if (trouves) save();
+    render();
+    const pb = [...new Map(['karaoke', 'lyrics'].flatMap(g => data[g]).filter(ecartDuree).map(s => [songLine(s), '« ' + songLine(s) + ' » : ' + ecartDuree(s).txt])).values()];
+    const sans = ['karaoke', 'lyrics'].flatMap(g => data[g]).filter(s => (s.lrc || '').trim() && !dureeAudio(s)).length;
+    st.innerHTML = (chansons.length ? trouves + ' durée(s) de paroles retrouvée(s) sur LRCLIB. ' : '') + (pb.length ? '⚠ ' + pb.length + ' écart(s) :<br>' + pb.map(esc).join('<br>') : '✓ Aucun écart de durée trouvé.')
+      + (sans ? '<br>' + sans + ' chanson(s) sans durée d\'audio connue : lancez-les une fois sur la TV pour la mesurer.' : '');
+  };
+  function TCLP_JEUX_TOUS() { return ['karaoke', 'blind', 'lyrics'].flatMap(g => synchro.toutes(g)); }
+
   /* ---------- Paroles en ligne (synchro.js) ---------- */
   $('s-token').value = synchro.config().token || '';
   $('s-repo').value = synchro.config().repo || synchro.DEPOT;
@@ -1588,7 +1675,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderJournal();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderMajLiens(); renderJournal();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

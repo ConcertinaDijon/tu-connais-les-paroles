@@ -28,10 +28,33 @@ FAMILLES = [
 vus = [i for _, ids in FAMILLES for i in ids]
 assert sorted(vus) == sorted(t['id'] for t in themes), 'chaque thème doit être dans une famille'
 familles = [{'nom': n, 'ids': ids} for n, ids in FAMILLES]
+# Anciens liens remplacés (P7) : « ancien<TAB>nouveau<TAB>titre<TAB>artiste », pour mettre à jour les chansons déjà enregistrées
+anciens = {}
+fa = os.path.join(racine, 'docs/listes/anciens-liens.tsv')
+if os.path.exists(fa):
+    for l in open(fa, encoding='utf-8'):
+        p = l.rstrip('\n').split('\t')
+        if len(p) >= 2 and not l.startswith('#') and p[0] and p[1] and p[0] != p[1]:
+            anciens[p[0]] = p[1]
+# Suit les remplacements successifs (a → b puis b → c : a → c)
+for a in list(anciens):
+    vu = {a}
+    while anciens[a] in anciens and anciens[a] not in vu:
+        vu.add(anciens[a]); anciens[a] = anciens[anciens[a]]
+# Durées des audios YouTube des listes (« id<TAB>secondes<TAB>titre<TAB>artiste ») : comparées à celles des .lrc dans l'appli
+durees = {}
+fd = os.path.join(racine, 'docs/listes/durees.tsv')
+if os.path.exists(fd):
+    for l in open(fd, encoding='utf-8'):
+        p = l.rstrip('\n').split('\t')
+        if len(p) >= 2 and not l.startswith('#') and p[1].isdigit():
+            durees[p[0]] = int(p[1])
 sortie = os.path.join(racine, 'js/listes.js')
 with open(sortie, 'w', encoding='utf-8') as o:
     o.write('/* Généré par tools/make_listes.py depuis docs/listes/*.md : ne pas éditer à la main. */\n')
     o.write('const TCLP_LISTES = ' + json.dumps(themes, ensure_ascii=False, indent=1) + ';\n')
     o.write('const TCLP_FAMILLES = ' + json.dumps(familles, ensure_ascii=False) + ';\n')
     o.write('const TCLP_CIBLES = ' + json.dumps(CIBLES) + ';\n')
-print(len(themes), 'thèmes ->', sortie)
+    o.write('const TCLP_ANCIENS = ' + json.dumps(anciens, sort_keys=True) + ';\n')
+    o.write('const TCLP_DUREES = ' + json.dumps(durees, sort_keys=True) + ';\n')
+print(len(themes), 'thèmes,', len(anciens), 'anciens liens,', len(durees), 'durées ->', sortie)

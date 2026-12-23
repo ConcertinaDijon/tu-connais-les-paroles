@@ -401,6 +401,8 @@
 
     // Karaoké
     if (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn) pw.classList.add('dim');
+    // Sans .lrc, l'audio officiel n'a pas de texte : on le dit plutôt que de laisser croire à une panne
+    $('nolyrics').classList.toggle('hidden', !(mode === 'karaoke' && scene.karaoke && scene.karaoke.noLyrics));
 
     // Paroles
     const ly = (mode === 'lyrics' || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;

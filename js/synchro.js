@@ -13,7 +13,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
   const songs = () => JEUX.flatMap(g => data()[g]).filter(s => !skip.has(s.id));
   // Ce d'une chanson qui est partagé (les paroles voyagent à part, « done » reste sur l'appareil)
-  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'media'];
+  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'media', 'aRegler'];
   const partage = s => {
     const o = {};
     CHAMPS.forEach(c => { if (s[c]) o[c] = s[c]; });
@@ -298,5 +298,26 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   }
 
   reinit();
-  return { note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, DEPOT };
+  /* Liens YouTube des listes fournies (P7, 23/12/2026 : vidéos « paroles » → audio officiel).
+     anciens : { ancien id YouTube: nouvel id } ; table : Map « titre|artiste » simplifiés → id (pour les chansons sans lien).
+     Ne touche ni aux paroles, ni au décalage, ni aux scores : seulement s.yt (et l'état « testée »).
+     Une chanson qui avait des paroles, un début ou un refrain réglés sur l'ancienne vidéo est marquée aRegler.
+     appliquer = false : compte seulement. */
+  function majLiens(anciens, table, appliquer) {
+    const faits = [], vus = new Set();
+    const voir = (s, g, e) => {
+      if (skip.has(s.id) || s.media) return;
+      const n = s.yt ? anciens[s.yt] : table.get(key(s));
+      if (!n || n === s.yt) return;
+      if (!vus.has(nom(s))) { vus.add(nom(s)); faits.push({ g, s, ancien: s.yt || '' }); }
+      if (!appliquer) return;
+      if (s.yt && (s.lrc || s.start || s.chorus)) s.aRegler = true;
+      s.yt = n; delete s.check;
+      if (e) e.maj = Date.now();
+    };
+    JEUX.forEach(g => { data()[g].forEach(s => voir(s, g)); Object.values(reserve(g)).forEach(e => { if (e.s) voir(e.s, g, e); }); });
+    if (appliquer && faits.length) programmer();
+    return faits;
+  }
+  return { majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, DEPOT };
 };

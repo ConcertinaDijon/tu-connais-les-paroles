@@ -196,3 +196,11 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Les 7 effets déclenchent un son sur la TV ; réactions : avatar sur la TV, 10 s, pas de cascade, interrupteur, blind test : `docs/test-e2e-sons.mjs`.
 - [ ] (LiLoo) Écouter chaque son sur la vraie télé : rires, huées, « oh non » et « aww » sont-ils reconnaissables ? Volume équilibré avec les chansons ? (Ils sont synthétisés : dites-moi lesquels refaire.) → 23/12 : remplacés par des enregistrements choisis à l'écoute par LiLoo, sauf le trombone et les sons de réponse (validés).
 - [ ] (LiLoo) Sur la vraie télé (Freebox ou PC) : les enregistrements (applaudissements, fou rire, huées, tambour, suspense, fanfare, « oh non », « aww ») se lancent sans délai et au bon volume par rapport aux chansons ?
+
+## Session 30 — liens audio officiel et durées (P7)
+- [x] (test auto) Mise à jour des liens enregistrés, lien perso non touché, paroles/décalage/scores gardés, pastilles ⏱, Karaoké sans .lrc (téléphone et TV), durées et LRCLIB simulé : `docs/test-e2e-liens.mjs`.
+- [ ] (LiLoo) Sur le téléphone de la soirée : Réglages › Base de chansons › « 🔄 Mettre à jour les liens depuis les listes », puis vérifier qu'une chanson Karaoké avec paroles reste bien calée (sinon régler le décalage : la pastille ⏱ disparaît).
+- [ ] (LiLoo) Synchro : après la mise à jour sur un appareil, « ⟳ Synchroniser » sur un autre : les nouveaux liens arrivent.
+- [ ] (LiLoo) « 🔍 Tester les vidéos » sur quelques listes : les Art Tracks « - Topic » s'intègrent-ils sur la TV (Freebox / PC) ? Les vignettes (image fixe en TCLP) sont celles des pochettes.
+- [ ] (LiLoo) Écouter les choix particuliers et les 19 introuvables : `docs/VIDEOS_A_VERIFIER.md`.
+- [ ] (LiLoo) « ⏱ Vérifier les durées » avec la vraie connexion à LRCLIB : les écarts signalés correspondent-ils à des paroles décalées ?

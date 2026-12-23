@@ -2,51 +2,51 @@
 
 ## Blind test (29 titres, ~20 min avec extraits courts)
 ```
-Words | Indochine
-https://youtu.be/zMbtRY6gAO8 | L'Aventurier | Indochine
-https://youtu.be/u_moNXS5VoY | Ella, elle l'a | France Gall
-https://youtu.be/AorWSDSLDno | Résiste | France Gall
-https://youtu.be/wXrJVc4oemo | Voyage voyage | Desireless
-https://youtu.be/d73t4rLyebA | Joe le taxi | Vanessa Paradis
-https://youtu.be/H5KzF0AJV_w | Marcia Baïla | Les Rita Mitsouko
-https://youtu.be/6Kua53nW4yk | Les Démons de minuit | Images
-https://youtu.be/LlUHGIeaH_k | Sarbacane | Francis Cabrel
-https://youtu.be/_u26N91kSAA | Né quelque part | Maxime Le Forestier
-https://youtu.be/u3WStojAPP0 | L'Aziza | Daniel Balavoine
-https://youtu.be/3IcdhsChZgQ | Je te donne | Jean-Jacques Goldman
-https://youtu.be/pMmIzjO0Ofw | Quand la musique est bonne | Jean-Jacques Goldman
-https://youtu.be/Rnz39VzD5Nk | Il suffira d'un signe | Jean-Jacques Goldman
-https://youtu.be/s0Gl-7_6oJk | Cargo de nuit | Axel Bauer
-https://youtu.be/t6q_5d1EvEQ | Ça c'est vraiment toi | Téléphone
-https://youtu.be/NE4Pf24pfEg | Un autre monde | Téléphone
-https://youtu.be/sLPFlmxJUzw | Pour que tu m'aimes encore | Céline Dion
-https://youtu.be/XewBNI0c5PE | Libertine | Mylène Farmer
-https://youtu.be/guL-T_TkqrY | Sans contrefaçon | Mylène Farmer
-https://youtu.be/3eBjYYA5jaM | Les Lacs du Connemara | Michel Sardou
-https://youtu.be/W6O28FSX4NU | Être une femme | Michel Sardou
-https://youtu.be/iCq2FECDh7s | Tombé pour la France | Étienne Daho
-https://youtu.be/pLVyJVHPTOM | Elle a les yeux revolver | Marc Lavoine
-https://youtu.be/vPrW3iC1z_A | Besoin de rien, envie de toi | Peter et Sloane
+https://youtu.be/AnI-Ecf_4Cg | Words | F. R. David
+https://youtu.be/09BJyzWUesw | L'Aventurier | Indochine
+https://youtu.be/kTzhJfpJAgE | Ella, elle l'a | France Gall
+https://youtu.be/z19IdSD4E-E | Résiste | France Gall
+https://youtu.be/nZylrg6nuDc | Voyage voyage | Desireless
+https://youtu.be/_OZ36mkCeIA | Joe le taxi | Vanessa Paradis
+https://youtu.be/FMpylbeoVeo | Marcia Baïla | Les Rita Mitsouko
+https://youtu.be/OP1Q1flNbVA | Les Démons de minuit | Images
+https://youtu.be/yHO6POz6Ea0 | Sarbacane | Francis Cabrel
+https://youtu.be/FG97kVc0awA | Né quelque part | Maxime Le Forestier
+https://youtu.be/lHjJlSq3BhA | L'Aziza | Daniel Balavoine
+https://youtu.be/OfgtI6GvsDo | Je te donne | Jean-Jacques Goldman
+https://youtu.be/XavPcnd9Imk | Quand la musique est bonne | Jean-Jacques Goldman
+https://youtu.be/y5Qs1MFhNgE | Il suffira d'un signe | Jean-Jacques Goldman
+https://youtu.be/J1YrnwuXYOo | Cargo de nuit | Axel Bauer
+https://youtu.be/nPf4n4D_mCU | Ça c'est vraiment toi | Téléphone
+https://youtu.be/I69YAFSW41Y | Un autre monde | Téléphone
+https://youtu.be/hNakp3gZtUw | Pour que tu m'aimes encore | Céline Dion
+https://youtu.be/OLX5d9l6N4Y | Libertine | Mylène Farmer
+https://youtu.be/61McmKvh9PM | Sans contrefaçon | Mylène Farmer
+https://youtu.be/k0uL5VomrKI | Les Lacs du Connemara | Michel Sardou
+https://youtu.be/YVFTFV3IEqk | Être une femme | Michel Sardou
+https://youtu.be/6_45LRuhqQQ | Tombé pour la France | Étienne Daho
+https://youtu.be/PmZCNWLBDjY | Elle a les yeux revolver | Marc Lavoine
+https://youtu.be/dwrWjjfKWCo | Besoin de rien, envie de toi | Peter et Sloane
 https://youtu.be/OwYfmZMgHyw | Banana Split | Lio
-https://youtu.be/gps1ex_lOso | Mistral gagnant | Renaud
-https://youtu.be/OWNnf5-hhU8 | Là-bas | Jean-Jacques Goldman
-https://youtu.be/0AevUi2PMkY | Le Téléphone pleure | Claude François
+https://youtu.be/OXawsmu2Gtw | Mistral gagnant | Renaud
+https://youtu.be/ecYVH1PvN8A | Là-bas | Jean-Jacques Goldman
+https://youtu.be/aZH97UIeh3Q | Le Téléphone pleure | Claude François
 ```
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/pMmIzjO0Ofw | Quand la musique est bonne | Jean-Jacques Goldman
-https://youtu.be/3eBjYYA5jaM | Les Lacs du Connemara | Michel Sardou
-https://youtu.be/gps1ex_lOso | Mistral gagnant | Renaud
-https://youtu.be/wXrJVc4oemo | Voyage voyage | Desireless
-https://youtu.be/u_moNXS5VoY | Ella, elle l'a | France Gall
+https://youtu.be/XavPcnd9Imk | Quand la musique est bonne | Jean-Jacques Goldman
+https://youtu.be/k0uL5VomrKI | Les Lacs du Connemara | Michel Sardou
+https://youtu.be/OXawsmu2Gtw | Mistral gagnant | Renaud
+https://youtu.be/nZylrg6nuDc | Voyage voyage | Desireless
+https://youtu.be/kTzhJfpJAgE | Ella, elle l'a | France Gall
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/pMmIzjO0Ofw | Quand la musique est bonne | Jean-Jacques Goldman
-https://youtu.be/3eBjYYA5jaM | Les Lacs du Connemara | Michel Sardou
-https://youtu.be/gps1ex_lOso | Mistral gagnant | Renaud
-https://youtu.be/wXrJVc4oemo | Voyage voyage | Desireless
-https://youtu.be/u_moNXS5VoY | Ella, elle l'a | France Gall
+https://youtu.be/XavPcnd9Imk | Quand la musique est bonne | Jean-Jacques Goldman
+https://youtu.be/k0uL5VomrKI | Les Lacs du Connemara | Michel Sardou
+https://youtu.be/OXawsmu2Gtw | Mistral gagnant | Renaud
+https://youtu.be/nZylrg6nuDc | Voyage voyage | Desireless
+https://youtu.be/kTzhJfpJAgE | Ella, elle l'a | France Gall
 ```
