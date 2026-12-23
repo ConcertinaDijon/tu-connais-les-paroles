@@ -1,390 +1,51 @@
-# Vidéos à vérifier (thèmes 1 à 10 et 24 à 26)
+# Vidéos à vérifier (liens audio officiels, P7 du 23/12/2026)
 
-Ouvrez chaque lien : si les paroles ne s'affichent pas, notez le titre.
+Depuis le 23/12/2026, les listes `docs/listes/*.md` pointent vers l'**audio officiel** (Art Track « - Topic » de YouTube Music, ou audio de la chaîne de l'artiste), plus vers des vidéos avec paroles. Les anciennes vérifications « les paroles s'affichent-elles ? » ne servent plus.
 
-## Titres sans lien, à ajouter (9)
+Avant la soirée : dans l'appli, « 🔍 Tester les vidéos » sur chaque liste chargée (certaines chaînes refusent l'intégration).
 
-Collez le lien d'une vidéo « paroles » après les deux-points (tous les thèmes).
+## Introuvables : pas d'audio officiel trouvé (19)
 
-### Tubes français des années 80
+Ces titres gardent leur ancien lien (vidéo à paroles) ou n'en ont pas. Collez un lien audio officiel après les deux-points si vous en trouvez un, ou dites à Claude de retirer le titre.
 
-- [ ] Words – Indochine : 
+- [ ] Banana Split – Lio (01) : seul l'album de remixes de 2016 est sur YouTube Music. Ancien lien gardé.
+- [ ] Pour que tu restes – Johnny Hallyday (02) : aucune chanson de ce titre chez Johnny Hallyday. Titre à vérifier (pas de lien).
+- [ ] Smells Like Teen Spirit – Nirvana (04) : album *Nevermind* absent de YouTube Music (seul le clip existe). Ancien lien gardé.
+- [ ] Come As You Are – Nirvana (04) : idem. Ancien lien gardé.
+- [ ] Il en faut peu pour être heureux – Le Livre de la jungle (08) : version française absente. Ancien lien gardé.
+- [ ] Cha-La Head-Cha-La – Dragon Ball Z (08) : version originale absente. Ancien lien gardé.
+- [ ] Pokémon – Générique (08) : générique français original absent (que des reprises). Ancien lien gardé.
+- [ ] Un monde parfait – Aladdin (08) : pas de chanson de ce titre dans *Aladdin*. Titre à vérifier (pas de lien).
+- [ ] Vers l'infini et au-delà – Toy Story (08) : c'est une réplique de Buzz, pas une chanson. Titre à remplacer ? (pas de lien)
+- [ ] Supercalifragilisticexpialidocious – Mary Poppins (08) : version du film absente. Ancien lien gardé.
+- [ ] Born This Way – Lady Gaga (10) : absent des résultats. Ancien lien gardé.
+- [ ] Ces soirées-là – Yannick (10) : version originale absente. Ancien lien gardé.
+- [ ] Les Élucubrations – Antoine (12) : absente. Ancien lien gardé.
+- [ ] Pour la peine – 1789, les amants de la Bastille (13) : version de la troupe absente. Ancien lien gardé.
+- [ ] How Soon Is Now (Charmed) – Love Spit Love (21) : absente. Ancien lien gardé.
+- [ ] Milla – Netinho (22) : absente. Ancien lien gardé.
+- [ ] Caruso – Lara Fabian (24) : seule une version en public existe. Ancien lien gardé.
+- [ ] Le petit bonhomme en mousse – Patrick Sébastien (25) : absente. Ancien lien gardé.
+- [ ] Avant toi – Vitaa et Slimane (26) : absente des résultats. Ancien lien gardé.
 
-### Variété française 90-2000
+## Artistes corrigés dans les listes
 
-- [ ] Pour que tu restes – Johnny Hallyday : 
+- [ ] Words : **F. R. David** (la liste indiquait Indochine).
+- [ ] Ça fait rire les oiseaux : **La Compagnie Créole** (la liste indiquait Michel Sardou).
 
-### Dessins animés, films et génériques
+## Choix particuliers à écouter
 
-- [ ] Un monde parfait – Aladdin : 
-- [ ] Vers l'infini et au-delà – Toy Story : 
-
-### Soirée, danse et réveillon
-
-- [ ] La Bamba – Ritchie Valens : 
-- [ ] Ça fait rire les oiseaux – Michel Sardou : 
-
-### Chansons pour mettre l'ambiance
-
-- [ ] Il est vraiment phénoménal – Patrick Sébastien : 
-- [ ] La Danse des canards – J.J. Lionel : 
-
-### Chansons en duo
-
-- [ ] Un homme et une femme – Nicole Croisille et Pierre Barouh : 
-
-## Tubes français des années 80 (22)
-
-- [ ] [L'Aventurier – Indochine](https://youtu.be/zMbtRY6gAO8)
-- [ ] [Résiste – France Gall](https://youtu.be/AorWSDSLDno)
-- [ ] [Joe le taxi – Vanessa Paradis](https://youtu.be/d73t4rLyebA)
-- [ ] [Marcia Baïla – Les Rita Mitsouko](https://youtu.be/H5KzF0AJV_w)
-- [ ] [Sarbacane – Francis Cabrel](https://youtu.be/LlUHGIeaH_k)
-- [ ] [Né quelque part – Maxime Le Forestier](https://youtu.be/_u26N91kSAA)
-- [ ] [L'Aziza – Daniel Balavoine](https://youtu.be/u3WStojAPP0)
-- [ ] [Je te donne – Jean-Jacques Goldman](https://youtu.be/3IcdhsChZgQ)
-- [ ] [Il suffira d'un signe – Jean-Jacques Goldman](https://youtu.be/Rnz39VzD5Nk)
-- [ ] [Cargo de nuit – Axel Bauer](https://youtu.be/s0Gl-7_6oJk)
-- [ ] [Ça c'est vraiment toi – Téléphone](https://youtu.be/t6q_5d1EvEQ)
-- [ ] [Un autre monde – Téléphone](https://youtu.be/NE4Pf24pfEg)
-- [ ] [Pour que tu m'aimes encore – Céline Dion](https://youtu.be/sLPFlmxJUzw)
-- [ ] [Libertine – Mylène Farmer](https://youtu.be/XewBNI0c5PE)
-- [ ] [Sans contrefaçon – Mylène Farmer](https://youtu.be/guL-T_TkqrY)
-- [ ] [Être une femme – Michel Sardou](https://youtu.be/W6O28FSX4NU)
-- [ ] [Tombé pour la France – Étienne Daho](https://youtu.be/iCq2FECDh7s)
-- [ ] [Elle a les yeux revolver – Marc Lavoine](https://youtu.be/pLVyJVHPTOM)
-- [ ] [Besoin de rien, envie de toi – Peter et Sloane](https://youtu.be/vPrW3iC1z_A)
-- [ ] [Banana Split – Lio](https://youtu.be/OwYfmZMgHyw)
-- [ ] [Là-bas – Jean-Jacques Goldman](https://youtu.be/OWNnf5-hhU8)
-- [ ] [Le Téléphone pleure – Claude François](https://youtu.be/0AevUi2PMkY)
-
-## Variété française 90-2000 (21)
-
-- [ ] [Dernière danse – Indila](https://youtu.be/HLCqZxwB290)
-- [ ] [Tourner dans le vide – Indila](https://youtu.be/2B0mMBTwQqA)
-- [ ] [Formidable – Stromae](https://youtu.be/j6yQlTrTxxk)
-- [ ] [Tostaky – Noir Désir](https://youtu.be/8ZwGgh8-z_8)
-- [ ] [Belle – Garou](https://youtu.be/ZywElGbDa_A)
-- [ ] [Sous le vent – Garou](https://youtu.be/q58yHc-pF30)
-- [ ] [Vois sur ton chemin – Les Choristes](https://youtu.be/F71HSpQC6vk)
-- [ ] [Femme like U – K. Maro](https://youtu.be/zKX2WUcMIJ4)
-- [ ] [Lucie – Pascal Obispo](https://youtu.be/T5p4oT0FRNk)
-- [ ] [Tomber la chemise – Zebda](https://youtu.be/UZiHmBnmCBU)
-- [ ] [Zen – Zazie](https://youtu.be/AHG2QR7uGAc)
-- [ ] [Je t'aime – Lara Fabian](https://youtu.be/qO3b-MyyTZg)
-- [ ] [Il y a trop de gens qui t'aiment – Hélène Segara](https://youtu.be/KoNqup77OLY)
-- [ ] [Je ne suis pas un héros – Daniel Balavoine](https://youtu.be/MRnTVR_eadI)
-- [ ] [Ma philosophie – Amel Bent](https://youtu.be/tBAb43FdTt4)
-- [ ] [Si seulement je pouvais lui manquer – Calogero](https://youtu.be/nc3msCmtdPI)
-- [ ] [Sexy Boy – Air](https://youtu.be/U_gRNQWK6rI)
-- [ ] [J'ai demandé à la lune – Indochine](https://youtu.be/TeHhrMvPCG8)
-- [ ] [J'attendrai – Dalida](https://youtu.be/9GoEseghCXw)
-- [ ] [L'Hymne de nos campagnes – Tryo](https://youtu.be/VZmhy69tNVw)
-- [ ] [Déjeuner en paix – Stephan Eicher](https://youtu.be/S7cP8jGMtAE)
-
-## Tubes internationaux des années 80 (24)
-
-- [ ] [Billie Jean – Michael Jackson](https://youtu.be/QRidtXn0u7k)
-- [ ] [Beat It – Michael Jackson](https://youtu.be/8fO8jVZ3T9g)
-- [ ] [Thriller – Michael Jackson](https://youtu.be/xgMb_WDypEg)
-- [ ] [Sweet Dreams – Eurythmics](https://youtu.be/bG9z-atG7gc)
-- [ ] [Time After Time – Cyndi Lauper](https://youtu.be/w1G-g3MptSw)
-- [ ] [Like a Virgin – Madonna](https://youtu.be/oC-0K2Dm5XQ)
-- [ ] [Material Girl – Madonna](https://youtu.be/PJ0sdXc4CmI)
-- [ ] [Eye of the Tiger – Survivor](https://youtu.be/_qDML_BCju8)
-- [ ] [Don't You Want Me – The Human League](https://youtu.be/iDVVI9-cRRM)
-- [ ] [Karma Chameleon – Culture Club](https://youtu.be/qSiD4RZiunU)
-- [ ] [Girls on Film – Duran Duran](https://youtu.be/XoUZszm0Alg)
-- [ ] [Hungry Like the Wolf – Duran Duran](https://youtu.be/SSPexYpGF3U)
-- [ ] [Every Breath You Take – The Police](https://youtu.be/rGWF3ZsZPYs)
-- [ ] [Roxanne – The Police](https://youtu.be/gD46ahbN7yo)
-- [ ] [Wake Me Up Before You Go-Go – Wham!](https://youtu.be/rTjpOOpSn5c)
-- [ ] [Last Christmas – Wham!](https://youtu.be/KhqNTjbQ71A)
-- [ ] [Walking on Sunshine – Katrina and the Waves](https://youtu.be/qK5KhQG06xU)
-- [ ] [Tainted Love – Soft Cell](https://youtu.be/xW78U6Gh76o)
-- [ ] [Don't Stop Believin' – Journey](https://youtu.be/Pze8Dyqiky8)
-- [ ] [Another One Bites the Dust – Queen](https://youtu.be/13gc5AfepJY)
-- [ ] [I Want to Break Free – Queen](https://youtu.be/ZeGqQnR8cAo)
-- [ ] [Footloose – Kenny Loggins](https://youtu.be/FDMHZFJnk2s)
-- [ ] [The Final Countdown – Europe](https://youtu.be/cZid3J36wH8)
-- [ ] [Total Eclipse of the Heart – Bonnie Tyler](https://youtu.be/plVuZGAMrpU)
-
-## Pop et rock 90s-2000s (25)
-
-- [ ] [Don't Look Back in Anger – Oasis](https://youtu.be/ccJzB-N75W8)
-- [ ] [Smells Like Teen Spirit – Nirvana](https://youtu.be/69Wqhhun5_o)
-- [ ] [Come As You Are – Nirvana](https://youtu.be/9I9c20LHmzY)
-- [ ] [Good Riddance – Green Day](https://youtu.be/fhrK0i-2Nes)
-- [ ] [Song 2 – Blur](https://youtu.be/D7E93GMGy2g)
-- [ ] [Creep – Radiohead](https://youtu.be/SLbSsv_2u4A)
-- [ ] [Bitter Sweet Symphony – The Verve](https://youtu.be/tvx_W4UFVDc)
-- [ ] [Wannabe – Spice Girls](https://youtu.be/Rj8k5oync78)
-- [ ] [Oops!... I Did It Again – Britney Spears](https://youtu.be/gmWlNI4Zl2s)
-- [ ] [Livin' la Vida Loca – Ricky Martin](https://youtu.be/jLR4MgGktsQ)
-- [ ] [Mambo No. 5 – Lou Bega](https://youtu.be/is6AYSCWwKM)
-- [ ] [Barbie Girl – Aqua](https://youtu.be/Y7FrLagBXng)
-- [ ] [Torn – Natalie Imbruglia](https://youtu.be/NogHM5V-vuk)
-- [ ] [Truly Madly Deeply – Savage Garden](https://youtu.be/d49USeHogUs)
-- [ ] [I Want It That Way – Backstreet Boys](https://youtu.be/qjlVAsvQLM8)
-- [ ] [Bye Bye Bye – NSYNC](https://youtu.be/2ydCvkxuNm4)
-- [ ] [Seven Nation Army – The White Stripes](https://youtu.be/KcZ73FRFLzY)
-- [ ] [Clocks – Coldplay](https://youtu.be/3A3hgfstCxE)
-- [ ] [Yellow – Coldplay](https://youtu.be/q7mlB-adMBc)
-- [ ] [In the End – Linkin Park](https://youtu.be/-mZURD3LAW0)
-- [ ] [Numb – Linkin Park](https://youtu.be/UFfSicxjmIY)
-- [ ] [Crazy in Love – Beyoncé](https://youtu.be/1CyfbRogjlg)
-- [ ] [Hey Ya! – OutKast](https://youtu.be/RqIRp4QE-1k)
-- [ ] [Toxic – Britney Spears](https://youtu.be/dm0ndgjk9V4)
-- [ ] [Complicated – Avril Lavigne](https://youtu.be/5eGbnVlRcRg)
-
-## Disco, funk et soul (25)
-
-- [ ] [Night Fever – Bee Gees](https://youtu.be/tdMs3-OV8ko)
-- [ ] [Gimme! Gimme! Gimme! – ABBA](https://youtu.be/xaKbb6M-b40)
-- [ ] [Mamma Mia – ABBA](https://youtu.be/Ygkbq_7la-k)
-- [ ] [Waterloo – ABBA](https://youtu.be/4nvlEH4xxjM)
-- [ ] [Boogie Wonderland – Earth, Wind & Fire](https://youtu.be/EXanXGVWjJ0)
-- [ ] [Le Freak – Chic](https://youtu.be/4jEgM53SRbI)
-- [ ] [Good Times – Chic](https://youtu.be/8lCNzQ6sYxo)
-- [ ] [Upside Down – Diana Ross](https://youtu.be/DgW-0TzH0hc)
-- [ ] [I'm Coming Out – Diana Ross](https://youtu.be/hQX-7DookWQ)
-- [ ] [Funkytown – Lipps Inc.](https://youtu.be/9-C68HHcIW0)
-- [ ] [Last Dance – Donna Summer](https://youtu.be/sS1oJkqiZb0)
-- [ ] [I Feel Love – Donna Summer](https://youtu.be/A_tWalNxyLE)
-- [ ] [Hot Stuff – Donna Summer](https://youtu.be/knmBAKUMPaI)
-- [ ] [YMCA – Village People](https://youtu.be/_DRNljTgiyg)
-- [ ] [Ring My Bell – Anita Ward](https://youtu.be/TaBLlkqx7eU)
-- [ ] [Get Lucky – Daft Punk](https://youtu.be/5glDAaCaazc)
-- [ ] [Superstition – Stevie Wonder](https://youtu.be/2PJ__4Nzzkk)
-- [ ] [Sir Duke – Stevie Wonder](https://youtu.be/Q_A-VchVkI0)
-- [ ] [Sexual Healing – Marvin Gaye](https://youtu.be/uaVJ7xLz3yw)
-- [ ] [Let's Get It On – Marvin Gaye](https://youtu.be/r7aDBgUUs3A)
-- [ ] [I Got You (I Feel Good) – James Brown](https://youtu.be/U-wZa6RZgQA)
-- [ ] [Ain't No Mountain High Enough – Marvin Gaye](https://youtu.be/Elj6ZTEtko4)
-- [ ] [Celebration – Kool & The Gang](https://youtu.be/aRzg4X29RfE)
-- [ ] [Play That Funky Music – Wild Cherry](https://youtu.be/8jWWultGJSc)
-- [ ] [We Are Family – Sister Sledge](https://youtu.be/rcrvVuaQtgw)
-
-## Grands classiques de la chanson française (25)
-
-- [ ] [L'Hymne à l'amour – Édith Piaf](https://youtu.be/MyQj-DQ9xmk)
-- [ ] [Ne me quitte pas – Jacques Brel](https://youtu.be/e0esAGxzP6Y)
-- [ ] [Amsterdam – Jacques Brel](https://youtu.be/OjYtY1CQXHQ)
-- [ ] [Le Plat Pays – Jacques Brel](https://youtu.be/E2F8mtRl1Ao)
-- [ ] [La Bohème – Charles Aznavour](https://youtu.be/2RDS_oxYmO4)
-- [ ] [Hier encore – Charles Aznavour](https://youtu.be/-wvEnQcwJ0c)
-- [ ] [Comme ils disent – Charles Aznavour](https://youtu.be/SsZC__2pyy4)
-- [ ] [Douce France – Charles Trenet](https://youtu.be/TPbzEsmR_tA)
-- [ ] [Je t'aime... moi non plus – Serge Gainsbourg](https://youtu.be/x9zqPuTM6FA)
-- [ ] [La Javanaise – Serge Gainsbourg](https://youtu.be/IenrHuerjss)
-- [ ] [Les Feuilles mortes – Yves Montand](https://youtu.be/Rdf6FLAQDj0)
-- [ ] [Le Gorille – Georges Brassens](https://youtu.be/s9NQlhId3ow)
-- [ ] [La Mauvaise Réputation – Georges Brassens](https://youtu.be/Q_TB_r5-cf4)
-- [ ] [Allumer le feu – Johnny Hallyday](https://youtu.be/nYSIWoSNgHY)
-- [ ] [Le Sud – Nino Ferrer](https://youtu.be/k4poZAZPiiE)
-- [ ] [Il est mort le soleil – Nicoletta](https://youtu.be/FNh9e-osV8s)
-- [ ] [Love Me Please Love Me – Michel Polnareff](https://youtu.be/nbjOAn9si2M)
-- [ ] [Dis, quand reviendras-tu ? – Barbara](https://youtu.be/ZlgVIC_7dvI)
-- [ ] [Mourir sur scène – Dalida](https://youtu.be/v8KKa_Tqp3o)
-- [ ] [Paroles, paroles – Dalida](https://youtu.be/GCwqUk4cWpM)
-- [ ] [Gigi l'amoroso – Dalida](https://youtu.be/DFPjl56Zp4E)
-- [ ] [Le Temps des cerises – Yves Montand](https://youtu.be/EWhEJvEwOHs)
-- [ ] [Les Champs-Élysées – Joe Dassin](https://youtu.be/OvHl_-47A_I)
-- [ ] [L'Été indien – Joe Dassin](https://youtu.be/J4ZE_HLE33Q)
-- [ ] [Comme d'habitude – Claude François](https://youtu.be/nnbqMKs4QN0)
-
-## Rock légendaire (25)
-
-- [ ] [We Will Rock You – Queen](https://youtu.be/TXGbhniTBrU)
-- [ ] [Don't Stop Me Now – Queen](https://youtu.be/aJez0ljzSQw)
-- [ ] [Stairway to Heaven – Led Zeppelin](https://youtu.be/x8z6iqeiOIU)
-- [ ] [Whole Lotta Love – Led Zeppelin](https://youtu.be/8HEuzJm4knQ)
-- [ ] [Paradise City – Guns N' Roses](https://youtu.be/WmPCWdgVe5o)
-- [ ] [Smoke on the Water – Deep Purple](https://youtu.be/VYtZWDiHi8o)
-- [ ] [Back in Black – AC/DC](https://youtu.be/rrim6_9VSeM)
-- [ ] [Highway to Hell – AC/DC](https://youtu.be/LMuDrj5BpM0)
-- [ ] [Thunderstruck – AC/DC](https://youtu.be/skwZ5MQ7CfE)
-- [ ] [(I Can't Get No) Satisfaction – The Rolling Stones](https://youtu.be/nrIPxlFzDi0)
-- [ ] [Paint It Black – The Rolling Stones](https://youtu.be/O4irXQhgMqg)
-- [ ] [Angie – The Rolling Stones](https://youtu.be/oWRr03VcA-0)
-- [ ] [Yesterday – The Beatles](https://youtu.be/ogKi-58S26Y)
-- [ ] [Come Together – The Beatles](https://youtu.be/FQPleNP1zRU)
-- [ ] [Imagine – John Lennon](https://youtu.be/bNnFFKv_NyI)
-- [ ] [Born to Run – Bruce Springsteen](https://youtu.be/a7tOcGVT20E)
-- [ ] [Born in the U.S.A. – Bruce Springsteen](https://youtu.be/x6-kF2yWuMI)
-- [ ] [Sultans of Swing – Dire Straits](https://youtu.be/QrsHsgMpIOU)
-- [ ] [Money for Nothing – Dire Straits](https://youtu.be/9oI6yClWr-E)
-- [ ] [Another Brick in the Wall – Pink Floyd](https://youtu.be/qRoCIu67emw)
-- [ ] [Wish You Were Here – Pink Floyd](https://youtu.be/Yi8EjAHoIjM)
-- [ ] [Purple Haze – Jimi Hendrix](https://youtu.be/qXtX76hoEZw)
-- [ ] [Enter Sandman – Metallica](https://youtu.be/9Q8SxnbL1ms)
-- [ ] [Nothing Else Matters – Metallica](https://youtu.be/Fkj6-LN6WKI)
-- [ ] [With or Without You – U2](https://youtu.be/R2T98ac-cUI)
-
-## Dessins animés, films et génériques (21)
-
-- [ ] [L'Histoire de la vie – Le Roi Lion](https://youtu.be/yJ3nmtsg-zg)
-- [ ] [Ce rêve bleu – Aladdin](https://youtu.be/6s89XDbgg9A)
-- [ ] [Tout le monde veut devenir un cat – Les Aristochats](https://youtu.be/_IXSKwujXdw)
-- [ ] [Comme un homme – Mulan](https://youtu.be/WduzGfFO8eU)
-- [ ] [Belle – La Belle et la Bête](https://youtu.be/ILKGQBWUfNY)
-- [ ] [Cha-La Head-Cha-La – Dragon Ball Z](https://youtu.be/mIHAyQ9wa6o)
-- [ ] [Les Chevaliers du zodiaque – Générique](https://youtu.be/_56jB-2qlnc)
-- [ ] [Goldorak – Générique](https://youtu.be/_C8ng_SgK3I)
-- [ ] [Albator – Générique](https://youtu.be/_T3g4G5bqBU)
-- [ ] [Candy – Générique](https://youtu.be/zNg7kIIW2-I)
-- [ ] [Pokémon – Générique](https://youtu.be/8l-Cisa-CVk)
-- [ ] [Inspecteur Gadget – Générique](https://youtu.be/ZqLM6HyejKA)
-- [ ] [Ghostbusters – Ray Parker Jr.](https://youtu.be/gS2Ztt3sc5k)
-- [ ] [Gonna Fly Now – Bill Conti](https://youtu.be/Mvj6Tip0hpo)
-- [ ] [Take My Breath Away – Berlin](https://youtu.be/fdrmMfyoqzI)
-- [ ] [(I've Had) The Time of My Life – Bill Medley et Jennifer Warnes](https://youtu.be/4BQLE_RrTSU)
-- [ ] [My Heart Will Go On – Céline Dion](https://youtu.be/p79GmLNLMrY)
-- [ ] [You're the One That I Want – John Travolta et Olivia Newton-John](https://youtu.be/7oKPYe53h78)
-- [ ] [Let It Go – Idina Menzel](https://youtu.be/L0MK7qz13bU)
-- [ ] [Je suis ton ami – Toy Story](https://youtu.be/s9U0UB3Knog)
-- [ ] [Supercalifragilisticexpialidocious – Mary Poppins](https://youtu.be/oodiusykf9U)
-
-## Hits des années 2010-2020 (23)
-
-- [ ] [Uptown Funk – Mark Ronson](https://youtu.be/W8FUmkw3a4U)
-- [ ] [Blank Space – Taylor Swift](https://youtu.be/nAQ_1lTDvPQ)
-- [ ] [Perfect – Ed Sheeran](https://youtu.be/kPhpHvnnn0Q)
-- [ ] [Rolling in the Deep – Adele](https://youtu.be/AIYpdjQVidc)
-- [ ] [Hello – Adele](https://youtu.be/be12BC5pQLE)
-- [ ] [Don't Start Now – Dua Lipa](https://youtu.be/8CLkVWB_Lj8)
-- [ ] [Levitating – Dua Lipa](https://youtu.be/ovG2QwiObhk)
-- [ ] [Blinding Lights – The Weeknd](https://youtu.be/XwxLwG2_Sxk)
-- [ ] [Can't Stop the Feeling! – Justin Timberlake](https://youtu.be/0Ui-QzihJGo)
-- [ ] [Roar – Katy Perry](https://youtu.be/CevxZvSJLk8)
-- [ ] [Rude – Magic!](https://youtu.be/NoEMIVx4J78)
-- [ ] [Sugar – Maroon 5](https://youtu.be/Y-pEoGvuWKk)
-- [ ] [Counting Stars – OneRepublic](https://youtu.be/hT_nvWreIhg)
-- [ ] [Radioactive – Imagine Dragons](https://youtu.be/vJao1u2uBqY)
-- [ ] [Believer – Imagine Dragons](https://youtu.be/W0DM5lcj6mw)
-- [ ] [Thinking Out Loud – Ed Sheeran](https://youtu.be/XMPgVZtADtQ)
-- [ ] [Havana – Camila Cabello](https://youtu.be/egtD5GfAh58)
-- [ ] [Bad Guy – Billie Eilish](https://youtu.be/vlxGlUvC604)
-- [ ] [Dance Monkey – Tones and I](https://youtu.be/1__CAdTJ5JU)
-- [ ] [Despacito – Luis Fonsi](https://youtu.be/gm3-m2CFVWM)
-- [ ] [Gangnam Style – PSY](https://youtu.be/Fx9GJeKzyy0)
-- [ ] [Call Me Maybe – Carly Rae Jepsen](https://youtu.be/0Bl8dDFsAQU)
-- [ ] [Bella – Maître Gims](https://youtu.be/AFg79G2Y8A0)
-
-## Soirée, danse et réveillon (19)
-
-- [ ] [Les Sunlights des tropiques – Gilbert Montagné](https://youtu.be/y1UVNqHlw8o)
-- [ ] [Cette année-là – Claude François](https://youtu.be/Md3YtO3fI2U)
-- [ ] [Le Lundi au soleil – Claude François](https://youtu.be/V33qYERqWS0)
-- [ ] [Danza Kuduro – Don Omar](https://youtu.be/ZESyq7kvjeE)
-- [ ] [Mambo Italiano – Rosemary Clooney](https://youtu.be/TZlIXGUXct0)
-- [ ] [Saturday Night – Whigfield](https://youtu.be/8DNQRtmIMxk)
-- [ ] [Poker Face – Lady Gaga](https://youtu.be/u9ARYzXyp08)
-- [ ] [Just Dance – Lady Gaga](https://youtu.be/VgdGDR15qgs)
-- [ ] [Hung Up – Madonna](https://youtu.be/vt1PkRXjKGw)
-- [ ] [On écrit sur les murs – Demis Roussos](https://youtu.be/LVvkulBZLjU)
-- [ ] [Forever and Ever – Demis Roussos](https://youtu.be/aceQ1Ii7EEg)
-- [ ] [Ces soirées-là – Yannick](https://youtu.be/NKbI6dpY-yo)
-- [ ] [Aserejé – Las Ketchup](https://youtu.be/CiUoRnPcJ3I)
-- [ ] [Zorba le Grec – Mikis Theodorakis](https://youtu.be/xHphVu1ZSRc)
-- [ ] [Rasputin – Boney M.](https://youtu.be/x5Oag4hISgU)
-- [ ] [Daddy Cool – Boney M.](https://youtu.be/aOKhjCM38QQ)
-- [ ] [Ma Baker – Boney M.](https://youtu.be/-G8urYNrDPs)
-- [ ] [La Isla Bonita – Madonna](https://youtu.be/UWov7-qFxKk)
-- [ ] [Tout oublier – Angèle](https://youtu.be/qJYlqu7VSI0)
-
-## Chansons pleines d'émotion (30)
-
-- [ ] [Puisque tu pars – Jean-Jacques Goldman](https://youtu.be/UpIjgUXjCdQ)
-- [ ] [Si maman si – France Gall](https://youtu.be/OkV_Sqa9Ya0)
-- [ ] [Évidemment – France Gall](https://youtu.be/k6mzGqXxAfs)
-- [ ] [Le Chanteur – Daniel Balavoine](https://youtu.be/IQKK1bx4_Bc)
-- [ ] [Mon fils ma bataille – Daniel Balavoine](https://youtu.be/uAlfeAwGsUU)
-- [ ] [Avec le temps – Léo Ferré](https://youtu.be/vIVafGRu6K4)
-- [ ] [Ma plus belle histoire d'amour – Barbara](https://youtu.be/xuwlkN3HeW0)
-- [ ] [Je suis malade – Serge Lama](https://youtu.be/tl4QxW4HTus)
-- [ ] [Manureva – Alain Chamfort](https://youtu.be/ay0p01hu7Eg)
-- [ ] [Morgane de toi – Renaud](https://youtu.be/StTAbeEJ4ZU)
-- [ ] [Je l'aime à mourir – Francis Cabrel](https://youtu.be/MzvlalfN0Es)
-- [ ] [C'est écrit – Francis Cabrel](https://youtu.be/0bupXTkn5vA)
-- [ ] [Caruso – Lara Fabian](https://youtu.be/mWDpIZ0nsjM)
-- [ ] [Je vole – Louane](https://youtu.be/rh5bHR6liqo)
-- [ ] [Si t'étais là – Louane](https://youtu.be/Q_GXa2s2rAc)
-- [ ] [Je sais pas – Céline Dion](https://youtu.be/2VNvqXgOZAA)
-- [ ] [S'il suffisait d'aimer – Céline Dion](https://youtu.be/WybYRuooncs)
-- [ ] [Papa – Bigflo & Oli](https://youtu.be/qPRvD5Fs55Q)
-- [ ] [Ton héritage – Benjamin Biolay](https://youtu.be/W7Nf34HGA3Q)
-- [ ] [Pardonne-moi – Johnny Hallyday](https://youtu.be/T0CjjmCVR_o)
-- [ ] [Sang pour sang – David et Johnny Hallyday](https://youtu.be/K5iqznuTQQw)
-- [ ] [All of Me – John Legend](https://youtu.be/R21EU8SKUM0)
-- [ ] [Tears in Heaven – Eric Clapton](https://youtu.be/iy5jMN_YcNU)
-- [ ] [Fix You – Coldplay](https://youtu.be/MNBCtaq2RIQ)
-- [ ] [I Will Always Love You – Whitney Houston](https://youtu.be/bBGlfDAhimw)
-- [ ] [Nothing Compares 2 U – Sinéad O'Connor](https://youtu.be/3UnpdC0S5l0)
-- [ ] [Hallelujah – Jeff Buckley](https://youtu.be/_ETDygQ1vsE)
-- [ ] [Someone You Loved – Lewis Capaldi](https://youtu.be/BJf91Co9rEg)
-- [ ] [Everybody Hurts – R.E.M.](https://youtu.be/uhgq2EH-taM)
-- [ ] [Pas toi – Jean-Jacques Goldman](https://youtu.be/etx-WQfcG-Y)
-
-## Chansons pour mettre l'ambiance (28)
-
-- [ ] [Les Sardines – Patrick Sébastien](https://youtu.be/t_clTVw4ikc)
-- [ ] [Le petit bonhomme en mousse – Patrick Sébastien](https://youtu.be/e9fX4x9NsE8)
-- [ ] [La Chenille – La Bande à Basile](https://youtu.be/u3wzE9lUlHM)
-- [ ] [Tourner les serviettes – Patrick Sébastien](https://youtu.be/gbTeQcEAcQY)
-- [ ] [I Gotta Feeling – The Black Eyed Peas](https://youtu.be/sSQxCQlDdJo)
-- [ ] [Waka Waka – Shakira](https://youtu.be/zhh3iUuCntU)
-- [ ] [Timber – Pitbull](https://youtu.be/pzeGGTT69A4)
-- [ ] [Party Rock Anthem – LMFAO](https://youtu.be/RXM2TkDOK4Y)
-- [ ] [We No Speak Americano – Yolanda Be Cool](https://youtu.be/WQgutjDwGPQ)
-- [ ] [Follow the Leader – The Soca Boys](https://youtu.be/intZNyQtNDU)
-- [ ] [La Bomba – King Africa](https://youtu.be/22j50RtCylI)
-- [ ] [Chihuahua – DJ BoBo](https://youtu.be/x4KEHQvQcfA)
-- [ ] [Cotton Eye Joe – Rednex](https://youtu.be/5Z0SSOwIIbA)
-- [ ] [Blue (Da Ba Dee) – Eiffel 65](https://youtu.be/6DBA5Wx9T7U)
-- [ ] [What Is Love – Haddaway](https://youtu.be/G8RY_XOqJf4)
-- [ ] [Freed from Desire – Gala](https://youtu.be/0WEA3zHJl28)
-- [ ] [Rhythm Is a Dancer – Snap!](https://youtu.be/DMiREvBzGY0)
-- [ ] [Sapés comme jamais – Maître Gims](https://youtu.be/TFtx2XdzAEg)
-- [ ] [Djadja – Aya Nakamura](https://youtu.be/6PrxgRUeAt8)
-- [ ] [On va s'aimer – Gilbert Montagné](https://youtu.be/V-X8inzvorY)
-- [ ] [Big Bisous – Carlos](https://youtu.be/ho56a6fPc5k)
-- [ ] [Chaud cacao – Annie Cordy](https://youtu.be/hVz9ywVLSKQ)
-- [ ] [La Bonne du curé – Annie Cordy](https://youtu.be/IrnOZoExavQ)
-- [ ] [Born to Be Alive – Patrick Hernandez](https://youtu.be/Cgq3yb2MPIk)
-- [ ] [La Camisa negra – Juanes](https://youtu.be/LccDzl_HAXs)
-- [ ] [Magic in the Air – Magic System](https://youtu.be/DR5Znr7BZkE)
-- [ ] [Sweet Caroline – Neil Diamond](https://youtu.be/0iN-hemcKc8)
-- [ ] [Dragostea din tei – O-Zone](https://youtu.be/PSg7Zs5vlBQ)
-
-## Chansons en duo (29)
-
-- [ ] [J'irai où tu iras – Céline Dion et Jean-Jacques Goldman](https://youtu.be/gRCqaOE5nQ8)
-- [ ] [La Seine – Vanessa Paradis et -M-](https://youtu.be/w2t29tlZ758)
-- [ ] [Avant toi – Vitaa et Slimane](https://youtu.be/V7O5hszdxt4)
-- [ ] [Ça va ça vient – Vitaa et Slimane](https://youtu.be/VswJfgdnUvg)
-- [ ] [De l'or – Vitaa et Slimane](https://youtu.be/0Y56AuwrRbw)
-- [ ] [Je te le donne – Vitaa et Slimane](https://youtu.be/lJy381M5GO4)
-- [ ] [Tu es mon autre – Lara Fabian et Maurane](https://youtu.be/HPETm78TQfo)
-- [ ] [Joue pas – François Feldman et Joniece Jamison](https://youtu.be/GcEbB0tYoy8)
-- [ ] [Shallow – Lady Gaga et Bradley Cooper](https://youtu.be/aU_bj9SxvdU)
-- [ ] [Under Pressure – Queen et David Bowie](https://youtu.be/6zP1WzvaKbQ)
-- [ ] [Don't Go Breaking My Heart – Elton John et Kiki Dee](https://youtu.be/NgNm1ADpQO0)
-- [ ] [Islands in the Stream – Kenny Rogers et Dolly Parton](https://youtu.be/KSc9TCFuuJM)
-- [ ] [Up Where We Belong – Joe Cocker et Jennifer Warnes](https://youtu.be/rFzOISbN9x8)
-- [ ] [Endless Love – Diana Ross et Lionel Richie](https://youtu.be/RZoIXfAUP7Q)
-- [ ] [Somethin' Stupid – Frank et Nancy Sinatra](https://youtu.be/idQ3pvuPNGg)
-- [ ] [I Got You Babe – Sonny & Cher](https://youtu.be/LsSqguUAaTQ)
-- [ ] [Señorita – Shawn Mendes et Camila Cabello](https://youtu.be/Pq00afEHgl0)
-- [ ] [Un peu de rêve – Vitaa et Claudio Capéo](https://youtu.be/hNjfG4FM3bg)
-- [ ] [A Whole New World – Peabo Bryson et Regina Belle](https://youtu.be/IiT9V6fGPpw)
-- [ ] [Beauty and the Beast – Céline Dion et Peabo Bryson](https://youtu.be/mmmONLeTSDs)
-- [ ] [The Prayer – Céline Dion et Andrea Bocelli](https://youtu.be/CZTfinZlXb4)
-- [ ] [Say Something – A Great Big World et Christina Aguilera](https://youtu.be/PoewBAWKix4)
-- [ ] [FourFiveSeconds – Rihanna, Kanye West et Paul McCartney](https://youtu.be/D8DI4-jljow)
-- [ ] [Empire State of Mind – Jay-Z et Alicia Keys](https://youtu.be/XOuH0QLYwXo)
-- [ ] [Dernier métro – Kendji Girac et Gims](https://youtu.be/0JYzwadfLBk)
-- [ ] [Lucky – Jason Mraz et Colbie Caillat](https://youtu.be/k2UXI3rFmlk)
-- [ ] [Nothing's Gonna Stop Us Now – Starship](https://youtu.be/8OVNzadVgSM)
-- [ ] [Bonnie and Clyde – Serge Gainsbourg et Brigitte Bardot](https://youtu.be/oL_x1_pu2r0)
-- [ ] [Reste – Maître Gims et Sting](https://youtu.be/ghrAwk0jFwQ)
+- [ ] Amsterdam – Jacques Brel : enregistrement public de 1965 (la chanson n'existe qu'en public).
+- [ ] L'Hymne de nos campagnes – Tryo : album *Mamagubida*, enregistré en public (c'est l'enregistrement original de 1998).
+- [ ] Alors on danse – Stromae, J'en rêve encore – Gérald de Palmas : « Radio Edit » (version des radios).
+- [ ] Bouge de là – MC Solaar : « Part. 1 » (version de l'album).
+- [ ] Cargo de nuit – Axel Bauer : « Cargo - 2024 remaster » (titre officiel « Cargo »).
+- [ ] Belle – Garou : album original de *Notre-Dame de Paris* (Garou, Daniel Lavoie, Patrick Fiori).
+- [ ] Belle – La Belle et la Bête : version française récente (Emmylou Homs), pas celle du dessin animé de 1991.
+- [ ] Dessins animés : versions françaises d'origine quand elles existent (Hakuna Matata et L'Histoire de la vie de 1994, Ce rêve bleu de 1992, Je suis ton ami par CharlElie Couture, Aristochats par José Germain, Comme un homme, Libérée délivrée).
+- [ ] Génériques : Goldorak (Noam), Albator (Eric Charden, version courte 1:30), Candy (Dorothée), Chevaliers du zodiaque (Bernard Minet), Cités d'or et Inspecteur Gadget (bandes originales).
+- [ ] Chants de Noël traditionnels : Vive le vent et Douce nuit (Francine Chantereau), Mon beau sapin et Il est né le divin enfant (Tino Rossi).
+- [ ] Where You Lead (Gilmore Girls) : version du générique, Carole King avec Louise Goffin.
+- [ ] Le Prince de Bel-Air : DJ Jazzy Jeff & The Fresh Prince (Will Smith).
+- [ ] Il est vraiment phénoménal : Phenomenal Club (le groupe de Patrick Sébastien).
+- [ ] Chaud cacao – Annie Cordy : titre officiel « Cho ka ka o ».

@@ -109,7 +109,7 @@ Partout ailleurs (scène, `pstate`, bannière) l'avatar n'est que le mot `photo`
 ## Protocole (messages JSON)
 Télécommande → TV :
 - `{t:'scene', scene}` : `scene.mode` ∈ `lobby|home|karaoke|blind|lyrics`, plus `teams`, `showScores`, `banner{title,sub}`, `verdict` (`good|bad`),
-  `blind{key,label,revealed,start,duration}`, `karaoke{lyricsOn}`,
+  `blind{key,label,revealed,start,duration}`, `karaoke{lyricsOn, noLyrics}` (noLyrics : pas de .lrc, la TV affiche « Pas de paroles à l'écran »),
   `lyrics{key,lrc,offset,hideIndex,hints,proposal,check{id,proposal},revealAll,continued,showVideo,manualIndex}`.
   Un nouveau `lyrics.key` = nouvelle manche (réarme l'arrêt automatique).
 - `{t:'load', video:{id,start,end?,autoplay}}` (sans `id` → horloge interne, paroles sans vidéo)
@@ -188,3 +188,8 @@ Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chr
 - `section[data-mode=anim|prep]` : les classes `.anim-only` / `.prep-only` choisissent ce qui s'affiche. Mode initial : « Préparer » si la liste est vide, sinon « Animer » ; lancer une chanson depuis la liste repasse en « Animer ».
 - `renderStep()` (remote.js) calcule l'action du gros bouton (`karaokeStep`, `blindStep`, `lyricsStep`) ; il déclenche le bouton existant, masqué par `.is-big` tant qu'il est doublé. La barre « Sur la TV » cache « Chanson suivante » quand le gros bouton fait déjà la même chose.
 - `L.started` / `L.stopped` : avancement de la manche Paroles.
+
+## Liens audio, anciens liens et durées (P7, 23/12/2026)
+- Les listes `docs/listes/*.md` pointent vers l'**audio officiel** (Art Track « - Topic » de YouTube Music, sinon audio de la chaîne de l'artiste), plus vers des vidéos à paroles : en Karaoké, le texte vient seulement des `.lrc`.
+- `docs/listes/anciens-liens.tsv` (`ancien<TAB>nouveau<TAB>titre<TAB>artiste`) → `TCLP_ANCIENS` (`{ancien: nouveau}`, chaînes suivies) dans `js/listes.js`. `synchro.majLiens(anciens, table, appliquer)` remplace `s.yt` (ancien lien connu, ou lien manquant si titre|artiste est dans les listes) dans les 3 jeux et la base, sans toucher `lrc`, `offset`, scores. Une chanson qui avait `lrc`, `start` ou `chorus` reçoit `s.aRegler = true` (champ partagé par la synchro) : pastille « ⏱ Nouveau lien : décalage à re-régler / début à revérifier », effacée par un réglage du décalage ou une modification du lien/début/refrain. Bouton : Réglages › Base de chansons › « 🔄 Mettre à jour les liens depuis les listes » ; bandeau en tête des listes tant que des liens sont à mettre à jour.
+- `docs/listes/durees.tsv` (`id<TAB>secondes<TAB>titre<TAB>artiste`) → `TCLP_DUREES` (`{id: s}`). Hors listes, la TV mesure la durée de la vidéo jouée : `s.ytDuree` (local). Durée d'un `.lrc` : balise standard `[length: m:ss]` en tête (ajoutée quand la source la donne : LRCLIB…, ignorée par `parseLrc`). `TCLP_PAROLES.meilleure(titre, artiste, duree)` prend parmi les bons résultats celui dont la durée est la plus proche ; `TCLP_PAROLES.dureeDe` retrouve sur LRCLIB la durée d'un `.lrc` déjà enregistré (même texte). `ecartDuree(s)` dans remote.js : écart > 3 s (ou dernière ligne après la fin de l'audio) → pastille « ⏱ Durée : … » et bouton Réglages « ⏱ Vérifier les durées ».

@@ -1,7 +1,8 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
-- [ ] (23/12) Retours de test : prompt P7 de `docs/PROMPTS.md` (P1 à P6 faits, session 29).
+- [x] (23/12) Retours de test : prompts P1 à P7 de `docs/PROMPTS.md` faits (sessions 29 et 30).
+- [ ] (23/12) Trouver un audio officiel ou remplacer les 19 titres introuvables, et trancher les 3 titres douteux (Pour que tu restes, Un monde parfait, Vers l'infini et au-delà) : `docs/VIDEOS_A_VERIFIER.md`.
 - [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, session 29). Si le Wi-Fi invité ou la 4G échouent encore : TURN personnel gratuit (`localStorage['tclp-turn']`).
 - [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
 - [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.

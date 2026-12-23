@@ -1,6 +1,8 @@
 # Musique pimba portugaise des années 2000
 
 > Liste complétée par LiLoo (document « Listes de chansons par thème »). Liens YouTube cherchés avec « letra » le 21/12/2026 : 5 sur 16 avec paroles (letra/lyrics/legendado) ; les autres titres ont, à la demande de LiLoo, l'**audio officiel** (Topic / Art Track / clip officiel) faute de vidéo avec paroles : les paroles viendront des .lrc. « Apita o Comboio » : upload non officiel. Aucun lien testé dans l'appli. Les `.lrc` sont cherchés sur LRCLIB (« ⬇ Paroles manquantes »). Jeux : toutes les chansons en B, K et T, comme marqué par LiLoo.
+>
+> 23/12/2026 (P7) : tous les liens remplacés par l'audio officiel (YouTube Music) quand il existe ; les vidéos « letra » ne sont plus utilisées.
 
 ## Blind test (16 titres)
 ```
