@@ -7,11 +7,11 @@
   let me = null;
   try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   let room = (new URLSearchParams(location.search).get('room') || localStorage.getItem('tclp-player-room') || '').toUpperCase();
-  let peer = null, conn = null, state = null, joined = false, wantJoin = false, retry = null;
+  let conn = null, state = null, joined = false, wantJoin = false;
   let selAvatar = me && me.avatar || null, selPhoto = me && me.photo || '';
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
-  let lastKey = null, answeredKey = null, tab = 'jeu', lastMode = null;
+  let lastKey = null, answeredKey = null, usedVoice = false, tab = 'jeu', lastMode = null;
   const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?' };
 
   /* ---------- Écran « rejoindre » ---------- */
@@ -24,7 +24,7 @@
       $('avatars').querySelectorAll('.av-btn').forEach(x => x.classList.toggle('sel', x === b));
     });
   }
-  function joinMsg(t) { const m = $('join-msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); }
+  function joinMsg(t) { const m = $('join-msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); $('diag-join').classList.toggle('hidden', !t); }
   function showJoin() {
     if (me && me.avatar === 'photo' && me.photo && !img) { selAvatar = 'photo'; selPhoto = me.photo; const i = new Image(); i.onload = () => { img = i; $('ph-zoom').value = 1; $('ph-x').value = .5; $('ph-y').value = .5; $('ph-edit').classList.remove('hidden'); drawCrop(cv, 200); }; i.src = me.photo; }
     $('s-join').classList.remove('hidden'); $('s-game').classList.add('hidden'); $('room-box').classList.toggle('hidden', !!room); $('pseudo').value = me ? me.pseudo : ''; buildAvatars(); }
@@ -32,7 +32,7 @@
 
   $('join-btn').onclick = () => {
     const pseudo = $('pseudo').value.trim().replace(/\s+/g, ' ');
-    if (!room) { room = $('room-input').value.trim().toUpperCase(); }
+    if (!room || !$('room-box').classList.contains('hidden')) { room = $('room-input').value.trim().toUpperCase(); }
     if (!room) return joinMsg('Entre le code affiché sur la télé.');
     if (!pseudo) return joinMsg('Choisis un pseudo.');
     if (!selAvatar || (selAvatar === 'photo' && !selPhoto)) return joinMsg('Choisis une photo ou un avatar.');
@@ -41,9 +41,9 @@
     if (selAvatar === 'photo') me.photo = selPhoto;
     localStorage.setItem(KEY, JSON.stringify(me)); localStorage.setItem('tclp-player-room', room);
     wantJoin = true; $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion…';
-    connect();
+    lk.retry();
   };
-  $('change-me').onclick = () => { wantJoin = false; joined = false; try { conn && conn.close(); } catch (e) {} showJoin(); };
+  $('change-me').onclick = () => { wantJoin = false; joined = false; lk.stop(); showJoin(); };
 
   /* ---------- Photo (appareil photo ou galerie) ---------- */
   const cv = $('ph-cv'), ctx = cv.getContext('2d');
@@ -72,43 +72,62 @@
   ['ph-zoom', 'ph-x', 'ph-y'].forEach(id => $(id).oninput = previewPhoto);
   $('ph-del').onclick = () => { img = null; selPhoto = ''; if (selAvatar === 'photo') selAvatar = null; $('ph-edit').classList.add('hidden'); };
 
+  /* ---------- Journal des problèmes (voir js/journal.js) : envoyé à l'animateur une fois la partie rejointe ---------- */
+  const J = TCLP.journal;
+  let lastState = '';
+  J.init({ role: 'player', room: () => room, pseudo: () => me && me.pseudo });
+  const ownLogs = l => l.filter(e => e.r === 'player');
+  J.onAdd(add => { if (joined) { const l = ownLogs(add); if (l.length) send({ t: 'log', list: l }); } });
+  async function copyDiag(btn) {
+    const ok = await J.copy(J.diagnostic(lastState));
+    btn.textContent = ok ? '✓ Diagnostic copié : colle-le dans un message à l\'animateur' : 'Copie impossible';
+    setTimeout(() => { btn.textContent = '📋 Copier le diagnostic'; }, 4000);
+  }
+  $('diag-join').onclick = () => copyDiag($('diag-join'));
+  $('diag-game').onclick = () => copyDiag($('diag-game'));
+
   /* ---------- Connexion ---------- */
-  function connect() {
-    clearTimeout(retry);
-    if (!peer || peer.destroyed) {
-      peer = new Peer(TCLP.peerOptions());
-      peer.on('open', openConn);
-      peer.on('disconnected', () => setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 1500));
-      peer.on('error', e => {
-        if (e.type === 'peer-unavailable') { if (!joined) failJoin('Écran TV « ' + room + ' » introuvable. Vérifie le code et que la télé est allumée.'); }
-        setDot(false);
-        retry = setTimeout(connect, 4000);
-      });
-    } else if (peer.open) openConn();
-  }
-  function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Rejoindre la partie'; }
-  function openConn() {
-    if (conn) { try { conn.close(); } catch (e) {} }
-    conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { conn.send({ t: 'hi', role: 'player' }); conn.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); });
-    conn.on('data', onData);
-    conn.on('close', () => { setDot(false); if (wantJoin) retry = setTimeout(connect, 2500); });
-    conn.on('error', () => setDot(false));
-  }
-  const send = m => { if (conn && conn.open) { try { conn.send(m); return true; } catch (e) {} } return false; };
-  function setDot(on) { $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', on || !joined); }
+  /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js.
+     Au retour de veille, la liaison est testée et refaite seule ; le joueur n'a rien à ressaisir (même id, score gardé par l'animateur). */
+  const lk = TCLP.link({
+    room: () => room,
+    onConn: c => { conn = c; },
+    onOpen: c => { c.send({ t: 'hi', role: 'player' }); c.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); },
+    onData: m => onData(m),
+    onState: s => {
+      lastState = s.kind + (s.msg ? ' · ' + s.msg : '') + ' · essai ' + s.tries;
+      if (s.kind === 'ok') return;                      // « joined » (réponse de la TV) confirme l'arrivée
+      if (s.kind === 'connecting') { if (!joined && s.tries > 1) { $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion… (essai ' + s.tries + ')'; } return; }
+      setDot(false);
+      if (!joined) {
+        const conseil = s.kind === 'notfound' ? ' Vérifie le code et que la télé est allumée.' : ' Nouvel essai automatique… Si ça dure : même Wi-Fi que la télé, ou passe en 4G (ou l\'inverse).';
+        if (s.kind === 'notfound') { $('room-box').classList.remove('hidden'); $('room-input').value = room; }
+        failJoin(s.msg + conseil);
+      }
+      $('offline').textContent = 'Connexion perdue… reconnexion en cours. Touche ici pour réessayer tout de suite.';
+    }
+  });
+  $('offline').addEventListener('click', () => lk.retry());
+  function connect() { lk.start(); }
+  function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Réessayer'; }
+  const send = m => lk.send(m);
+  function setDot(on) { const h = on || $('s-game').classList.contains('hidden'); $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', h); $('diag-game').classList.toggle('hidden', h); }
 
   function onData(m) {
     if (!m) return;
-    if (m.t === 'joinNack') { wantJoin = false; failJoin(m.reason || 'Impossible de rejoindre.'); try { conn.close(); } catch (e) {} return; }
+    if (m.t === 'joinNack') { wantJoin = false; lk.stop(); failJoin(m.reason || 'Impossible de rejoindre.'); $('join-btn').textContent = 'Rejoindre la partie'; return; }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
-    if (m.t === 'joined') { joined = true; me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)) }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
     if (m.t === 'ackAnswer') {
-      $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');
+      $('a-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Réponse refusée.')
+        : m.good ? '✔ Bonne réponse (' + (m.vt ? '🎵 titre' : '') + (m.vt && m.va ? ' + ' : '') + (m.va ? '🎤 artiste' : '') + ') ! Regarde l\'écran.'
+        : '✘ Pas encore… Tu peux retenter !';
       if (m.ok) answeredKey = m.key;
+      if (m.ok && !m.good) navigator.vibrate && navigator.vibrate([60, 60, 60]);
     }
     if (m.t === 'voiceAck') {
+      usedVoice = true;
       $('a-heard').textContent = '🗣 « ' + m.text + ' »';
       $('c-t').classList.toggle('ok', !!m.vt); $('c-a').classList.toggle('ok', !!m.va);
       if (m.vt && m.va) { $('a-status').textContent = '🎯 Bravo, tu as tout trouvé !'; micWanted = false; stopMic(); }
@@ -123,12 +142,13 @@
       if (m.k === 'fifty') removed = m.remove; else $('qz-status').textContent = '💡 La réponse commence par « ' + m.word + ' »';
       renderQuiz();
     }
+    if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'ackKvote') { if (m.ok) myVote = m.n; $('kv-status').textContent = m.ok ? '✓ Merci pour ton vote (' + m.n + ' ★)' : '⚠ ' + m.reason; renderKvote(); }
     if (m.t === 'ackSuggest') {
       $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
-    if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
+    if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; lk.stop(); showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
   }
 
   /* ---------- Vote du karaoké ---------- */
@@ -220,6 +240,53 @@
   mic.addEventListener('contextmenu', e => e.preventDefault());
   mic.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) micDown(e); });
   mic.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') micUp(); });
+  /* ---------- Candidat « Tu connais les paroles ? » (P4) ----------
+     Le texte (dictée + saisie) est cumulé sur le téléphone et envoyé en entier à chaque changement : {t:'lwords', key, text}.
+     Le téléphone ne reçoit jamais la ligne à trouver. */
+  let lcKey = null, lcBase = '', lcRec = null, lcWanted = false;
+  const lcText = () => $('lc-heard').textContent;
+  function lcSend(t) {
+    const lc = state && state.lcand; if (!lc || lc.pid !== me.id || !lc.open) return;
+    t = t.replace(/\s+/g, ' ').trim(); $('lc-heard').textContent = t;
+    $('lc-status').textContent = send({ t: 'lwords', key: lc.key, text: t }) ? '' : '⚠ Pas de connexion, réessaie dans un instant.';
+  }
+  if (!SR) { $('lc-mic').classList.add('hidden'); $('lc-manual').open = true; }
+  function lcStart() {
+    const lc = state && state.lcand; if (!lc || !lc.open || lcRec || !SR) return;
+    lcRec = new SR(); lcRec.lang = 'fr-FR'; lcRec.interimResults = true; lcRec.continuous = true;
+    lcRec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += ' ' + e.results[i][0].transcript; lcSend(lcBase + ' ' + t); };
+    lcRec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { lcWanted = false; $('lc-manual').open = true; $('lc-status').textContent = '⚠ Autorise le micro (ou écris les paroles ci-dessous).'; } };
+    lcRec.onend = () => { lcRec = null; lcBase = lcText(); $('lc-mic').textContent = '🎤 Maintiens appuyé et chante'; $('lc-mic').classList.remove('on'); if (lcWanted) setTimeout(lcStart, 250); };
+    try { lcRec.start(); $('lc-mic').textContent = '🎙 J\'écoute… (relâche quand tu as fini)'; $('lc-mic').classList.add('on'); } catch (e) { lcRec = null; }
+  }
+  const lcStop = () => { lcWanted = false; if (lcRec) { try { lcRec.stop(); } catch (e) {} } };
+  const lm = $('lc-mic');
+  lm.addEventListener('pointerdown', e => { e.preventDefault(); try { lm.setPointerCapture(e.pointerId); } catch (er) {} lcWanted = true; lcStart(); });
+  ['pointerup', 'pointercancel'].forEach(ev => lm.addEventListener(ev, lcStop));
+  lm.addEventListener('contextmenu', e => e.preventDefault());
+  $('lc-clear').onclick = () => { lcStop(); lcBase = ''; $('lc-text').value = ''; lcSend(''); };
+  $('lc-send').onclick = () => { const t = $('lc-text').value.trim(); if (!t) return; lcBase = t; lcSend(t); };
+  $('lc-text').addEventListener('keydown', e => { if (e.key === 'Enter') $('lc-send').click(); });
+  function renderCand() {
+    const lc = state && state.lcand, mine = !!(lc && lc.pid === me.id && lc.open);
+    $('lc-box').classList.toggle('hidden', !mine);
+    if (!mine) { lcStop(); return false; }
+    if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; $('lc-heard').textContent = ''; $('lc-text').value = ''; $('lc-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
+    return true;
+  }
+  /* ---------- Réactions (P6) : le son est joué par la TV, l'animateur filtre (10 s, pas de cascade, interrupteur) ---------- */
+  let reactUntil = 0, reactT = null;
+  function renderReact() {
+    const r = (state && state.react) || { ok: true }, wait = Math.ceil((reactUntil - Date.now()) / 1000);
+    document.querySelectorAll('[data-react]').forEach(b => b.disabled = !r.ok || wait > 0);
+    const st = $('react-status');
+    if (!r.ok) st.textContent = r.reason; else if (wait > 0) st.textContent = 'Prochaine réaction dans ' + wait + ' s'; else if (/Prochaine|Chut|coupés/.test(st.textContent)) st.textContent = '';
+    clearTimeout(reactT); if (wait > 0) reactT = setTimeout(renderReact, 1000);
+  }
+  document.querySelectorAll('[data-react]').forEach(b => b.onclick = () => {
+    if (!send({ t: 'react', k: b.dataset.react })) { $('react-status').textContent = '⚠ Pas de connexion.'; return; }
+    reactUntil = Date.now() + 1500; renderReact();         // en attendant la réponse de l'animateur
+  });
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
@@ -264,8 +331,8 @@
     const b = state && state.blind;
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
-    renderQuiz(); renderKvote();
-    $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz));
+    renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
+    $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz) || cand);
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
     if (b) {
@@ -273,23 +340,24 @@
       if (b.key !== lastKey) {                                    // nouvelle manche
         micWanted = false; stopMic(); $('a-heard').textContent = 'Garde le doigt sur le bouton en disant le titre et/ou l\'artiste : l\'appli reconnaît ce qui est juste.';
         $('c-t').classList.remove('ok'); $('c-a').classList.remove('ok');
-        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null;
-        $('a-status').textContent = '1 point pour le titre, 1 point pour l\'artiste.'; $('a-manual').open = !SR;
+        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null; usedVoice = false;
+        $('a-status').textContent = 'Titre et artiste rapportent des points, et les 3 plus rapides ont un bonus. Tu peux retenter tant que ta réponse est fausse.'; $('a-manual').open = !SR;
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
       }
       if (!b.open) { micWanted = false; stopMic(); }
-      const form = b.open;
+      const mine = b.results && b.results[me.id], green = !!(mine && (mine.t || mine.a));
+      const form = b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
       $('blind-form').classList.toggle('hidden', !form);
       $('blind-closed').classList.toggle('hidden', form);
       if (!form) {
         let h = '';
         if (b.revealed) {
           h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
-          const r = b.results && b.results[me.id];
-          if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔ +1' : '✘'} · 🎤 Artiste ${r.a ? '✔ +1' : '✘'}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
-          else if (b.results) h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
-          else h += '<p class="muted">L\'animateur compte les points…</p>';
-        } else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
+          const r = mine;
+          if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
+          else h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
+        } else if (b.open && green) h = `<p class="res">✔ Réponse validée : ${mine.t ? '🎵 titre' : ''}${mine.t && mine.a ? ' + ' : ''}${mine.a ? '🎤 artiste' : ''}${mine.rank ? `<br>⚡ ${mine.rank}${mine.rank === 1 ? 'er' : 'e'} à trouver` : ''}</p><p class="muted">Attends la révélation sur l'écran !</p>`;
+        else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
         $('blind-closed').innerHTML = h;
       }
     }

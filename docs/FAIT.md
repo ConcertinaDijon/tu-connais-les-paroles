@@ -228,3 +228,62 @@
 
 ## Session 28 — 23/12/2026 (retours de test → prompts)
 - Retours de LiLoo transformés en 7 prompts dans `docs/PROMPTS.md` (P1 à P7). Aucun code modifié.
+
+## Session 29 — 23/12/2026 (P1 : connexion fiable)
+- Demande de LiLoo : exécuter le prompt P1 (joueur bloqué sur « Connexion… », 2e joueur jamais connecté, animateur déconnecté).
+- Pannes reproduites avec le serveur PeerJS local (`docs/test-e2e-connexion.mjs`) : sur l'ancien code, une liaison muette (veille, Wi-Fi coupé sans fermeture) n'était jamais détectée, ni par la TV ni par l'animateur, et un canal qui ne s'ouvre jamais laissait le bouton sur « Connexion… » sans fin. Les pistes (b) et (c) ne se sont pas reproduites en local mais ont été corrigées par prudence.
+- Nouveau module `TCLP.link` (common.js), utilisé par l'animateur et les joueurs : délai limite de 12 s par essai, nouvel essai automatique (1, 2, 3, 5, 8, 10 s), battement de cœur ping/pong toutes les 4 s (coupure après 14 s de silence), test de la liaison au retour de veille / d'arrière-plan / du réseau, une connexion remplacée ne relance plus rien (fin de la boucle `close` → `connect`).
+- Joueurs : message clair + bouton « Réessayer » ; bandeau « Connexion perdue » touchable ; le code de salle se corrige si la TV est introuvable. Pas de pseudo à ressaisir, score gardé (même id).
+- Animateur : bandeau d'alerte touchable pour réessayer ; au retour, la scène est renvoyée et un arrêt sur la ligne cachée survenu pendant la coupure est rattrapé (`status.stopped`).
+- TV : ne détruit plus le Peer sur une erreur réseau (reconnexion au service avec le même code, liaisons existantes gardées) ; « code déjà utilisé » : 8 nouveaux essais avec le même code avant d'en changer ; répond `pong` ; ferme les liaisons muettes depuis 20 s.
+- Relais réseau : STUN Google/Twilio + TURN gratuit de PeerJS en UDP **et TCP** ; TURN personnel possible via `localStorage['tclp-turn']`.
+- Tests : `test-e2e-connexion` (1 TV, 1 animateur, 8 à 10 joueurs, coupures) OK, avant correction 4 échecs ; `-quiz`, `-session8`, `-suivante`, `-voix`, `-pauses`, `-session10`, `-media` OK.
+
+## Session 29 (suite) — 23/12/2026 (P2 : journal des problèmes)
+- Demande de LiLoo : exécuter le prompt P2.
+- `js/journal.js` (chargé par les trois pages) : entrées `{id, at, r (tv|host|player), k (conn|peer|ice|video|js|info), m, room, p, b (navigateur), x}` dans `localStorage['tclp-journal']`, 500 maximum, nettoyées (clés GitHub, images `data:` masquées, 300 caractères maxi).
+- Notés : connexions/déconnexions (TV, liaison `TCLP.link`), erreurs PeerJS, états ICE en échec + chemin choisi (direct, STUN ou relais TURN), erreurs YouTube et fichiers, `window.onerror`, promesses rejetées, réseau coupé/revenu, retour de veille (> 30 s).
+- La TV envoie ses 150 dernières entrées à l'animateur à sa connexion puis au fil de l'eau ; les joueurs pareil une fois la partie rejointe (relais par la TV). L'animateur fusionne sans doublon.
+- ⚙️ Réglages → « 🩺 Journal des problèmes » : filtre (tout, problèmes, TV, animateur, joueurs), copier, exporter en .txt, vider. Page joueur bloquée ou connexion perdue : bouton « 📋 Copier le diagnostic ».
+- Tests : `docs/test-e2e-journal.mjs` OK ; `test-e2e-connexion`, `-quiz`, `-voix`, `-session10` OK.
+
+## Session 29 (suite) — 23/12/2026 (P3 : blind test à points automatiques)
+- Demande de LiLoo : exécuter le prompt P3.
+- Chaque réponse est corrigée dès son arrivée et classée par heure de réception chez l'animateur (temps en secondes). Points automatiques : titre + artiste + bonus de rapidité aux 3 premiers ayant au moins un élément juste ; barème dans ⚙️ Réglages → « 🎧 Barème du blind test » (1, 1, +3/+2/+1 par défaut).
+- L'animateur corrige d'un toucher (🎵 / 🎤), avant ou après la révélation : rangs, bonus et scores sont recalculés (seule la différence est ajoutée ou retirée). Le bouton « Attribuer les points » a disparu.
+- TV : bulles d'avatars à droite, vertes (au moins un élément juste) ou rouges, avec 🎵 / 🎤, jamais le texte ; après la révélation : rang, temps et points.
+- Joueur : un joueur en rouge peut retenter ; une réponse écrite validée est verrouillée (au micro, on peut encore compléter).
+- Révélation automatique : 3 joueurs ont tout trouvé, ou tous les joueurs connectés ont une réponse validée (2,5 s après), ou fin de l'extrait (s'il y a des réponses), ou l'animateur. Fini le minuteur sur le 1er qui trouve.
+- Les boutons +1 du blind test sont repliés quand des joueurs sont connectés.
+- Tests : `docs/test-e2e-blind-auto.mjs` OK ; `test-e2e-voix` adapté (la révélation arrive 2,5 s après), OK ; `-session8`, `-quiz`, `-pauses` OK.
+
+## Session 29 (suite) — 23/12/2026 (P4 : TCLP, les mots remplissent les blancs)
+- Demande de LiLoo : exécuter le prompt P4.
+- TV : la proposition remplit la ligne mot par mot ; les blancs restants restent visibles ; les mots en trop sont barrés en orange ; « n' » + « ai » sont collés à l'affichage. Blancs, remplissage et vérification utilisent le même découpage (`TCLP.tokens`, aussi utilisé par `TCLP.compare`).
+- Candidat : l'animateur le choisit dans la liste des joueurs (`data.lcand`). Son téléphone affiche « C'est à toi ! » : dictée en maintenant le bouton (les mots s'ajoutent), ou saisie ; il ne reçoit jamais la ligne.
+- Animateur : les mots arrivent dans « Proposition du candidat » ; s'il les a retouchés, seuls les nouveaux mots s'ajoutent. 📺 Afficher, ou « Envoi direct à la TV » (`settings.lDirect`).
+- ✔ Vérifier : si toute la ligne est juste, les points du niveau vont automatiquement au candidat, avec un bouton « Annuler ». Sans candidat : boutons verts comme avant.
+- Règle « Qui donne les points ? » dans l'onglet Scores (animateur), l'onglet Scores (joueurs) et le README.
+- Tests : `docs/test-e2e-candidat.mjs` OK ; `-session8`, `-quiz`, `-session9` OK.
+
+## Session 29 (suite) — 23/12/2026 (P5 : décalage des paroles)
+- Demande de LiLoo : exécuter le prompt P5.
+- Karaoké et TCLP : boutons −5 s, −0,25, 0, +0,25, +5 s en grille de 5 gros boutons, valeur affichée en grand, aide « Paroles en avance sur le chant : +. Paroles en retard : −. »
+- Sens vérifié dans `currentIndex` (tv.js) : la TV affiche la ligne de `t − offset`, donc + retarde les paroles. L'arrêt automatique sur la ligne cachée (`ligne.t + offset`) suit le décalage.
+- Test : `docs/test-e2e-decalage.mjs` OK (avec +5 s, arrêt à 7,5 s au lieu de 2,5 s).
+
+## Session 29 (suite) — 23/12/2026 (P6 : sons d'ambiance)
+- Demande de LiLoo : exécuter le prompt P6.
+- Animateur : barre d'effets toujours visible (sous la barre « Sur la TV », défile à l'horizontale) : 🎺 Bonne, 📯 Mauvaise, 👏 Bravo, 😂 Rires, 👎 Huées, 🥁 Tambour, 😱 Suspense, 🎉 Fanfare, 😩 Oh non, et l'interrupteur « 📱 Sons des joueurs » (`settings.playerSfx`).
+- Joueurs : carte « 🔊 Réactions » (👏 Bravo = applaudissements, 😜 Se moquer = trombone triste, 😂 Rire, ❤️ Cœur = « aww ») ; la TV joue le son et montre le petit avatar de l'auteur avec l'emoji (en bas à gauche).
+- Anti-abus (décidé par l'animateur) : une réaction toutes les 10 s par joueur, refusée si un autre son joue encore (pas de cascade), coupée par l'interrupteur et pendant un extrait de blind test (avant la révélation).
+- Tous les sons sont synthétisés en WebAudio dans tv.js (foule à formants pour rires, huées, « oh non », « aww » ; caisse claire + cymbale ; cordes en trémolo ; cuivres ; trombone) : aucun fichier audio.
+- Tests : `docs/test-e2e-sons.mjs` OK ; `-blind-auto` OK ; `-session8` OK (il lisait « 0.5 » au lieu de « 0,5 » depuis P5, corrigé).
+- Ajout : la synthèse des sons est sortie dans `js/sons.js` (`TCLP.sons.play(kind, ctx)`) ; `docs/sons-wav.mjs` en fabrique des .wav (OfflineAudioContext) pour que LiLoo les écoute. Volumes rééquilibrés (pics ≈ 0,55-0,75 ; le tambour saturait, suspense et fanfare étaient trop faibles). Fichiers d'écoute en mp3 : dossier du projet `tclp/sons/`.
+
+## Session 29 (suite) — 23/12/2026 (sons : vrais enregistrements)
+- LiLoo a écouté les sons synthétisés : 8 (trombone), 10 et 11 (bonne / mauvaise réponse) validés ; 1 trop long ; 2, 3, 4, 7, 9 trop robotiques ; 5 et 6 à refaire.
+- Remplacés par de vrais enregistrements CC0 (BigSoundBank, Freesound), coupés et égalisés avec ffmpeg, choisis par LiLoo entre deux versions : `sons/applause.mp3` (raccourci à 2,5 s), `huees`, `tambour`, `suspense`, `fanfare`, `ohnon`, `aww` (petite foule de « aww » mélangés). Sources : `sons/SOURCES.md`.
+- `js/sons.js` charge ces fichiers (`FICHIERS`, `preload`) et garde la synthèse en secours (fichier absent ou non décodé) ; `tv.js` lance le chargement à la création du contexte audio ; `SFX_DUR` (remote.js) suit les nouvelles durées ; `docs/sons-wav.mjs` attend le chargement.
+- Rires (2) : LiLoo voulait un fou rire ; choisi parmi 4 : `sons/rires.mp3` (fou rire hystérique, 3,5 s).
+- Tests : `docs/test-e2e-sons.mjs` OK ; rendu des fichiers vérifié (durées des mp3) ; secours vérifié en bloquant `sons/*.mp3` (fanfare synthétisée 1,7 s).

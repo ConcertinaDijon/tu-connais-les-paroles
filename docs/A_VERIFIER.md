@@ -163,3 +163,36 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Vider une liste, synchroniser l'autre appareil : liste vide, chansons présentes dans ⚙️ Réglages → Base de chansons.
 - [ ] (LiLoo) Reprendre une chanson (paroles revenues ?) puis en supprimer une définitivement.
 - [ ] (LiLoo) Supprimer depuis la base une chanson encore en liste : elle disparaît de toutes les listes, sur les deux appareils.
+
+## Session 29 — connexion fiable (P1)
+- [x] (test auto) 8 joueurs + animateur, coupures du service de connexion (5 s et 25 s), liaison muette, canal qui ne s'ouvre jamais, TV introuvable : `docs/test-e2e-connexion.mjs`.
+- [ ] (LiLoo) Vraie soirée avec le serveur PeerJS public : 6 à 8 téléphones rejoignent, aucun ne reste sur « Connexion… » plus de 15 s.
+- [ ] (LiLoo) Mettre un téléphone joueur en veille 1 min puis le rallumer : il revient seul dans la partie, même pseudo, même score.
+- [ ] (LiLoo) Mettre le téléphone animateur en veille pendant une chanson TCLP : la chanson continue sur la TV ; au retour, l'animateur reprend la main (arrêt sur la ligne rattrapé).
+- [ ] (LiLoo) Un joueur en 4G (Wi-Fi coupé) et un autre sur le Wi-Fi invité de la Freebox : ils se connectent (relais TURN TCP).
+- [ ] (LiLoo) Couper le Wi-Fi de la TV 30 s : les joueurs reviennent seuls, le code de salle ne change pas.
+
+## Session 29 — journal des problèmes (P2)
+- [x] (test auto) Entrées TV et joueurs reçues par l'animateur, masquage clé/image, limite 500, copier, vider, diagnostic joueur : `docs/test-e2e-journal.mjs`.
+- [ ] (LiLoo) Pendant la soirée, en cas de panne : ⚙️ Réglages → Journal des problèmes → Copier, et coller le texte dans une session Claude.
+- [ ] (LiLoo) Sur la Freebox et les téléphones : le navigateur indiqué dans le journal est-il juste ? Les heures sont-elles à l'heure française ?
+
+## Session 29 — blind test à points automatiques (P3)
+- [x] (test auto) Ordre, bonus, corrections avant et après révélation, barème, bulles, révélation auto : `docs/test-e2e-blind-auto.mjs`.
+- [ ] (LiLoo) En vrai avec 6 à 8 joueurs : les bulles restent lisibles sur la télé (colonne de droite) et ne cachent rien d'important.
+- [ ] (LiLoo) La correction automatique est-elle assez tolérante (fautes, accents, « Michael » seul pour l'artiste) ? Sinon corriger d'un toucher et me le dire.
+- [ ] (LiLoo) Le barème par défaut (1 + 1, bonus 3/2/1) convient-il ?
+
+## Session 29 — TCLP candidat (P4)
+- [x] (test auto) Remplissage mot par mot, mots en trop, envoi direct, points auto + annuler, solution jamais sur le téléphone : `docs/test-e2e-candidat.mjs`.
+- [ ] (LiLoo) Dictée chantée sur un vrai téléphone Android : la reconnaissance vocale suit-elle quand on chante (et pas seulement quand on parle) ?
+- [ ] (LiLoo) Lisibilité sur la télé des mots en trop (orange barré) et des blancs restants.
+
+## Session 29 — décalage des paroles (P5)
+- [x] (test auto) Boutons, sens du décalage, arrêt automatique qui suit : `docs/test-e2e-decalage.mjs`.
+- [ ] (LiLoo) Sur une vraie chanson YouTube : paroles en avance → appuyer sur + les remet en place.
+
+## Session 29 — sons d'ambiance (P6)
+- [x] (test auto) Les 7 effets déclenchent un son sur la TV ; réactions : avatar sur la TV, 10 s, pas de cascade, interrupteur, blind test : `docs/test-e2e-sons.mjs`.
+- [ ] (LiLoo) Écouter chaque son sur la vraie télé : rires, huées, « oh non » et « aww » sont-ils reconnaissables ? Volume équilibré avec les chansons ? (Ils sont synthétisés : dites-moi lesquels refaire.) → 23/12 : remplacés par des enregistrements choisis à l'écoute par LiLoo, sauf le trombone et les sons de réponse (validés).
+- [ ] (LiLoo) Sur la vraie télé (Freebox ou PC) : les enregistrements (applaudissements, fou rire, huées, tambour, suspense, fanfare, « oh non », « aww ») se lancent sans délai et au bon volume par rapport aux chansons ?

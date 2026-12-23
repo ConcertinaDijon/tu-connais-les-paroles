@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -27,6 +27,11 @@
   /* ---------- Code de salle et connexion ---------- */
   let code = localStorage.getItem('tclp-tv-code') || TCLP.makeCode();
   localStorage.setItem('tclp-tv-code', code);
+  /* Journal des problèmes : envoyé à l'animateur à sa connexion, puis au fil de l'eau */
+  const J = TCLP.journal;
+  J.init({ role: 'tv', room: () => code });
+  const ownLogs = () => J.recent(150).filter(e => e.r === 'tv');
+  J.onAdd(add => { const l = add.filter(e => e.r === 'tv'); if (l.length && hosts.size) broadcast({ t: 'log', list: l }); });
 
   function remoteUrl() {
     const u = new URL('remote.html', location.href);
@@ -50,28 +55,43 @@
     $('qr').innerHTML = mk(purl); $('qr2').innerHTML = mk(url); $('qr3').innerHTML = mk(purl);
   }
 
+  /* Le service de connexion (signalisation) peut tomber sans que les liaisons déjà établies ne souffrent : on ne détruit
+     jamais le Peer pour une simple erreur réseau, on le reconnecte avec le même identifiant (les joueurs gardent leur code). */
+  let idTries = 0;
   function startPeer() {
-    if (peer) { try { peer.destroy(); } catch (e) {} }
+    if (peer) { const old = peer; peer = null; old._old = true; try { old.destroy(); } catch (e) {} }
     $('conn-state').textContent = 'Connexion au service…';
-    peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
-    peer.on('open', () => { $('conn-state').textContent = 'En attente de la télécommande… Scannez le QR code.'; });
-    peer.on('connection', c => {
-      c.on('data', m => onConnData(c, m));
+    const p = peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
+    p.on('open', () => { if (p !== peer) return; idTries = 0; updateConnState(); J.log('peer', 'Service de connexion joint, salle ' + code); });
+    p.on('connection', c => {
+      c._seen = Date.now();
+      c.on('open', () => J.watchConn(c, 'appareil ' + String(c.peer || '').slice(0, 6)));
+      c.on('data', m => { c._seen = Date.now(); onConnData(c, m); });
       c.on('close', () => dropConn(c));
       c.on('error', () => dropConn(c));
     });
-    peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 1500); });
-    peer.on('error', e => {
+    p.on('disconnected', () => { if (p !== peer) return; J.log('peer', 'Service de connexion (signalisation) perdu'); $('conn-state').textContent = 'Service de connexion perdu, reconnexion…'; setTimeout(keepPeer, 1500); });
+    p.on('close', () => { if (p === peer) setTimeout(startPeer, 1500); });
+    p.on('error', e => {
+      if (p !== peer) return;
       console.warn('peer error', e.type, e);
+      J.log('peer', 'Erreur PeerJS ' + e.type + (e.message ? ' : ' + e.message : ''));
       if (e.type === 'unavailable-id') {
-        // un autre onglet TV utilise déjà ce code : on en prend un nouveau
-        code = TCLP.makeCode(); localStorage.setItem('tclp-tv-code', code); showCode();
-        setTimeout(startPeer, 500);
+        // l'ancien enregistrement du même code n'est pas encore libéré par le serveur : on réessaie avec le MÊME code
+        // (les joueurs l'ont scanné) ; nouveau code seulement après ~30 s (autre onglet TV réellement ouvert).
+        if (++idTries > 8) { idTries = 0; code = TCLP.makeCode(); localStorage.setItem('tclp-tv-code', code); showCode(); }
+        $('conn-state').textContent = 'Code de salle déjà utilisé, nouvel essai…';
+        setTimeout(startPeer, 4000);
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
         $('conn-state').textContent = 'Service de connexion injoignable, nouvel essai…';
-        setTimeout(startPeer, 4000);
+        setTimeout(keepPeer, 3000);
       }
     });
+  }
+  function keepPeer() {                   // reconnecte le service sans toucher aux liaisons existantes
+    if (!peer) return startPeer();
+    if (peer.destroyed) return startPeer();
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
   }
 
   function updateConnState() {
@@ -88,9 +108,11 @@
 
   function onConnData(c, m) {
     if (!m || !m.t) return;
+    if (m.t === 'ping' && c._role) { safeSend(c, { t: 'pong' }); return; }       // battement de cœur
+    if (m.t === 'log' && c._role === 'host') return;                              // l'animateur n'envoie pas son journal à la TV
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';
-      if (c._role === 'host') { hosts.add(c); updateConnState(); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
+      if (c._role === 'host') { J.log('conn', 'Animateur connecté'); hosts.add(c); updateConnState(); safeSend(c, { t: 'log', list: ownLogs() }); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
       return;
     }
     if (!c._role) {                       // ancienne télécommande sans « hi »
@@ -103,9 +125,10 @@
   }
 
   function dropConn(c) {
-    if (hosts.delete(c)) updateConnState();
+    if (hosts.delete(c)) { updateConnState(); J.log('conn', 'Animateur déconnecté'); }
     if (c._pid && players.get(c._pid) === c) {
       players.delete(c._pid);
+      J.log('conn', 'Joueur déconnecté : ' + ((roster.get(c._pid) || {}).pseudo || '?'));
       const r = roster.get(c._pid); if (r) r.online = false;
       renderRoster(); broadcastRoster();
     }
@@ -126,6 +149,7 @@
       c._pid = id; players.set(id, c);
       if (old && old !== c) { try { old.close(); } catch (e) {} }
       roster.set(id, { id, pseudo, avatar, photo, online: true });
+      J.log('conn', (old ? 'Joueur reconnecté : ' : 'Joueur connecté : ') + pseudo);
       safeSend(c, { t: 'joined', id, pseudo, avatar });
       safeSend(c, { t: 'photos', map: photoMap() });                                  // photos des autres joueurs
       if (photo) for (const [pid, pc] of players) if (pid !== id) safeSend(pc, { t: 'photos', map: { [id]: photo } });
@@ -134,7 +158,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -162,6 +186,7 @@
           onError: e => {
             lastError = { code: e.data, msg: TCLP.YT_ERRORS[e.data] || 'erreur ' + e.data, videoId: video && video.id };
             toast('Vidéo impossible à lire : ' + lastError.msg);
+            J.log('video', 'YouTube : ' + lastError.msg + ' (code ' + e.data + ')', lastError.videoId);
             broadcast({ t: 'error', error: lastError });
           }
         }
@@ -178,7 +203,7 @@
   mv.addEventListener('ended', () => sendStatus());
   mv.addEventListener('error', () => {
     lastError = { code: 'media', msg: 'fichier illisible par ce navigateur', videoId: video && video.media };
-    toast('Fichier impossible à lire'); broadcast({ t: 'error', error: lastError });
+    toast('Fichier impossible à lire'); J.log('video', 'Fichier audio/vidéo illisible' + (mv.error ? ' (code ' + mv.error.code + ')' : '')); broadcast({ t: 'error', error: lastError });
   });
 
   async function loadMedia(v) {
@@ -302,6 +327,7 @@
       case 'scene': setScene(m.scene); break;
       case 'load': load(m.video); updateStill(); break;
       case 'cue': playCue(m.kind); break;
+      case 'sfx': playSfx(m); break;
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -327,6 +353,7 @@
     return {
       time: now(), playing: isPlaying(), videoId: video ? (video.media || video.id) : null,
       duration: isMedia() ? (mv.duration || 0) : (video && playerReady && player.getDuration ? player.getDuration() : 0),
+      stopped: stoppedAt,
       error: lastError
     };
   }
@@ -415,120 +442,29 @@
   /* Sons et lumières des réponses : harpe, « wow » et applaudissements + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
   let actx = null;
   function audioCtx() {
-    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); TCLP.sons.preload(actx); } catch (e) {} }
     if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
     return actx;
   }
-  // Buzzer de mauvaise réponse : très grave (74 Hz) et rugueux, un coup bref puis un long qui faiblit.
-  // BUZZ = force de chaque harmonique, mesurée sur le son modèle choisi par LiLoo (aucun fichier audio dans le dépôt).
-  const BUZZ = [100,53,69,23,98,26,7,44,88,56,57,96,84,35,20,70,76,53,21,46,29,22,18,46,54,21,15,47,6,30,35,66,53,51,47,23,34,34,25,50,
-    19,30,53,15,18,48,50,24,73,16,19,16,19,14,69,20,19,5,8,28,8,24,28,4,28,13,14,34,15,17,56,40,19,13,11,28,9,11,16,16];
-  let buzzWave = null;
-  function buzz(t0, dur, vol, fin) {          // fin = volume à la fin, par rapport au début (0 à 1)
-    const c = audioCtx(); if (!c) return;
-    if (!buzzWave) {
-      const re = new Float32Array(BUZZ.length + 1), im = new Float32Array(BUZZ.length + 1);
-      BUZZ.forEach((a, i) => { const ph = Math.PI * i * i / BUZZ.length; re[i + 1] = a * Math.cos(ph); im[i + 1] = a * Math.sin(ph); });
-      buzzWave = c.createPeriodicWave(re, im);
-    }
-    const o = c.createOscillator(), g = c.createGain();
-    o.setPeriodicWave(buzzWave); o.frequency.value = 74;
-    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(vol * fin, t0 + dur - 0.025); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
-  }
-  // Bonne réponse : une montée de harpe, un « wow ! » de public et quelques applaudissements (tout est synthétisé)
-  function wow(t0) {
-    const c = audioCtx(); if (!c) return;
-    const sortie = c.createGain();
-    sortie.gain.setValueAtTime(0.0001, t0); sortie.gain.linearRampToValueAtTime(1.7, t0 + 0.16);
-    sortie.gain.setValueAtTime(1.7, t0 + 0.55); sortie.gain.exponentialRampToValueAtTime(0.001, t0 + 1.05);
-    sortie.connect(c.destination);
-    // deux « formants » qui glissent ou → a → ou : c'est ce qui fait entendre « wow » [début, milieu, fin, volume]
-    const voix = c.createGain();
-    [[320, 800, 380, 1.5], [650, 1250, 720, 1.1]].forEach(([a, b, z, vol]) => {
-      const f = c.createBiquadFilter(), g = c.createGain();
-      f.type = 'bandpass'; f.Q.value = 5; g.gain.value = vol;
-      f.frequency.setValueAtTime(a, t0); f.frequency.exponentialRampToValueAtTime(b, t0 + 0.38);
-      f.frequency.exponentialRampToValueAtTime(z, t0 + 1.0);
-      voix.connect(f); f.connect(g); g.connect(sortie);
-    });
-    [131, 156, 196, 233, 262, 311, 349].forEach((freq, i) => {      // sept personnes, pas tout à fait ensemble
-      const o = c.createOscillator(), g = c.createGain(), d = t0 + (i % 3) * 0.03;
-      o.type = 'sawtooth'; g.gain.value = 0.09; o.detune.value = (i % 2 ? 1 : -1) * 4 * i;
-      o.frequency.setValueAtTime(freq * 0.88, d); o.frequency.exponentialRampToValueAtTime(freq * 1.18, d + 0.4);
-      o.frequency.exponentialRampToValueAtTime(freq * 0.92, d + 1.0);
-      o.connect(g); g.connect(voix); o.start(d); o.stop(t0 + 1.1);
-    });
-  }
-  // Harpe : montée rapide de cordes pincées qui résonnent ensemble (calculée une fois)
-  let harpe = null;
-  function harp(t0) {
-    const c = audioCtx(); if (!c) return;
-    if (!harpe) {
-      const sr = c.sampleRate, dur = 1.9;
-      harpe = c.createBuffer(1, Math.round(sr * dur), sr);
-      const x = harpe.getChannelData(0);
-      [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, n) => {       // do mi sol do mi sol do
-        const d = Math.round(sr * n * 0.06);
-        for (let k = 1; k <= 7; k++) {            // les harmoniques aiguës s'éteignent plus vite : timbre de corde pincée
-          const a = Math.sin(k * Math.PI / 5) / Math.pow(k, 1.5), tau = 0.65 / Math.pow(k, 0.9), w = 2 * Math.PI * f * k / sr;
-          for (let i = 0; d + i < x.length; i++) x[d + i] += a * Math.sin(w * i) * Math.exp(-i / (sr * tau)) * Math.min(1, i / (sr * 0.003));
-        }
-      });
-      normaliser(x, 0.9, sr);
-    }
-    const s = c.createBufferSource(), g = c.createGain();
-    s.buffer = harpe; g.gain.value = 0.6; s.connect(g); g.connect(c.destination); s.start(t0);
-  }
-  function normaliser(x, pic, sr) {               // volume maximal fixé, fin adoucie
-    let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
-    const fin = sr * 0.25;
-    for (let i = 0; i < x.length; i++) x[i] *= (pic / (m || 1)) * Math.min(1, (x.length - i) / fin);
-  }
-  // Applaudissements : une trentaine de personnes, chacune avec le timbre de ses mains et son rythme, dans une salle
-  let claps = null;
-  function applause(t0) {
-    const c = audioCtx(); if (!c) return;
-    if (!claps) {
-      const sr = c.sampleRate, dur = 1.9;
-      claps = c.createBuffer(1, Math.round(sr * dur), sr);
-      const x = claps.getChannelData(0);
-      for (let p = 0; p < 32; p++) {
-        const f = 700 + Math.random() * 1800, r = Math.exp(-Math.PI * f / (1.6 * sr)), a1 = 2 * r * Math.cos(2 * Math.PI * f / sr);
-        const loin = 0.25 + Math.random() * 0.75, rythme = 0.19 + Math.random() * 0.09;
-        for (let t = Math.random() * 0.25; t < dur - 0.3; t += rythme * (0.9 + Math.random() * 0.2)) {
-          const force = loin * (0.7 + Math.random() * 0.3) * Math.min(1, t / 0.3 + 0.35) * Math.min(1, (dur - t) / 0.8);
-          const i0 = Math.round(t * sr), tau = sr * (0.002 + Math.random() * 0.003);
-          let y1 = 0, y2 = 0;                     // un claquement = souffle très bref qui résonne (la paume des mains)
-          for (let i = 0; i < sr * 0.04 && i0 + i < x.length; i++) {
-            const y = (Math.random() * 2 - 1) * Math.exp(-i / tau) + a1 * y1 - r * r * y2;
-            y2 = y1; y1 = y;
-            x[i0 + i] += y * force * (1 - r);
-          }
-        }
-      }
-      // l'écho de la salle : quelques réflexions qui lient les claquements entre eux
-      for (const [ms, k] of [[17, .35], [29, .3], [43, .25], [61, .2], [89, .15]]) {
-        const d = Math.round(sr * ms / 1000);
-        for (let i = x.length - 1; i >= d; i--) x[i] += x[i - d] * k;
-      }
-      normaliser(x, 0.9, sr);
-    }
-    const s = c.createBufferSource(), g = c.createGain();
-    s.buffer = claps; g.gain.value = 0.75; s.connect(g); g.connect(c.destination); s.start(t0);
-  }
-  function victoire(t0) {
-    harp(t0); wow(t0 + .45); applause(t0 + .7);
-  }
   function playCue(kind) {
-    const c = audioCtx(), t = c ? c.currentTime + 0.05 : 0;
-    if (c && kind === 'good') {
-      victoire(t);
-    } else if (c) {
-      buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45);     // bê ... bêêêê
-    }
+    const c = audioCtx();
+    if (c) TCLP.sons.play(kind === 'good' ? 'good' : 'bad', c);
     const el = $('cue'); el.className = ''; void el.offsetWidth; el.className = kind === 'good' ? 'good' : 'bad';
+  }
+
+  /* Sons d'ambiance (P6) : js/sons.js (enregistrements CC0 de sons/, synthèse en secours). {t:'sfx', kind, pid?, emo?} : l'animateur décide (anti-abus,
+     interrupteur) ; la TV joue le son et, pour un joueur, montre son petit avatar avec l'emoji. */
+  function playSfx(m) {
+    const c = audioCtx(); if (!c || !TCLP.sons.has(m.kind)) return;
+    TCLP.sons.play(m.kind, c);
+    if (m.pid || m.emo) showReact(m);
+  }
+  function showReact(m) {                                 // petit avatar du joueur (ou seulement l'emoji) qui monte en bas à gauche
+    const r = roster.get(m.pid), box = $('reacts'); if (!box) return;
+    const d = document.createElement('div'); d.className = 'react';
+    d.innerHTML = (r ? `<img src="${srcOf(r.avatar, r.id)}" alt="">` : '') + `<span>${TCLP.esc(String(m.emo || '').slice(0, 4))}</span>` + (r ? `<b>${TCLP.esc(r.pseudo)}</b>` : '');
+    box.appendChild(d); setTimeout(() => d.remove(), 3200);
+    while (box.children.length > 4) box.firstChild.remove();
   }
 
   /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */
@@ -570,9 +506,15 @@
     const pts = new Map(((q ? q.results : b.results) || []).map(r => [r.id, r.pts]));
     const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
       (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
-    const fnd = (b.found || []).filter(f => b.revealed);
-    $('found').innerHTML = fnd.map(f => { const p = pl.find(x => x.id === f.id); return p ? `<div class="fd"><img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${(f.ms / 1000).toFixed(1)} s</span></div>` : ''; }).join('');
-    $('found').classList.toggle('hidden', !fnd.length);
+    // Bulles du blind test : avatar vert (au moins un élément juste) ou rouge, 🎵 titre / 🎤 artiste trouvés ; jamais le texte.
+    // Après la révélation : rang, temps et points.
+    const bub = scene.mode === 'blind' ? (b.bubbles || []) : [];
+    $('found').innerHTML = bub.map(f => { const p = pl.find(x => x.id === f.id); if (!p) return '';
+      return `<div class="fd ${f.ok ? 'ok' : 'ko'}">${b.revealed && f.rank ? `<i class="rk">${f.rank}</i>` : ''}<img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b>` +
+        `<span class="ic">${f.t ? '🎵' : ''}${f.a ? '🎤' : ''}${f.ok ? '' : '✘'}</span>` +
+        (b.revealed ? `<span class="tm">${(f.ms / 1000).toFixed(1)} s${f.pts ? ' · +' + f.pts : ''}</span>` : '') + '</div>'; }).join('');
+    $('found').classList.toggle('hidden', !bub.length);
+    $('found').classList.toggle('many', bub.length > 6);
     const sb = $('scorebar');
     if (entries.length && (scene.mode === 'blind' || scene.mode === 'lyrics') && !scene.showScores) {
       sb.innerHTML = entries.map(cell).join(''); sb.classList.toggle('many', entries.length > 6); show('scorebar');
@@ -599,20 +541,26 @@
   /* Ligne cachée : blancs, indices, proposition ou vérification animée */
   function hiddenLineHtml(text) {
     const ly = scene.lyrics || {};
-    const truth = TCLP.words(text);
+    const truth = TCLP.tokens(text);                  // même découpage que TCLP.compare (apostrophes, traits d'union)
+    const glue = (arr, i) => i > 0 && /['’-]$/.test(arr[i - 1]) ? ' cont' : '';     // « n' » + « ai » collés
     if (ly.check) {
       const cmp = TCLP.compare(ly.check.proposal, text);
       return cmp.words.map((r, i) => {
-        if (i > checkAnim.step) return `<span class="w pending">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
-        if (r.ok) return `<span class="w good">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
-        return `<span class="w bad"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
+        const c = glue(cmp.words.map(x => x.truth || x.said), i);
+        if (i > checkAnim.step) return `<span class="w pending${c}">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
+        if (r.ok) return `<span class="w good${c}">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
+        if (!r.truth) return `<span class="w bad extra"><s>${TCLP.esc(r.said)}</s><em>en trop</em></span>`;
+        return `<span class="w bad${c}"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
       }).join('');
     }
-    if (ly.revealAll) return truth.map(w => `<span class="w good">${TCLP.esc(w)}</span>`).join('');
-    if (ly.proposal) return TCLP.words(ly.proposal).map(w => `<span class="w prop">${TCLP.esc(w)}</span>`).join('');
-    const n = ly.hints || 0;
-    return truth.map((w, i) => i < n ? `<span class="w good">${TCLP.esc(w)}</span>`
-      : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`).join('');
+    if (ly.revealAll) return truth.map((w, i) => `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`).join('');
+    // Proposition : chaque mot prend sa place dans les blancs, les blancs restants restent visibles, les mots en trop sont signalés
+    const prop = TCLP.tokens(ly.proposal || ''), n = ly.hints || 0;
+    const cells = truth.map((w, i) => prop[i] ? `<span class="w prop${glue(prop, i)}">${TCLP.esc(prop[i])}</span>`
+      : i < n ? `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`
+      : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`);
+    for (let i = truth.length; i < prop.length; i++) cells.push(`<span class="w extra">${TCLP.esc(prop[i])}</span>`);
+    return cells.join('');
   }
 
   function currentIndex(t) {
@@ -721,5 +669,10 @@
   renderRoster();
   startPeer();
   setScene({ mode: 'lobby' });
-  setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 10000);
+  setInterval(keepPeer, 5000);
+  // liaison muette (téléphone endormi, réseau coupé sans fermeture) : on la ferme au bout de 20 s sans aucun message
+  setInterval(() => {
+    const t = Date.now(), all = new Set([...hosts, ...players.values()]);
+    for (const c of all) if (t - (c._seen || t) > 20000) { try { c.close(); } catch (e) {} dropConn(c); }
+  }, 5000);
 })();

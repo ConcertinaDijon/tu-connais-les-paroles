@@ -31,6 +31,9 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
+| `js/sons.js` | Sons de la TV : enregistrements CC0 de `sons/*.mp3` quand il y en a, sinon synthèse WebAudio (effets de réponse, ambiance, réactions) |
+| `sons/` | Enregistrements libres de droits (CC0) choisis par LiLoo, un mp3 par `kind` ; sources et passages gardés dans `sons/SOURCES.md` |
+| `js/journal.js` | Journal des problèmes (voir § Journal des problèmes) |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
 | `js/paroles.js` | Recherche de `.lrc` en ligne : LRCLIB, puis Megalobiz (30/min, 1 000/jour, balise `[re:fiche]`), puis lrcmux (≈ 45 recherches/h, pause après un 429) ; puis LyricsPlus (lyricsplus.binimum.org, miroir prjktla.workers.dev) et LrcApi (api.lrc.cx) ; automatique = titre et artiste concordants ; lien vers Lyricsify (pas d'API, Cloudflare) |
 | `js/synchro.js` | Paroles synchronisées dans un dépôt GitHub privé (`paroles.json`, clé `titre\|artiste`, la plus récente `maj` gagne, `lrc` vide = effacées). Listes dans `listes.json` (sans paroles ; par jeu, `data.listMaj` / `data.listBase` ; dernière modification gagne, réunion à la première synchro). Clé dans `localStorage['tclp-synchro']` ; `song.lrcMaj` date la modification ; refuse un dépôt public. Base : `data.reserve[jeu][id] = {maj, s}` ou `{maj, suppr:true}`, synchronisée sous `base` dans `listes.json` (date la plus récente par chanson) ; « Vider » et 🗑 y rangent les chansons, seule la carte « Base de chansons » (Réglages) les supprime ; `data.oublis` = paroles à effacer en ligne ; la suppression depuis la base retire la chanson (même titre + artiste) de toutes les listes (`def:true`, retirée aussi d'une liste en ligne plus ancienne) |
@@ -47,6 +50,37 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
   arrêt automatique sur la ligne cachée (NOPLP), fin d'extrait (blind test), animation de vérification mot à mot.
 - La **télécommande** détient les données et la logique. Plusieurs télécommandes peuvent se connecter à la même TV.
 - Code de salle TV : 4 caractères, gardé dans `localStorage['tclp-tv-code']`. Identifiant PeerJS = `tclp-v1-` + code.
+
+## Liaison robuste (session 29)
+- `TCLP.link(o)` (common.js) relie l'animateur et les joueurs à la TV : délai limite 12 s par essai, nouvel essai automatique (1 → 10 s, 6 s si la TV est introuvable), `{t:'ping'}` toutes les 4 s et coupure après 14 s sans aucun message, test de la liaison au retour de veille (`visibilitychange`, `online`, `pageshow`, `focus`). Une connexion remplacée est marquée et ses événements ignorés.
+- TV : répond `{t:'pong'}` à tout `ping` (après `hi`), ferme les liaisons sans message depuis 20 s, ne détruit jamais le Peer pour une erreur réseau (`keepPeer` → `peer.reconnect()`), garde son code sur `unavailable-id` (8 essais).
+- `status.stopped` (TV → animateur) = ligne où la chanson s'est arrêtée : l'animateur qui revient rattrape un `stopped` manqué.
+- Relais WebRTC : `TCLP.peerOptions().config.iceServers` = STUN Google/Twilio + TURN PeerJS (UDP et TCP) + `localStorage['tclp-turn']` (tableau JSON d'iceServers).
+- Test : `docs/test-e2e-connexion.mjs` lance lui-même le serveur PeerJS local (et le coupe).
+
+## Journal des problèmes (session 29)
+- `js/journal.js` → `TCLP.journal` : `init({role, room(), pseudo()})`, `log(kind, msg, extra)`, `merge(list, {pseudo})`, `text()`, `diagnostic(état)`, `copy`, `exporter`, `clear`, `watchConn(conn, qui)` (ICE + type de chemin).
+- Stockage `localStorage['tclp-journal']` (500 entrées, propre à chaque appareil). Entrée : `{id, at, r, k, m, room, p, b, x?}` ; jamais de paroles, photo ni clé (nettoyage dans `clean`).
+- Messages : TV → animateur `{t:'log', list}` (à la connexion de l'animateur puis au fil de l'eau) ; joueur → TV → animateur `{t:'log', list}` (après `joined`, relayé dans `{t:'player'}`).
+
+## Blind test à points automatiques (session 29, remplace « Attribuer les points »)
+- `B = {key, n, t0, open, answers{pid:{title, artist, ms, voice, vt, va, pend}}, grade{pid:{t,a}} (auto), fix{pid:{t?,a?}} (corrections), applied{pid:pts} (déjà ajouté aux scores), doneIds}`.
+- `blindResults()` : points = titre + artiste (`settings.blindScore = {t, a, b:[3,2,1]}`) + bonus selon le rang (ordre de `ms`, parmi ceux qui ont au moins un élément juste). `applyBlind()` ajoute/retire la différence avec `applied` ; appelé à chaque réponse, correction ou changement de barème, même après la révélation.
+- Réponse écrite : un joueur validé ne peut plus renvoyer (`ackAnswer{ok:false}`), un joueur faux peut retenter (`ackAnswer{ok, good, vt, va}`). Micro : `ms` = premier élément trouvé ; tant que rien n'est trouvé, `pend` (pas de bulle).
+- `scene.blind.bubbles = [{id, ok, t, a, ms, rank, pts}]` (TV, `#found` à droite) ; `scene.blind.results = [{id, pts}]`. `pstate.blind.results[pid] = {t, a, pts, base, bonus, rank}` dès l'ouverture (booléens seulement : jamais le texte de la solution avant la révélation).
+- Révélation auto (`checkAutoReveal`, 2,5 s) : 3 joueurs ont tout trouvé, ou tous les joueurs connectés « finis » ; `blindEnd` de la TV révèle aussi s'il y a des réponses.
+
+## Candidat TCLP (session 29)
+- `data.lcand` = id du joueur candidat (exporté avec les données) ; `settings.lDirect` = envoi direct de la proposition à la TV.
+- `pstate.lcand = {pid, key, open}` ; `key` = id de la chanson + `:` + ligne cachée (stable pour ▶ / Rejouer). Le téléphone n'a jamais la ligne.
+- Joueur → TV → animateur : `{t:'lwords', key, text}` (texte complet, dictée cumulée + saisie). L'animateur le met dans `#l-prop` (n'ajoute que les nouveaux mots si le champ a été retouché).
+- `L.award = {pid, pts}` : points donnés au candidat quand la vérification est juste ; « Annuler » les retire.
+- TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
+
+## Sons d'ambiance (session 29)
+- Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `aww|trombone` (réactions). `js/sons.js` : `FICHIERS` (kind → `sons/*.mp3`, chargés une fois par contexte audio par `TCLP.sons.preload(ctx)`, appelé à la création du contexte de la TV) ; un son sans fichier chargé est synthétisé en WebAudio (`TCLP.sons.play(kind, ctx)`, aussi `good`/`bad`, utilisable avec un OfflineAudioContext : `docs/sons-wav.mjs`), avatar + emoji dans `#reacts` (tv.js). `SFX_DUR` (remote.js) = durée de chaque son pour l'anti-cascade : à ajuster si un mp3 change.
+- Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
+- Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
@@ -79,7 +113,7 @@ Télécommande → TV :
   `lyrics{key,lrc,offset,hideIndex,hints,proposal,check{id,proposal},revealAll,continued,showVideo,manualIndex}`.
   Un nouveau `lyrics.key` = nouvelle manche (réarme l'arrêt automatique).
 - `{t:'load', video:{id,start,end?,autoplay}}` (sans `id` → horloge interne, paroles sans vidéo)
-- `{t:'play'|'pause'|'toggle'|'continue'|'ping'}`, `{t:'seek', s}`, `{t:'rel', d}`, `{t:'volume', v}`
+- `{t:'play'|'pause'|'toggle'|'continue'|'ping'}` (`ping` aussi envoyé par les joueurs ; la TV répond `{t:'pong'}`), `{t:'seek', s}`, `{t:'rel', d}`, `{t:'volume', v}`
 
 TV → télécommande :
 - `{t:'hello'|'status', status:{time,playing,videoId,duration,error}}` (toutes les 0,5 s)
@@ -96,7 +130,7 @@ TV → télécommande :
 - Animateur → TV : `{t:'cue', kind:'good'|'bad'}` (harpe, « wow » et applaudissements + lumière verte / buzzer + lumière rouge, synthétisés en WebAudio dans tv.js).
 - `pstate` ajoute `suggest:{ok,reason}` (règles de propositions : karaoké sauf chanteur, jamais pendant une manche blind test/TCLP) et `singing` (pid du chanteur en karaoké). Le joueur change d'onglet (Jeu) quand `pstate.mode` change.
 - TV en mode `lyrics` sans `showVideo` : lecteur masqué + `#still` (vignette `mqdefault.jpg` de la vidéo).
-- `song.offset` (s) est le décalage des paroles de CETTE chanson (karaoké et paroles).
+- `song.offset` (s) est le décalage des paroles de CETTE chanson (karaoké et paroles). Positif = paroles affichées plus tard (TV : ligne de `t − offset`) ; l'arrêt automatique est à `ligne.t + offset`. Boutons −5 / −0,25 / 0 / +0,25 / +5 (session 29).
 
 ## Sessions (session 9)
 - `song.session` = nom de la liste thématique d'origine. `data.sessions[karaoke|blind|lyrics] = {name, base{pid:score}, active, startedAt, endedAt}`.

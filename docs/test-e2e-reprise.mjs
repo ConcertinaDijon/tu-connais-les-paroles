@@ -36,7 +36,7 @@ ok(!(await tv.$eval('#mask', e => e.classList.contains('gone'))), 'blind : la TV
 ok((await rm.textContent('#b-answers')).includes('1 réponse(s)'), 'blind : la réponse reçue est conservée');
 await players[1].fill('#a-artist', 'Jackson'); await players[1].click('#a-send'); await rm.waitForTimeout(600);
 ok((await rm.textContent('#b-answers')).includes('2 réponse(s)'), 'blind : la manche accepte encore des réponses');
-await rm.click('#b-reveal'); await rm.click('#b-award'); await tv.waitForTimeout(1000); await tv.screenshot({ path: '/tmp/p4-blind-revele.png' });
+await rm.click('#b-reveal'); await tv.waitForTimeout(1000); await tv.screenshot({ path: '/tmp/p4-blind-revele.png' });
 ok((await tv.textContent('#scorebar')).includes('+1'), 'blind : points attribués après rechargement');
 
 // Paroles : rechargement pendant la vérification

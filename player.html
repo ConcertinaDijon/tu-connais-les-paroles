@@ -40,6 +40,7 @@
     <label>…ou un avatar dessiné</label>
     <div id="avatars"></div>
     <div id="join-msg" class="alert err hidden"></div>
+    <button type="button" class="btn s diag-btn hidden" id="diag-join">📋 Copier le diagnostic</button>
     <button class="btn p big" id="join-btn">Rejoindre la partie</button>
   </div>
 </main>
@@ -53,6 +54,7 @@
     <span class="dot" id="dot"></span>
   </header>
   <div id="offline" class="alert err hidden">Connexion perdue… reconnexion en cours.</div>
+  <button type="button" class="btn s diag-btn hidden" id="diag-game">📋 Copier le diagnostic</button>
 
   <section id="tab-jeu">
     <div id="phase" class="phase hidden"></div>
@@ -64,6 +66,20 @@
       <div id="qz-choices"></div>
       <div class="row"><button class="btn" id="qz-fifty">✂ 50/50</button><button class="btn" id="qz-hint">💡 1er mot</button></div>
       <p class="muted" id="qz-status"></p>
+    </div>
+
+    <div id="lc-box" class="card hidden">
+      <h2>🎤 C'est à toi ! Chante la suite</h2>
+      <p class="muted">Tes mots s'affichent chez l'animateur, qui les envoie sur la télé.</p>
+      <button class="btn g big" id="lc-mic" type="button">🎤 Maintiens appuyé et chante</button>
+      <p id="lc-heard" class="said"></p>
+      <div class="row"><button class="btn s" id="lc-clear" type="button">✖ Tout effacer</button></div>
+      <details id="lc-manual">
+        <summary>⌨ Écrire les paroles</summary>
+        <input id="lc-text" maxlength="200" autocomplete="off" autocorrect="off" placeholder="Les paroles qui manquent">
+        <button class="btn p big" id="lc-send" type="button">Envoyer</button>
+      </details>
+      <p class="muted" id="lc-status"></p>
     </div>
 
     <div id="blind-box" class="card hidden">
@@ -83,6 +99,11 @@
         <p class="muted" id="a-status">1 point pour le titre, 1 point pour l'artiste.</p>
       </div>
       <div id="blind-closed" class="hidden"></div>
+    </div>
+    <div id="react-box" class="card">
+      <h2>🔊 Réactions</h2><p class="muted" style="margin-top:-6px">Le son est joué par la télé.</p>
+      <div class="react-btns"><button class="btn" data-react="bravo">👏 Bravo</button><button class="btn" data-react="moque">😜 Se moquer</button><button class="btn" data-react="rire">😂 Rire</button><button class="btn" data-react="coeur">❤️ Cœur</button></div>
+      <p class="muted" id="react-status"></p>
     </div>
   </section>
 
@@ -104,6 +125,12 @@
 
   <section id="tab-board" class="hidden">
     <div class="card"><h2>🏆 Classement</h2><ol id="board" class="list"></ol></div>
+    <div class="card"><h2>📏 Qui donne les points ?</h2>
+      <ul class="rules">
+        <li><b>🎧 Blind test</b> : l'appli, dès que tu réponds (titre, artiste, bonus aux 3 plus rapides). L'animateur peut corriger.</li>
+        <li><b>📝 Tu connais les paroles ?</b> : l'appli donne les points du niveau au candidat si toute la ligne est juste ; l'animateur peut annuler. Quiz : l'appli.</li>
+        <li><b>🎤 Karaoké</b> : vous, en votant pour le chanteur.</li>
+      </ul></div>
     <button class="btn" id="change-me" style="margin:8px 12px">Changer de pseudo ou d'avatar</button>
   </section>
 
@@ -116,6 +143,7 @@
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/common.js"></script>
+<script src="js/journal.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/player.js"></script>
 </body>

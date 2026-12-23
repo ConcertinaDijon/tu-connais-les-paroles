@@ -91,6 +91,9 @@ body.tv{overflow:hidden;background:#000}
 .tv .w em{display:block;font-style:normal;color:#fff;font-size:.6em}
 .tv .w.good,.tv .w.bad,.tv .w.pending{vertical-align:top}
 .tv .w.pending{color:#fff}
+.tv .w.cont{margin-left:-.5vw}
+.tv .w.extra{color:#ff9f43;text-decoration:line-through;opacity:.9}
+.tv .w.extra::after{content:'?';font-size:.5em;vertical-align:super;margin-left:.2vw}
 .tv #verdict{z-index:14;font-size:9vw;font-weight:900;pointer-events:none;transition:opacity .4s}
 .tv #verdict.good{color:var(--ok);text-shadow:0 0 4vw var(--ok)}
 .tv #verdict.bad{color:var(--ko);text-shadow:0 0 4vw var(--ko)}
@@ -233,10 +236,19 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 .tv #audioart .eq{height:30vh;width:40vw}
 .tv .addfile{display:inline-block;margin-top:1.5vh;padding:1vh 2vw;border:.2vw solid rgba(255,255,255,.4);border-radius:1vw;font-size:1.6vw;cursor:pointer}
 .tv .addfile:focus{outline:.3vw solid #3ee0ff}
-.tv #found{position:absolute;z-index:12;left:0;right:0;top:6vh;display:flex;gap:2vw;justify-content:center}
-.tv #found .fd{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.65);border-radius:1.5vw;padding:1.5vh 2vw;font-size:2.2vw;color:#fff}
-.tv #found .fd img{width:9vw;height:9vw;border-radius:50%;object-fit:cover}
-.tv #found .fd span{color:#3ee0ff;font-weight:800;font-size:3vw}
+.tv #found{position:absolute;z-index:12;right:1.5vw;top:9vh;bottom:calc(var(--sbh, 9vh) + 3vh);display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;gap:1vh 1vw;max-width:50vw}
+.tv #found .fd{position:relative;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:.8vw;align-items:center;background:rgba(0,0,0,.7);border-radius:1.2vw;padding:.8vh 1vw .8vh .8vw;font-size:1.6vw;color:#fff;animation:pop .35s ease-out;min-width:14vw}
+.tv #found .fd img{grid-row:1 / 3;width:5vw;height:5vw;border-radius:50%;object-fit:cover;border:.4vw solid #888;background:#fff}
+.tv #found .fd.ok img{border-color:#2ee66b;box-shadow:0 0 1.2vw #2ee66b}
+.tv #found .fd.ko img{border-color:#ff4d5e;box-shadow:0 0 1.2vw #ff4d5e}
+.tv #found .fd b{max-width:12vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #found .fd .ic{font-size:1.7vw}
+.tv #found .fd.ko .ic{color:#ff4d5e;font-weight:800}
+.tv #found .fd .tm{grid-column:2;color:#3ee0ff;font-weight:800;font-size:1.5vw}
+.tv #found .fd .rk{position:absolute;top:-.6vh;left:-.4vw;font-style:normal;font-weight:900;font-size:1.6vw;color:#222;background:#ffd166;border-radius:50%;width:2.3vw;height:2.3vw;display:flex;align-items:center;justify-content:center}
+.tv #found.many .fd img{width:4vw;height:4vw}
+.tv #found.many .fd{font-size:1.3vw;min-width:11vw}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 #a-mic.on{background:#e33;color:#fff}
 
 .remote .kbd-hint{display:none;color:var(--muted);font-size:12px;margin-top:8px}
@@ -292,3 +304,49 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 
 /* Résultats de recherche de paroles */
 #lrc-results .btn{display:block;width:100%;text-align:left;margin-bottom:6px}
+
+/* Journal des problèmes (Réglages de l'animateur) */
+.journal{max-height:50vh;overflow:auto;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.25);border-radius:8px;padding:6px}
+.journal .j{padding:3px 2px;border-bottom:1px solid var(--line);word-break:break-word}
+.journal .j.pb{color:#ffb3b3}
+.diag-btn{margin-top:8px}
+
+/* Blind test : réponses des joueurs côté animateur */
+.ans.good{border-left:4px solid #2ee66b;padding-left:6px}
+.ans.bad{border-left:4px solid #ff4d5e;padding-left:6px}
+.ans .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 100%}
+.ans .rk{background:#ffd166;color:#222;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ans .pts{margin-left:auto;color:#2ee66b}
+.ans .pts.ko{color:var(--muted)}
+.manual-pts summary{cursor:pointer;padding:4px 0}
+
+/* TCLP : candidat et règles */
+.rules{margin:0;padding-left:18px;line-height:1.45}
+.rules li{margin:4px 0}
+label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.said{font-size:20px;font-weight:700;color:var(--gold);min-height:1.4em}
+#l-heard{margin-top:6px;color:var(--gold)}
+
+/* Décalage des paroles (Karaoké et TCLP) */
+.off-box{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px}
+.off-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.off-head b{font-size:20px;color:var(--gold);min-width:70px;text-align:right}
+.off-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.off-btns .btn{padding:12px 0;font-size:15px;min-width:0}
+.off-help{margin-top:6px;font-size:13px}
+
+/* Sons d'ambiance : réactions des joueurs sur la TV */
+.tv #reacts{position:absolute;left:2vw;bottom:calc(var(--sbh, 9vh) + 2vh);z-index:25;display:flex;flex-direction:column;gap:1vh;pointer-events:none}
+.tv #reacts .react{display:flex;align-items:center;gap:.8vw;background:rgba(0,0,0,.65);border-radius:3vw;padding:.6vh 1.4vw .6vh .6vw;animation:reactup 3.2s ease-out forwards}
+.tv #reacts img{width:4.5vw;height:4.5vw;border-radius:50%;object-fit:cover;background:#fff}
+.tv #reacts span{font-size:3.4vw}
+.tv #reacts b{font-size:1.6vw;color:#fff}
+@keyframes reactup{0%{transform:translateY(3vh) scale(.6);opacity:0}12%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-6vh);opacity:0}}
+
+/* Effets sonores : barre de l'animateur (toujours visible, défile) et boutons des joueurs */
+.sfx-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sfx-bar::-webkit-scrollbar{display:none}
+.sfx-bar .btn{flex:0 0 auto;white-space:nowrap}
+.react-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.react-btns .btn{font-size:17px;padding:12px 6px}
+.react-btns .btn:disabled{opacity:.45}

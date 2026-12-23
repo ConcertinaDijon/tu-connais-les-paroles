@@ -1,7 +1,8 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
-- [ ] (23/12) Retours de test : prompts P1 à P7 de `docs/PROMPTS.md`, P1 et P2 (connexion, journal) en premier.
+- [ ] (23/12) Retours de test : prompt P7 de `docs/PROMPTS.md` (P1 à P6 faits, session 29).
+- [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, session 29). Si le Wi-Fi invité ou la 4G échouent encore : TURN personnel gratuit (`localStorage['tclp-turn']`).
 - [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
 - [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.
 - [ ] Réparer les 4 tests e2e en retard sur l'interface (voir ECHECS.md).
@@ -17,10 +18,10 @@
 
 ## Joueurs smartphones (idées après la session 2)
 - Ajouter ou retoucher des avatars si les invités ne reconnaissent pas certains (docs/AVATARS.md). Idées de noms jamais proposés : Bob Marley, Aya Nakamura, Stromae, Gandhi, Coco Chanel, Mélenchon-like…
-- Bonus « le plus rapide » au blind test (le premier qui répond juste).
+- ✅ (session 29) Bonus « le plus rapide » au blind test.
 - Choix de l'avatar : empêcher deux joueurs d'avoir le même ?
 - Les joueurs pourraient voter pour la prochaine chanson karaoké.
-- Buzzer et NOPLP : le candidat choisi parmi les joueurs.
+- Buzzer. (✅ session 29 : le candidat TCLP est choisi parmi les joueurs.)
 
 ## Améliorations possibles
 - Lecture des fichiers **.kar / .mid** (karaoké MIDI) : synthé navigateur (ex. `html-midi-player`/`soundfont-player`) + extraction des paroles des événements *lyrics* du MIDI.

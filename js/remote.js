@@ -8,7 +8,7 @@
   /* ---------- Données ---------- */
   function blank() {
     return { karaoke: [], blind: [], lyrics: [], reserve: { karaoke: {}, blind: {}, lyrics: {} }, teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
-      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10 }, cur: { karaoke: null, blind: null, lyrics: null } };
+      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10, blindScore: { t: 1, a: 1, b: [3, 2, 1] } }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   let data;
   try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { data = blank(); }
@@ -34,7 +34,7 @@
   const clip = (x, n = 60) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
 
   /* ---------- Connexion à la TV ---------- */
-  let peer = null, conn = null, room = '';
+  let conn = null, room = '';
   let tv = { time: 0, playing: false, videoId: null };
   const params = new URLSearchParams(location.search);
   room = (params.get('room') || localStorage.getItem('tclp-room') || '').toUpperCase();
@@ -46,33 +46,45 @@
     a.textContent = txt; a.className = 'alert' + (err ? ' err' : ''); 
   }
 
-  let retryTimer = null;
+  /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js */
+  const lk = TCLP.link({
+    room: () => room,
+    onConn: c => { conn = c; },
+    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
+    onData: m => onTv(m),
+    onState: s => {
+      if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
+      setDot(s.online);
+      if (!s.online && s.kind !== 'connecting') alertMsg(s.msg + ' Nouvel essai automatique… (touchez ici pour réessayer tout de suite)', true);
+    }
+  });
+  $('global-alert').addEventListener('click', () => { if (!lk.online()) lk.retry(); });
+
+  /* ---------- Journal des problèmes (voir js/journal.js) ----------
+     L'animateur garde ses entrées et celles reçues de la TV ({t:'log'}) et des joueurs (relayées par la TV). */
+  const J = TCLP.journal;
+  let logReady = false;
+  J.init({ role: 'host', room: () => room });
+  const PB = new Set(['js', 'video', 'peer', 'ice']);
+  const isPb = e => PB.has(e.k) || (e.k === 'conn' && /perdu|lente|introuvable|Problème|répond plus|coupé|déconnecté/.test(e.m));
+  function renderJournal() {
+    if (tab !== 'data') return;
+    const f = $('j-filter').value, all = J.list();
+    const l = all.filter(e => !f || (f === 'pb' ? isPb(e) : e.r === f)).slice(-200).reverse();
+    $('j-count').textContent = all.length + ' entrée' + (all.length > 1 ? 's' : '') + (f ? ' · ' + l.length + ' affichée' + (l.length > 1 ? 's' : '') : '') + (l.length === 200 ? ' (200 plus récentes)' : '');
+    $('j-list').innerHTML = l.length ? l.map(e => '<div class="j ' + (isPb(e) ? 'pb' : '') + '">' + esc(J.text([e])) + '</div>').join('') : '<p class="muted">Aucune entrée.</p>';
+  }
+  J.onAdd(() => renderJournal());
+  $('j-filter').onchange = renderJournal;
+  $('j-copy').onclick = async () => { const ok = await J.copy(J.text()); $('j-count').textContent = ok ? '✓ Journal copié : collez-le dans un message.' : 'Copie impossible : utilisez « Exporter ».'; };
+  $('j-export').onclick = () => J.exporter();
+  $('j-clear').onclick = () => { if (confirm('Vider le journal des problèmes de ce téléphone ?')) { J.clear(); renderJournal(); } };
   function connect() {
-    clearTimeout(retryTimer);
     if (!room) { $('connect-box').classList.remove('hidden'); return; }
     $('connect-box').classList.add('hidden');
     $('room-label').textContent = room;
     localStorage.setItem('tclp-room', room);
-    if (!peer || peer.destroyed) {
-      peer = new Peer(TCLP.peerOptions());
-      peer.on('open', openConn);
-      peer.on('disconnected', () => setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 1500));
-      peer.on('error', e => {
-        console.warn('peer error', e.type);
-        if (e.type === 'peer-unavailable') alertMsg(`Écran TV « ${room} » introuvable. Vérifiez le code, et que la page TV est ouverte. Nouvel essai…`, true);
-        else alertMsg('Problème de connexion (' + e.type + '). Nouvel essai…', true);
-        setDot(false);
-        retryTimer = setTimeout(connect, 4000);
-      });
-    } else if (peer.open) openConn();
-  }
-  function openConn() {
-    if (conn) { try { conn.close(); } catch (e) {} }
-    conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } });
-    conn.on('data', onTv);
-    conn.on('close', () => { setDot(false); retryTimer = setTimeout(connect, 2000); });
-    conn.on('error', () => { setDot(false); });
+    lk.start();
   }
   /* ---------- Fichiers audio/vidéo importés : copie locale + envoi à la TV ---------- */
   const M = TCLP.media;
@@ -128,22 +140,27 @@
     return '<span class="tag ko">fichier à ré-importer (✎)</span>';
   }
 
-  function send(m) { if (conn && conn.open) { try { conn.send(m); } catch (e) {} } }
+  function send(m) { lk.send(m); }
   // Avertit si la télécommande n'est pas reliée à la TV (sinon les boutons d'écran semblent « ne rien faire »)
   function needTv() { if (conn && conn.open) return false; alert('La télécommande n\'est pas reliée à la TV (pastille rouge en haut). Entrez le code affiché sur la TV, puis réessayez.'); return true; }
 
   function onTv(m) {
     if (!m) return;
     if (m.status) { tv = m.status; onStatus(); }
+    if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
+    if (m.t === 'log') J.merge(m.list);
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
     if (m.t === 'error') {
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
       markVideo(m.error.videoId, 'ko');
     }
     if (m.t === 'stopped') { if (L) { L.started = L.stopped = true; laterStep(); } markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
-    if (m.t === 'blindEnd') { $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100); }
+    if (m.t === 'blindEnd') {
+      $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100);
+      if (B && B.open && scene.mode === 'blind' && Object.keys(B.answers).length) revealBlind(true);     // fin de l'extrait : révélation automatique
+    }
   }
 
   function onStatus() {
@@ -160,7 +177,7 @@
     laterStep();
     scene.teams = data.teams;
     scene.players = scenePlayers();
-    if (scene.mode === 'blind' && scene.blind && B) { scene.blind.found = (B.found || []).map(f => ({ id: f.id, ms: f.ms })); scene.blind.answered = Object.keys(B.answers); scene.blind.results = B.awarded ? B.resultsArr : null; }
+    if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); }
     if (scene.mode !== 'lyrics') cancelQuiz();
     scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
     schedulePush();
@@ -178,7 +195,7 @@
   }
 
   /* ---------- Joueurs (smartphones) ---------- */
-  let B = null;                      // manche de blind test en cours : {key, n, open, answers, grade, awarded, results, resultsArr}
+  let B = null;                      // manche de blind test en cours : {key, n, t0, open, answers{pid:{title,artist,ms,voice,vt,va}}, grade{pid:{t,a}}, fix{pid:{t?,a?}}, applied{pid:pts}}
   let pushT = null;
   const pSrc = p => avatarSrc(p.avatar, p.photo);
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
@@ -224,7 +241,7 @@
     if (scene.mode === 'blind' && scene.blind && B) {
       const s = data.blind[data.cur.blind] || {}, rev = !!scene.blind.revealed;
       blind = { key: B.key, n: B.n, open: B.open, revealed: rev, title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
-        results: B.awarded ? B.results : null };
+        results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, base: r.base, bonus: r.bonus, rank: r.rank }])) };
     }
     const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
       cur: i === data.cur.karaoke, done: !!s.done, pending: isPending(s) })).filter(q => !q.done);
@@ -234,6 +251,8 @@
     const curK = data.karaoke[data.cur.karaoke];
     send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
       singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null,
+      react: reactRule(),
+      lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued } : null,
       kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
   }
 
@@ -246,23 +265,36 @@
 
   function onPlayer(pid, m) {
     const p = data.players[pid]; if (!p || !p.pseudo) return;
-    if (m.t === 'answer') {
+    if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); return; }
+    if (m.t === 'lwords') { onCandWords(pid, m); return; }
+    if (m.t === 'react') { onReact(pid, m); return; }
+    if (m.t === 'answer') {                      // réponse écrite : corrigée tout de suite, rang = heure de réception
       if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
-      B.answers[pid] = { title: clip(m.title), artist: clip(m.artist), at: Date.now() };
-      toPlayer(pid, { t: 'ackAnswer', ok: true, key: B.key });
-      renderBlindPanel(); sendScene();
+      const old = blindEff(pid);
+      if (old && (old.t || old.a) && !B.answers[pid].voice) { toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'Ta réponse est déjà validée ✔' }); return; }
+      const s = data.blind[data.cur.blind] || {}, ms = Date.now() - (B.t0 || Date.now());
+      B.answers[pid] = { title: clip(m.title), artist: clip(m.artist), ms };
+      B.grade[pid] = { t: TCLP.fuzzy(m.title, s.title, false), a: TCLP.fuzzy(m.artist, s.artist, true) };
+      delete (B.fix || (B.fix = {}))[pid];
+      const g = blindEff(pid);
+      toPlayer(pid, { t: 'ackAnswer', ok: true, key: B.key, good: g.t || g.a, vt: g.t, va: g.a });
+      onBlindAnswer(pid);
     }
     if (m.t === 'voice') {                       // réponse au micro : texte entendu par le téléphone du joueur
       if (!B || !B.open || m.key !== B.key) return;
       const s = data.blind[data.cur.blind] || {}, text = clip(m.text, 200);
-      const a = B.answers[pid] || (B.answers[pid] = { voice: true, vt: false, va: false });
+      const prev = B.answers[pid];
+      if (prev && !prev.voice && (blindEff(pid).t || blindEff(pid).a)) return;          // déjà validé à l'écrit
+      const a = prev && prev.voice ? prev : (B.answers[pid] = { voice: true, vt: false, va: false });
       const ms = Date.now() - (B.t0 || Date.now());
-      a.voice = true; a.title = a.artist = text; a.at = Date.now();
+      a.title = a.artist = text;
       if (!a.vt && TCLP.inText(text, s.title, false)) { a.vt = true; a.tt = ms; }
-      if (!a.va && TCLP.inText(text, s.artist, true)) { a.va = true; a.ta = ms; }
+      if (!a.va && s.artist && TCLP.inText(text, s.artist, true)) { a.va = true; a.ta = ms; }
+      if ((a.vt || a.va) && a.ms == null) a.ms = Math.min(a.tt == null ? Infinity : a.tt, a.ta == null ? Infinity : a.ta);   // rang = 1er élément trouvé
+      if (a.ms == null) a.pend = ms;
+      B.grade[pid] = { t: !!a.vt, a: !!a.va };
       toPlayer(pid, { t: 'voiceAck', vt: a.vt, va: a.va || !s.artist, text });
-      if (a.vt && (a.va || !s.artist) && a.ms == null) { a.ms = Math.max(a.tt || 0, a.ta || 0); onFound(pid, a.ms); }
-      renderBlindPanel(); sendScene();
+      onBlindAnswer(pid);
     }
     if (m.t === 'quiz' || m.t === 'joker') { onQuizMsg(p, m); return; }
     if (m.t === 'kvote') { onKVote(pid, m); return; }
@@ -315,18 +347,60 @@
     if (eligibleVoters().every(p => KV.votes[p.id])) closeKVote(false); else { schedulePush(); render(); }
   }
 
-  /* ---------- Réponses du blind test ---------- */
-  function gradeAnswers(s) {
-    const g = {};
-    for (const [pid, a] of Object.entries(B.answers)) g[pid] = a.voice ? { t: !!a.vt, a: !!a.va || !s.artist } : { t: TCLP.fuzzy(a.title, s.title, false), a: TCLP.fuzzy(a.artist, s.artist, true) };
-    return g;
+  /* ---------- Réponses du blind test ----------
+     Chaque réponse est corrigée dès son arrivée (TCLP.fuzzy / inText) ; l'animateur reste juge et corrige d'un toucher.
+     Points automatiques : titre + artiste + bonus de rapidité (1er, 2e, 3e parmi ceux qui ont au moins un élément juste),
+     barème dans data.settings.blindScore. Les points déjà donnés pour la manche sont dans B.applied : toute correction,
+     même après la révélation, ne rajoute ou ne retire que la différence. */
+  const bscore = () => Object.assign({ t: 1, a: 1, b: [3, 2, 1] }, data.settings.blindScore || {});
+  function blindEff(pid) {
+    const g = B && B.grade[pid]; if (!g) return null;
+    const f = (B.fix || {})[pid] || {};
+    return { t: f.t != null ? f.t : !!g.t, a: f.a != null ? f.a : !!g.a };
   }
-  /* Premier joueur qui a trouvé titre + artiste : on laisse 2,5 s aux autres, puis révélation et saut au refrain */
-  function onFound(pid, ms) {
-    (B.found = B.found || []).push({ id: pid, ms });
-    if (B.found.length === 1) { clearTimeout(B.foundTimer); B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500); }
-    cue('good');
-    notice('🎯 ' + ((data.players[pid] || {}).pseudo || '?') + ' a trouvé en ' + (ms / 1000).toFixed(1) + ' s');
+  const songHasArtist = () => !!((data.blind[data.cur.blind] || {}).artist);
+  const blindDone = pid => { const e = blindEff(pid); return !!e && e.t && (e.a || !songHasArtist()); };
+  function blindResults() {
+    const R = {}; if (!B) return R;
+    const sc = bscore(), order = [];
+    for (const [pid, a] of Object.entries(B.answers)) {
+      const e = blindEff(pid) || { t: false, a: false };
+      const base = (e.t ? sc.t : 0) + (e.a ? sc.a : 0);
+      R[pid] = { id: pid, t: e.t, a: e.a, base, bonus: 0, rank: 0, ms: a.ms != null ? a.ms : (a.pend || 0), pts: base, voice: !!a.voice, pend: a.voice && a.ms == null };
+      if (e.t || e.a) order.push(R[pid]);
+    }
+    order.sort((x, y) => x.ms - y.ms).forEach((r, i) => { r.rank = i + 1; r.bonus = Number((sc.b || [])[i]) || 0; r.pts = r.base + r.bonus; });
+    return R;
+  }
+  // Bulles de la TV : avatar vert (au moins un élément juste) ou rouge, avec 🎵 / 🎤 ; jamais le texte de la réponse
+  function blindBubbles(R) {
+    return Object.values(R).filter(r => !r.pend).sort((x, y) => x.ms - y.ms).map(r => ({ id: r.id, ok: r.t || r.a, t: r.t, a: r.a, ms: r.ms, rank: r.rank, pts: r.pts }));
+  }
+  function applyBlind() {                       // met les scores des joueurs à jour (différence avec ce qui est déjà donné)
+    if (!B) return;
+    const R = blindResults(), ap = B.applied || (B.applied = {});
+    for (const pid of new Set([...Object.keys(R), ...Object.keys(ap)])) {
+      const d = ((R[pid] || {}).pts || 0) - (ap[pid] || 0);
+      if (d) addPts(pid, 'blind', d);
+      if (R[pid] && R[pid].pts) ap[pid] = R[pid].pts; else delete ap[pid];
+    }
+    save();
+  }
+  function onBlindAnswer(pid) {
+    const wasDone = (B.doneIds || (B.doneIds = [])).includes(pid);
+    applyBlind();
+    if (!wasDone && blindDone(pid)) { B.doneIds.push(pid); cue('good'); notice('🎯 ' + ((data.players[pid] || {}).pseudo || '?') + ' a tout trouvé en ' + ((B.answers[pid].ms || 0) / 1000).toFixed(1) + ' s'); }
+    renderBlindPanel(); sendScene(); render();
+    checkAutoReveal();
+  }
+  /* Révélation automatique : 3 joueurs ont tout trouvé, ou tous les joueurs connectés ont une réponse validée
+     (2,5 s pour laisser les derniers), ou fin de l'extrait (blindEnd), ou l'animateur. */
+  function checkAutoReveal() {
+    if (!B || !B.open || scene.mode !== 'blind' || B.revealTimer) return;
+    const online = playersArr().filter(p => p.online && p.pseudo).map(p => p.id);
+    // « fini » : tout trouvé, ou réponse écrite validée (un joueur au micro peut encore compléter)
+    const done = online.filter(blindDone).length, fini = online.filter(id => { const e = blindEff(id); return blindDone(id) || (e && (e.t || e.a) && !B.answers[id].voice); }).length;
+    if (done >= 3 || (online.length && fini === online.length)) B.revealTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500);
   }
   function renderBlindPanel() {
     const el = $('b-answers'); if (!el) return;
@@ -335,38 +409,24 @@
     const online = playersArr().filter(p => p.online);
     if (!B || (!online.length && !Object.keys(B.answers).length)) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
+    const R = blindResults(), list = Object.values(R).sort((x, y) => (x.pend - y.pend) || (x.ms - y.ms));
+    const waiting = online.filter(p => !B.answers[p.id] || R[p.id].pend);
     const av = pid => { const p = data.players[pid] || { pseudo: '?', avatar: 'patate' }; return `<img class="av" src="${pSrc(p)}" alt=""><b>${esc(p.pseudo)}</b>`; };
-    if (B.open) {
-      const done = Object.keys(B.answers);
-      el.innerHTML = `<div class="muted">📱 ${done.length} réponse(s) sur ${online.length} joueur(s) connecté(s)</div><div class="row" style="margin-top:6px">` +
-        online.map(p => `<span class="chip ${B.answers[p.id] ? 'ok' : ''}"><img class="av s" src="${pSrc(p)}" alt="">${esc(p.pseudo)}${B.answers[p.id] ? ' ✓' : ''}</span>`).join('') + '</div>';
-      return;
-    }
-    const ids = Object.keys(B.answers);
-    if (!ids.length) { el.innerHTML = '<div class="muted">Aucun joueur n\'a répondu.</div>'; return; }
-    el.innerHTML = `<div class="muted">Touchez une réponse pour la corriger (vert = point). 1 point pour le titre, 1 pour l'artiste.</div>` +
-      ids.map(pid => {
-        const a = B.answers[pid], g = B.grade[pid];
-        return `<div class="ans">${av(pid)}<div class="two">
-          <button class="chk ${g.t ? 'on' : ''}" data-pid="${pid}" data-k="t" ${B.awarded ? 'disabled' : ''}>🎵 ${esc(a.title) || '—'}</button>
-          <button class="chk ${g.a ? 'on' : ''}" data-pid="${pid}" data-k="a" ${B.awarded ? 'disabled' : ''}>🎤 ${esc(a.artist) || '—'}</button></div></div>`;
-      }).join('') +
-      `<button class="btn g" id="b-award" style="margin-top:8px;width:100%" ${B.awarded ? 'disabled' : ''}>${B.awarded ? '✔ Points attribués' : '✔ Attribuer les points'}</button>`;
-    el.querySelectorAll('.chk').forEach(b => b.onclick = () => { B.grade[b.dataset.pid][b.dataset.k] = !B.grade[b.dataset.pid][b.dataset.k]; renderBlindPanel(); });
-    const aw = $('b-award'); if (aw) aw.onclick = awardPoints;
-  }
-  function awardPoints() {
-    if (!B || B.awarded) return;
-    B.results = {}; B.resultsArr = [];
-    for (const [pid, g] of Object.entries(B.grade)) {
-      const pts = (g.t ? 1 : 0) + (g.a ? 1 : 0);
-      B.results[pid] = { t: !!g.t, a: !!g.a, pts };
-      B.resultsArr.push({ id: pid, pts });
-      addPts(pid, 'blind', pts);
-    }
-    B.awarded = true; save(); sendScene(); render();
-    const tot = B.resultsArr.reduce((n, r) => n + r.pts, 0);
-    if (!tot) cue('bad'); else if (!(B.found && B.found.length)) cue('good');       // si un joueur a trouvé au micro, la fanfare a déjà sonné
+    let h = `<div class="muted">📱 ${list.filter(r => !r.pend).length} réponse(s) · ${online.length} joueur(s) connecté(s). Corrigées automatiquement : touchez 🎵 ou 🎤 pour corriger, les points suivent${B.open ? '' : ' (même après la révélation)'}.</div>`;
+    h += list.map(r => {
+      const a = B.answers[r.id];
+      const pts = r.pts ? `<b class="pts">+${r.pts}</b>${r.bonus ? `<small> (dont ${r.bonus} rapidité)</small>` : ''}` : '<b class="pts ko">0</b>';
+      return `<div class="ans ${r.t || r.a ? 'good' : 'bad'}"><div class="who">${r.rank ? `<span class="rk">${r.rank}</span>` : ''}${av(r.id)}<span class="muted">${(r.ms / 1000).toFixed(1)} s${r.pend ? ' · 🎙 en cours' : a.voice ? ' · 🎙' : ''}</span>${pts}</div><div class="two">
+        <button class="chk ${r.t ? 'on' : ''}" data-pid="${r.id}" data-k="t">🎵 ${esc(a.title) || '—'}</button>
+        <button class="chk ${r.a ? 'on' : ''}" data-pid="${r.id}" data-k="a">🎤 ${a.voice ? (r.a ? 'artiste trouvé' : 'artiste ?') : esc(a.artist) || '—'}</button></div></div>`;
+    }).join('');
+    if (B.open && waiting.length) h += `<div class="row" style="margin-top:6px"><span class="muted">En attente :</span>` + waiting.map(p => `<span class="chip"><img class="av s" src="${pSrc(p)}" alt="">${esc(p.pseudo)}</span>`).join('') + '</div>';
+    el.innerHTML = h;
+    el.querySelectorAll('.chk').forEach(b => b.onclick = () => {
+      const pid = b.dataset.pid, k = b.dataset.k, e = blindEff(pid);
+      ((B.fix || (B.fix = {}))[pid] || (B.fix[pid] = {}))[k] = !e[k];
+      applyBlind(); renderBlindPanel(); sendScene(); render();
+    });
   }
 
   /* ---------- Quiz à 4 choix sur les téléphones (« complète les paroles ») ----------
@@ -462,9 +522,8 @@
     const cur = data.blind[data.cur.blind];
     if (paused() && scene.recap.game === SGAMES.blind) return { step: 3, label: '⏭ Reprendre : morceau suivant', target: 'b-next', next: true };
     if (scene.mode !== 'blind' || !scene.blind) return cur && cur.done ? { step: 3, label: '⏭ Morceau suivant', target: 'b-next', next: true } : { step: 0, label: '▶ Lancer l\'extrait', target: 'b-play' };
-    if (!scene.blind.revealed) return { step: 1, label: '👁 Révéler la réponse', target: 'b-reveal' };
-    if (B && !B.awarded && Object.keys(B.answers).length) return { step: 2, label: '✔ Attribuer les points', run: awardPoints };
-    const manual = !(B && B.awarded);                  // sans réponse sur téléphone : points à la main, juste en dessous
+    if (!scene.blind.revealed) return { step: 1, label: '👁 Révéler la réponse', target: 'b-reveal', hint: B && Object.keys(B.answers).length ? 'Points donnés automatiquement : corrigez si besoin dans « Réponses des joueurs ».' : '' };
+    const manual = !(B && Object.keys(B.answers).length);   // sans réponse sur téléphone : points à la main, juste en dessous
     return { step: manual ? 2 : 3, label: '⏭ Morceau suivant', target: 'b-next', next: true, hint: manual ? 'Donnez d\'abord les points avec les boutons verts.' : '' };
   }
   function lyricsStep() {
@@ -523,9 +582,10 @@
   $('room-go').onclick = () => {
     const v = $('room-input').value.trim().toUpperCase();
     if (!v) return;
-    room = v; if (conn) { try { conn.close(); } catch (e) {} }
+    room = v;
     history.replaceState(null, '', '?room=' + room);
-    connect();
+    $('room-label').textContent = room; localStorage.setItem('tclp-room', room); $('connect-box').classList.add('hidden');
+    lk.retry();
   };
 
   /* ---------- Listes ---------- */
@@ -1041,16 +1101,44 @@
   $('btn-next').onclick = () => { if (tab === 'karaoke') $('k-next').click(); else if (tab === 'blind') $('b-next').click(); else if (tab === 'lyrics') nextLyrics(); };
   function renderKOffset() {
     const s = data.karaoke[data.cur.karaoke];
-    $('k-offset').textContent = s ? ((s.offset || 0) > 0 ? '+' : '') + (s.offset || 0) + ' s' : '—';
+    $('k-offset').textContent = s ? ((s.offset || 0) > 0 ? '+' : '') + String(s.offset || 0).replace('.', ',') + ' s' : '—';
     $('k-offset-note').textContent = !s ? 'Lancez une chanson pour régler le décalage de ses paroles.' : s.lrc ? 'Réglage gardé pour « ' + songLine(s) + ' » seulement.' : 'Cette chanson n\'a pas de paroles .lrc : le réglage ne changera rien.';
   }
   document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
     const s = data.karaoke[data.cur.karaoke]; if (!s) { alert('Lancez d\'abord une chanson.'); return; }
-    s.offset = Math.round(((s.offset || 0) + Number(b.dataset.koff)) * 100) / 100; save();
+    const d = Number(b.dataset.koff);                    // 0 = remise à zéro
+    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; save();
     if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
     renderKOffset();
   });
-  $('cue-good').onclick = () => cue('good'); $('cue-bad').onclick = () => cue('bad');
+  $('cue-good').onclick = () => { cue('good'); sfxBusy = Date.now() + 2500; }; $('cue-bad').onclick = () => { cue('bad'); sfxBusy = Date.now() + 1000; };
+  /* ---------- Sons d'ambiance (P6) ----------
+     Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
+     par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
+  const SFX_DUR = { applause: 2.6, rires: 3.6, huees: 3.1, tambour: 4.7, suspense: 5.1, fanfare: 7.1, ohnon: 2.3, aww: 2.3, trombone: 2.7 };   // durées de sons/*.mp3
+  const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'aww', emo: '❤️' } };
+  let sfxBusy = 0; const reactAt = {};
+  function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
+  document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
+  const blindListening = () => scene.mode === 'blind' && scene.blind && !scene.blind.revealed;
+  function reactRule() {
+    if (data.settings.playerSfx === false) return { ok: false, reason: 'Les sons des joueurs sont coupés par l\'animateur.' };
+    if (blindListening()) return { ok: false, reason: 'Chut ! Pas de son pendant un extrait de blind test.' };
+    return { ok: true };
+  }
+  function onReact(pid, m) {
+    const r = REACTS[m.k], p = data.players[pid]; if (!r || !p) return;
+    const nak = reason => toPlayer(pid, { t: 'ackReact', ok: false, reason });
+    const rule = reactRule(); if (!rule.ok) return nak(rule.reason);
+    const wait = Math.ceil(((reactAt[pid] || 0) + 10000 - Date.now()) / 1000);
+    if (wait > 0) return nak('Encore ' + wait + ' s avant ta prochaine réaction.');
+    if (Date.now() < sfxBusy) return nak('Un autre son est en cours, réessaie juste après.');
+    reactAt[pid] = Date.now(); playSfx(r.kind, { pid, emo: r.emo });
+    toPlayer(pid, { t: 'ackReact', ok: true, k: m.k });
+  }
+  function renderSfxSwitch() { $('sfx-players').textContent = '📱 Sons des joueurs : ' + (data.settings.playerSfx === false ? 'non' : 'oui'); $('sfx-players').classList.toggle('ko', data.settings.playerSfx === false); }
+  $('sfx-players').onclick = () => { data.settings.playerSfx = data.settings.playerSfx === false; save(); renderSfxSwitch(); schedulePush(); };
+  renderSfxSwitch();
   $('k-vote-end').onclick = () => { if (!KV || !KV.open) { alert('Aucun vote en cours (le chanteur doit être un joueur connecté).'); return; } closeKVote(false); };
   $('k-suggest').onclick = () => { data.settings.suggestOpen = data.settings.suggestOpen === false; save(); render(); };
   $('k-lyrics').onclick = () => {
@@ -1068,11 +1156,11 @@
   function playBlind(i) {
     const s = data.blind[i]; if (!s) return;
     if (!s.yt && !s.media) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' » : touchez 🔎 puis ✎ pour coller le lien YouTube.'); return; }
-    if (B && !B.open && !B.awarded && Object.keys(B.answers).length && !confirm('Les points de la manche précédente ne sont pas attribués. Passer quand même ?')) return;
     data.cur.blind = i; save();
     countPlayed('blind', s);
     const duration = s.duration || data.settings.blindDuration || 20;
-    B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
+    if (B) clearTimeout(B.revealTimer);
+    B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, fix: {}, applied: {}, doneIds: [] };
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
     renderBlindPanel();
     send({ t: 'load', video: videoOf(s, true) });
@@ -1091,7 +1179,7 @@
   function revealBlind(toChorus) {
     if (scene.mode !== 'blind') return;
     const s = data.blind[data.cur.blind];
-    if (B && B.open) { B.open = false; B.grade = gradeAnswers(s); clearTimeout(B.foundTimer); }
+    if (B && B.open) { B.open = false; clearTimeout(B.revealTimer); B.revealTimer = null; applyBlind(); }
     scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
     if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain
     s.done = true; save(); renderList('blind'); renderBlindPanel();
@@ -1186,7 +1274,7 @@
       continued: false, started: false, stopped: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
     cancelQuiz();
     if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
-    $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer);
+    $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer); candPrev = ''; $('l-heard').classList.add('hidden');
   }
   function selectLyrics(i, announce) {
     const s = data.lyrics[i]; if (!s) return;
@@ -1218,6 +1306,45 @@
   };
   $('l-back').onclick = () => send({ t: 'rel', d: -15 });
   $('l-showvid').onclick = () => { if (!needSong()) return; L.showVideo = !L.showVideo; pushLyrics(); };
+  /* ---------- Candidat TCLP (P4) ----------
+     L'animateur choisit le candidat (data.lcand). Le téléphone du candidat envoie le texte dicté ou écrit ({t:'lwords', key, text}),
+     toujours en entier : on l'affiche dans « Proposition du candidat », où l'animateur corrige ou efface avant « Afficher »
+     (ou tout de suite avec « Envoi direct »). Si la ligne est juste, les points du niveau vont au candidat (annulable). */
+  let candPrev = '', directT = null;
+  const candKey = () => ((data.lyrics[data.cur.lyrics] || {}).id || '') + ':' + (L ? L.hideIndex : '');   // stable pour une chanson et une ligne (pas changé par ▶ / Rejouer)
+  function onCandWords(pid, m) {
+    if (!L || pid !== data.lcand || m.key !== candKey() || L.check || L.revealAll || L.continued) return;
+    const text = clip(m.text, 200), f = $('l-prop'), cur = f.value.trim();
+    if (!cur || cur === candPrev) f.value = text;                                 // pas retouché par l'animateur
+    else if (text.startsWith(candPrev)) f.value = (cur + ' ' + text.slice(candPrev.length)).replace(/\s+/g, ' ').trim();   // on ajoute seulement les nouveaux mots
+    candPrev = text;
+    const h = $('l-heard'); h.textContent = '🎙 ' + ((data.players[pid] || {}).pseudo || 'Candidat') + ' : « ' + text + ' »'; h.classList.remove('hidden');
+    if (data.settings.lDirect) showProp(); else renderStep();
+  }
+  function showProp() { if (!L) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); }
+  function awardCand() {
+    const pid = data.lcand, p = data.players[pid];
+    if (!L || L.award || !p || !p.pseudo) return;
+    L.award = { pid, pts: L.pts || 1 }; addPts(pid, 'lyrics', L.award.pts); save(); render();
+    notice('🏆 +' + L.award.pts + ' pour ' + p.pseudo);
+  }
+  function renderAward() {
+    const el = $('l-award'), a = L && L.award, p = a && data.players[a.pid];
+    el.classList.toggle('hidden', !a);
+    if (!a) return;
+    el.innerHTML = `✔ +${a.pts} point${a.pts > 1 ? 's' : ''} donné${a.pts > 1 ? 's' : ''} à <b>${esc(p ? p.pseudo : '?')}</b> (ligne juste). <button class="btn s" id="l-award-undo">Annuler</button>`;
+    $('l-award-undo').onclick = () => { if (!L || !L.award) return; addPts(L.award.pid, 'lyrics', -L.award.pts); L.award = null; L.awardUndone = true; save(); sendScene(); render(); renderAward(); };
+  }
+  function renderCand() {
+    const sel = $('l-cand'), pl = playersArr().filter(p => p.pseudo && (p.online || p.id === data.lcand));
+    const html = '<option value="">— Aucun (points avec les boutons verts) —</option>' + pl.map(p => `<option value="${p.id}">${esc(p.pseudo)}${p.online ? '' : ' (hors ligne)'}</option>`).join('');
+    if (sel.innerHTML !== html) sel.innerHTML = html;
+    sel.value = data.lcand || '';
+    $('l-direct').checked = !!data.settings.lDirect;
+  }
+  $('l-cand').onchange = e => { data.lcand = e.target.value || null; candPrev = ''; save(); schedulePush(); renderStep(); };
+  $('l-direct').onchange = e => { data.settings.lDirect = e.target.checked; save(); if (e.target.checked && $('l-prop').value.trim()) showProp(); };
+  $('l-prop').addEventListener('input', () => { if (data.settings.lDirect) { clearTimeout(directT); directT = setTimeout(showProp, 400); } });
   $('l-showprop').onclick = () => { if (!needSong()) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); };
   $('l-check').onclick = () => {
     if (!needSong() || L.hideIndex == null) return;
@@ -1226,7 +1353,7 @@
     L.proposal = prop; L.check = { id: TCLP.uid(), proposal: prop }; L.verdict = null; pushLyrics();
     const cmp = TCLP.compare(prop, parsed.lines[L.hideIndex].text);
     clearTimeout(verdictTimer);
-    verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
+    verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; if (cmp.win) awardCand(); pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
   };
   $('l-hint').onclick = () => { if (!needSong()) return; clearVerdict(); L.hints++; L.proposal = ''; L.check = null; pushLyrics(); };
   $('l-revealall').onclick = () => { if (!needSong()) return; clearVerdict(); if (Q && Q.open) return closeQuiz(); L.revealAll = true; L.check = null; L.proposal = ''; pushLyrics(); };
@@ -1244,7 +1371,9 @@
   };
   document.querySelectorAll('[data-off]').forEach(b => b.onclick = () => {
     if (!needSong()) return;
-    L.offset = Math.round((L.offset + Number(b.dataset.off)) * 100) / 100;
+    // offset > 0 : les paroles s'affichent plus tard (TV : ligne de t − offset) ; l'arrêt automatique (ligne.t + offset) suit
+    const d = Number(b.dataset.off);
+    L.offset = d === 0 ? 0 : Math.round((L.offset + d) * 100) / 100;
     data.lyrics[data.cur.lyrics].offset = L.offset; save(); pushLyrics();
   });
   $('l-prevline').onclick = () => { if (!needSong()) return; L.manualIndex = Math.max(0, L.manualIndex - 1); pushLyrics(); };
@@ -1263,7 +1392,8 @@
     const s = data.lyrics[data.cur.lyrics];
     if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
     $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
-    $('l-offset').textContent = (L.offset > 0 ? '+' : '') + L.offset + ' s';
+    $('l-offset').textContent = (L.offset > 0 ? '+' : '') + String(L.offset).replace('.', ',') + ' s';
+    renderCand(); renderAward();
     $('l-manual').classList.toggle('hidden', parsed.timed);
     $('l-showvid').textContent = L.showVideo ? '🎬 Masquer vidéo' : '🎬 Montrer vidéo';
     $('l-truth').textContent = L.hideIndex != null ? parsed.lines[L.hideIndex].text : '(aucune ligne choisie)';
@@ -1290,7 +1420,10 @@
     const n = el.id === 'l-teams' ? (L && L.pts) || (level() || { pts: 1 }).pts : 1;
     const pl = playersArr().filter(p => p.pseudo && p.online);
     if (pl.length) {
-      el.innerHTML = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${n} ${esc(p.pseudo)} (${p.score})</button>`).join('');
+      const btns = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${n} ${esc(p.pseudo)} (${p.score})</button>`).join('');
+      // blind test avec joueurs connectés : les points sont automatiques, les +1 sont repliés (risque de points en double)
+      if (el.id === 'b-teams') { const op = el.querySelector('details') && el.querySelector('details').open; el.innerHTML = `<details class="manual-pts" ${op ? 'open' : ''}><summary class="muted">➕ Points à la main (déjà automatiques avec les téléphones)</summary><div class="row">${btns}</div></details>`; }
+      else el.innerHTML = btns;
       el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { addPts(b.dataset.pp, gameNow(), n); save(); sendScene(); render(); });
       return;
     }
@@ -1311,7 +1444,7 @@
     });
   }
   $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
-  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; }); data.lv = { i: 0, played: [] }; save(); sendScene(); render(); };
+  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; }); if (B) B.applied = Object.fromEntries(Object.values(blindResults()).filter(r => r.pts).map(r => [r.id, r.pts])); data.lv = { i: 0, played: [] }; save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
       <div class="team"><input value="${esc(t.name)}" data-name="${i}"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${t.score}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}">🗑</button></div>`).join('') || '<p class="muted">Aucune équipe.</p>';
@@ -1402,6 +1535,14 @@
     } catch (e) {}                                        // échec : message déjà affiché, rien n'est effacé
   };
   window.addEventListener('online', () => { if (!synchro.config().pause) reessayer(); });
+  /* Barème du blind test */
+  function renderBscore() { const b = bscore(); $('bs-t').value = b.t; $('bs-a').value = b.a; $('bs-1').value = b.b[0] || 0; $('bs-2').value = b.b[1] || 0; $('bs-3').value = b.b[2] || 0; }
+  renderBscore();
+  ['bs-t', 'bs-a', 'bs-1', 'bs-2', 'bs-3'].forEach(id => $(id).onchange = () => {
+    const n = id => Math.max(0, Math.min(20, Math.round(Number($(id).value) || 0)));
+    data.settings.blindScore = { t: n('bs-t'), a: n('bs-a'), b: [n('bs-1'), n('bs-2'), n('bs-3')] };
+    renderBscore(); applyBlind(); sendScene(); render();
+  });
   $('d-pause').value = String(data.settings.pauseEvery);
   $('d-pause').onchange = e => { data.settings.pauseEvery = Number(e.target.value); save(); };
   $('d-title').value = data.settings.title; $('d-sub').value = data.settings.sub;
@@ -1417,7 +1558,7 @@
   function saveSession() {
     try {
       localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q,
-        scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { foundTimer: undefined }) }));
+        scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { revealTimer: undefined }) }));
     } catch (e) {}                   // stockage plein : la partie continue, sans reprise possible
   }
   function forgetSession() { cancelQuiz(); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
@@ -1429,20 +1570,25 @@
     const cur = data[mode] && data.cur[mode] != null ? data[mode][data.cur[mode]] : null;
     if (mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
     scene = s.scene; B = s.B || null;
+    if (B) {                                            // ancienne manche (avant les points automatiques) : rien n'est redonné
+      B.revealTimer = null; B.fix = B.fix || {}; B.doneIds = B.doneIds || [];
+      if (!B.applied) B.applied = B.awarded && B.results ? Object.fromEntries(Object.entries(B.results).map(([k, v]) => [k, v.pts || 0])) : {};
+      if (!B.awarded && !B.open && !Object.keys(B.applied).length) applyBlind();
+    }
     if (s.L && parsed && parsed.lines.length) { L = s.L; Q = s.Q || null; $('l-prop').value = L.proposal || ''; }
     if (cur) $('now-label').innerHTML = ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' })[mode] + ' : <b>' + esc(songLine(cur)) + '</b>';
     if (mode === 'blind') $('b-now').innerHTML = '▶ Extrait ' + (data.cur.blind + 1) + '/' + data.blind.length + '. ' + blindLabel();
     resume = () => {
       armQuiz();
       // révélation ou verdict qui attendaient un minuteur au moment du rechargement
-      if (scene.mode === 'blind' && B && B.open && (B.found || []).length) B.foundTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500);
+      if (scene.mode === 'blind' && B && B.open) checkAutoReveal();
       if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = TCLP.compare(L.check.proposal, parsed.lines[L.hideIndex].text).win ? 'good' : 'bad'; pushLyrics(); }
     };
   }
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderJournal();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));
@@ -1460,5 +1606,4 @@
   setMode('karaoke');
   connect();
   TCLP.keepAwake();
-  setInterval(() => send({ t: 'ping' }), 15000);
 })();

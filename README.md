@@ -76,14 +76,19 @@ Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouv
 
 Chaque jeu a deux modes, en haut de l'écran : **▶ Animer** (jouer) et **🛠 Préparer** (ajouter, charger, tester, supprimer, réglages). En mode Animer, **le gros bouton donne l'étape suivante** ; les autres boutons restent disponibles en dessous.
 
-- En bas de la télécommande, au-dessus des onglets, la barre **« Sur la TV »** : ce qui passe, ⏯ Pause / lecture · 🏠 Accueil TV · ⏭ Chanson suivante. **▲ Plus** déplie ⏪ / ⏩ 10 s, le volume et les effets « Bonne / Mauvaise réponse ».
+- En bas de la télécommande, au-dessus des onglets, la barre **« Sur la TV »** : ce qui passe, ⏯ Pause / lecture · 🏠 Accueil TV · ⏭ Chanson suivante. **▲ Plus** déplie ⏪ / ⏩ 10 s et le volume. Juste dessous, toujours visibles, les **effets sonores** (Bonne / Mauvaise réponse, applaudissements, rires, huées, tambour, suspense, fanfare, « oh non ») et l'interrupteur des sons des joueurs. Les joueurs ont 4 réactions (une toutes les 10 s, coupées pendant un extrait de blind test).
 - En haut : **Connecter la TV** (affiche **TV** avec un point vert une fois connecté) et **⚙️ Réglages**. En bas : Karaoké, Blind test, Paroles, Scores.
-- **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → 👁 Révéler (vidéo + titre) → +1 à l'équipe → ⏭ Suivant.
-- **Tu connais les paroles ?** : ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → tapez la proposition du candidat → 📺 Afficher puis ✔ Vérifier (mots révélés un par un en vert/rouge) → ▶ Suite.
-  💡 *Indice : 1 mot* aide le candidat. *Décalage paroles* corrige des paroles en avance ou en retard.
+- **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → les joueurs répondent sur leur téléphone (bulles vertes/rouges sur la TV) → révélation automatique ou 👁 Révéler → ⏭ Suivant. Sans téléphones : +1 à l'équipe.
+- **Tu connais les paroles ?** : choisissez le **candidat** → ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → le candidat dicte (bouton maintenu) ou écrit sur son téléphone ; ses mots arrivent dans « Proposition du candidat », corrigez-les si besoin → 📺 Afficher (les mots remplissent les blancs un par un ; ou cochez « Envoi direct ») → ✔ Vérifier (vert/rouge) → ▶ Suite. Vous pouvez aussi taper la proposition vous-même.
+  💡 *Indice : 1 mot* aide le candidat. *Décalage des paroles* (−5 s, −0,25, 0, +0,25, +5 s) : paroles en avance sur le chant → +, en retard → −.
   📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs complètent la ligne sur leur téléphone. niveau 1 : 1 point, 2 pour le plus rapide ; aides 50/50 et 1er mot, une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
 - **Niveaux** (communs à toute la partie) : 1 (ligne de 2 à 4 mots, **1 point**, quiz ou indice) · 2 (5-6 mots, **2 points**, indice) · 3 (7-8 mots, **5 points**, indice) · Finale (9 mots et plus, **10 points**, sans aide). On monte après 2 chansons (réglable de 1 à 5) ; niveau modifiable à la main, ou « Sans niveaux ». Une ligne choisie à la main reste prioritaire.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
+
+### Qui donne les points ?
+- 🎧 **Blind test** : l'appli, dès qu'une réponse arrive : titre + artiste, et bonus aux 3 plus rapides (barème dans ⚙️ Réglages). L'animateur corrige d'un toucher, même après la révélation.
+- 📝 **Tu connais les paroles ?** : l'appli, au candidat, si toute la ligne est juste après ✔ Vérifier (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.
+- 🎤 **Karaoké** : les joueurs, en votant pour le chanteur (moyenne × 2).
 
 ## Repères de couleur
 
