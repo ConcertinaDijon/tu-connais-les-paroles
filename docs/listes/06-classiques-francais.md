@@ -2,52 +2,52 @@
 
 ## Blind test (30 titres, ~20 min avec extraits courts)
 ```
-https://youtu.be/0feNVUwQA8U | La Vie en rose | Édith Piaf
-https://youtu.be/wTXhPCjOQis | Non, je ne regrette rien | Édith Piaf
-https://youtu.be/MyQj-DQ9xmk | L'Hymne à l'amour | Édith Piaf
-https://youtu.be/e0esAGxzP6Y | Ne me quitte pas | Jacques Brel
-https://youtu.be/OjYtY1CQXHQ | Amsterdam | Jacques Brel
-https://youtu.be/E2F8mtRl1Ao | Le Plat Pays | Jacques Brel
-https://youtu.be/2RDS_oxYmO4 | La Bohème | Charles Aznavour
-https://youtu.be/-wvEnQcwJ0c | Hier encore | Charles Aznavour
-https://youtu.be/SsZC__2pyy4 | Comme ils disent | Charles Aznavour
-https://youtu.be/ka--QM_tJ-s | La Mer | Charles Trenet
-https://youtu.be/TPbzEsmR_tA | Douce France | Charles Trenet
-https://youtu.be/x9zqPuTM6FA | Je t'aime... moi non plus | Serge Gainsbourg
-https://youtu.be/IenrHuerjss | La Javanaise | Serge Gainsbourg
-https://youtu.be/Rdf6FLAQDj0 | Les Feuilles mortes | Yves Montand
-https://youtu.be/a8ZdxSk1nZY | Les Copains d'abord | Georges Brassens
-https://youtu.be/s9NQlhId3ow | Le Gorille | Georges Brassens
-https://youtu.be/Q_TB_r5-cf4 | La Mauvaise Réputation | Georges Brassens
-https://youtu.be/HIIX2b_UNt4 | Que je t'aime | Johnny Hallyday
-https://youtu.be/nYSIWoSNgHY | Allumer le feu | Johnny Hallyday
-https://youtu.be/k4poZAZPiiE | Le Sud | Nino Ferrer
-https://youtu.be/FNh9e-osV8s | Il est mort le soleil | Nicoletta
-https://youtu.be/nbjOAn9si2M | Love Me Please Love Me | Michel Polnareff
-https://youtu.be/ZlgVIC_7dvI | Dis, quand reviendras-tu ? | Barbara
-https://youtu.be/v8KKa_Tqp3o | Mourir sur scène | Dalida
-https://youtu.be/GCwqUk4cWpM | Paroles, paroles | Dalida
-https://youtu.be/DFPjl56Zp4E | Gigi l'amoroso | Dalida
-https://youtu.be/EWhEJvEwOHs | Le Temps des cerises | Yves Montand
-https://youtu.be/OvHl_-47A_I | Les Champs-Élysées | Joe Dassin
-https://youtu.be/J4ZE_HLE33Q | L'Été indien | Joe Dassin
-https://youtu.be/nnbqMKs4QN0 | Comme d'habitude | Claude François
+https://youtu.be/qPU8mENUBXk | La Vie en rose | Édith Piaf
+https://youtu.be/t6wjCcWC2aE | Non, je ne regrette rien | Édith Piaf
+https://youtu.be/F5RxIkD8mFY | L'Hymne à l'amour | Édith Piaf
+https://youtu.be/zAxiURf7SDg | Ne me quitte pas | Jacques Brel
+https://youtu.be/KcMwzi2RtSs | Amsterdam | Jacques Brel
+https://youtu.be/2divrTr1zbY | Le Plat Pays | Jacques Brel
+https://youtu.be/1QJI6sPAiOg | La Bohème | Charles Aznavour
+https://youtu.be/ypo_lAT3xUg | Hier encore | Charles Aznavour
+https://youtu.be/tXm5QLnDTqE | Comme ils disent | Charles Aznavour
+https://youtu.be/1ZCoVWGGNTY | La Mer | Charles Trenet
+https://youtu.be/v1DOuk8np60 | Douce France | Charles Trenet
+https://youtu.be/kZ2bXzlh2WM | Je t'aime... moi non plus | Serge Gainsbourg
+https://youtu.be/IWwj1Gz96q8 | La Javanaise | Serge Gainsbourg
+https://youtu.be/8Na0VbDT9BI | Les Feuilles mortes | Yves Montand
+https://youtu.be/aQKXUYXoysc | Les Copains d'abord | Georges Brassens
+https://youtu.be/gAb6RVkcgzM | Le Gorille | Georges Brassens
+https://youtu.be/Qv7yCgVg3B8 | La Mauvaise Réputation | Georges Brassens
+https://youtu.be/4flCGuzCGOc | Que je t'aime | Johnny Hallyday
+https://youtu.be/8fOo2rmowVU | Allumer le feu | Johnny Hallyday
+https://youtu.be/jypmbQJ5Dxo | Le Sud | Nino Ferrer
+https://youtu.be/zZOZQYIt_GI | Il est mort le soleil | Nicoletta
+https://youtu.be/bOnIMq9bME8 | Love Me Please Love Me | Michel Polnareff
+https://youtu.be/XhHjpfU99Bw | Dis, quand reviendras-tu ? | Barbara
+https://youtu.be/sLhu070ZwIY | Mourir sur scène | Dalida
+https://youtu.be/_Uaeee_1uG4 | Paroles, paroles | Dalida
+https://youtu.be/dfNr3KNDoRs | Gigi l'amoroso | Dalida
+https://youtu.be/sJT96ccefFA | Le Temps des cerises | Yves Montand
+https://youtu.be/pvgjEdnTgXA | Les Champs-Élysées | Joe Dassin
+https://youtu.be/V1T5sewxgYk | L'Été indien | Joe Dassin
+https://youtu.be/FRW67d-IZZE | Comme d'habitude | Claude François
 ```
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/0feNVUwQA8U | La Vie en rose | Édith Piaf
-https://youtu.be/wTXhPCjOQis | Non, je ne regrette rien | Édith Piaf
-https://youtu.be/a8ZdxSk1nZY | Les Copains d'abord | Georges Brassens
-https://youtu.be/ka--QM_tJ-s | La Mer | Charles Trenet
-https://youtu.be/HIIX2b_UNt4 | Que je t'aime | Johnny Hallyday
+https://youtu.be/qPU8mENUBXk | La Vie en rose | Édith Piaf
+https://youtu.be/t6wjCcWC2aE | Non, je ne regrette rien | Édith Piaf
+https://youtu.be/aQKXUYXoysc | Les Copains d'abord | Georges Brassens
+https://youtu.be/1ZCoVWGGNTY | La Mer | Charles Trenet
+https://youtu.be/4flCGuzCGOc | Que je t'aime | Johnny Hallyday
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/0feNVUwQA8U | La Vie en rose | Édith Piaf
-https://youtu.be/wTXhPCjOQis | Non, je ne regrette rien | Édith Piaf
-https://youtu.be/a8ZdxSk1nZY | Les Copains d'abord | Georges Brassens
-https://youtu.be/ka--QM_tJ-s | La Mer | Charles Trenet
-https://youtu.be/HIIX2b_UNt4 | Que je t'aime | Johnny Hallyday
+https://youtu.be/qPU8mENUBXk | La Vie en rose | Édith Piaf
+https://youtu.be/t6wjCcWC2aE | Non, je ne regrette rien | Édith Piaf
+https://youtu.be/aQKXUYXoysc | Les Copains d'abord | Georges Brassens
+https://youtu.be/1ZCoVWGGNTY | La Mer | Charles Trenet
+https://youtu.be/4flCGuzCGOc | Que je t'aime | Johnny Hallyday
 ```
