@@ -87,11 +87,102 @@ const TCLP = (() => {
   }
 
   /* Options PeerJS. Par défaut : serveur public gratuit de PeerJS (0.peerjs.com).
-     Pour utiliser votre propre serveur : localStorage.setItem('tclp-peer', '{"host":"...","port":443,"path":"/","secure":true}') */
+     Pour utiliser votre propre serveur : localStorage.setItem('tclp-peer', '{"host":"...","port":443,"path":"/","secure":true}')
+     Relais réseau (WebRTC) : STUN Google/Twilio + TURN gratuit de PeerJS en UDP et en TCP (utile en Wi-Fi invité ou en 4G).
+     Pour ajouter votre propre TURN : localStorage.setItem('tclp-turn', '[{"urls":"turn:mon.serveur:3478","username":"u","credential":"p"}]') */
+  function iceServers() {
+    const l = [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
+      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
+    ];
+    try { const x = JSON.parse(localStorage.getItem('tclp-turn') || '[]'); if (Array.isArray(x)) l.push(...x); } catch (e) {}
+    return l;
+  }
   function peerOptions() {
     let o = {};
     try { o = JSON.parse(localStorage.getItem('tclp-peer') || '{}') || {}; } catch (e) {}
-    return Object.assign({ debug: 1 }, o);
+    return Object.assign({ debug: 1, config: { iceServers: iceServers(), sdpSemantics: 'unified-plan' } }, o);
+  }
+
+  /* Liaison robuste vers la TV (animateur et joueurs) : délai limite à chaque essai, nouvel essai automatique avec
+     attente croissante, battement de cœur (ping/pong toutes les 4 s, coupure si 14 s de silence) et reprise immédiate
+     au retour de veille / d'arrière-plan / du réseau. Une connexion remplacée n'en relance jamais une autre (pas de boucle).
+     o = { room(), onOpen(conn), onData(msg), onConn(conn|null), onState({online, kind, msg, tries}) }
+     kind : connecting | ok | timeout | notfound | error | lost | silence | noroom */
+  function link(o) {
+    const HB = 4000, SILENT = 14000, TIMEOUT = 12000, DELAYS = [1000, 2000, 3000, 5000, 8000, 10000];
+    let peer = null, conn = null, online = false, stopped = true, tries = 0, lastRx = 0, notFound = false, timer = null, dog = null, hb = null;
+    const st = (kind, msg) => { try { o.onState && o.onState({ online, kind, msg: msg || '', tries }); } catch (e) { console.warn(e); } };
+    const delay = () => notFound ? 6000 : DELAYS[Math.min(Math.max(tries, 1) - 1, DELAYS.length - 1)];
+    function killConn() { if (!conn) return; const c = conn; conn = null; c._old = true; try { c.close(); } catch (e) {} o.onConn && o.onConn(null); }
+    function killPeer() { if (!peer) return; const p = peer; peer = null; p._old = true; try { p.destroy(); } catch (e) {} }
+    function down(kind, msg, rebuild) {
+      clearTimeout(dog); online = false; killConn(); if (rebuild) killPeer();
+      st(kind, msg);
+      if (!stopped) { clearTimeout(timer); timer = setTimeout(attempt, delay()); }
+    }
+    function attempt() {
+      if (stopped) return;
+      clearTimeout(timer); clearTimeout(dog); tries++;
+      if (!o.room()) { st('noroom'); return; }
+      st('connecting', 'Connexion à la TV…');
+      dog = setTimeout(() => { if (!online && !stopped) { notFound = false; down('timeout', 'La connexion à la TV est lente.', tries % 2 === 0); } }, TIMEOUT);
+      if (!peer || peer.destroyed) {
+        const p = peer = new Peer(TCLP.peerOptions());
+        p.on('open', () => { if (p === peer && !online) openConn(); });
+        p.on('disconnected', () => setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) { try { p.reconnect(); } catch (e) {} } }, 1500));
+        p.on('error', e => {
+          if (p !== peer) return;
+          console.warn('peer error', e.type);
+          if (online && conn && conn.open) return;                       // la liaison directe marche : on ignore l'erreur de signalisation
+          if (e.type === 'peer-unavailable') { notFound = true; down('notfound', 'Écran TV « ' + o.room() + ' » introuvable.', false); }
+          else down('error', 'Problème de connexion (' + e.type + ').', true);
+        });
+      } else if (peer.open) openConn();
+      else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+    }
+    function openConn() {
+      killConn();
+      const c = conn = peer.connect(TCLP.PREFIX + o.room(), { reliable: true });
+      c.on('open', () => {
+        if (c !== conn) return;
+        clearTimeout(dog); online = true; tries = 0; notFound = false; lastRx = Date.now();
+        o.onConn && o.onConn(c); startHb(); st('ok');
+        o.onOpen && o.onOpen(c);
+      });
+      c.on('data', m => { if (c !== conn) return; lastRx = Date.now(); if (m && m.t === 'pong') return; o.onData && o.onData(m); });
+      c.on('close', () => { if (c === conn) down('lost', 'Connexion à la TV perdue.', false); });
+      c.on('error', () => { if (c === conn) down('lost', 'Connexion à la TV perdue.', false); });
+    }
+    function startHb() {
+      clearInterval(hb);
+      hb = setInterval(() => {
+        if (!online || !conn) return;
+        if (Date.now() - lastRx > SILENT) { down('silence', 'La TV ne répond plus.', true); return; }
+        try { conn.send({ t: 'ping' }); } catch (e) {}
+      }, HB);
+    }
+    function probe() {                                  // retour de veille : la liaison répond-elle encore ?
+      if (!online || !conn) return;
+      const t0 = Date.now();
+      try { conn.send({ t: 'ping' }); } catch (e) { return down('lost', 'Connexion à la TV perdue.', true); }
+      setTimeout(() => { if (online && lastRx < t0) down('silence', 'La TV ne répond plus.', true); }, 5000);
+    }
+    function wake() {
+      if (stopped) return;
+      if (online) probe();
+      else { tries = 0; clearTimeout(timer); timer = setTimeout(attempt, 300); }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+    window.addEventListener('online', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake);
+    return {
+      start() { stopped = false; tries = 0; notFound = false; if (!online) attempt(); },
+      retry() { stopped = false; tries = 0; notFound = false; clearTimeout(timer); clearTimeout(dog); online = false; killConn(); killPeer(); attempt(); },
+      stop() { stopped = true; online = false; clearTimeout(timer); clearTimeout(dog); clearInterval(hb); killConn(); },
+      send(m) { if (conn && conn.open) { try { conn.send(m); return true; } catch (e) {} } return false; },
+      conn: () => conn,
+      online: () => online
+    };
   }
 
   /* Comparaison souple pour les réponses des joueurs (blind test) : accents, majuscules, articles,
@@ -179,7 +270,7 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { simplify, fuzzy, inText, newId, peerOptions, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Empêche l'écran de se mettre en veille (Wake Lock). Sans effet si le navigateur ne le permet pas.

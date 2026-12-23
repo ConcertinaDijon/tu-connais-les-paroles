@@ -7,7 +7,7 @@
   let me = null;
   try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   let room = (new URLSearchParams(location.search).get('room') || localStorage.getItem('tclp-player-room') || '').toUpperCase();
-  let peer = null, conn = null, state = null, joined = false, wantJoin = false, retry = null;
+  let conn = null, state = null, joined = false, wantJoin = false;
   let selAvatar = me && me.avatar || null, selPhoto = me && me.photo || '';
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
@@ -32,7 +32,7 @@
 
   $('join-btn').onclick = () => {
     const pseudo = $('pseudo').value.trim().replace(/\s+/g, ' ');
-    if (!room) { room = $('room-input').value.trim().toUpperCase(); }
+    if (!room || !$('room-box').classList.contains('hidden')) { room = $('room-input').value.trim().toUpperCase(); }
     if (!room) return joinMsg('Entre le code affiché sur la télé.');
     if (!pseudo) return joinMsg('Choisis un pseudo.');
     if (!selAvatar || (selAvatar === 'photo' && !selPhoto)) return joinMsg('Choisis une photo ou un avatar.');
@@ -41,9 +41,9 @@
     if (selAvatar === 'photo') me.photo = selPhoto;
     localStorage.setItem(KEY, JSON.stringify(me)); localStorage.setItem('tclp-player-room', room);
     wantJoin = true; $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion…';
-    connect();
+    lk.retry();
   };
-  $('change-me').onclick = () => { wantJoin = false; joined = false; try { conn && conn.close(); } catch (e) {} showJoin(); };
+  $('change-me').onclick = () => { wantJoin = false; joined = false; lk.stop(); showJoin(); };
 
   /* ---------- Photo (appareil photo ou galerie) ---------- */
   const cv = $('ph-cv'), ctx = cv.getContext('2d');
@@ -73,36 +73,36 @@
   $('ph-del').onclick = () => { img = null; selPhoto = ''; if (selAvatar === 'photo') selAvatar = null; $('ph-edit').classList.add('hidden'); };
 
   /* ---------- Connexion ---------- */
-  function connect() {
-    clearTimeout(retry);
-    if (!peer || peer.destroyed) {
-      peer = new Peer(TCLP.peerOptions());
-      peer.on('open', openConn);
-      peer.on('disconnected', () => setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 1500));
-      peer.on('error', e => {
-        if (e.type === 'peer-unavailable') { if (!joined) failJoin('Écran TV « ' + room + ' » introuvable. Vérifie le code et que la télé est allumée.'); }
-        setDot(false);
-        retry = setTimeout(connect, 4000);
-      });
-    } else if (peer.open) openConn();
-  }
-  function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Rejoindre la partie'; }
-  function openConn() {
-    if (conn) { try { conn.close(); } catch (e) {} }
-    conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { conn.send({ t: 'hi', role: 'player' }); conn.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); });
-    conn.on('data', onData);
-    conn.on('close', () => { setDot(false); if (wantJoin) retry = setTimeout(connect, 2500); });
-    conn.on('error', () => setDot(false));
-  }
-  const send = m => { if (conn && conn.open) { try { conn.send(m); return true; } catch (e) {} } return false; };
-  function setDot(on) { $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', on || !joined); }
+  /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js.
+     Au retour de veille, la liaison est testée et refaite seule ; le joueur n'a rien à ressaisir (même id, score gardé par l'animateur). */
+  const lk = TCLP.link({
+    room: () => room,
+    onConn: c => { conn = c; },
+    onOpen: c => { c.send({ t: 'hi', role: 'player' }); c.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); },
+    onData: m => onData(m),
+    onState: s => {
+      if (s.kind === 'ok') return;                      // « joined » (réponse de la TV) confirme l'arrivée
+      if (s.kind === 'connecting') { if (!joined && s.tries > 1) { $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion… (essai ' + s.tries + ')'; } return; }
+      setDot(false);
+      if (!joined) {
+        const conseil = s.kind === 'notfound' ? ' Vérifie le code et que la télé est allumée.' : ' Nouvel essai automatique… Si ça dure : même Wi-Fi que la télé, ou passe en 4G (ou l\'inverse).';
+        if (s.kind === 'notfound') { $('room-box').classList.remove('hidden'); $('room-input').value = room; }
+        failJoin(s.msg + conseil);
+      }
+      $('offline').textContent = 'Connexion perdue… reconnexion en cours. Touche ici pour réessayer tout de suite.';
+    }
+  });
+  $('offline').addEventListener('click', () => lk.retry());
+  function connect() { lk.start(); }
+  function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Réessayer'; }
+  const send = m => lk.send(m);
+  function setDot(on) { $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', on || $('s-game').classList.contains('hidden')); }
 
   function onData(m) {
     if (!m) return;
-    if (m.t === 'joinNack') { wantJoin = false; failJoin(m.reason || 'Impossible de rejoindre.'); try { conn.close(); } catch (e) {} return; }
+    if (m.t === 'joinNack') { wantJoin = false; lk.stop(); failJoin(m.reason || 'Impossible de rejoindre.'); $('join-btn').textContent = 'Rejoindre la partie'; return; }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
-    if (m.t === 'joined') { joined = true; me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'joined') { joined = true; joinMsg(''); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
     if (m.t === 'ackAnswer') {
       $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');
@@ -128,7 +128,7 @@
       $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
-    if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
+    if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; lk.stop(); showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
   }
 
   /* ---------- Vote du karaoké ---------- */

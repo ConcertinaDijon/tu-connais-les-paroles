@@ -48,6 +48,13 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - La **télécommande** détient les données et la logique. Plusieurs télécommandes peuvent se connecter à la même TV.
 - Code de salle TV : 4 caractères, gardé dans `localStorage['tclp-tv-code']`. Identifiant PeerJS = `tclp-v1-` + code.
 
+## Liaison robuste (session 29)
+- `TCLP.link(o)` (common.js) relie l'animateur et les joueurs à la TV : délai limite 12 s par essai, nouvel essai automatique (1 → 10 s, 6 s si la TV est introuvable), `{t:'ping'}` toutes les 4 s et coupure après 14 s sans aucun message, test de la liaison au retour de veille (`visibilitychange`, `online`, `pageshow`, `focus`). Une connexion remplacée est marquée et ses événements ignorés.
+- TV : répond `{t:'pong'}` à tout `ping` (après `hi`), ferme les liaisons sans message depuis 20 s, ne détruit jamais le Peer pour une erreur réseau (`keepPeer` → `peer.reconnect()`), garde son code sur `unavailable-id` (8 essais).
+- `status.stopped` (TV → animateur) = ligne où la chanson s'est arrêtée : l'animateur qui revient rattrape un `stopped` manqué.
+- Relais WebRTC : `TCLP.peerOptions().config.iceServers` = STUN Google/Twilio + TURN PeerJS (UDP et TCP) + `localStorage['tclp-turn']` (tableau JSON d'iceServers).
+- Test : `docs/test-e2e-connexion.mjs` lance lui-même le serveur PeerJS local (et le coupe).
+
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
 - `TCLP.keepAwake()` (common.js) demande le Wake Lock sur les trois pages (https nécessaire).
@@ -79,7 +86,7 @@ Télécommande → TV :
   `lyrics{key,lrc,offset,hideIndex,hints,proposal,check{id,proposal},revealAll,continued,showVideo,manualIndex}`.
   Un nouveau `lyrics.key` = nouvelle manche (réarme l'arrêt automatique).
 - `{t:'load', video:{id,start,end?,autoplay}}` (sans `id` → horloge interne, paroles sans vidéo)
-- `{t:'play'|'pause'|'toggle'|'continue'|'ping'}`, `{t:'seek', s}`, `{t:'rel', d}`, `{t:'volume', v}`
+- `{t:'play'|'pause'|'toggle'|'continue'|'ping'}` (`ping` aussi envoyé par les joueurs ; la TV répond `{t:'pong'}`), `{t:'seek', s}`, `{t:'rel', d}`, `{t:'volume', v}`
 
 TV → télécommande :
 - `{t:'hello'|'status', status:{time,playing,videoId,duration,error}}` (toutes les 0,5 s)

@@ -163,3 +163,11 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Vider une liste, synchroniser l'autre appareil : liste vide, chansons présentes dans ⚙️ Réglages → Base de chansons.
 - [ ] (LiLoo) Reprendre une chanson (paroles revenues ?) puis en supprimer une définitivement.
 - [ ] (LiLoo) Supprimer depuis la base une chanson encore en liste : elle disparaît de toutes les listes, sur les deux appareils.
+
+## Session 29 — connexion fiable (P1)
+- [x] (test auto) 8 joueurs + animateur, coupures du service de connexion (5 s et 25 s), liaison muette, canal qui ne s'ouvre jamais, TV introuvable : `docs/test-e2e-connexion.mjs`.
+- [ ] (LiLoo) Vraie soirée avec le serveur PeerJS public : 6 à 8 téléphones rejoignent, aucun ne reste sur « Connexion… » plus de 15 s.
+- [ ] (LiLoo) Mettre un téléphone joueur en veille 1 min puis le rallumer : il revient seul dans la partie, même pseudo, même score.
+- [ ] (LiLoo) Mettre le téléphone animateur en veille pendant une chanson TCLP : la chanson continue sur la TV ; au retour, l'animateur reprend la main (arrêt sur la ligne rattrapé).
+- [ ] (LiLoo) Un joueur en 4G (Wi-Fi coupé) et un autre sur le Wi-Fi invité de la Freebox : ils se connectent (relais TURN TCP).
+- [ ] (LiLoo) Couper le Wi-Fi de la TV 30 s : les joueurs reviennent seuls, le code de salle ne change pas.

@@ -50,28 +50,41 @@
     $('qr').innerHTML = mk(purl); $('qr2').innerHTML = mk(url); $('qr3').innerHTML = mk(purl);
   }
 
+  /* Le service de connexion (signalisation) peut tomber sans que les liaisons déjà établies ne souffrent : on ne détruit
+     jamais le Peer pour une simple erreur réseau, on le reconnecte avec le même identifiant (les joueurs gardent leur code). */
+  let idTries = 0;
   function startPeer() {
-    if (peer) { try { peer.destroy(); } catch (e) {} }
+    if (peer) { const old = peer; peer = null; old._old = true; try { old.destroy(); } catch (e) {} }
     $('conn-state').textContent = 'Connexion au service…';
-    peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
-    peer.on('open', () => { $('conn-state').textContent = 'En attente de la télécommande… Scannez le QR code.'; });
-    peer.on('connection', c => {
-      c.on('data', m => onConnData(c, m));
+    const p = peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
+    p.on('open', () => { if (p !== peer) return; idTries = 0; updateConnState(); });
+    p.on('connection', c => {
+      c._seen = Date.now();
+      c.on('data', m => { c._seen = Date.now(); onConnData(c, m); });
       c.on('close', () => dropConn(c));
       c.on('error', () => dropConn(c));
     });
-    peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 1500); });
-    peer.on('error', e => {
+    p.on('disconnected', () => { if (p !== peer) return; $('conn-state').textContent = 'Service de connexion perdu, reconnexion…'; setTimeout(keepPeer, 1500); });
+    p.on('close', () => { if (p === peer) setTimeout(startPeer, 1500); });
+    p.on('error', e => {
+      if (p !== peer) return;
       console.warn('peer error', e.type, e);
       if (e.type === 'unavailable-id') {
-        // un autre onglet TV utilise déjà ce code : on en prend un nouveau
-        code = TCLP.makeCode(); localStorage.setItem('tclp-tv-code', code); showCode();
-        setTimeout(startPeer, 500);
+        // l'ancien enregistrement du même code n'est pas encore libéré par le serveur : on réessaie avec le MÊME code
+        // (les joueurs l'ont scanné) ; nouveau code seulement après ~30 s (autre onglet TV réellement ouvert).
+        if (++idTries > 8) { idTries = 0; code = TCLP.makeCode(); localStorage.setItem('tclp-tv-code', code); showCode(); }
+        $('conn-state').textContent = 'Code de salle déjà utilisé, nouvel essai…';
+        setTimeout(startPeer, 4000);
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
         $('conn-state').textContent = 'Service de connexion injoignable, nouvel essai…';
-        setTimeout(startPeer, 4000);
+        setTimeout(keepPeer, 3000);
       }
     });
+  }
+  function keepPeer() {                   // reconnecte le service sans toucher aux liaisons existantes
+    if (!peer) return startPeer();
+    if (peer.destroyed) return startPeer();
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
   }
 
   function updateConnState() {
@@ -88,6 +101,7 @@
 
   function onConnData(c, m) {
     if (!m || !m.t) return;
+    if (m.t === 'ping' && c._role) { safeSend(c, { t: 'pong' }); return; }       // battement de cœur
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';
       if (c._role === 'host') { hosts.add(c); updateConnState(); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
@@ -327,6 +341,7 @@
     return {
       time: now(), playing: isPlaying(), videoId: video ? (video.media || video.id) : null,
       duration: isMedia() ? (mv.duration || 0) : (video && playerReady && player.getDuration ? player.getDuration() : 0),
+      stopped: stoppedAt,
       error: lastError
     };
   }
@@ -721,5 +736,10 @@
   renderRoster();
   startPeer();
   setScene({ mode: 'lobby' });
-  setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 10000);
+  setInterval(keepPeer, 5000);
+  // liaison muette (téléphone endormi, réseau coupé sans fermeture) : on la ferme au bout de 20 s sans aucun message
+  setInterval(() => {
+    const t = Date.now(), all = new Set([...hosts, ...players.values()]);
+    for (const c of all) if (t - (c._seen || t) > 20000) { try { c.close(); } catch (e) {} dropConn(c); }
+  }, 5000);
 })();

@@ -228,3 +228,13 @@
 
 ## Session 28 — 23/12/2026 (retours de test → prompts)
 - Retours de LiLoo transformés en 7 prompts dans `docs/PROMPTS.md` (P1 à P7). Aucun code modifié.
+
+## Session 29 — 23/12/2026 (P1 : connexion fiable)
+- Demande de LiLoo : exécuter le prompt P1 (joueur bloqué sur « Connexion… », 2e joueur jamais connecté, animateur déconnecté).
+- Pannes reproduites avec le serveur PeerJS local (`docs/test-e2e-connexion.mjs`) : sur l'ancien code, une liaison muette (veille, Wi-Fi coupé sans fermeture) n'était jamais détectée, ni par la TV ni par l'animateur, et un canal qui ne s'ouvre jamais laissait le bouton sur « Connexion… » sans fin. Les pistes (b) et (c) ne se sont pas reproduites en local mais ont été corrigées par prudence.
+- Nouveau module `TCLP.link` (common.js), utilisé par l'animateur et les joueurs : délai limite de 12 s par essai, nouvel essai automatique (1, 2, 3, 5, 8, 10 s), battement de cœur ping/pong toutes les 4 s (coupure après 14 s de silence), test de la liaison au retour de veille / d'arrière-plan / du réseau, une connexion remplacée ne relance plus rien (fin de la boucle `close` → `connect`).
+- Joueurs : message clair + bouton « Réessayer » ; bandeau « Connexion perdue » touchable ; le code de salle se corrige si la TV est introuvable. Pas de pseudo à ressaisir, score gardé (même id).
+- Animateur : bandeau d'alerte touchable pour réessayer ; au retour, la scène est renvoyée et un arrêt sur la ligne cachée survenu pendant la coupure est rattrapé (`status.stopped`).
+- TV : ne détruit plus le Peer sur une erreur réseau (reconnexion au service avec le même code, liaisons existantes gardées) ; « code déjà utilisé » : 8 nouveaux essais avec le même code avant d'en changer ; répond `pong` ; ferme les liaisons muettes depuis 20 s.
+- Relais réseau : STUN Google/Twilio + TURN gratuit de PeerJS en UDP **et TCP** ; TURN personnel possible via `localStorage['tclp-turn']`.
+- Tests : `test-e2e-connexion` (1 TV, 1 animateur, 8 à 10 joueurs, coupures) OK, avant correction 4 échecs ; `-quiz`, `-session8`, `-suivante`, `-voix`, `-pauses`, `-session10`, `-media` OK.

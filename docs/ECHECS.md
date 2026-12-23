@@ -41,3 +41,8 @@
 - Lyricsify : pas d'API, pages protégées par Cloudflare (la bibliothèque `syncedlyrics` la signale cassée). Ne pas tenter de l'interroger depuis l'appli : lien + copier-coller.
 
 - `docs/test-e2e-reprise.mjs` échoue (champ `#a-title` invisible), avec ou sans les changements de la session 27 : à corriger.
+
+## Session 29 (connexion)
+- `context.setOffline(true)` de Playwright ne coupe pas les liaisons WebRTC déjà ouvertes (seulement HTTP et la signalisation) : il ne simule pas une vraie veille. → Pour tester une liaison muette, neutraliser `conn._handleDataMessage` et `conn.send` (espion `window.__conns` dans `test-e2e-connexion.mjs`).
+- `peer.reconnect()` lève une erreur si le Peer n'est pas déconnecté (« cannot reconnect because it is not disconnected ») : toujours tester `peer.disconnected` et l'entourer d'un `try`.
+- Ne jamais changer le code de salle TV au premier `unavailable-id` : après une coupure, le serveur garde l'ancien enregistrement quelques secondes et les joueurs ont déjà scanné le code.

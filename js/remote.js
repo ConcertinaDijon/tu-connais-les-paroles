@@ -34,7 +34,7 @@
   const clip = (x, n = 60) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
 
   /* ---------- Connexion à la TV ---------- */
-  let peer = null, conn = null, room = '';
+  let conn = null, room = '';
   let tv = { time: 0, playing: false, videoId: null };
   const params = new URLSearchParams(location.search);
   room = (params.get('room') || localStorage.getItem('tclp-room') || '').toUpperCase();
@@ -46,33 +46,25 @@
     a.textContent = txt; a.className = 'alert' + (err ? ' err' : ''); 
   }
 
-  let retryTimer = null;
+  /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js */
+  const lk = TCLP.link({
+    room: () => room,
+    onConn: c => { conn = c; },
+    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
+    onData: m => onTv(m),
+    onState: s => {
+      if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
+      setDot(s.online);
+      if (!s.online && s.kind !== 'connecting') alertMsg(s.msg + ' Nouvel essai automatique… (touchez ici pour réessayer tout de suite)', true);
+    }
+  });
+  $('global-alert').addEventListener('click', () => { if (!lk.online()) lk.retry(); });
   function connect() {
-    clearTimeout(retryTimer);
     if (!room) { $('connect-box').classList.remove('hidden'); return; }
     $('connect-box').classList.add('hidden');
     $('room-label').textContent = room;
     localStorage.setItem('tclp-room', room);
-    if (!peer || peer.destroyed) {
-      peer = new Peer(TCLP.peerOptions());
-      peer.on('open', openConn);
-      peer.on('disconnected', () => setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 1500));
-      peer.on('error', e => {
-        console.warn('peer error', e.type);
-        if (e.type === 'peer-unavailable') alertMsg(`Écran TV « ${room} » introuvable. Vérifiez le code, et que la page TV est ouverte. Nouvel essai…`, true);
-        else alertMsg('Problème de connexion (' + e.type + '). Nouvel essai…', true);
-        setDot(false);
-        retryTimer = setTimeout(connect, 4000);
-      });
-    } else if (peer.open) openConn();
-  }
-  function openConn() {
-    if (conn) { try { conn.close(); } catch (e) {} }
-    conn = peer.connect(TCLP.PREFIX + room, { reliable: true });
-    conn.on('open', () => { setDot(true); alertMsg(''); conn.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } });
-    conn.on('data', onTv);
-    conn.on('close', () => { setDot(false); retryTimer = setTimeout(connect, 2000); });
-    conn.on('error', () => { setDot(false); });
+    lk.start();
   }
   /* ---------- Fichiers audio/vidéo importés : copie locale + envoi à la TV ---------- */
   const M = TCLP.media;
@@ -128,13 +120,14 @@
     return '<span class="tag ko">fichier à ré-importer (✎)</span>';
   }
 
-  function send(m) { if (conn && conn.open) { try { conn.send(m); } catch (e) {} } }
+  function send(m) { lk.send(m); }
   // Avertit si la télécommande n'est pas reliée à la TV (sinon les boutons d'écran semblent « ne rien faire »)
   function needTv() { if (conn && conn.open) return false; alert('La télécommande n\'est pas reliée à la TV (pastille rouge en haut). Entrez le code affiché sur la TV, puis réessayez.'); return true; }
 
   function onTv(m) {
     if (!m) return;
     if (m.status) { tv = m.status; onStatus(); }
+    if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
@@ -523,9 +516,10 @@
   $('room-go').onclick = () => {
     const v = $('room-input').value.trim().toUpperCase();
     if (!v) return;
-    room = v; if (conn) { try { conn.close(); } catch (e) {} }
+    room = v;
     history.replaceState(null, '', '?room=' + room);
-    connect();
+    $('room-label').textContent = room; localStorage.setItem('tclp-room', room); $('connect-box').classList.add('hidden');
+    lk.retry();
   };
 
   /* ---------- Listes ---------- */
@@ -1460,5 +1454,4 @@
   setMode('karaoke');
   connect();
   TCLP.keepAwake();
-  setInterval(() => send({ t: 'ping' }), 15000);
 })();
