@@ -199,7 +199,8 @@
   let pushT = null;
   const pSrc = p => avatarSrc(p.avatar, p.photo);
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
-  const searchUrl = (s, g) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist, g === 'karaoke' ? 'karaoké' : 'audio officiel'].filter(Boolean).join(' '));
+  // Recherche de l'audio officiel (chaîne de l'artiste ou « - Topic ») : ni clip, ni vidéo à paroles, ni reprise, ni karaoké, ni live (demande de LiLoo, 23/12/2026)
+  const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.artist, s.title, 'audio officiel'].filter(Boolean).join(' '));
   const isPending = s => !s.yt && !s.lrc && !s.media;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
 
   function applyRoster(list) {
@@ -604,16 +605,20 @@
     return TCLP.parseLrc(s.lrc).timed ? 'ok' : 'brut';
   }
   function pastilleLrc(game, s, i) {
-    if (game === 'blind') return '';
+    // Nouveau lien (audio officiel) : décalage, début ou refrain réglés sur l'ancienne vidéo, à revérifier
+    const regler = s.aRegler ? `<span class="tag ko" title="Le lien YouTube a changé : vérifiez le décalage des paroles, le début et le refrain">⏱ Nouveau lien : ${game === 'blind' ? 'début à revérifier' : 'décalage à re-régler'}</span>` : '';
+    if (game === 'blind') return regler;
     const e = etatLrc(s);
     const texte = e === 'ok' ? '✓ Paroles' : e === 'brut' ? '⚠ Paroles sans minutage'
-      : game === 'karaoke' ? '＋ Paroles (facultatif)' : '✗ Sans paroles : ajouter';
-    return `<button class="lrc-tag ${e}${game === 'karaoke' ? ' facultatif' : ''}" data-lrc="${i}">${texte}</button>`;
+      : game === 'karaoke' ? '✗ Pas de texte sur la TV : ajouter les paroles' : '✗ Sans paroles : ajouter';
+    return `<button class="lrc-tag ${e}" data-lrc="${i}">${texte}</button>` + regler;
   }
   function bilanLrc(game, list) {
-    if (game === 'blind') return '';
+    const maj = liensAMettreAJour().length;
+    const bandeau = maj ? `<li class="lrc-bilan maj">🔄 ${maj} chanson(s) ont un nouveau lien (audio officiel) dans les listes : ⚙️ Réglages › Base de chansons › « Mettre à jour les liens »</li>` : '';
+    if (game === 'blind') return bandeau;
     const n = list.filter(s => etatLrc(s) !== 'sans').length, m = list.length - n;
-    return `<li class="lrc-bilan">${n} avec paroles · ${m} sans paroles</li>`;
+    return bandeau + `<li class="lrc-bilan">${n} avec paroles · ${m} sans paroles${game === 'karaoke' && m ? ' (sans texte sur la TV : les liens sont des audios, sans paroles à l\'écran)' : ''}</li>`;
   }
   let replis = new Set();                // sessions repliées dans les listes
   try { replis = new Set(JSON.parse(localStorage.getItem('tclp-replis') || '[]')); } catch (e) {}
@@ -855,6 +860,7 @@
     if (mediaDraft && !yt) s.media = mediaDraft.meta; else delete s.media;
     if (oldMedia && (!s.media || s.media.id !== oldMedia.id)) dropMedia(oldMedia.id, s);
     if (prev.yt !== yt) delete s.check;
+    if (prev.yt !== yt || prev.start !== s.start || prev.chorus !== s.chorus) delete s.aRegler;   // revu à la main
     if (prev.lrc !== s.lrc) delete s.hideIndex;
     if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
     const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
@@ -1058,7 +1064,8 @@
   /* ---------- KARAOKÉ ---------- */
   function karaokeScene(s) {
     const lyricsOn = !!(s.lrc && data.settings.kLyrics);
-    return { mode: 'karaoke', karaoke: { lyricsOn }, lyrics: s.lrc ? { key: 'k-' + s.id, lrc: s.lrc, offset: s.offset || 0 } : null };
+    // noLyrics : la TV signale qu'il n'y a pas de texte (les liens des listes sont des audios, sans paroles incrustées)
+    return { mode: 'karaoke', karaoke: { lyricsOn, noLyrics: !s.lrc && !!data.settings.kLyrics }, lyrics: s.lrc ? { key: 'k-' + s.id, lrc: s.lrc, offset: s.offset || 0 } : null };
   }
   function playKaraoke(i) {
     const list = data.karaoke, s = list[i]; if (!s) return;
@@ -1107,7 +1114,7 @@
   document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
     const s = data.karaoke[data.cur.karaoke]; if (!s) { alert('Lancez d\'abord une chanson.'); return; }
     const d = Number(b.dataset.koff);                    // 0 = remise à zéro
-    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; save();
+    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; delete s.aRegler; save();
     if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
     renderKOffset();
   });
@@ -1374,7 +1381,7 @@
     // offset > 0 : les paroles s'affichent plus tard (TV : ligne de t − offset) ; l'arrêt automatique (ligne.t + offset) suit
     const d = Number(b.dataset.off);
     L.offset = d === 0 ? 0 : Math.round((L.offset + d) * 100) / 100;
-    data.lyrics[data.cur.lyrics].offset = L.offset; save(); pushLyrics();
+    data.lyrics[data.cur.lyrics].offset = L.offset; delete data.lyrics[data.cur.lyrics].aRegler; save(); pushLyrics();
   });
   $('l-prevline').onclick = () => { if (!needSong()) return; L.manualIndex = Math.max(0, L.manualIndex - 1); pushLyrics(); };
   $('l-nextline').onclick = () => {
@@ -1511,6 +1518,36 @@
   }
   $('b-game').onchange = $('b-search').oninput = () => renderBase();
 
+  /* ---------- Mise à jour des liens YouTube depuis les listes (P7 : audio officiel à la place des vidéos à paroles) ----------
+     Remplace l'ancien lien (TCLP_ANCIENS) ou complète un lien manquant, dans les trois jeux et la base ; paroles, décalage et scores restent.
+     La synchro envoie ensuite les listes modifiées (la liste la plus récente gagne). */
+  function tableListes() {
+    const t = new Map();
+    TCLP_LISTES.forEach(th => ['karaoke', 'blind', 'nplp'].forEach(g => th[g].forEach(l => {
+      const p = l.split('|').map(x => x.trim()), yt = TCLP.ytId(p[0]);
+      if (yt) t.set(TCLP.simplify(p[1]) + '|' + TCLP.simplify(p[2]), yt);
+    })));
+    return t;
+  }
+  function liensAMettreAJour() { return typeof TCLP_ANCIENS === 'undefined' ? [] : synchro.majLiens(TCLP_ANCIENS, tableListes(), false); }
+  function renderMajLiens() {
+    const n = liensAMettreAJour().length;
+    $('m-liens').disabled = !n;
+    if (!$('m-liens-status').dataset.fait) $('m-liens-status').textContent = n ? n + ' chanson(s) enregistrée(s) ont un lien plus récent dans les listes.' : 'Tous les liens de vos chansons sont à jour.';
+  }
+  $('m-liens').onclick = () => {
+    const faits = liensAMettreAJour();
+    if (!faits.length) { renderMajLiens(); return; }
+    if (!confirm('Mettre à jour le lien YouTube de ' + faits.length + ' chanson(s) ? Les paroles, décalages et scores sont gardés.')) return;
+    synchro.majLiens(TCLP_ANCIENS, tableListes(), true);
+    save(); render();
+    const aRegler = [...new Set(TCLP_JEUX_TOUS().filter(s => s.aRegler).map(songLine))];
+    const st = $('m-liens-status'); st.dataset.fait = '1';
+    st.innerHTML = '✓ ' + faits.length + ' lien(s) mis à jour.' + (aRegler.length ? '<br>⏱ Décalage, début ou refrain à re-régler (' + aRegler.length + ') : ' + aRegler.map(esc).join(' · ') : '');
+    renderMajLiens();
+  };
+  function TCLP_JEUX_TOUS() { return ['karaoke', 'blind', 'lyrics'].flatMap(g => synchro.toutes(g)); }
+
   /* ---------- Paroles en ligne (synchro.js) ---------- */
   $('s-token').value = synchro.config().token || '';
   $('s-repo').value = synchro.config().repo || synchro.DEPOT;
@@ -1588,7 +1625,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderJournal();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderMajLiens(); renderJournal();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));
