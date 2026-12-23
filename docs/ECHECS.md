@@ -39,3 +39,5 @@
 
 ## Session 18
 - Lyricsify : pas d'API, pages protégées par Cloudflare (la bibliothèque `syncedlyrics` la signale cassée). Ne pas tenter de l'interroger depuis l'appli : lien + copier-coller.
+
+- `docs/test-e2e-reprise.mjs` échoue (champ `#a-title` invisible), avec ou sans les changements de la session 27 : à corriger.

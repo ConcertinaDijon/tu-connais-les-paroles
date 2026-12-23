@@ -157,3 +157,8 @@ Testé avec un GitHub simulé seulement.
 
 ## Ajouts session 26
 - [ ] Charger un thème entier (30 titres) en TCLP : recherche des paroles `.lrc` et synchro avec les vidéos « paroles ».
+
+## Session 27 — base de chansons
+- [ ] (LiLoo) Recharger la page sur TOUS les appareils avant de synchroniser (une ancienne version effacerait la base en ligne).
+- [ ] (LiLoo) Vider une liste, synchroniser l'autre appareil : liste vide, chansons présentes dans ⚙️ Réglages → Base de chansons.
+- [ ] (LiLoo) Reprendre une chanson (paroles revenues ?) puis en supprimer une définitivement.

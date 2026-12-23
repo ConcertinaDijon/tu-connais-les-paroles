@@ -55,8 +55,10 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 
 **Sessions et pauses** : chaque liste chargée forme une session. En mode **Préparer**, la liste est rangée par session : touchez un titre de session pour la replier. Pendant une session, **⏸ Bilan provisoire** affiche les scores sur la TV sans la terminer ; l'appli le propose aussi toutes les 10 chansons (réglable dans ⚙️ Réglages → Pauses).
 
+**📚 Base de chansons** (⚙️ Réglages) : « Vider la liste » (jeu affiché seulement) et 🗑 retirent les chansons de la liste sans les perdre. On les reprend ou on les supprime définitivement (avec leurs paroles) depuis la base, qui est synchronisée.
+
 **☁️ Synchronisation** (⚙️ Réglages) : les listes (chansons, sessions, liens, ordre) et les paroles sont gardées dans un dépôt GitHub **privé** et retrouvées sur vos autres appareils et aux soirées suivantes (rapprochement par titre + artiste).
-Pour chaque jeu, la liste modifiée en dernier gagne (« Vider la liste » vide donc aussi les autres appareils) ; à la première synchro d'un appareil, les deux listes sont réunies. Joueurs, scores et sessions en cours restent propres à chaque appareil.
+Pour chaque jeu, la liste modifiée en dernier gagne (« Vider la liste » vide donc ce jeu aussi sur les autres appareils, mais les chansons restent dans la base) ; à la première synchro d'un appareil, les deux listes sont réunies. Joueurs, scores et sessions en cours restent propres à chaque appareil.
 Une seule fois : 1. créer un dépôt privé `tclp-paroles` sur https://github.com/new ; 2. créer une clé sur https://github.com/settings/personal-access-tokens/new (*Only select repositories* → `tclp-paroles` ; *Repository permissions → Contents : Read and write*) ; 3. coller la clé dans ⚙️ Réglages sur chaque appareil, puis « Enregistrer ».
 Une copie reste sur l'appareil pendant la soirée ; « Retirer les paroles de cet appareil » l'efface (elles restent en ligne, « Synchroniser » les fait revenir).
 

@@ -4,6 +4,8 @@
    « listes.json » : { version: 1, listes: { karaoke|blind|lyrics: { maj, songs: [] } } }, sans les paroles.
    Pour chaque jeu la dernière liste modifiée gagne ; à la première synchro d'un appareil, les deux sont réunies.
    Restent propres à l'appareil : joueurs, scores, sessions en cours, chansons jouées.
+   La « base » (data().reserve, et « base » dans listes.json) garde les chansons retirées des listes :
+   { karaoke|blind|lyrics: { id: { maj, s } ou { maj, suppr: true } } }, la date la plus récente gagne par chanson.
    La clé d'accès reste dans localStorage['tclp-synchro'] : jamais dans l'export JSON ni dans le dépôt. */
 window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set() }) {
   const CFG = 'tclp-synchro', FILE = 'paroles.json', LISTES = 'listes.json', JEUX = ['karaoke', 'blind', 'lyrics'], DEPOT = 'ConcertinaDijon/tclp-paroles';
@@ -29,6 +31,65 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     JEUX.forEach(g => { vuListes[g] = sigListe(g); });
   };
 
+  /* ---------- Base : chansons retirées des listes ---------- */
+  const reserve = g => { const d = data(), r = d.reserve || (d.reserve = {}); return r[g] || (r[g] = {}); };
+  const cle = s => (s.yt || '') + '|' + (key(s) || s.id);
+  const rangees = () => JEUX.flatMap(g => Object.values(reserve(g))).filter(e => e.s).map(e => e.s);
+  const programmer = () => { const c = config(); if (c.token && !c.pause) { clearTimeout(minuteur); minuteur = setTimeout(() => sync().catch(() => {}), 5000); } };
+  // Garde dans la base les chansons qu'on retire d'une liste (sauf la démo)
+  function ranger(g, retirees) {
+    const r = reserve(g);
+    for (const s of retirees) {
+      if (skip.has(s.id)) continue;
+      for (const [id, e] of Object.entries(r)) if (id !== s.id && e.s && cle(e.s) === cle(s)) r[id] = { maj: Date.now(), suppr: true };
+      const copie = Object.assign({}, s); delete copie.done; delete copie.check;
+      r[s.id] = { maj: Date.now(), s: copie };
+    }
+    programmer();
+  }
+  // Chansons de la base qui ne sont plus dans la liste du jeu
+  function retirees(g) {
+    const ids = new Set(data()[g].map(s => s.id)), pris = new Set(data()[g].map(cle));
+    return Object.values(reserve(g)).filter(e => e.s && !ids.has(e.s.id) && !pris.has(cle(e.s))).map(e => e.s);
+  }
+  function reprendre(g, id) {
+    const e = reserve(g)[id]; if (!e || !e.s || data()[g].some(s => s.id === id)) return;
+    const s = Object.assign({ yt: '', title: '', artist: '', start: 0, singer: '', duration: 0, lrc: '' }, e.s);
+    vu.set(s.id, sig(s)); data()[g].push(s);
+  }
+  // Suppression définitive ; les paroles en ligne ne sont effacées que si plus aucune chanson ne les utilise
+  function oublier(g, id) {
+    const e = reserve(g)[id]; if (!e || !e.s) return null;
+    const s = e.s, k = key(s);
+    reserve(g)[id] = { maj: Date.now(), suppr: true };
+    if (k && !songs().concat(rangees()).some(x => key(x) === k))
+      (data().oublis || (data().oublis = {}))[k] = { title: s.title, artist: s.artist || '', maj: Date.now() };
+    programmer();
+    return s;
+  }
+  function appliquerOublis(lib) {
+    let envoi = false;
+    const utiles = new Set(songs().concat(rangees()).map(key));
+    for (const [k, o] of Object.entries(data().oublis || {})) {
+      if (utiles.has(k) || !lib[k] || !lib[k].lrc || lib[k].maj >= o.maj) continue;
+      lib[k] = { title: o.title, artist: o.artist, lrc: '', offset: 0, maj: o.maj }; envoi = true;
+    }
+    return envoi;
+  }
+  // Réunit la base de l'appareil et celle en ligne (envoi : il faut écrire ; recu : l'appareil a changé)
+  function fusionBase(distante) {
+    let envoi = false, recu = false;
+    for (const g of JEUX) {
+      const l = reserve(g), r = distante[g] || (distante[g] = {});
+      for (const id of new Set(Object.keys(l).concat(Object.keys(r)))) {
+        const a = l[id], b = r[id];
+        if (a && (!b || a.maj > b.maj)) { r[id] = a.suppr ? { maj: a.maj, suppr: true } : { maj: a.maj, s: partage(a.s) }; envoi = true; }
+        else if (b && (!a || b.maj > a.maj)) { l[id] = b.suppr ? { maj: b.maj, suppr: true } : { maj: b.maj, s: Object.assign({}, a && a.s, b.s) }; recu = true; }
+      }
+    }
+    return { envoi, recu };
+  }
+
   // Appelé avant chaque enregistrement : date les paroles modifiées sur cet appareil
   function note() {
     let change = false;
@@ -41,8 +102,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       const v = sigListe(g);
       if (v !== vuListes[g]) { (data().listMaj || (data().listMaj = {}))[g] = Date.now(); vuListes[g] = v; change = true; }
     }
-    const c = config();
-    if (change && c.token && !c.pause) { clearTimeout(minuteur); minuteur = setTimeout(() => sync().catch(() => {}), 5000); }
+    if (change) programmer();
   }
 
   async function api(chemin, options = {}) {
@@ -70,12 +130,13 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     const sha = (await r.json()).sha;
     const blob = await api('/git/blobs/' + sha);        // fonctionne aussi au-delà de 1 Mo
     if (!blob.ok) throw new Error('GitHub ' + blob.status);
-    return { sha, contenu: JSON.parse(deBase64((await blob.json()).content))[champ] || {} };
+    const tout = JSON.parse(deBase64((await blob.json()).content));
+    return { sha, contenu: tout[champ] || {}, tout };
   }
 
   function fusion(lib) {
     let envoi = false, recu = 0;
-    for (const s of songs()) {                          // 1. ce que cet appareil a de plus récent
+    for (const s of songs().concat(rangees())) {        // 1. ce que cet appareil a de plus récent
       const k = key(s); if (!k) continue;
       const r = lib[k], maj = s.lrcMaj || 0;
       if (s.lrc ? (!r || maj > r.maj) : (r && r.lrc && maj > r.maj)) {
@@ -136,7 +197,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       let envoyer = false;
       if (!r) envoyer = local.length > 0;
       else if (base[g] === undefined) {                             // jamais synchronisé : on réunit
-        const tout = reunir(r.songs, local);
+        const tout = reunir(r.songs, local.filter(s => !(reserve(g)[s.id] || {}).suppr));
         appliquer(g, tout); recu++;
         if (tout.length > r.songs.length) envoyer = true; else base[g] = maj[g] = r.maj;
       } else if ((maj[g] || 0) > base[g] && (maj[g] || 0) >= r.maj) envoyer = true;
@@ -153,15 +214,18 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     await verifier();
     for (let essai = 0; essai < 3; essai++) {
       const paroles = await lire(FILE, 'songs'), listes = await lire(LISTES, 'listes');
-      const lib = paroles.contenu;
+      const lib = paroles.contenu, base = (listes.tout && listes.tout.base) || {};
+      const b = fusionBase(base);
       const p1 = fusion(lib);                               // d'abord mettre à l'abri les paroles d'ici
       const l = fusionListes(listes.contenu);
       const p2 = fusion(lib);                               // puis remplir les chansons arrivées
+      const oubli = appliquerOublis(lib);
       const recu = p1.recu + p2.recu;
-      persist(); if (recu || l.recu) changed();
-      if ((p1.envoi || p2.envoi) && !await ecrire(FILE, paroles.sha, { version: 1, songs: lib })) continue;
-      if (l.envois.length) {
-        if (!await ecrire(LISTES, listes.sha, { version: 1, listes: listes.contenu })) continue;
+      persist(); if (recu || l.recu || b.recu) changed();
+      if ((p1.envoi || p2.envoi || oubli) && !await ecrire(FILE, paroles.sha, { version: 1, songs: lib })) continue;
+      delete data().oublis; persist();
+      if (l.envois.length || b.envoi) {
+        if (!await ecrire(LISTES, listes.sha, { version: 1, listes: listes.contenu, base })) continue;
         const d = data();
         l.envois.forEach(g => { d.listBase[g] = d.listMaj[g] = listes.contenu[g].maj; });
         persist();
@@ -195,7 +259,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   async function effacer() {
     await sync();
     let n = 0, gardees = 0;
-    for (const s of songs()) {
+    for (const s of songs().concat(rangees())) {
       if (!s.lrc) continue;
       if (!key(s)) { gardees++; continue; }             // sans titre : pas en ligne, on la garde
       s.lrc = ''; delete s.lrcMaj; delete s.hideIndex; vu.set(s.id, sig(s)); n++;
@@ -206,5 +270,5 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   }
 
   reinit();
-  return { note, sync, effacer, reinit, config, setConfig, DEPOT };
+  return { note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, oublier, DEPOT };
 };

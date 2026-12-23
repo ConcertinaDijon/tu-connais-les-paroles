@@ -7,7 +7,7 @@
 
   /* ---------- Données ---------- */
   function blank() {
-    return { karaoke: [], blind: [], lyrics: [], teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
+    return { karaoke: [], blind: [], lyrics: [], reserve: { karaoke: {}, blind: {}, lyrics: {} }, teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
       settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10 }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   let data;
@@ -79,7 +79,7 @@
   let tvHas = new Set(), localHas = new Set(), mediaProg = {}, mediaBusy = false;
   const videoOf = (s, autoplay, start) => s.media ? { media: s.media.id, kind: s.media.kind, start: start == null ? (s.start || 0) : start, autoplay }
     : s.yt ? { id: s.yt, start: start == null ? (s.start || 0) : start, autoplay } : { start: start == null ? (s.start || 0) : start, autoplay };
-  const allMedia = () => ['karaoke', 'blind', 'lyrics'].flatMap(g => data[g]).filter(x => x.media);
+  const allMedia = () => ['karaoke', 'blind', 'lyrics'].flatMap(g => data[g].concat(Object.values((data.reserve || {})[g] || {}).map(e => e.s || {}))).filter(x => x.media);
   M.keys().then(k => { localHas = new Set(k); render(); }).catch(() => {});
   function askTvMedia() { send({ t: 'mediaList' }); }
   async function syncMedia(only) {            // envoie à la TV les fichiers qu'elle n'a pas encore
@@ -596,8 +596,8 @@
     });
     ul.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const i = Number(b.dataset.del);
-      if (!confirm('Supprimer « ' + songLine(list[i]) + ' » ?')) return;
-      const gone = list.splice(i, 1)[0]; if (gone.media) dropMedia(gone.media.id);
+      if (!confirm('Retirer « ' + songLine(list[i]) + ' » de la liste ? Elle reste dans la base (⚙️ Réglages).')) return;
+      synchro.ranger(game, list.splice(i, 1));
       if (data.cur[game] === i) data.cur[game] = null; else if (data.cur[game] > i) data.cur[game]--;
       save(); render();
     });
@@ -622,16 +622,15 @@
   function renderUndo() {
     document.querySelectorAll('[data-undo]').forEach(b => { const u = undo[b.dataset.undo]; b.hidden = !u; if (u) b.textContent = '↩ Annuler : ' + u.label; });
   }
-  // « Vider la liste » : repartir de zéro (chansons, fichiers locaux, session et position de la liste)
+  // « Vider la liste » : liste, session et position du seul jeu affiché ; les chansons restent dans la base
   document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
     const game = b.dataset.clear, list = data[game];
     if (!list.length) { alert('La liste est déjà vide.'); return; }
-    if (!confirm('Vider la liste « ' + SGAMES[game] + ' » ? Les ' + list.length + ' chanson(s) seront supprimées (les scores des joueurs sont conservés).')) return;
+    if (!confirm('Vider la liste « ' + SGAMES[game] + ' » ? Les ' + list.length + ' chanson(s) sont retirées de ce jeu et restent dans la base (⚙️ Réglages). Les scores sont conservés.')) return;
     const had = data.cur[game] != null;
-    const medias = list.filter(s => s.media).map(s => s.media.id);
+    synchro.ranger(game, list);
     data[game] = []; data.cur[game] = null;
     if (data.sessions) delete data.sessions[game];
-    medias.forEach(id => dropMedia(id));
     if (had) send({ t: 'pause' });
     save(); render();
   });
@@ -1348,6 +1347,30 @@
     save(); render(); alert('Chansons de démo ajoutées dans l\'onglet Paroles.');
   };
   $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); forgetSession(); save(); render(); };
+  /* ---------- Base de chansons (retirées des listes) ---------- */
+  function renderBase() {
+    const game = $('b-game').value, q = TCLP.simplify($('b-search').value);
+    const tout = synchro.retirees(game);
+    const vues = tout.filter(s => TCLP.simplify(songLine(s)).includes(q)).sort((a, b) => songLine(a).localeCompare(songLine(b), 'fr'));
+    $('b-count').textContent = tout.length + ' chanson(s) hors liste' + (q ? ' · ' + vues.length + ' trouvée(s)' : '');
+    $('b-list').innerHTML = vues.map(s => `<li><div class="t"><b>${esc(songLine(s))}</b><small>${esc(s.session || '')}</small></div>
+      <button class="btn s g" data-back="${esc(s.id)}">↩ Reprendre</button><button class="btn s ko" data-forget="${esc(s.id)}" title="Supprimer de la base">🗑</button></li>`).join('');
+    $('b-all').disabled = $('b-none').disabled = !vues.length;
+    const reprendre = ids => { ids.forEach(id => synchro.reprendre(game, id)); save(); render(); };
+    const oublier = ids => {
+      ids.forEach(id => { const s = synchro.oublier(game, id); if (s && s.media) dropMedia(s.media.id); });
+      save(); render();
+    };
+    $('b-list').querySelectorAll('[data-back]').forEach(b => b.onclick = () => reprendre([b.dataset.back]));
+    $('b-list').querySelectorAll('[data-forget]').forEach(b => b.onclick = () => {
+      const s = vues.find(x => x.id === b.dataset.forget);
+      if (confirm('Supprimer définitivement « ' + songLine(s) + ' » de la base, avec ses paroles ?')) oublier([s.id]);
+    });
+    $('b-all').onclick = () => { if (confirm('Remettre ces ' + vues.length + ' chanson(s) dans la liste ?')) reprendre(vues.map(s => s.id)); };
+    $('b-none').onclick = () => { if (confirm('Supprimer définitivement ces ' + vues.length + ' chanson(s) de la base, avec leurs paroles ?')) oublier(vues.map(s => s.id)); };
+  }
+  $('b-game').onchange = $('b-search').oninput = () => renderBase();
+
   /* ---------- Paroles en ligne (synchro.js) ---------- */
   $('s-token').value = synchro.config().token || '';
   $('s-repo').value = synchro.config().repo || synchro.DEPOT;
@@ -1412,7 +1435,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

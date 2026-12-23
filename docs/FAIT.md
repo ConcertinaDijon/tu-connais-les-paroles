@@ -219,3 +219,8 @@
 ## Session 26 — 23/12/2026 (thèmes entiers en Karaoké et TCLP)
 - Demande de LiLoo : option « ↳ tous les titres » dans « Charger une liste » (Karaoké et TCLP), titres du blind test compris (sans leurs début/refrain).
 - `docs/test-e2e-listes-complet.mjs` et `test-e2e-listes` OK.
+
+## Session 27 — 23/12/2026 (base de chansons)
+- Demande de LiLoo : « Vider la liste » ne doit toucher que le jeu affiché ; les suppressions de la base passent par Réglages.
+- « Vider la liste » et 🗑 rangent les chansons dans la base (fichiers audio/vidéo gardés). Nouvelle carte « 📚 Base de chansons » : chercher, reprendre, supprimer définitivement. Base synchronisée.
+- Tests e2e OK : `-synchro` (complété), `-vider`, `-listes`, `-paroles`, `-pauses`, `-quiz`, `-suivante`, `-media`, `test-e2e`. `-reprise` échoue (déjà avant ce changement).
