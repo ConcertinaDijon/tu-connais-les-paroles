@@ -191,3 +191,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 29 — décalage des paroles (P5)
 - [x] (test auto) Boutons, sens du décalage, arrêt automatique qui suit : `docs/test-e2e-decalage.mjs`.
 - [ ] (LiLoo) Sur une vraie chanson YouTube : paroles en avance → appuyer sur + les remet en place.
+
+## Session 29 — sons d'ambiance (P6)
+- [x] (test auto) Les 7 effets déclenchent un son sur la TV ; réactions : avatar sur la TV, 10 s, pas de cascade, interrupteur, blind test : `docs/test-e2e-sons.mjs`.
+- [ ] (LiLoo) Écouter chaque son sur la vraie télé : rires, huées, « oh non » et « aww » sont-ils reconnaissables ? Volume équilibré avec les chansons ? (Ils sont synthétisés : dites-moi lesquels refaire.)

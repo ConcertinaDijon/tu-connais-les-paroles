@@ -142,6 +142,7 @@
       if (m.k === 'fifty') removed = m.remove; else $('qz-status').textContent = '💡 La réponse commence par « ' + m.word + ' »';
       renderQuiz();
     }
+    if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'ackKvote') { if (m.ok) myVote = m.n; $('kv-status').textContent = m.ok ? '✓ Merci pour ton vote (' + m.n + ' ★)' : '⚠ ' + m.reason; renderKvote(); }
     if (m.t === 'ackSuggest') {
       $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
@@ -273,6 +274,19 @@
     if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; $('lc-heard').textContent = ''; $('lc-text').value = ''; $('lc-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
     return true;
   }
+  /* ---------- Réactions (P6) : le son est joué par la TV, l'animateur filtre (10 s, pas de cascade, interrupteur) ---------- */
+  let reactUntil = 0, reactT = null;
+  function renderReact() {
+    const r = (state && state.react) || { ok: true }, wait = Math.ceil((reactUntil - Date.now()) / 1000);
+    document.querySelectorAll('[data-react]').forEach(b => b.disabled = !r.ok || wait > 0);
+    const st = $('react-status');
+    if (!r.ok) st.textContent = r.reason; else if (wait > 0) st.textContent = 'Prochaine réaction dans ' + wait + ' s'; else if (/Prochaine|Chut|coupés/.test(st.textContent)) st.textContent = '';
+    clearTimeout(reactT); if (wait > 0) reactT = setTimeout(renderReact, 1000);
+  }
+  document.querySelectorAll('[data-react]').forEach(b => b.onclick = () => {
+    if (!send({ t: 'react', k: b.dataset.react })) { $('react-status').textContent = '⚠ Pas de connexion.'; return; }
+    reactUntil = Date.now() + 1500; renderReact();         // en attendant la réponse de l'animateur
+  });
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
@@ -317,7 +331,7 @@
     const b = state && state.blind;
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
-    renderQuiz(); renderKvote(); const cand = renderCand();
+    renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
     $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz) || cand);
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);

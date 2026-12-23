@@ -75,6 +75,11 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - `L.award = {pid, pts}` : points donnés au candidat quand la vérification est juste ; « Annuler » les retire.
 - TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
 
+## Sons d'ambiance (session 29)
+- Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `aww|trombone` (réactions). Synthèse WebAudio dans tv.js (`SFX`), avatar + emoji dans `#reacts`.
+- Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
+- Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
+
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
 - `TCLP.keepAwake()` (common.js) demande le Wake Lock sur les trois pages (https nécessaire).

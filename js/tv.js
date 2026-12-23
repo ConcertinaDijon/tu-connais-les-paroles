@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -158,7 +158,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -327,6 +327,7 @@
       case 'scene': setScene(m.scene); break;
       case 'load': load(m.video); updateStill(); break;
       case 'cue': playCue(m.kind); break;
+      case 'sfx': playSfx(m); break;
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -555,6 +556,92 @@
       buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45);     // bê ... bêêêê
     }
     const el = $('cue'); el.className = ''; void el.offsetWidth; el.className = kind === 'good' ? 'good' : 'bad';
+  }
+
+  /* ---------- Sons d'ambiance (P6) : tous synthétisés en WebAudio, aucun fichier audio ----------
+     {t:'sfx', kind, pid?, emo?} : l'animateur décide (anti-abus, interrupteur) ; la TV joue le son et, pour un joueur,
+     montre son petit avatar avec l'emoji. */
+  let noiseBuf = null;
+  function noise(c) {
+    if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const x = noiseBuf.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
+    const s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s;
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // Foule de voix : n oscillateurs « gorge » passés dans des formants (voyelle), avec glissement de hauteur
+  // form = [[fréquence début, fréquence fin, Q, gain]], pitch = [rapport début, milieu, fin], env(g, t0, i) = enveloppe d'une voix
+  function crowd(c, t0, dur, { n, f0, spread, form, pitch, amp, env, wave }) {
+    const out = c.createGain(); out.gain.value = amp; out.connect(c.destination);
+    const bus = c.createGain();
+    for (const [fa, fb, q, g] of form) {
+      const bp = c.createBiquadFilter(), gg = c.createGain(); bp.type = 'bandpass'; bp.Q.value = q; gg.gain.value = g;
+      bp.frequency.setValueAtTime(fa, t0); bp.frequency.exponentialRampToValueAtTime(fb, t0 + dur * .8);
+      bus.connect(bp); bp.connect(gg); gg.connect(out);
+    }
+    for (let i = 0; i < n; i++) {
+      const o = c.createOscillator(), g = c.createGain(), f = f0 * (1 + rnd(-spread, spread)), d = t0 + rnd(0, .12);
+      o.type = wave || 'sawtooth';
+      o.frequency.setValueAtTime(f * pitch[0], d); o.frequency.exponentialRampToValueAtTime(f * pitch[1], d + dur * .4); o.frequency.exponentialRampToValueAtTime(f * pitch[2], t0 + dur);
+      g.gain.value = 0; env(g, d, i);
+      o.connect(g); g.connect(bus); o.start(d); o.stop(t0 + dur + .1);
+    }
+  }
+  const swell = (a, s, r, dur, peak = .12) => (g, d) => { g.gain.setValueAtTime(0.0001, d); g.gain.linearRampToValueAtTime(peak, d + a); g.gain.setValueAtTime(peak, d + a + s); g.gain.linearRampToValueAtTime(0.0001, d + Math.min(dur, a + s + r)); };
+  const SFX = {
+    applause: (c, t) => { applause(t); applause(t + .9); },
+    rires: (c, t) => crowd(c, t, 2.2, { n: 9, f0: 210, spread: .45, form: [[800, 700, 5, 1.3], [1250, 1100, 6, .8]], pitch: [1.1, 1, .85], amp: 1.6,
+      env: g => { const d0 = t + rnd(0, .25), step = rnd(.15, .21); for (let k = 0, tt = d0; tt < t + 2; k++, tt += step * rnd(.9, 1.1)) { const p = .14 * Math.max(.25, 1 - k * .07); g.gain.setTargetAtTime(p, tt, .008); g.gain.setTargetAtTime(0.0001, tt + .07, .025); } } }),
+    huees: (c, t) => crowd(c, t, 2.1, { n: 12, f0: 115, spread: .35, form: [[300, 280, 4, 1.6], [750, 650, 6, .6]], pitch: [1, 1.03, .82], amp: 1.8, env: swell(.35, 1.1, .6, 2.1) }),
+    ohnon: (c, t) => crowd(c, t, 1.7, { n: 10, f0: 190, spread: .4, form: [[500, 400, 5, 1.4], [850, 750, 6, .7]], pitch: [1.18, 1.05, .72], amp: 1.8, env: swell(.12, .7, .8, 1.7) }),
+    aww: (c, t) => crowd(c, t, 1.7, { n: 8, f0: 250, spread: .3, form: [[850, 320, 5, 1.3], [1300, 800, 6, .6]], pitch: [1, 1.12, .9], amp: 1.6, env: swell(.15, .6, .8, 1.7) }),
+    tambour: (c, t) => {                                    // roulement de caisse claire qui monte, puis cymbale + grosse caisse
+      const out = c.createGain(); out.gain.value = .9; out.connect(c.destination);
+      const n = noise(c), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = .8;
+      n.connect(bp); bp.connect(g); g.connect(out); g.gain.value = 0;
+      for (let tt = 0, k = 0; tt < 2.1; tt += .045, k++) { const p = .12 + .55 * (tt / 2.1); g.gain.setValueAtTime(p * rnd(.8, 1), t + tt); g.gain.setTargetAtTime(p * .15, t + tt + .005, .012); }
+      g.gain.setValueAtTime(0, t + 2.12); n.start(t); n.stop(t + 3.6);
+      const cy = noise(c), hp = c.createBiquadFilter(), cg = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 5000;
+      cy.connect(hp); hp.connect(cg); cg.connect(out); cg.gain.setValueAtTime(0.0001, t); cg.gain.setValueAtTime(.7, t + 2.15); cg.gain.exponentialRampToValueAtTime(0.001, t + 3.5); cy.start(t); cy.stop(t + 3.6);
+      const k = c.createOscillator(), kg = c.createGain(); k.frequency.setValueAtTime(110, t + 2.15); k.frequency.exponentialRampToValueAtTime(45, t + 2.5);
+      kg.gain.setValueAtTime(0.0001, t); kg.gain.setValueAtTime(1, t + 2.15); kg.gain.exponentialRampToValueAtTime(0.001, t + 2.8); k.connect(kg); kg.connect(out); k.start(t); k.stop(t + 2.9);
+    },
+    suspense: (c, t) => {                                   // cordes graves dissonantes, trémolo, crescendo
+      const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1600, t + 2.8);
+      out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(.5, t + 2.6); out.gain.linearRampToValueAtTime(0.0001, t + 3.1);
+      const trem = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 9; lg.gain.value = .5; trem.gain.value = .5;
+      lfo.connect(lg); lg.connect(trem.gain); lfo.start(t); lfo.stop(t + 3.2);
+      out.connect(lp); lp.connect(trem); trem.connect(c.destination);
+      [55, 58.27, 82.41, 87.31, 116.54].forEach(f => [-7, 0, 7].forEach(dt => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; g.gain.value = .06; o.connect(g); g.connect(out); o.start(t); o.stop(t + 3.2); }));
+    },
+    fanfare: (c, t) => {                                    // cuivres : ta-ta-ta-taaa (sol sol sol do)
+      const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; out.gain.value = .5; out.connect(lp); lp.connect(c.destination);
+      [[0, .13, 392], [.17, .13, 392], [.34, .13, 392], [.51, 1, 523.25]].forEach(([d, len, f]) => [1, 1.26, 1.5].forEach(r => {
+        const o = c.createOscillator(), g = c.createGain(), s0 = t + d; o.type = 'sawtooth'; o.frequency.value = f * r;
+        g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(.16, s0 + .025); g.gain.setValueAtTime(.13, s0 + len - .03); g.gain.linearRampToValueAtTime(0.0001, s0 + len + .06);
+        o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .1);
+      }));
+    },
+    trombone: (c, t) => {                                   // trombone triste : wah wah wah waaah
+      const out = c.createGain(); out.gain.value = .55; out.connect(c.destination);
+      [[0, .45, 233.08], [.5, .45, 220], [1, .45, 207.65], [1.5, 1.1, 196]].forEach(([d, len, f], i) => {
+        const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), s0 = t + d; o.type = 'sawtooth'; o.frequency.value = f;
+        lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(350, s0); lp.frequency.linearRampToValueAtTime(1400, s0 + .12); lp.frequency.linearRampToValueAtTime(500, s0 + len);
+        if (i === 3) { const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 6; vg.gain.value = 6; v.connect(vg); vg.connect(o.frequency); v.start(s0 + .3); v.stop(s0 + len); }
+        g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(.5, s0 + .05); g.gain.linearRampToValueAtTime(0.0001, s0 + len);
+        o.connect(lp); lp.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .05);
+      });
+    }
+  };
+  function playSfx(m) {
+    const c = audioCtx(), f = SFX[m.kind]; if (!c || !f) return;
+    try { f(c, c.currentTime + .05); } catch (e) { console.warn(e); }
+    if (m.pid || m.emo) showReact(m);
+  }
+  function showReact(m) {                                 // petit avatar du joueur (ou seulement l'emoji) qui monte en bas à gauche
+    const r = roster.get(m.pid), box = $('reacts'); if (!box) return;
+    const d = document.createElement('div'); d.className = 'react';
+    d.innerHTML = (r ? `<img src="${srcOf(r.avatar, r.id)}" alt="">` : '') + `<span>${TCLP.esc(String(m.emo || '').slice(0, 4))}</span>` + (r ? `<b>${TCLP.esc(r.pseudo)}</b>` : '');
+    box.appendChild(d); setTimeout(() => d.remove(), 3200);
+    while (box.children.length > 4) box.firstChild.remove();
   }
 
   /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */

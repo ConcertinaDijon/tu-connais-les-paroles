@@ -29,7 +29,7 @@ check('décalage gardé pour la chanson A seulement', offs[0] === 0.5 && offs[1]
 await rc('#list-karaoke [data-play="1"]'); await rm.waitForTimeout(300);
 check('chanson B repart à 0', (await rm.textContent('#k-offset')).trim() === '0 s', await rm.textContent('#k-offset'));
 await rc('#list-karaoke [data-play="0"]'); await rm.waitForTimeout(300);
-check('chanson A garde +0,5 s', (await rm.textContent('#k-offset')).includes('0.5'));
+check('chanson A garde +0,5 s', (await rm.textContent('#k-offset')).includes('0,5'));
 // 2. propositions en karaoké : Anna chante → refus ; Bob → accepté
 await p1.click('nav [data-tab=kara]'); await p2.click('nav [data-tab=kara]'); await p1.waitForTimeout(500);
 check('Anna (chanteuse) ne peut pas proposer', await p1.$eval('#sg-send', e => e.disabled) && /chanter/.test(await p1.textContent('#sg-closed')));

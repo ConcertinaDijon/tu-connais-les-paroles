@@ -271,3 +271,11 @@
 - Karaoké et TCLP : boutons −5 s, −0,25, 0, +0,25, +5 s en grille de 5 gros boutons, valeur affichée en grand, aide « Paroles en avance sur le chant : +. Paroles en retard : −. »
 - Sens vérifié dans `currentIndex` (tv.js) : la TV affiche la ligne de `t − offset`, donc + retarde les paroles. L'arrêt automatique sur la ligne cachée (`ligne.t + offset`) suit le décalage.
 - Test : `docs/test-e2e-decalage.mjs` OK (avec +5 s, arrêt à 7,5 s au lieu de 2,5 s).
+
+## Session 29 (suite) — 23/12/2026 (P6 : sons d'ambiance)
+- Demande de LiLoo : exécuter le prompt P6.
+- Animateur : barre d'effets toujours visible (sous la barre « Sur la TV », défile à l'horizontale) : 🎺 Bonne, 📯 Mauvaise, 👏 Bravo, 😂 Rires, 👎 Huées, 🥁 Tambour, 😱 Suspense, 🎉 Fanfare, 😩 Oh non, et l'interrupteur « 📱 Sons des joueurs » (`settings.playerSfx`).
+- Joueurs : carte « 🔊 Réactions » (👏 Bravo = applaudissements, 😜 Se moquer = trombone triste, 😂 Rire, ❤️ Cœur = « aww ») ; la TV joue le son et montre le petit avatar de l'auteur avec l'emoji (en bas à gauche).
+- Anti-abus (décidé par l'animateur) : une réaction toutes les 10 s par joueur, refusée si un autre son joue encore (pas de cascade), coupée par l'interrupteur et pendant un extrait de blind test (avant la révélation).
+- Tous les sons sont synthétisés en WebAudio dans tv.js (foule à formants pour rires, huées, « oh non », « aww » ; caisse claire + cymbale ; cordes en trémolo ; cuivres ; trombone) : aucun fichier audio.
+- Tests : `docs/test-e2e-sons.mjs` OK ; `-blind-auto` OK ; `-session8` OK (il lisait « 0.5 » au lieu de « 0,5 » depuis P5, corrigé).

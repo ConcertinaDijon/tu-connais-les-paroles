@@ -251,6 +251,7 @@
     const curK = data.karaoke[data.cur.karaoke];
     send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
       singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null,
+      react: reactRule(),
       lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued } : null,
       kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
   }
@@ -266,6 +267,7 @@
     const p = data.players[pid]; if (!p || !p.pseudo) return;
     if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); return; }
     if (m.t === 'lwords') { onCandWords(pid, m); return; }
+    if (m.t === 'react') { onReact(pid, m); return; }
     if (m.t === 'answer') {                      // réponse écrite : corrigée tout de suite, rang = heure de réception
       if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
       const old = blindEff(pid);
@@ -1109,7 +1111,34 @@
     if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
     renderKOffset();
   });
-  $('cue-good').onclick = () => cue('good'); $('cue-bad').onclick = () => cue('bad');
+  $('cue-good').onclick = () => { cue('good'); sfxBusy = Date.now() + 2500; }; $('cue-bad').onclick = () => { cue('bad'); sfxBusy = Date.now() + 1000; };
+  /* ---------- Sons d'ambiance (P6) ----------
+     Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
+     par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
+  const SFX_DUR = { applause: 2.9, rires: 2.3, huees: 2.2, tambour: 3.6, suspense: 3.2, fanfare: 1.7, ohnon: 1.8, aww: 1.8, trombone: 2.7 };
+  const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'aww', emo: '❤️' } };
+  let sfxBusy = 0; const reactAt = {};
+  function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
+  document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
+  const blindListening = () => scene.mode === 'blind' && scene.blind && !scene.blind.revealed;
+  function reactRule() {
+    if (data.settings.playerSfx === false) return { ok: false, reason: 'Les sons des joueurs sont coupés par l\'animateur.' };
+    if (blindListening()) return { ok: false, reason: 'Chut ! Pas de son pendant un extrait de blind test.' };
+    return { ok: true };
+  }
+  function onReact(pid, m) {
+    const r = REACTS[m.k], p = data.players[pid]; if (!r || !p) return;
+    const nak = reason => toPlayer(pid, { t: 'ackReact', ok: false, reason });
+    const rule = reactRule(); if (!rule.ok) return nak(rule.reason);
+    const wait = Math.ceil(((reactAt[pid] || 0) + 10000 - Date.now()) / 1000);
+    if (wait > 0) return nak('Encore ' + wait + ' s avant ta prochaine réaction.');
+    if (Date.now() < sfxBusy) return nak('Un autre son est en cours, réessaie juste après.');
+    reactAt[pid] = Date.now(); playSfx(r.kind, { pid, emo: r.emo });
+    toPlayer(pid, { t: 'ackReact', ok: true, k: m.k });
+  }
+  function renderSfxSwitch() { $('sfx-players').textContent = '📱 Sons des joueurs : ' + (data.settings.playerSfx === false ? 'non' : 'oui'); $('sfx-players').classList.toggle('ko', data.settings.playerSfx === false); }
+  $('sfx-players').onclick = () => { data.settings.playerSfx = data.settings.playerSfx === false; save(); renderSfxSwitch(); schedulePush(); };
+  renderSfxSwitch();
   $('k-vote-end').onclick = () => { if (!KV || !KV.open) { alert('Aucun vote en cours (le chanteur doit être un joueur connecté).'); return; } closeKVote(false); };
   $('k-suggest').onclick = () => { data.settings.suggestOpen = data.settings.suggestOpen === false; save(); render(); };
   $('k-lyrics').onclick = () => {

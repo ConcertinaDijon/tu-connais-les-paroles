@@ -334,3 +334,19 @@ label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
 .off-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
 .off-btns .btn{padding:12px 0;font-size:15px;min-width:0}
 .off-help{margin-top:6px;font-size:13px}
+
+/* Sons d'ambiance : réactions des joueurs sur la TV */
+.tv #reacts{position:absolute;left:2vw;bottom:calc(var(--sbh, 9vh) + 2vh);z-index:25;display:flex;flex-direction:column;gap:1vh;pointer-events:none}
+.tv #reacts .react{display:flex;align-items:center;gap:.8vw;background:rgba(0,0,0,.65);border-radius:3vw;padding:.6vh 1.4vw .6vh .6vw;animation:reactup 3.2s ease-out forwards}
+.tv #reacts img{width:4.5vw;height:4.5vw;border-radius:50%;object-fit:cover;background:#fff}
+.tv #reacts span{font-size:3.4vw}
+.tv #reacts b{font-size:1.6vw;color:#fff}
+@keyframes reactup{0%{transform:translateY(3vh) scale(.6);opacity:0}12%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-6vh);opacity:0}}
+
+/* Effets sonores : barre de l'animateur (toujours visible, défile) et boutons des joueurs */
+.sfx-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sfx-bar::-webkit-scrollbar{display:none}
+.sfx-bar .btn{flex:0 0 auto;white-space:nowrap}
+.react-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.react-btns .btn{font-size:17px;padding:12px 6px}
+.react-btns .btn:disabled{opacity:.45}
