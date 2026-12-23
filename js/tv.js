@@ -27,6 +27,11 @@
   /* ---------- Code de salle et connexion ---------- */
   let code = localStorage.getItem('tclp-tv-code') || TCLP.makeCode();
   localStorage.setItem('tclp-tv-code', code);
+  /* Journal des problèmes : envoyé à l'animateur à sa connexion, puis au fil de l'eau */
+  const J = TCLP.journal;
+  J.init({ role: 'tv', room: () => code });
+  const ownLogs = () => J.recent(150).filter(e => e.r === 'tv');
+  J.onAdd(add => { const l = add.filter(e => e.r === 'tv'); if (l.length && hosts.size) broadcast({ t: 'log', list: l }); });
 
   function remoteUrl() {
     const u = new URL('remote.html', location.href);
@@ -57,18 +62,20 @@
     if (peer) { const old = peer; peer = null; old._old = true; try { old.destroy(); } catch (e) {} }
     $('conn-state').textContent = 'Connexion au service…';
     const p = peer = new Peer(TCLP.PREFIX + code, TCLP.peerOptions());
-    p.on('open', () => { if (p !== peer) return; idTries = 0; updateConnState(); });
+    p.on('open', () => { if (p !== peer) return; idTries = 0; updateConnState(); J.log('peer', 'Service de connexion joint, salle ' + code); });
     p.on('connection', c => {
       c._seen = Date.now();
+      c.on('open', () => J.watchConn(c, 'appareil ' + String(c.peer || '').slice(0, 6)));
       c.on('data', m => { c._seen = Date.now(); onConnData(c, m); });
       c.on('close', () => dropConn(c));
       c.on('error', () => dropConn(c));
     });
-    p.on('disconnected', () => { if (p !== peer) return; $('conn-state').textContent = 'Service de connexion perdu, reconnexion…'; setTimeout(keepPeer, 1500); });
+    p.on('disconnected', () => { if (p !== peer) return; J.log('peer', 'Service de connexion (signalisation) perdu'); $('conn-state').textContent = 'Service de connexion perdu, reconnexion…'; setTimeout(keepPeer, 1500); });
     p.on('close', () => { if (p === peer) setTimeout(startPeer, 1500); });
     p.on('error', e => {
       if (p !== peer) return;
       console.warn('peer error', e.type, e);
+      J.log('peer', 'Erreur PeerJS ' + e.type + (e.message ? ' : ' + e.message : ''));
       if (e.type === 'unavailable-id') {
         // l'ancien enregistrement du même code n'est pas encore libéré par le serveur : on réessaie avec le MÊME code
         // (les joueurs l'ont scanné) ; nouveau code seulement après ~30 s (autre onglet TV réellement ouvert).
@@ -102,9 +109,10 @@
   function onConnData(c, m) {
     if (!m || !m.t) return;
     if (m.t === 'ping' && c._role) { safeSend(c, { t: 'pong' }); return; }       // battement de cœur
+    if (m.t === 'log' && c._role === 'host') return;                              // l'animateur n'envoie pas son journal à la TV
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';
-      if (c._role === 'host') { hosts.add(c); updateConnState(); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
+      if (c._role === 'host') { J.log('conn', 'Animateur connecté'); hosts.add(c); updateConnState(); safeSend(c, { t: 'log', list: ownLogs() }); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
       return;
     }
     if (!c._role) {                       // ancienne télécommande sans « hi »
@@ -117,9 +125,10 @@
   }
 
   function dropConn(c) {
-    if (hosts.delete(c)) updateConnState();
+    if (hosts.delete(c)) { updateConnState(); J.log('conn', 'Animateur déconnecté'); }
     if (c._pid && players.get(c._pid) === c) {
       players.delete(c._pid);
+      J.log('conn', 'Joueur déconnecté : ' + ((roster.get(c._pid) || {}).pseudo || '?'));
       const r = roster.get(c._pid); if (r) r.online = false;
       renderRoster(); broadcastRoster();
     }
@@ -140,6 +149,7 @@
       c._pid = id; players.set(id, c);
       if (old && old !== c) { try { old.close(); } catch (e) {} }
       roster.set(id, { id, pseudo, avatar, photo, online: true });
+      J.log('conn', (old ? 'Joueur reconnecté : ' : 'Joueur connecté : ') + pseudo);
       safeSend(c, { t: 'joined', id, pseudo, avatar });
       safeSend(c, { t: 'photos', map: photoMap() });                                  // photos des autres joueurs
       if (photo) for (const [pid, pc] of players) if (pid !== id) safeSend(pc, { t: 'photos', map: { [id]: photo } });
@@ -148,7 +158,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -176,6 +186,7 @@
           onError: e => {
             lastError = { code: e.data, msg: TCLP.YT_ERRORS[e.data] || 'erreur ' + e.data, videoId: video && video.id };
             toast('Vidéo impossible à lire : ' + lastError.msg);
+            J.log('video', 'YouTube : ' + lastError.msg + ' (code ' + e.data + ')', lastError.videoId);
             broadcast({ t: 'error', error: lastError });
           }
         }
@@ -192,7 +203,7 @@
   mv.addEventListener('ended', () => sendStatus());
   mv.addEventListener('error', () => {
     lastError = { code: 'media', msg: 'fichier illisible par ce navigateur', videoId: video && video.media };
-    toast('Fichier impossible à lire'); broadcast({ t: 'error', error: lastError });
+    toast('Fichier impossible à lire'); J.log('video', 'Fichier audio/vidéo illisible' + (mv.error ? ' (code ' + mv.error.code + ')' : '')); broadcast({ t: 'error', error: lastError });
   });
 
   async function loadMedia(v) {

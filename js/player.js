@@ -24,7 +24,7 @@
       $('avatars').querySelectorAll('.av-btn').forEach(x => x.classList.toggle('sel', x === b));
     });
   }
-  function joinMsg(t) { const m = $('join-msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); }
+  function joinMsg(t) { const m = $('join-msg'); m.textContent = t || ''; m.classList.toggle('hidden', !t); $('diag-join').classList.toggle('hidden', !t); }
   function showJoin() {
     if (me && me.avatar === 'photo' && me.photo && !img) { selAvatar = 'photo'; selPhoto = me.photo; const i = new Image(); i.onload = () => { img = i; $('ph-zoom').value = 1; $('ph-x').value = .5; $('ph-y').value = .5; $('ph-edit').classList.remove('hidden'); drawCrop(cv, 200); }; i.src = me.photo; }
     $('s-join').classList.remove('hidden'); $('s-game').classList.add('hidden'); $('room-box').classList.toggle('hidden', !!room); $('pseudo').value = me ? me.pseudo : ''; buildAvatars(); }
@@ -72,6 +72,20 @@
   ['ph-zoom', 'ph-x', 'ph-y'].forEach(id => $(id).oninput = previewPhoto);
   $('ph-del').onclick = () => { img = null; selPhoto = ''; if (selAvatar === 'photo') selAvatar = null; $('ph-edit').classList.add('hidden'); };
 
+  /* ---------- Journal des problèmes (voir js/journal.js) : envoyé à l'animateur une fois la partie rejointe ---------- */
+  const J = TCLP.journal;
+  let lastState = '';
+  J.init({ role: 'player', room: () => room, pseudo: () => me && me.pseudo });
+  const ownLogs = l => l.filter(e => e.r === 'player');
+  J.onAdd(add => { if (joined) { const l = ownLogs(add); if (l.length) send({ t: 'log', list: l }); } });
+  async function copyDiag(btn) {
+    const ok = await J.copy(J.diagnostic(lastState));
+    btn.textContent = ok ? '✓ Diagnostic copié : colle-le dans un message à l\'animateur' : 'Copie impossible';
+    setTimeout(() => { btn.textContent = '📋 Copier le diagnostic'; }, 4000);
+  }
+  $('diag-join').onclick = () => copyDiag($('diag-join'));
+  $('diag-game').onclick = () => copyDiag($('diag-game'));
+
   /* ---------- Connexion ---------- */
   /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js.
      Au retour de veille, la liaison est testée et refaite seule ; le joueur n'a rien à ressaisir (même id, score gardé par l'animateur). */
@@ -81,6 +95,7 @@
     onOpen: c => { c.send({ t: 'hi', role: 'player' }); c.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); },
     onData: m => onData(m),
     onState: s => {
+      lastState = s.kind + (s.msg ? ' · ' + s.msg : '') + ' · essai ' + s.tries;
       if (s.kind === 'ok') return;                      // « joined » (réponse de la TV) confirme l'arrivée
       if (s.kind === 'connecting') { if (!joined && s.tries > 1) { $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion… (essai ' + s.tries + ')'; } return; }
       setDot(false);
@@ -96,13 +111,13 @@
   function connect() { lk.start(); }
   function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Réessayer'; }
   const send = m => lk.send(m);
-  function setDot(on) { $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', on || $('s-game').classList.contains('hidden')); }
+  function setDot(on) { const h = on || $('s-game').classList.contains('hidden'); $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', h); $('diag-game').classList.toggle('hidden', h); }
 
   function onData(m) {
     if (!m) return;
     if (m.t === 'joinNack') { wantJoin = false; lk.stop(); failJoin(m.reason || 'Impossible de rejoindre.'); $('join-btn').textContent = 'Rejoindre la partie'; return; }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
-    if (m.t === 'joined') { joined = true; joinMsg(''); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)) }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
     if (m.t === 'ackAnswer') {
       $('a-status').textContent = m.ok ? '✓ Réponse envoyée ! Tu peux la modifier et renvoyer.' : '⚠ ' + (m.reason || 'Réponse refusée.');

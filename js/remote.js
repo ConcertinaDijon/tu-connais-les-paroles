@@ -50,7 +50,7 @@
   const lk = TCLP.link({
     room: () => room,
     onConn: c => { conn = c; },
-    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
+    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
     onData: m => onTv(m),
     onState: s => {
       if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
@@ -59,6 +59,26 @@
     }
   });
   $('global-alert').addEventListener('click', () => { if (!lk.online()) lk.retry(); });
+
+  /* ---------- Journal des problèmes (voir js/journal.js) ----------
+     L'animateur garde ses entrées et celles reçues de la TV ({t:'log'}) et des joueurs (relayées par la TV). */
+  const J = TCLP.journal;
+  let logReady = false;
+  J.init({ role: 'host', room: () => room });
+  const PB = new Set(['js', 'video', 'peer', 'ice']);
+  const isPb = e => PB.has(e.k) || (e.k === 'conn' && /perdu|lente|introuvable|Problème|répond plus|coupé|déconnecté/.test(e.m));
+  function renderJournal() {
+    if (tab !== 'data') return;
+    const f = $('j-filter').value, all = J.list();
+    const l = all.filter(e => !f || (f === 'pb' ? isPb(e) : e.r === f)).slice(-200).reverse();
+    $('j-count').textContent = all.length + ' entrée' + (all.length > 1 ? 's' : '') + (f ? ' · ' + l.length + ' affichée' + (l.length > 1 ? 's' : '') : '') + (l.length === 200 ? ' (200 plus récentes)' : '');
+    $('j-list').innerHTML = l.length ? l.map(e => '<div class="j ' + (isPb(e) ? 'pb' : '') + '">' + esc(J.text([e])) + '</div>').join('') : '<p class="muted">Aucune entrée.</p>';
+  }
+  J.onAdd(() => renderJournal());
+  $('j-filter').onchange = renderJournal;
+  $('j-copy').onclick = async () => { const ok = await J.copy(J.text()); $('j-count').textContent = ok ? '✓ Journal copié : collez-le dans un message.' : 'Copie impossible : utilisez « Exporter ».'; };
+  $('j-export').onclick = () => J.exporter();
+  $('j-clear').onclick = () => { if (confirm('Vider le journal des problèmes de ce téléphone ?')) { J.clear(); renderJournal(); } };
   function connect() {
     if (!room) { $('connect-box').classList.remove('hidden'); return; }
     $('connect-box').classList.add('hidden');
@@ -130,6 +150,7 @@
     if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
+    if (m.t === 'log') J.merge(m.list);
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
     if (m.t === 'error') {
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
@@ -239,6 +260,7 @@
 
   function onPlayer(pid, m) {
     const p = data.players[pid]; if (!p || !p.pseudo) return;
+    if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); return; }
     if (m.t === 'answer') {
       if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
       B.answers[pid] = { title: clip(m.title), artist: clip(m.artist), at: Date.now() };
@@ -1436,7 +1458,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderJournal();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

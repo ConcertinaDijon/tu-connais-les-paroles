@@ -1,7 +1,7 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
-- [ ] (23/12) Retours de test : prompts P2 à P7 de `docs/PROMPTS.md` (P1 fait, session 29), P2 (journal) en premier.
+- [ ] (23/12) Retours de test : prompts P3 à P7 de `docs/PROMPTS.md` (P1 et P2 faits, session 29).
 - [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, session 29). Si le Wi-Fi invité ou la 4G échouent encore : TURN personnel gratuit (`localStorage['tclp-turn']`).
 - [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
 - [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.

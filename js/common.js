@@ -112,7 +112,12 @@ const TCLP = (() => {
   function link(o) {
     const HB = 4000, SILENT = 14000, TIMEOUT = 12000, DELAYS = [1000, 2000, 3000, 5000, 8000, 10000];
     let peer = null, conn = null, online = false, stopped = true, tries = 0, lastRx = 0, notFound = false, timer = null, dog = null, hb = null;
-    const st = (kind, msg) => { try { o.onState && o.onState({ online, kind, msg: msg || '', tries }); } catch (e) { console.warn(e); } };
+    const J = (k, m) => { try { TCLP.journal && TCLP.journal.log(k, m); } catch (e) {} };
+    const st = (kind, msg) => {
+      if (kind === 'ok') J('conn', 'Connecté à la TV' + (tries > 1 ? ' (essai ' + tries + ')' : ''));
+      else if (kind !== 'connecting' && kind !== 'noroom') J('conn', (msg || kind) + ' [' + kind + ', essai ' + tries + ']');
+      try { o.onState && o.onState({ online, kind, msg: msg || '', tries }); } catch (e) { console.warn(e); }
+    };
     const delay = () => notFound ? 6000 : DELAYS[Math.min(Math.max(tries, 1) - 1, DELAYS.length - 1)];
     function killConn() { if (!conn) return; const c = conn; conn = null; c._old = true; try { c.close(); } catch (e) {} o.onConn && o.onConn(null); }
     function killPeer() { if (!peer) return; const p = peer; peer = null; p._old = true; try { p.destroy(); } catch (e) {} }
@@ -130,10 +135,12 @@ const TCLP = (() => {
       if (!peer || peer.destroyed) {
         const p = peer = new Peer(TCLP.peerOptions());
         p.on('open', () => { if (p === peer && !online) openConn(); });
+        p.on('disconnected', () => J('peer', 'Service de connexion (signalisation) perdu'));
         p.on('disconnected', () => setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) { try { p.reconnect(); } catch (e) {} } }, 1500));
         p.on('error', e => {
           if (p !== peer) return;
           console.warn('peer error', e.type);
+          J('peer', 'Erreur PeerJS ' + e.type + (e.message ? ' : ' + e.message : ''));
           if (online && conn && conn.open) return;                       // la liaison directe marche : on ignore l'erreur de signalisation
           if (e.type === 'peer-unavailable') { notFound = true; down('notfound', 'Écran TV « ' + o.room() + ' » introuvable.', false); }
           else down('error', 'Problème de connexion (' + e.type + ').', true);
@@ -148,6 +155,7 @@ const TCLP = (() => {
         if (c !== conn) return;
         clearTimeout(dog); online = true; tries = 0; notFound = false; lastRx = Date.now();
         o.onConn && o.onConn(c); startHb(); st('ok');
+        try { TCLP.journal && TCLP.journal.watchConn(c, 'TV'); } catch (e) {}
         o.onOpen && o.onOpen(c);
       });
       c.on('data', m => { if (c !== conn) return; lastRx = Date.now(); if (m && m.t === 'pong') return; o.onData && o.onData(m); });

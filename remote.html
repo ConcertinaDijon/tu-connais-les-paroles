@@ -181,6 +181,14 @@
     <button class="btn" id="s-purge">Retirer les paroles de cet appareil</button>
   </div>
   <div class="card">
+    <h2>🩺 Journal des problèmes</h2>
+    <p class="muted">Connexions, déconnexions et erreurs de la TV, de ce téléphone et des joueurs (500 dernières entrées, gardées sur ce téléphone). À copier ou exporter pour comprendre une panne. Ni paroles, ni photos, ni clé.</p>
+    <select id="j-filter"><option value="">Tout</option><option value="pb">Problèmes seulement</option><option value="tv">TV</option><option value="host">Ce téléphone (animateur)</option><option value="player">Joueurs</option></select>
+    <p class="muted" id="j-count"></p>
+    <div id="j-list" class="journal"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">📋 Copier</button><button class="btn g" id="j-export">⬇ Exporter (.txt)</button><button class="btn ko" id="j-clear">Vider</button></div>
+  </div>
+  <div class="card">
     <h2>⏸ Pauses</h2>
     <label>Pendant une session, proposer un bilan provisoire</label>
     <select id="d-pause"><option value="0">Jamais</option><option value="5">Toutes les 5 chansons</option><option value="10">Toutes les 10 chansons</option><option value="15">Toutes les 15 chansons</option><option value="20">Toutes les 20 chansons</option></select>
@@ -256,6 +264,7 @@
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/common.js"></script>
+<script src="js/journal.js"></script>
 <script src="js/media.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/demo.js"></script>

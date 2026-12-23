@@ -171,3 +171,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Mettre le téléphone animateur en veille pendant une chanson TCLP : la chanson continue sur la TV ; au retour, l'animateur reprend la main (arrêt sur la ligne rattrapé).
 - [ ] (LiLoo) Un joueur en 4G (Wi-Fi coupé) et un autre sur le Wi-Fi invité de la Freebox : ils se connectent (relais TURN TCP).
 - [ ] (LiLoo) Couper le Wi-Fi de la TV 30 s : les joueurs reviennent seuls, le code de salle ne change pas.
+
+## Session 29 — journal des problèmes (P2)
+- [x] (test auto) Entrées TV et joueurs reçues par l'animateur, masquage clé/image, limite 500, copier, vider, diagnostic joueur : `docs/test-e2e-journal.mjs`.
+- [ ] (LiLoo) Pendant la soirée, en cas de panne : ⚙️ Réglages → Journal des problèmes → Copier, et coller le texte dans une session Claude.
+- [ ] (LiLoo) Sur la Freebox et les téléphones : le navigateur indiqué dans le journal est-il juste ? Les heures sont-elles à l'heure française ?

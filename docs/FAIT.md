@@ -238,3 +238,11 @@
 - TV : ne détruit plus le Peer sur une erreur réseau (reconnexion au service avec le même code, liaisons existantes gardées) ; « code déjà utilisé » : 8 nouveaux essais avec le même code avant d'en changer ; répond `pong` ; ferme les liaisons muettes depuis 20 s.
 - Relais réseau : STUN Google/Twilio + TURN gratuit de PeerJS en UDP **et TCP** ; TURN personnel possible via `localStorage['tclp-turn']`.
 - Tests : `test-e2e-connexion` (1 TV, 1 animateur, 8 à 10 joueurs, coupures) OK, avant correction 4 échecs ; `-quiz`, `-session8`, `-suivante`, `-voix`, `-pauses`, `-session10`, `-media` OK.
+
+## Session 29 (suite) — 23/12/2026 (P2 : journal des problèmes)
+- Demande de LiLoo : exécuter le prompt P2.
+- `js/journal.js` (chargé par les trois pages) : entrées `{id, at, r (tv|host|player), k (conn|peer|ice|video|js|info), m, room, p, b (navigateur), x}` dans `localStorage['tclp-journal']`, 500 maximum, nettoyées (clés GitHub, images `data:` masquées, 300 caractères maxi).
+- Notés : connexions/déconnexions (TV, liaison `TCLP.link`), erreurs PeerJS, états ICE en échec + chemin choisi (direct, STUN ou relais TURN), erreurs YouTube et fichiers, `window.onerror`, promesses rejetées, réseau coupé/revenu, retour de veille (> 30 s).
+- La TV envoie ses 150 dernières entrées à l'animateur à sa connexion puis au fil de l'eau ; les joueurs pareil une fois la partie rejointe (relais par la TV). L'animateur fusionne sans doublon.
+- ⚙️ Réglages → « 🩺 Journal des problèmes » : filtre (tout, problèmes, TV, animateur, joueurs), copier, exporter en .txt, vider. Page joueur bloquée ou connexion perdue : bouton « 📋 Copier le diagnostic ».
+- Tests : `docs/test-e2e-journal.mjs` OK ; `test-e2e-connexion`, `-quiz`, `-voix`, `-session10` OK.

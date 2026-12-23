@@ -40,6 +40,7 @@
     <label>…ou un avatar dessiné</label>
     <div id="avatars"></div>
     <div id="join-msg" class="alert err hidden"></div>
+    <button type="button" class="btn s diag-btn hidden" id="diag-join">📋 Copier le diagnostic</button>
     <button class="btn p big" id="join-btn">Rejoindre la partie</button>
   </div>
 </main>
@@ -53,6 +54,7 @@
     <span class="dot" id="dot"></span>
   </header>
   <div id="offline" class="alert err hidden">Connexion perdue… reconnexion en cours.</div>
+  <button type="button" class="btn s diag-btn hidden" id="diag-game">📋 Copier le diagnostic</button>
 
   <section id="tab-jeu">
     <div id="phase" class="phase hidden"></div>
@@ -116,6 +118,7 @@
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/common.js"></script>
+<script src="js/journal.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/player.js"></script>
 </body>

@@ -31,6 +31,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
+| `js/journal.js` | Journal des problèmes (voir § Journal des problèmes) |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
 | `js/paroles.js` | Recherche de `.lrc` en ligne : LRCLIB, puis Megalobiz (30/min, 1 000/jour, balise `[re:fiche]`), puis lrcmux (≈ 45 recherches/h, pause après un 429) ; puis LyricsPlus (lyricsplus.binimum.org, miroir prjktla.workers.dev) et LrcApi (api.lrc.cx) ; automatique = titre et artiste concordants ; lien vers Lyricsify (pas d'API, Cloudflare) |
 | `js/synchro.js` | Paroles synchronisées dans un dépôt GitHub privé (`paroles.json`, clé `titre\|artiste`, la plus récente `maj` gagne, `lrc` vide = effacées). Listes dans `listes.json` (sans paroles ; par jeu, `data.listMaj` / `data.listBase` ; dernière modification gagne, réunion à la première synchro). Clé dans `localStorage['tclp-synchro']` ; `song.lrcMaj` date la modification ; refuse un dépôt public. Base : `data.reserve[jeu][id] = {maj, s}` ou `{maj, suppr:true}`, synchronisée sous `base` dans `listes.json` (date la plus récente par chanson) ; « Vider » et 🗑 y rangent les chansons, seule la carte « Base de chansons » (Réglages) les supprime ; `data.oublis` = paroles à effacer en ligne ; la suppression depuis la base retire la chanson (même titre + artiste) de toutes les listes (`def:true`, retirée aussi d'une liste en ligne plus ancienne) |
@@ -54,6 +55,11 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - `status.stopped` (TV → animateur) = ligne où la chanson s'est arrêtée : l'animateur qui revient rattrape un `stopped` manqué.
 - Relais WebRTC : `TCLP.peerOptions().config.iceServers` = STUN Google/Twilio + TURN PeerJS (UDP et TCP) + `localStorage['tclp-turn']` (tableau JSON d'iceServers).
 - Test : `docs/test-e2e-connexion.mjs` lance lui-même le serveur PeerJS local (et le coupe).
+
+## Journal des problèmes (session 29)
+- `js/journal.js` → `TCLP.journal` : `init({role, room(), pseudo()})`, `log(kind, msg, extra)`, `merge(list, {pseudo})`, `text()`, `diagnostic(état)`, `copy`, `exporter`, `clear`, `watchConn(conn, qui)` (ICE + type de chemin).
+- Stockage `localStorage['tclp-journal']` (500 entrées, propre à chaque appareil). Entrée : `{id, at, r, k, m, room, p, b, x?}` ; jamais de paroles, photo ni clé (nettoyage dans `clean`).
+- Messages : TV → animateur `{t:'log', list}` (à la connexion de l'animateur puis au fil de l'eau) ; joueur → TV → animateur `{t:'log', list}` (après `joined`, relayé dans `{t:'player'}`).
 
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
