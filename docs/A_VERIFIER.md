@@ -138,5 +138,6 @@ Serveurs inaccessibles depuis le bac à sable : réponses simulées d'après le 
 
 ## Session 22 — paroles en ligne
 Testé avec un GitHub simulé seulement.
-- [ ] (LiLoo) Avec la vraie clé : « Enregistrer » affiche ✓ sur le téléphone, puis les paroles arrivent sur un 2e appareil.
+- [x] (LiLoo, 23/12) Avec la vraie clé : « Enregistrer » affiche ✓.
+- [ ] (LiLoo) Les paroles arrivent bien sur un 2e appareil.
 - [ ] (LiLoo) « Retirer les paroles de cet appareil » puis « Synchroniser ».
