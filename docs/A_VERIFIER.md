@@ -194,4 +194,5 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 29 — sons d'ambiance (P6)
 - [x] (test auto) Les 7 effets déclenchent un son sur la TV ; réactions : avatar sur la TV, 10 s, pas de cascade, interrupteur, blind test : `docs/test-e2e-sons.mjs`.
-- [ ] (LiLoo) Écouter chaque son sur la vraie télé : rires, huées, « oh non » et « aww » sont-ils reconnaissables ? Volume équilibré avec les chansons ? (Ils sont synthétisés : dites-moi lesquels refaire.)
+- [ ] (LiLoo) Écouter chaque son sur la vraie télé : rires, huées, « oh non » et « aww » sont-ils reconnaissables ? Volume équilibré avec les chansons ? (Ils sont synthétisés : dites-moi lesquels refaire.) → 23/12 : remplacés par des enregistrements choisis à l'écoute par LiLoo, sauf le trombone et les sons de réponse (validés).
+- [ ] (LiLoo) Sur la vraie télé (Freebox ou PC) : les enregistrements (applaudissements, fou rire, huées, tambour, suspense, fanfare, « oh non », « aww ») se lancent sans délai et au bon volume par rapport aux chansons ?

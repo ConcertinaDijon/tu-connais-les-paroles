@@ -10,7 +10,8 @@ await p.addScriptTag({ url: 'js/common.js' }); await p.addScriptTag({ url: 'js/s
 const kinds = await p.evaluate(() => TCLP.sons.kinds());
 for (const k of kinds) {
   const b64 = await p.evaluate(async k => {
-    const sr = 44100, dur = 4.2, ctx = new OfflineAudioContext(1, sr * dur, sr);
+    const sr = 44100, dur = 7.5, ctx = new OfflineAudioContext(1, sr * dur, sr);
+    await TCLP.sons.preload(ctx);
     TCLP.sons.play(k, ctx);
     const x = (await ctx.startRendering()).getChannelData(0);
     let n = x.length; while (n > sr && Math.abs(x[n - 1]) < 1e-4) n--;            // on coupe le silence de la fin

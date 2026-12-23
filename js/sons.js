@@ -1,5 +1,8 @@
-/* Sons de la TV, tous synthétisés en WebAudio (aucun fichier audio dans le dépôt).
+/* Sons de la TV.
    TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | applause | rires | huees | tambour | suspense | fanfare | ohnon | aww | trombone.
+   Les sons listés dans FICHIERS sont de vrais enregistrements libres de droits (CC0, sources dans sons/SOURCES.md), choisis par LiLoo ;
+   les autres sont synthétisés en WebAudio. Si un fichier ne se charge pas (hors ligne, navigateur ancien), la synthèse prend le relais.
+   TCLP.sons.preload(ctx) charge les fichiers (appelé au premier son ; docs/sons-wav.mjs l'attend avant de rendre).
    Fonctionne aussi avec un OfflineAudioContext (docs/sons-wav.mjs fabrique des .wav pour écouter les sons hors de la TV). */
 (() => {
   let C = null;
@@ -173,15 +176,36 @@
       });
     }
   };
+  // Enregistrements : kind -> fichier (dans sons/). Volume déjà égalisé à l'export (ffmpeg loudnorm), VOL_FICHIER ajuste l'ensemble.
+  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', aww: 'aww.mp3' };
+  const VOL_FICHIER = .9;
+  let bufs = {}, bufsCtx = null, chargement = null;
+  function preload(ctx) {
+    if (!ctx) return Promise.resolve();
+    if (bufsCtx === ctx && chargement) return chargement;
+    bufsCtx = ctx; bufs = {};
+    chargement = Promise.all(Object.entries(FICHIERS).map(([k, f]) =>
+      fetch(new URL('sons/' + f, location.href)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(a => new Promise((ok, ko) => { const p = ctx.decodeAudioData(a, ok, ko); if (p && p.catch) p.catch(ko); }))
+        .then(b => { if (bufsCtx === ctx) bufs[k] = b; })
+        .catch(e => console.warn('son ' + k + ' non chargé, synthèse à la place', e))));
+    return chargement;
+  }
+  function jouerFichier(ctx, b, t) {
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = VOL_FICHIER;
+    s.connect(g); g.connect(ctx.destination); s.start(t);
+  }
   function play(kind, ctx) {
     if (!ctx) return;
     if (ctx !== C) { C = ctx; buzzWave = harpe = claps = noiseBuf = null; }
+    if (bufsCtx !== ctx) preload(ctx);
     const t = ctx.currentTime + 0.05;
     try {
-      if (kind === 'good') victoire(t);
+      if (bufs[kind] && bufsCtx === ctx) jouerFichier(ctx, bufs[kind], t);
+      else if (kind === 'good') victoire(t);
       else if (kind === 'bad') { buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45); }     // bê ... bêêêê
       else if (SFX[kind]) SFX[kind](ctx, t);
     } catch (e) { console.warn(e); }
   }
-  TCLP.sons = { play, has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
+  TCLP.sons = { play, preload, fichiers: () => Object.assign({}, FICHIERS), has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
 })();

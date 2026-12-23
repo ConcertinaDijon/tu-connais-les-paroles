@@ -442,7 +442,7 @@
   /* Sons et lumières des réponses : harpe, « wow » et applaudissements + lumière verte (bonne), buzzer grave en deux temps + lumière rouge (mauvaise). Synthétisés, aucun fichier. */
   let actx = null;
   function audioCtx() {
-    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); TCLP.sons.preload(actx); } catch (e) {} }
     if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
     return actx;
   }
@@ -452,7 +452,7 @@
     const el = $('cue'); el.className = ''; void el.offsetWidth; el.className = kind === 'good' ? 'good' : 'bad';
   }
 
-  /* Sons d'ambiance (P6) : synthèse dans js/sons.js. {t:'sfx', kind, pid?, emo?} : l'animateur décide (anti-abus,
+  /* Sons d'ambiance (P6) : js/sons.js (enregistrements CC0 de sons/, synthèse en secours). {t:'sfx', kind, pid?, emo?} : l'animateur décide (anti-abus,
      interrupteur) ; la TV joue le son et, pour un joueur, montre son petit avatar avec l'emoji. */
   function playSfx(m) {
     const c = audioCtx(); if (!c || !TCLP.sons.has(m.kind)) return;

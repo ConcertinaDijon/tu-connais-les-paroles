@@ -1115,7 +1115,7 @@
   /* ---------- Sons d'ambiance (P6) ----------
      Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
      par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
-  const SFX_DUR = { applause: 2.9, rires: 2.3, huees: 2.2, tambour: 3.6, suspense: 3.2, fanfare: 1.7, ohnon: 1.8, aww: 1.8, trombone: 2.7 };
+  const SFX_DUR = { applause: 2.6, rires: 3.6, huees: 3.1, tambour: 4.7, suspense: 5.1, fanfare: 7.1, ohnon: 2.3, aww: 2.3, trombone: 2.7 };   // durées de sons/*.mp3
   const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'aww', emo: '❤️' } };
   let sfxBusy = 0; const reactAt = {};
   function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }

@@ -280,3 +280,10 @@
 - Tous les sons sont synthétisés en WebAudio dans tv.js (foule à formants pour rires, huées, « oh non », « aww » ; caisse claire + cymbale ; cordes en trémolo ; cuivres ; trombone) : aucun fichier audio.
 - Tests : `docs/test-e2e-sons.mjs` OK ; `-blind-auto` OK ; `-session8` OK (il lisait « 0.5 » au lieu de « 0,5 » depuis P5, corrigé).
 - Ajout : la synthèse des sons est sortie dans `js/sons.js` (`TCLP.sons.play(kind, ctx)`) ; `docs/sons-wav.mjs` en fabrique des .wav (OfflineAudioContext) pour que LiLoo les écoute. Volumes rééquilibrés (pics ≈ 0,55-0,75 ; le tambour saturait, suspense et fanfare étaient trop faibles). Fichiers d'écoute en mp3 : dossier du projet `tclp/sons/`.
+
+## Session 29 (suite) — 23/12/2026 (sons : vrais enregistrements)
+- LiLoo a écouté les sons synthétisés : 8 (trombone), 10 et 11 (bonne / mauvaise réponse) validés ; 1 trop long ; 2, 3, 4, 7, 9 trop robotiques ; 5 et 6 à refaire.
+- Remplacés par de vrais enregistrements CC0 (BigSoundBank, Freesound), coupés et égalisés avec ffmpeg, choisis par LiLoo entre deux versions : `sons/applause.mp3` (raccourci à 2,5 s), `huees`, `tambour`, `suspense`, `fanfare`, `ohnon`, `aww` (petite foule de « aww » mélangés). Sources : `sons/SOURCES.md`.
+- `js/sons.js` charge ces fichiers (`FICHIERS`, `preload`) et garde la synthèse en secours (fichier absent ou non décodé) ; `tv.js` lance le chargement à la création du contexte audio ; `SFX_DUR` (remote.js) suit les nouvelles durées ; `docs/sons-wav.mjs` attend le chargement.
+- Rires (2) : LiLoo voulait un fou rire ; choisi parmi 4 : `sons/rires.mp3` (fou rire hystérique, 3,5 s).
+- Tests : `docs/test-e2e-sons.mjs` OK ; rendu des fichiers vérifié (durées des mp3) ; secours vérifié en bloquant `sons/*.mp3` (fanfare synthétisée 1,7 s).

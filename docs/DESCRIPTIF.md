@@ -31,7 +31,8 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
-| `js/sons.js` | Sons de la TV synthétisés en WebAudio (effets de réponse, ambiance, réactions) |
+| `js/sons.js` | Sons de la TV : enregistrements CC0 de `sons/*.mp3` quand il y en a, sinon synthèse WebAudio (effets de réponse, ambiance, réactions) |
+| `sons/` | Enregistrements libres de droits (CC0) choisis par LiLoo, un mp3 par `kind` ; sources et passages gardés dans `sons/SOURCES.md` |
 | `js/journal.js` | Journal des problèmes (voir § Journal des problèmes) |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
 | `js/paroles.js` | Recherche de `.lrc` en ligne : LRCLIB, puis Megalobiz (30/min, 1 000/jour, balise `[re:fiche]`), puis lrcmux (≈ 45 recherches/h, pause après un 429) ; puis LyricsPlus (lyricsplus.binimum.org, miroir prjktla.workers.dev) et LrcApi (api.lrc.cx) ; automatique = titre et artiste concordants ; lien vers Lyricsify (pas d'API, Cloudflare) |
@@ -77,7 +78,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
 
 ## Sons d'ambiance (session 29)
-- Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `aww|trombone` (réactions). Synthèse WebAudio dans `js/sons.js` (`TCLP.sons.play(kind, ctx)`, aussi `good`/`bad`, utilisable avec un OfflineAudioContext : `docs/sons-wav.mjs`), avatar + emoji dans `#reacts` (tv.js).
+- Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `aww|trombone` (réactions). `js/sons.js` : `FICHIERS` (kind → `sons/*.mp3`, chargés une fois par contexte audio par `TCLP.sons.preload(ctx)`, appelé à la création du contexte de la TV) ; un son sans fichier chargé est synthétisé en WebAudio (`TCLP.sons.play(kind, ctx)`, aussi `good`/`bad`, utilisable avec un OfflineAudioContext : `docs/sons-wav.mjs`), avatar + emoji dans `#reacts` (tv.js). `SFX_DUR` (remote.js) = durée de chaque son pour l'anti-cascade : à ajuster si un mp3 change.
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
