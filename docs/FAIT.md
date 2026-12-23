@@ -279,3 +279,4 @@
 - Anti-abus (décidé par l'animateur) : une réaction toutes les 10 s par joueur, refusée si un autre son joue encore (pas de cascade), coupée par l'interrupteur et pendant un extrait de blind test (avant la révélation).
 - Tous les sons sont synthétisés en WebAudio dans tv.js (foule à formants pour rires, huées, « oh non », « aww » ; caisse claire + cymbale ; cordes en trémolo ; cuivres ; trombone) : aucun fichier audio.
 - Tests : `docs/test-e2e-sons.mjs` OK ; `-blind-auto` OK ; `-session8` OK (il lisait « 0.5 » au lieu de « 0,5 » depuis P5, corrigé).
+- Ajout : la synthèse des sons est sortie dans `js/sons.js` (`TCLP.sons.play(kind, ctx)`) ; `docs/sons-wav.mjs` en fabrique des .wav (OfflineAudioContext) pour que LiLoo les écoute. Volumes rééquilibrés (pics ≈ 0,55-0,75 ; le tambour saturait, suspense et fanfare étaient trop faibles). Fichiers d'écoute en mp3 : dossier du projet `tclp/sons/`.
