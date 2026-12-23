@@ -162,3 +162,4 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Recharger la page sur TOUS les appareils avant de synchroniser (une ancienne version effacerait la base en ligne).
 - [ ] (LiLoo) Vider une liste, synchroniser l'autre appareil : liste vide, chansons présentes dans ⚙️ Réglages → Base de chansons.
 - [ ] (LiLoo) Reprendre une chanson (paroles revenues ?) puis en supprimer une définitivement.
+- [ ] (LiLoo) Supprimer depuis la base une chanson encore en liste : elle disparaît de toutes les listes, sur les deux appareils.

@@ -1347,27 +1347,34 @@
     save(); render(); alert('Chansons de démo ajoutées dans l\'onglet Paroles.');
   };
   $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); forgetSession(); save(); render(); };
-  /* ---------- Base de chansons (retirées des listes) ---------- */
+  /* ---------- Base de chansons (dans les listes ou retirées) ---------- */
   function renderBase() {
     const game = $('b-game').value, q = TCLP.simplify($('b-search').value);
-    const tout = synchro.retirees(game);
+    const tout = synchro.toutes(game), dehors = new Set(synchro.retirees(game).map(s => s.id));
     const vues = tout.filter(s => TCLP.simplify(songLine(s)).includes(q)).sort((a, b) => songLine(a).localeCompare(songLine(b), 'fr'));
-    $('b-count').textContent = tout.length + ' chanson(s) hors liste' + (q ? ' · ' + vues.length + ' trouvée(s)' : '');
-    $('b-list').innerHTML = vues.map(s => `<li><div class="t"><b>${esc(songLine(s))}</b><small>${esc(s.session || '')}</small></div>
-      <button class="btn s g" data-back="${esc(s.id)}">↩ Reprendre</button><button class="btn s ko" data-forget="${esc(s.id)}" title="Supprimer de la base">🗑</button></li>`).join('');
-    $('b-all').disabled = $('b-none').disabled = !vues.length;
+    const reprises = vues.filter(s => dehors.has(s.id));
+    $('b-count').textContent = tout.length + ' chanson(s), dont ' + dehors.size + ' hors liste' + (q ? ' · ' + vues.length + ' trouvée(s)' : '');
+    const lieux = s => synchro.jeuxDe(s).map(g => SGAMES[g]).join(', ');
+    $('b-list').innerHTML = vues.map(s => `<li><div class="t"><b>${esc(songLine(s))}</b><small>${esc(lieux(s) ? 'Dans : ' + lieux(s) : 'Dans aucune liste')}</small></div>
+      ${dehors.has(s.id) ? `<button class="btn s g" data-back="${esc(s.id)}">↩ Reprendre</button>` : ''}<button class="btn s ko" data-forget="${esc(s.id)}" title="Supprimer de la base">🗑</button></li>`).join('');
+    $('b-all').disabled = !reprises.length; $('b-none').disabled = !vues.length;
     const reprendre = ids => { ids.forEach(id => synchro.reprendre(game, id)); save(); render(); };
-    const oublier = ids => {
-      ids.forEach(id => { const s = synchro.oublier(game, id); if (s && s.media) dropMedia(s.media.id); });
+    const supprimer = chansons => {
+      const { parties, jeux } = synchro.supprimer(chansons.map(synchro.nom));
+      jeux.forEach(j => { delete undo[j.g]; if (j.enCours) send({ t: 'pause' }); });   // « Annuler » ne doit pas les ramener
+      parties.filter(s => s.media).forEach(s => dropMedia(s.media.id));
       save(); render();
     };
     $('b-list').querySelectorAll('[data-back]').forEach(b => b.onclick = () => reprendre([b.dataset.back]));
     $('b-list').querySelectorAll('[data-forget]').forEach(b => b.onclick = () => {
       const s = vues.find(x => x.id === b.dataset.forget);
-      if (confirm('Supprimer définitivement « ' + songLine(s) + ' » de la base, avec ses paroles ?')) oublier([s.id]);
+      if (confirm('Supprimer définitivement « ' + songLine(s) + ' » de la base' + (lieux(s) ? ' et des listes (' + lieux(s) + ')' : '') + ', avec ses paroles ?')) supprimer([s]);
     });
-    $('b-all').onclick = () => { if (confirm('Remettre ces ' + vues.length + ' chanson(s) dans la liste ?')) reprendre(vues.map(s => s.id)); };
-    $('b-none').onclick = () => { if (confirm('Supprimer définitivement ces ' + vues.length + ' chanson(s) de la base, avec leurs paroles ?')) oublier(vues.map(s => s.id)); };
+    $('b-all').onclick = () => { if (confirm('Remettre ces ' + reprises.length + ' chanson(s) dans la liste ?')) reprendre(reprises.map(s => s.id)); };
+    $('b-none').onclick = () => {
+      const n = vues.filter(s => !dehors.has(s.id)).length;
+      if (confirm('Supprimer définitivement ces ' + vues.length + ' chanson(s) de la base et de tous les jeux, avec leurs paroles ?' + (n ? ' ' + n + ' sont dans la liste en cours.' : ''))) supprimer(vues);
+    };
   }
   $('b-game').onchange = $('b-search').oninput = () => renderBase();
 

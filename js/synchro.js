@@ -57,15 +57,37 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     const s = Object.assign({ yt: '', title: '', artist: '', start: 0, singer: '', duration: 0, lrc: '' }, e.s);
     vu.set(s.id, sig(s)); data()[g].push(s);
   }
-  // Suppression définitive ; les paroles en ligne ne sont effacées que si plus aucune chanson ne les utilise
-  function oublier(g, id) {
-    const e = reserve(g)[id]; if (!e || !e.s) return null;
-    const s = e.s, k = key(s);
-    reserve(g)[id] = { maj: Date.now(), suppr: true };
-    if (k && !songs().concat(rangees()).some(x => key(x) === k))
-      (data().oublis || (data().oublis = {}))[k] = { title: s.title, artist: s.artist || '', maj: Date.now() };
+  // Une même chanson d'un jeu à l'autre : même titre et même artiste
+  const nom = s => key(s) || s.id;
+  // Toute la base d'un jeu : les chansons de sa liste et celles qui en ont été retirées (sans la démo)
+  const toutes = g => data()[g].filter(s => !skip.has(s.id)).concat(retirees(g));
+  const jeuxDe = s => JEUX.filter(g => data()[g].some(x => nom(x) === nom(s)));
+  // Suppression définitive : de la base et de toutes les listes où la chanson se trouve, paroles comprises
+  function supprimer(noms) {
+    const vises = new Set(noms), d = data(), parties = [], jeux = [];
+    for (const g of JEUX) {
+      const dedans = d[g].filter(s => !skip.has(s.id) && vises.has(nom(s)));
+      if (dedans.length) {
+        const enCours = d.cur[g] != null && d[g][d.cur[g]] ? d[g][d.cur[g]] : null;
+        ranger(g, dedans);
+        d[g] = d[g].filter(s => !dedans.includes(s));
+        const i = d[g].indexOf(enCours);
+        d.cur[g] = i < 0 ? null : i;
+        jeux.push({ g, enCours: !!enCours && i < 0 });
+      }
+      for (const [id, e] of Object.entries(reserve(g))) {
+        if (!e.s || !vises.has(nom(e.s))) continue;
+        parties.push(e.s);
+        reserve(g)[id] = { maj: Date.now(), suppr: true, def: true };     // def : à retirer aussi d'une liste en ligne
+      }
+    }
+    const restent = new Set(songs().concat(rangees()).map(key));
+    for (const s of parties) {
+      const k = key(s);
+      if (k && !restent.has(k)) (d.oublis || (d.oublis = {}))[k] = { title: s.title, artist: s.artist || '', maj: Date.now() };
+    }
     programmer();
-    return s;
+    return { parties, jeux };
   }
   function appliquerOublis(lib) {
     let envoi = false;
@@ -83,8 +105,8 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       const l = reserve(g), r = distante[g] || (distante[g] = {});
       for (const id of new Set(Object.keys(l).concat(Object.keys(r)))) {
         const a = l[id], b = r[id];
-        if (a && (!b || a.maj > b.maj)) { r[id] = a.suppr ? { maj: a.maj, suppr: true } : { maj: a.maj, s: partage(a.s) }; envoi = true; }
-        else if (b && (!a || b.maj > a.maj)) { l[id] = b.suppr ? { maj: b.maj, suppr: true } : { maj: b.maj, s: Object.assign({}, a && a.s, b.s) }; recu = true; }
+        if (a && (!b || a.maj > b.maj)) { r[id] = a.suppr ? Object.assign({}, a) : { maj: a.maj, s: partage(a.s) }; envoi = true; }
+        else if (b && (!a || b.maj > a.maj)) { l[id] = b.suppr ? Object.assign({}, b) : { maj: b.maj, s: Object.assign({}, a && a.s, b.s) }; recu = true; }
       }
     }
     return { envoi, recu };
@@ -192,17 +214,23 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     const envois = [];
     let recu = 0;
     for (const g of JEUX) {
-      const r = distantes[g], local = liste(g), egales = r && sigListe(g) === JSON.stringify(r.songs.map(partage));
-      if (egales) { base[g] = maj[g] = r.maj; continue; }
+      const r = distantes[g], local = liste(g);
+      // une liste en ligne plus ancienne qu'une suppression définitive ne doit pas la faire revenir
+      const gardees = r && r.songs.filter(s => !(reserve(g)[s.id] || {}).def);
+      const purge = !!r && gardees.length < r.songs.length;
+      if (purge) r.songs = gardees;
+      const egales = r && sigListe(g) === JSON.stringify(r.songs.map(partage));
+      if (egales && !purge) { base[g] = maj[g] = r.maj; continue; }
       let envoyer = false;
-      if (!r) envoyer = local.length > 0;
+      if (egales) envoyer = true;
+      else if (!r) envoyer = local.length > 0;
       else if (base[g] === undefined) {                             // jamais synchronisé : on réunit
         const tout = reunir(r.songs, local.filter(s => !(reserve(g)[s.id] || {}).suppr));
         appliquer(g, tout); recu++;
         if (tout.length > r.songs.length) envoyer = true; else base[g] = maj[g] = r.maj;
       } else if ((maj[g] || 0) > base[g] && (maj[g] || 0) >= r.maj) envoyer = true;
       else if (r.maj !== base[g]) { appliquer(g, r.songs); base[g] = maj[g] = r.maj; recu++; }
-      if (envoyer) {
+      if (envoyer || purge) {
         const m = Math.max(Date.now(), r ? r.maj + 1 : 0);
         distantes[g] = { maj: m, songs: liste(g) }; envois.push(g);
       }
@@ -270,5 +298,5 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   }
 
   reinit();
-  return { note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, oublier, DEPOT };
+  return { note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, DEPOT };
 };

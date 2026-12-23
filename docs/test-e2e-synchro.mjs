@@ -85,9 +85,15 @@ const d2 = await appareil(); await connecte(d2);
 check('appareil neuf : reçoit la base', (await base(d2)).length >= avant && await titres(d2) === '');
 await d2.fill('#b-search', 'nouvelle'); await clic(d2, '#b-list [data-back]'); await statut(d2, '#s-sync'); await statut(a, '#s-sync');
 check('reprise avec paroles, propagée', await titres(a) === 'Nouvelle' && (await chanson(d2, 'Nouvelle')).lrc === '[00:01.00]n', await titres(a));
+// « Hiver » présente aussi dans la liste du blind test : la suppression la retire de partout
+await a.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); d.blind.push({ id: 'b-hiver', title: 'Hiver', artist: 'Testeur', yt: 'abcdefghijk' }); localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
+await a.reload(); await a.waitForTimeout(800); await statut(a, '#s-sync'); await statut(c, '#s-sync');
+const blind = p => p.evaluate(() => JSON.parse(localStorage.getItem('tclp-data-v1')).blind.map(s => s.title));
+check('présente dans le blind test des deux appareils', (await blind(c)).includes('Hiver'));
 await base(a); await a.fill('#b-search', 'hiver'); await clic(a, '#b-list [data-forget]'); await a.waitForTimeout(300); await statut(a, '#s-sync'); await statut(c, '#s-sync');
 await c.fill('#b-search', '');
 check('suppression définitive propagée', !(await base(c)).some(x => x.startsWith('Hiver')));
+check('retirée de la liste de l\'autre jeu aussi', !(await blind(a)).includes('Hiver') && !(await blind(c)).includes('Hiver') && !listes().blind.songs.some(s => s.title === 'Hiver'));
 check('paroles supprimées en ligne', lib()['hiver|testeur'].lrc === '' && !!lib()['ete|testeur'].lrc);
 check('aucune erreur JavaScript', !errors.length, errors.join(' | '));
 await b.close(); process.exit(fails.length ? 1 : 0);

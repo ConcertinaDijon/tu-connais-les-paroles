@@ -55,7 +55,7 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 
 **Sessions et pauses** : chaque liste chargée forme une session. En mode **Préparer**, la liste est rangée par session : touchez un titre de session pour la replier. Pendant une session, **⏸ Bilan provisoire** affiche les scores sur la TV sans la terminer ; l'appli le propose aussi toutes les 10 chansons (réglable dans ⚙️ Réglages → Pauses).
 
-**📚 Base de chansons** (⚙️ Réglages) : « Vider la liste » (jeu affiché seulement) et 🗑 retirent les chansons de la liste sans les perdre. On les reprend ou on les supprime définitivement (avec leurs paroles) depuis la base, qui est synchronisée.
+**📚 Base de chansons** (⚙️ Réglages) : « Vider la liste » (jeu affiché seulement) et 🗑 retirent les chansons de la liste sans les perdre. La base montre toutes les chansons : on y reprend les retirées, ou on supprime définitivement une chanson (avec ses paroles), ce qui la retire aussi des listes des trois jeux (même titre et même artiste). La base est synchronisée.
 
 **☁️ Synchronisation** (⚙️ Réglages) : les listes (chansons, sessions, liens, ordre) et les paroles sont gardées dans un dépôt GitHub **privé** et retrouvées sur vos autres appareils et aux soirées suivantes (rapprochement par titre + artiste).
 Pour chaque jeu, la liste modifiée en dernier gagne (« Vider la liste » vide donc ce jeu aussi sur les autres appareils, mais les chansons restent dans la base) ; à la première synchro d'un appareil, les deux listes sont réunies. Joueurs, scores et sessions en cours restent propres à chaque appareil.

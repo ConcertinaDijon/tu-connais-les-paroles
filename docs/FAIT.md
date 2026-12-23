@@ -224,3 +224,4 @@
 - Demande de LiLoo : « Vider la liste » ne doit toucher que le jeu affiché ; les suppressions de la base passent par Réglages.
 - « Vider la liste » et 🗑 rangent les chansons dans la base (fichiers audio/vidéo gardés). Nouvelle carte « 📚 Base de chansons » : chercher, reprendre, supprimer définitivement. Base synchronisée.
 - Tests e2e OK : `-synchro` (complété), `-vider`, `-listes`, `-paroles`, `-pauses`, `-quiz`, `-suivante`, `-media`, `test-e2e`. `-reprise` échoue (déjà avant ce changement).
+- Ajout (demande de LiLoo) : la base montre aussi les chansons encore en liste ; supprimer depuis la base retire la chanson des listes des trois jeux.
