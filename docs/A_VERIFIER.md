@@ -187,3 +187,7 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Remplissage mot par mot, mots en trop, envoi direct, points auto + annuler, solution jamais sur le téléphone : `docs/test-e2e-candidat.mjs`.
 - [ ] (LiLoo) Dictée chantée sur un vrai téléphone Android : la reconnaissance vocale suit-elle quand on chante (et pas seulement quand on parle) ?
 - [ ] (LiLoo) Lisibilité sur la télé des mots en trop (orange barré) et des blancs restants.
+
+## Session 29 — décalage des paroles (P5)
+- [x] (test auto) Boutons, sens du décalage, arrêt automatique qui suit : `docs/test-e2e-decalage.mjs`.
+- [ ] (LiLoo) Sur une vraie chanson YouTube : paroles en avance → appuyer sur + les remet en place.

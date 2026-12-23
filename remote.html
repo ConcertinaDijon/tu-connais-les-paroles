@@ -56,7 +56,9 @@
       <button class="btn" id="k-vote-end">🗳 Clôturer le vote</button>
       <button class="btn" id="k-suggest">🙋 Propositions</button>
     </div>
-    <div class="row" style="margin-top:8px"><span class="muted">Décalage paroles de cette chanson :</span><button class="btn s" data-koff="-0.25">−0,25 s</button><b id="k-offset">—</b><button class="btn s" data-koff="0.25">+0,25 s</button></div>
+    <div class="off-box"><div class="off-head"><span class="muted">Décalage des paroles de cette chanson</span><b id="k-offset">—</b></div>
+      <div class="off-btns"><button class="btn s" data-koff="-5">−5 s</button><button class="btn s" data-koff="-0.25">−0,25</button><button class="btn s" data-koff="0">0</button><button class="btn s" data-koff="0.25">+0,25</button><button class="btn s" data-koff="5">+5 s</button></div>
+      <div class="muted off-help">Paroles <b>en avance</b> sur le chant : <b>+</b>. Paroles <b>en retard</b> : <b>−</b>.</div></div>
     <div class="muted" id="k-offset-note">Le réglage est gardé pour cette chanson seulement (utile avec un .lrc).</div>
     </div>
   <p class="muted prep-only">Ajoutez des vidéos YouTube « karaoké » (paroles incrustées). Vous pouvez aussi joindre un fichier .lrc pour afficher les paroles par-dessus une vidéo normale.</p>
@@ -127,7 +129,9 @@
     <div class="row"><button class="btn s" id="q-auto">📱 Quiz à l'arrêt</button><button class="btn s g" id="q-go">🅰 Lancer le quiz</button><span class="muted">Temps (s)</span><input type="number" id="q-time" min="5" max="90" style="width:80px"></div>
     <div id="q-state" class="muted" style="margin-top:4px"></div>
     <div id="l-teams" class="row" style="margin-top:10px"></div>
-    <div class="row" style="margin-top:8px"><span class="muted">Décalage paroles :</span><button class="btn s" data-off="-0.25">−0,25 s</button><b id="l-offset">0 s</b><button class="btn s" data-off="0.25">+0,25 s</button></div>
+    <div class="off-box"><div class="off-head"><span class="muted">Décalage des paroles</span><b id="l-offset">0 s</b></div>
+      <div class="off-btns"><button class="btn s" data-off="-5">−5 s</button><button class="btn s" data-off="-0.25">−0,25</button><button class="btn s" data-off="0">0</button><button class="btn s" data-off="0.25">+0,25</button><button class="btn s" data-off="5">+5 s</button></div>
+      <div class="muted off-help">Paroles <b>en avance</b> sur le chant : <b>+</b>. Paroles <b>en retard</b> : <b>−</b>.</div></div>
     <div id="l-manual" class="row hidden" style="margin-top:8px"><span class="muted">Paroles non synchronisées :</span><button class="btn s" id="l-prevline">◀ ligne</button><button class="btn s" id="l-nextline">ligne ▶</button></div>
     <label>Ligne à trouver (touchez une ligne pour la choisir)</label>
     <div class="lines" id="l-lines"></div>

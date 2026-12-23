@@ -265,3 +265,9 @@
 - ✔ Vérifier : si toute la ligne est juste, les points du niveau vont automatiquement au candidat, avec un bouton « Annuler ». Sans candidat : boutons verts comme avant.
 - Règle « Qui donne les points ? » dans l'onglet Scores (animateur), l'onglet Scores (joueurs) et le README.
 - Tests : `docs/test-e2e-candidat.mjs` OK ; `-session8`, `-quiz`, `-session9` OK.
+
+## Session 29 (suite) — 23/12/2026 (P5 : décalage des paroles)
+- Demande de LiLoo : exécuter le prompt P5.
+- Karaoké et TCLP : boutons −5 s, −0,25, 0, +0,25, +5 s en grille de 5 gros boutons, valeur affichée en grand, aide « Paroles en avance sur le chant : +. Paroles en retard : −. »
+- Sens vérifié dans `currentIndex` (tv.js) : la TV affiche la ligne de `t − offset`, donc + retarde les paroles. L'arrêt automatique sur la ligne cachée (`ligne.t + offset`) suit le décalage.
+- Test : `docs/test-e2e-decalage.mjs` OK (avec +5 s, arrêt à 7,5 s au lieu de 2,5 s).

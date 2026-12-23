@@ -123,7 +123,7 @@ TV → télécommande :
 - Animateur → TV : `{t:'cue', kind:'good'|'bad'}` (harpe, « wow » et applaudissements + lumière verte / buzzer + lumière rouge, synthétisés en WebAudio dans tv.js).
 - `pstate` ajoute `suggest:{ok,reason}` (règles de propositions : karaoké sauf chanteur, jamais pendant une manche blind test/TCLP) et `singing` (pid du chanteur en karaoké). Le joueur change d'onglet (Jeu) quand `pstate.mode` change.
 - TV en mode `lyrics` sans `showVideo` : lecteur masqué + `#still` (vignette `mqdefault.jpg` de la vidéo).
-- `song.offset` (s) est le décalage des paroles de CETTE chanson (karaoké et paroles).
+- `song.offset` (s) est le décalage des paroles de CETTE chanson (karaoké et paroles). Positif = paroles affichées plus tard (TV : ligne de `t − offset`) ; l'arrêt automatique est à `ligne.t + offset`. Boutons −5 / −0,25 / 0 / +0,25 / +5 (session 29).
 
 ## Sessions (session 9)
 - `song.session` = nom de la liste thématique d'origine. `data.sessions[karaoke|blind|lyrics] = {name, base{pid:score}, active, startedAt, endedAt}`.

@@ -1099,12 +1099,13 @@
   $('btn-next').onclick = () => { if (tab === 'karaoke') $('k-next').click(); else if (tab === 'blind') $('b-next').click(); else if (tab === 'lyrics') nextLyrics(); };
   function renderKOffset() {
     const s = data.karaoke[data.cur.karaoke];
-    $('k-offset').textContent = s ? ((s.offset || 0) > 0 ? '+' : '') + (s.offset || 0) + ' s' : '—';
+    $('k-offset').textContent = s ? ((s.offset || 0) > 0 ? '+' : '') + String(s.offset || 0).replace('.', ',') + ' s' : '—';
     $('k-offset-note').textContent = !s ? 'Lancez une chanson pour régler le décalage de ses paroles.' : s.lrc ? 'Réglage gardé pour « ' + songLine(s) + ' » seulement.' : 'Cette chanson n\'a pas de paroles .lrc : le réglage ne changera rien.';
   }
   document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
     const s = data.karaoke[data.cur.karaoke]; if (!s) { alert('Lancez d\'abord une chanson.'); return; }
-    s.offset = Math.round(((s.offset || 0) + Number(b.dataset.koff)) * 100) / 100; save();
+    const d = Number(b.dataset.koff);                    // 0 = remise à zéro
+    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; save();
     if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
     renderKOffset();
   });
@@ -1341,7 +1342,9 @@
   };
   document.querySelectorAll('[data-off]').forEach(b => b.onclick = () => {
     if (!needSong()) return;
-    L.offset = Math.round((L.offset + Number(b.dataset.off)) * 100) / 100;
+    // offset > 0 : les paroles s'affichent plus tard (TV : ligne de t − offset) ; l'arrêt automatique (ligne.t + offset) suit
+    const d = Number(b.dataset.off);
+    L.offset = d === 0 ? 0 : Math.round((L.offset + d) * 100) / 100;
     data.lyrics[data.cur.lyrics].offset = L.offset; save(); pushLyrics();
   });
   $('l-prevline').onclick = () => { if (!needSong()) return; L.manualIndex = Math.max(0, L.manualIndex - 1); pushLyrics(); };
@@ -1360,7 +1363,7 @@
     const s = data.lyrics[data.cur.lyrics];
     if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
     $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
-    $('l-offset').textContent = (L.offset > 0 ? '+' : '') + L.offset + ' s';
+    $('l-offset').textContent = (L.offset > 0 ? '+' : '') + String(L.offset).replace('.', ',') + ' s';
     renderCand(); renderAward();
     $('l-manual').classList.toggle('hidden', parsed.timed);
     $('l-showvid').textContent = L.showVideo ? '🎬 Masquer vidéo' : '🎬 Montrer vidéo';
