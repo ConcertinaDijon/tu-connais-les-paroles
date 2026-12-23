@@ -47,6 +47,7 @@ Pensez à **Exporter** (bouton ⚙️ Réglages, en haut) pour garder une sauveg
   📋 *Charger une liste* → choisir un thème : les chansons sont ajoutées et les paroles cherchées automatiquement sur LRCLIB puis, à défaut, sur Megalobiz, lrcmux, LyricsPlus et LrcApi (gardées sur votre appareil). **⬇ Paroles manquantes** relance la recherche.
   Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
 - Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
+- **Thèmes tout prêts** (📋 *Charger une liste*) : voir [docs/listes](docs/listes/README.md). Derniers ajouts : chansons pleines d'émotion, pour mettre l'ambiance et en duo (famille « Émotion, ambiance et duos »).
 
 Sous chaque chanson (Karaoké et Paroles), une pastille indique **✓ Paroles** ou **✗ Sans paroles** ; touchez-la pour les ajouter (chercher en ligne, **📋 Coller**, Lyricsify ou fichier .lrc), puis « Enregistrer ».
 
