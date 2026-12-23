@@ -216,3 +216,10 @@ section[data-mode=anim] .list :is([data-edit],[data-del],[data-up]){display:none
 .lrc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
 .lrc-actions label.btn{display:flex;align-items:center;justify-content:center;margin:0;color:var(--txt);font-size:15px}
 #dlg.paroles-seules .hors-paroles{display:none}
+
+/* Sessions repliables dans les listes (mode Préparer) */
+.list li.grp{padding:10px 0 4px;border:0}
+.list li.grp button{width:100%;text-align:left;background:color-mix(in srgb,var(--z) 16%,transparent);color:inherit;border:0;border-left:4px solid var(--z);border-radius:8px;padding:10px;font:inherit;font-weight:700}
+.list li.grp small{color:var(--muted);font-weight:400;margin-left:6px}
+section[data-mode=anim] .list li.grp{display:none}
+section[data-mode=prep] .list li.replie{display:none}

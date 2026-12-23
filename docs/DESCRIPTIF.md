@@ -102,6 +102,11 @@ TV → télécommande :
 - `song.session` = nom de la liste thématique d'origine. `data.sessions[karaoke|blind|lyrics] = {name, base{pid:score}, active, startedAt, endedAt}`.
 - Fin de session : scène `{mode:'recap', recap:{name, game, rows[{id,pseudo,avatar,delta,score}]}}` ; TV : couche `#scores`.
 
+## Pauses et replis (session 23)
+- `data.sessions[jeu].played` (ids joués) et `pauseAt` ; `settings.pauseEvery` (10 ; 0 = jamais). `autoPause()` propose le bilan avant la chanson suivante.
+- Bilan provisoire = scène `recap` avec `pause:true` ; la session reste active.
+- Listes : en-têtes `li.grp` par `song.session` (mode Préparer), replis dans `localStorage['tclp-replis']`.
+
 ## Scores par jeu et vote karaoké (session 10)
 - `data.players[id].sc = {blind, lyrics, karaoke}` ; `score` = blind + lyrics (le karaoké est indépendant). `scene.players[].sc` et `pstate.board[].sc` les transmettent.
 - Vote : joueur → TV → animateur `{t:'kvote', key, n(1-5)}` ; retour `ackKvote{ok,n|reason}` ; `pstate.kvote = {key, open, singer, pseudo, result{avg,pts,n}}`. Points = round(moyenne × 2).

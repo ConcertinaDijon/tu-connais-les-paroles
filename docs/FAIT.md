@@ -200,3 +200,8 @@
 - Demande de LiLoo : ne plus garder les paroles seulement sur l'appareil, les synchroniser et les réutiliser. Choix : dépôt GitHub privé, copie temporaire sur l'appareil.
 - `js/synchro.js`, carte « ☁️ Paroles en ligne » dans Réglages ; synchro au démarrage, après chaque modification, et avant « Paroles manquantes ».
 - `docs/test-e2e-synchro.mjs` (GitHub simulé) OK ; `test-e2e`, `-quiz`, `-listes`, `-paroles` OK.
+
+## Session 23 — 23/12/2026 (pauses et sessions repliables)
+- Demande de LiLoo : bilans provisoires (bouton + tous les 10 titres) et sessions distinctes dans la liste en mode Préparer.
+- Les listes collées le même jour sont numérotées au lieu de fusionner.
+- `docs/test-e2e-pauses.mjs` et les tests e2e existants (`test-e2e`, `-quiz`, `-listes`, `-paroles`, `-synchro`) OK.

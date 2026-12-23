@@ -141,3 +141,7 @@ Testé avec un GitHub simulé seulement.
 - [x] (LiLoo, 23/12) Avec la vraie clé : « Enregistrer » affiche ✓.
 - [ ] (LiLoo) Les paroles arrivent bien sur un 2e appareil.
 - [ ] (LiLoo) « Retirer les paroles de cet appareil » puis « Synchroniser ».
+
+## Session 23 — pauses et replis
+- [ ] (LiLoo) Sur la vraie TV : « ⏸ Bilan provisoire », puis le gros bouton reprend à la chanson suivante (les 3 jeux).
+- [ ] (LiLoo) Sur le téléphone : replier / déplier les sessions en mode Préparer.

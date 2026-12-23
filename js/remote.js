@@ -8,7 +8,7 @@
   /* ---------- Données ---------- */
   function blank() {
     return { karaoke: [], blind: [], lyrics: [], teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
-      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2 }, cur: { karaoke: null, blind: null, lyrics: null } };
+      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10 }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   let data;
   try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { data = blank(); }
@@ -460,6 +460,7 @@
   function blindStep() {
     if (!data.blind.length) return empty('blind');
     const cur = data.blind[data.cur.blind];
+    if (paused() && scene.recap.game === SGAMES.blind) return { step: 3, label: '⏭ Reprendre : morceau suivant', target: 'b-next', next: true };
     if (scene.mode !== 'blind' || !scene.blind) return cur && cur.done ? { step: 3, label: '⏭ Morceau suivant', target: 'b-next', next: true } : { step: 0, label: '▶ Lancer l\'extrait', target: 'b-play' };
     if (!scene.blind.revealed) return { step: 1, label: '👁 Révéler la réponse', target: 'b-reveal' };
     if (B && !B.awarded && Object.keys(B.answers).length) return { step: 2, label: '✔ Attribuer les points', run: awardPoints };
@@ -469,6 +470,7 @@
   function lyricsStep() {
     if (!data.lyrics.length) return empty('lyrics');
     if (!L) return { step: 0, label: '▶ Préparer la première chanson', run: nextLyrics };
+    if (paused() && scene.recap.game === SGAMES.lyrics) return { step: 3, label: '⏭ Reprendre : chanson suivante', run: nextLyrics, next: true };
     if (scene.mode !== 'lyrics' || !L.started) return { step: 0, label: '▶ Lancer la chanson', target: 'l-start', hint: L.level || '' };
     if (L.continued) return { step: 3, label: '⏭ Chanson suivante', run: nextLyrics, next: true };
     if (Q && Q.open) return { step: 1, label: '⏹ Clore le quiz et révéler', target: 'q-go' };
@@ -553,25 +555,43 @@
     const n = list.filter(s => etatLrc(s) !== 'sans').length, m = list.length - n;
     return `<li class="lrc-bilan">${n} avec paroles · ${m} sans paroles</li>`;
   }
+  let replis = new Set();                // sessions repliées dans les listes
+  try { replis = new Set(JSON.parse(localStorage.getItem('tclp-replis') || '[]')); } catch (e) {}
   function renderList(game) {
     const ul = $('list-' + game), list = data[game];
     if (!list.length) { ul.innerHTML = '<li class="muted">Liste vide. Ajoutez des chansons avec ＋.</li>'; return; }
-    ul.innerHTML = bilanLrc(game, list) + list.map((s, i) => `
-      <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''}">
+    // en mode Préparer : un bloc repliable par session (dans l'ordre d'apparition)
+    const noms = [...new Set(list.map(s => s.session || ''))], groupes = noms.length > 1 || !!noms[0];
+    const ligne = (s, i) => `
+      <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + (s.session || '')) ? 'replie' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
         <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
         ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
         <button class="btn s" data-del="${i}">🗑</button>
-      </li>`).join('');
+      </li>`;
+    ul.innerHTML = bilanLrc(game, list) + (!groupes ? list.map(ligne).join('') : noms.map((nom, g) => {
+      const n = list.filter(s => (s.session || '') === nom).length, ferme = replis.has(game + '|' + nom);
+      return `<li class="grp"><button type="button" data-grp="${g}" aria-expanded="${!ferme}">${ferme ? '▸' : '▾'} ${esc(nom || 'Hors session')} <small>${n} chanson${n > 1 ? 's' : ''}</small></button></li>`
+        + list.map((s, i) => (s.session || '') === nom ? ligne(s, i) : '').join('');
+    }).join(''));
+    ul.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => {
+      const k = game + '|' + noms[Number(b.dataset.grp)];
+      if (replis.has(k)) replis.delete(k); else replis.add(k);
+      try { localStorage.setItem('tclp-replis', JSON.stringify([...replis])); } catch (e) {}
+      renderList(game);
+    });
     ul.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { setMode(game, 'anim'); play(game, Number(b.dataset.play)); });
     ul.querySelectorAll('[data-lrc]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.lrc), true));
     ul.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.edit)));
     ul.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
-      const i = Number(b.dataset.up); if (i < 1) return;
-      [list[i - 1], list[i]] = [list[i], list[i - 1]];
-      if (data.cur[game] === i) data.cur[game] = i - 1; else if (data.cur[game] === i - 1) data.cur[game] = i;
+      const i = Number(b.dataset.up);
+      let j = i - 1;                                     // monte à l'intérieur de sa session
+      while (j >= 0 && (list[j].session || '') !== (list[i].session || '')) j--;
+      if (j < 0) return;
+      [list[j], list[i]] = [list[i], list[j]];
+      if (data.cur[game] === i) data.cur[game] = j; else if (data.cur[game] === j) data.cur[game] = i;
       save(); render();
     });
     ul.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
@@ -817,7 +837,12 @@
     if ($('dlg-bulk').returnValue !== 'ok') return;
     let n = 0, bad = 0, dups = 0;
     const prevUndo = snapshot(bulkGame, 'chargement de la liste');
-    const sname = bulkSession || 'Liste collée du ' + new Date().toLocaleDateString('fr-FR');
+    let sname = bulkSession;
+    if (!sname) {                                        // chaque liste collée a sa propre session
+      const base = 'Liste collée du ' + new Date().toLocaleDateString('fr-FR'), pris = sessionNames(bulkGame);
+      sname = base;
+      for (let k = 2; pris.includes(sname); k++) sname = base + ' (' + k + ')';
+    }
     for (const line of $('bulk-text').value.split('\n')) {
       if (!line.trim()) continue;
       const parts = line.split('|').map(x => (x || '').trim());
@@ -847,9 +872,10 @@
     for (const g of Object.keys(SGAMES)) {
       if ($('sess-' + g)) continue;
       $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Session</b><select id="sess-sel-${g}" style="flex:1"></select></div>
-        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button></div>
+        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button></div>
         <div class="muted" id="sess-st-${g}"></div></div>`);
       $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
+      $('sess-pause-' + g).onclick = () => showPause(g);
       $('sess-end-' + g).onclick = () => { if (confirm('Terminer la session et afficher le récapitulatif des scores ?')) endSession(g); };
     }
   }
@@ -862,6 +888,7 @@
       sel.value = names.includes(keep) || keep === '' ? keep : '';
       $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
       $('sess-end-' + g).disabled = !(c && c.active);
+      $('sess-pause-' + g).disabled = !(c && c.active);
     }
   }
   function startSession(game, name) {
@@ -878,11 +905,39 @@
     $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
     render();
   }
+  function sessionRows(game, c) {
+    return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: scOf(p)[game], delta: scOf(p)[game] - ((c.base || {})[p.id] || 0) }))
+      .sort((a, b) => b.delta - a.delta || b.score - a.score);
+  }
+  // Pause : les scores s'affichent sur la TV, la session continue
+  function showPause(game) {
+    const c = sessions()[game]; if (!c || !c.active) return;
+    closeKVote(true);
+    const rows = sessionRows(game, c);
+    c.pauseAt = (c.played || []).length; save();
+    send({ t: 'pause' });
+    setScene({ mode: 'recap', recap: { name: c.name || SGAMES[game], game: SGAMES[game], rows, pause: true } });
+    $('now-label').textContent = 'Bilan provisoire : ' + (c.name || SGAMES[game]);
+    render();
+  }
+  const paused = () => scene.mode === 'recap' && !!(scene.recap && scene.recap.pause);
+  function countPlayed(game, s) {
+    const c = sessions()[game]; if (!c || !c.active || !inSession(game, s)) return;
+    const l = c.played || (c.played = []);
+    if (!l.includes(s.id)) { l.push(s.id); save(); }
+  }
+  // Toutes les N chansons, propose le bilan avant de passer à la suivante. Vrai = on s'arrête là.
+  function autoPause(game) {
+    const c = sessions()[game], n = Number(data.settings.pauseEvery) || 0;
+    if (!c || !c.active || !n || (c.played || []).length - (c.pauseAt || 0) < n) return false;
+    c.pauseAt = c.played.length; save();
+    if (!confirm(n + ' chansons jouées : afficher le bilan provisoire sur la TV ?')) return false;
+    showPause(game); return true;
+  }
   function endSession(game) {
     const c = sessions()[game]; if (!c || !c.active) return;
     closeKVote(true);
-    const rows = playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: scOf(p)[game], delta: scOf(p)[game] - ((c.base || {})[p.id] || 0) }))
-      .sort((a, b) => b.delta - a.delta || b.score - a.score);
+    const rows = sessionRows(game, c);
     c.active = false; c.endedAt = Date.now(); save();
     send({ t: 'pause' });
     setScene({ mode: 'recap', recap: { name: c.name || SGAMES[game], game: SGAMES[game], rows } });
@@ -949,6 +1004,7 @@
     if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher une version karaoké sur YouTube, puis ✎ pour coller le lien.'); return; }
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
     data.cur.karaoke = i; s.done = false; save();
+    countPlayed('karaoke', s);
     openKVote(s);
     setScene(karaokeScene(s));
     send({ t: 'load', video: videoOf(s, true, 0) });
@@ -966,6 +1022,7 @@
     if (i < 0) i = list.findIndex((x, j) => j !== c && ok(x, j));
     if (i < 0 && sessions().karaoke && sessions().karaoke.active) { if (c != null && list[c]) { list[c].done = true; save(); } endSession('karaoke'); return; }
     if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
+    if (autoPause('karaoke')) return;
     playKaraoke(i);
   };
   // Paroles (TCLP) : chanson suivante de la liste (ou de la session en cours)
@@ -976,6 +1033,7 @@
       if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
       alert('Plus de chanson dans la liste des paroles 🎉'); return;
     }
+    if (autoPause('lyrics')) return;
     selectLyrics(n, true);
   }
   // Bouton commun de la barre de lecture : « chanson suivante » du jeu de l'onglet affiché
@@ -1011,6 +1069,7 @@
     if (!s.yt && !s.media) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' » : touchez 🔎 puis ✎ pour coller le lien YouTube.'); return; }
     if (B && !B.open && !B.awarded && Object.keys(B.answers).length && !confirm('Les points de la manche précédente ne sont pas attribués. Passer quand même ?')) return;
     data.cur.blind = i; save();
+    countPlayed('blind', s);
     const duration = s.duration || data.settings.blindDuration || 20;
     B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, awarded: false, results: null, resultsArr: null };
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
@@ -1045,6 +1104,7 @@
       if (sessions().blind && sessions().blind.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('blind'); return; }
       alert('Fin du blind test ! Affichez les scores 🏆'); return;
     }
+    if (autoPause('blind')) return;
     playBlind(n);
   };
   $('b-shuffle').onclick = () => {
@@ -1132,6 +1192,7 @@
     data.cur.lyrics = i; save();
     parsed = TCLP.parseLrc(s.lrc);
     if (!parsed.lines.length) { alert('Cette chanson n\'a pas de paroles. Modifiez-la (✎) pour en ajouter.'); return; }
+    countPlayed('lyrics', s);
     advanceLevel();
     L = null; newRound(false);
     scene = lyricsScene();
@@ -1308,6 +1369,8 @@
     } catch (e) {}                                        // échec : message déjà affiché, rien n'est effacé
   };
   window.addEventListener('online', () => { if (!synchro.config().pause) reessayer(); });
+  $('d-pause').value = String(data.settings.pauseEvery);
+  $('d-pause').onchange = e => { data.settings.pauseEvery = Number(e.target.value); save(); };
   $('d-title').value = data.settings.title; $('d-sub').value = data.settings.sub;
   $('d-title').onchange = e => { data.settings.title = e.target.value; save(); if (scene.mode === 'home') sendScene(); };
   $('d-sub').onchange = e => { data.settings.sub = e.target.value; save(); if (scene.mode === 'home') sendScene(); };

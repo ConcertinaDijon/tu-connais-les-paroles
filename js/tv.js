@@ -582,7 +582,7 @@
     if (scene.mode === 'recap' && scene.recap) {                       // écran de fin de session : points gagnés pendant la session + total
       const rc = scene.recap, rows = rc.rows || [], cols = rows.length > 16 ? 3 : rows.length > 6 ? 2 : 1;
       $('scores').className = 'layer cols' + cols;
-      $('scores').innerHTML = `<h2>🏁 Fin de la session</h2><div class="rsub">${TCLP.esc(rc.name)}</div>` + (rows.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(rows.length / cols)},auto)">` + rows.map((t, i) =>
+      $('scores').innerHTML = `<h2>${rc.pause ? '⏸ Bilan provisoire' : '🏁 Fin de la session'}</h2><div class="rsub">${TCLP.esc(rc.name)}</div>` + (rows.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(rows.length / cols)},auto)">` + rows.map((t, i) =>
         `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 && t.delta > 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>+${t.delta}</b><i class="tot">${t.score}</i></div>`).join('') + '</div><p class="rleg">+ points de la session · total de la soirée en gris</p>' : '<p>Aucun joueur</p>');
       show('scores');
     } else if (scene.showScores) {
