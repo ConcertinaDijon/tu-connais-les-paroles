@@ -2,7 +2,7 @@
 
 ## Blind test (29 titres, ~20 min avec extraits courts)
 ```
-Words | Indochine
+https://youtu.be/AnI-Ecf_4Cg | Words | F. R. David
 https://youtu.be/09BJyzWUesw | L'Aventurier | Indochine
 https://youtu.be/kTzhJfpJAgE | Ella, elle l'a | France Gall
 https://youtu.be/z19IdSD4E-E | Résiste | France Gall
