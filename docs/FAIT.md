@@ -225,3 +225,6 @@
 - « Vider la liste » et 🗑 rangent les chansons dans la base (fichiers audio/vidéo gardés). Nouvelle carte « 📚 Base de chansons » : chercher, reprendre, supprimer définitivement. Base synchronisée.
 - Tests e2e OK : `-synchro` (complété), `-vider`, `-listes`, `-paroles`, `-pauses`, `-quiz`, `-suivante`, `-media`, `test-e2e`. `-reprise` échoue (déjà avant ce changement).
 - Ajout (demande de LiLoo) : la base montre aussi les chansons encore en liste ; supprimer depuis la base retire la chanson des listes des trois jeux.
+
+## Session 28 — 23/12/2026 (retours de test → prompts)
+- Retours de LiLoo transformés en 7 prompts dans `docs/PROMPTS.md` (P1 à P7). Aucun code modifié.
