@@ -215,3 +215,7 @@
 - 87 titres sur 90 ont un lien. Sans lien : « Il est vraiment phénoménal », « La Danse des canards », « Un homme et une femme ».
 - Liens choisis d'après le titre des vidéos (YouTube inaccessible) : à vérifier (voir A_VERIFIER).
 - `docs/VIDEOS_A_VERIFIER.md` complété : 87 liens des thèmes 24 à 26 et 9 titres sans lien à fournir par LiLoo.
+
+## Session 26 — 23/12/2026 (thèmes entiers en Karaoké et TCLP)
+- Demande de LiLoo : option « ↳ tous les titres » dans « Charger une liste » (Karaoké et TCLP), titres du blind test compris (sans leurs début/refrain).
+- `docs/test-e2e-listes-complet.mjs` et `test-e2e-listes` OK.

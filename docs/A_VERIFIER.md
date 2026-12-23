@@ -154,3 +154,6 @@ Testé avec un GitHub simulé seulement.
 - [ ] « Tester les vidéos » sur les trois thèmes, puis vérifier que les paroles s'affichent et que c'est la voix d'origine.
 - [ ] En priorité : Tourner les serviettes (karaoké instrumental ?), La Bomba, Chihuahua, Joue pas, La Seine, Ça va ça vient, Un peu de rêve.
 - [ ] Trouver les liens : Il est vraiment phénoménal, La Danse des canards, Un homme et une femme.
+
+## Ajouts session 26
+- [ ] Charger un thème entier (30 titres) en TCLP : recherche des paroles `.lrc` et synchro avec les vidéos « paroles ».

@@ -814,14 +814,16 @@
   // Les thèmes sont regroupés en familles ; la famille entière donne assez de titres pour un blind test.
   const dedup = lines => { const vu = new Set(); return lines.filter(l => { const p = l.split('|').map(x => x.trim().toLowerCase()), k = /^https?:/.test(p[0]) ? p[1] + '|' + p[2] : p[0] + '|' + p[1]; if (vu.has(k)) return false; vu.add(k); return true; }); };
   const familyLines = (f, g) => dedup(f.ids.flatMap(id => TCLP_LISTES.find(t => t.id === id)[g]));
+  // Karaoké et TCLP : option « tous les titres » (sélection du jeu + titres du blind test, sans début ni refrain propres au blind test)
+  const allTitles = (t, g) => dedup(t[g].concat(t.blind.map(l => { const p = l.split('|').map(x => x.trim()); return p.slice(0, /^https?:/.test(p[0]) ? 3 : 2).join(' | '); })));
   function fillThemes() {
     const sel = $('bulk-theme'), g = themeKey(), cible = TCLP_CIBLES[g];
     const lab = (n, nb) => `${n} (${nb}${nb < cible ? ' ⚠ court' : ''})`;
     sel.innerHTML = '<option value="">— choisir un thème ou une famille —</option>' + TCLP_FAMILLES.map((f, fi) =>
       `<optgroup label="${f.nom}"><option value="f${fi}">★ Toute la famille — ${lab(f.nom, familyLines(f, g).length)}</option>` +
-      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return `<option value="t${id}">${lab(t.nom, t[g].length)}</option>`; }).join('') + '</optgroup>').join('') +
+      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return `<option value="t${id}">${lab(t.nom, t[g].length)}</option>` + (g !== 'blind' ? `<option value="a${id}">↳ ${t.nom} : tous les titres (${allTitles(t, g).length})</option>` : ''); }).join('') + '</optgroup>').join('') +
       `<option value="all">Tous les thèmes (${dedup(TCLP_LISTES.flatMap(t => t[g])).length})</option>`;
-    $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min.`;
+    $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min. « Tous les titres » charge le thème en entier.`;
   }
   $('bulk-theme').onchange = e => {
     const g = themeKey(), v = e.target.value;
@@ -829,7 +831,7 @@
     let nom, lines;
     if (v === 'all') { nom = 'Tous les thèmes'; lines = dedup(TCLP_LISTES.flatMap(t => t[g])); }
     else if (v[0] === 'f') { const f = TCLP_FAMILLES[+v.slice(1)]; nom = f.nom; lines = familyLines(f, g); }
-    else { const t = TCLP_LISTES.find(x => x.id === v.slice(1)); nom = t.nom; lines = t[g]; }
+    else { const t = TCLP_LISTES.find(x => x.id === v.slice(1)); nom = t.nom; lines = v[0] === 'a' ? allTitles(t, g) : t[g]; }
     bulkSession = nom;
     $('bulk-text').value = lines.join('\n');
   };
