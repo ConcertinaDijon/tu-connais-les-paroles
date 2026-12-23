@@ -2,32 +2,32 @@
 
 ## Blind test (10 titres)
 ```
-https://youtu.be/jCoC0Oz0nTE | Seul | Garou
-https://youtu.be/9evvI9HdbYw | Manhattan-Kaboul | Renaud et Axelle Red
-https://youtu.be/11iyBDqvjp8 | Quelqu'un m'a dit | Carla Bruni
-https://youtu.be/MiCUZlFY6NM | Cassé | Nolwenn Leroy
-https://youtu.be/Mavy0ggrBPo | Toi + Moi | Grégoire
-https://youtu.be/JpfB2dh6oL0 | Double je | Christophe Willem
-https://youtu.be/1IRfT9UHxvA | Face à la mer | Calogero et Passi
-https://youtu.be/NfJ9kJuZCk0 | La femme chocolat | Olivia Ruiz
-https://youtu.be/z33lJ67631A | Les mots | Mylène Farmer et Seal
-https://youtu.be/10zs2ukFyCg | J'ai tout oublié | Marc Lavoine
+https://youtu.be/t8Cg4L6P-eI | Seul | Garou
+https://youtu.be/u1Ux8RYVs-U | Manhattan-Kaboul | Renaud et Axelle Red
+https://youtu.be/lPMOnfLgPf4 | Quelqu'un m'a dit | Carla Bruni
+https://youtu.be/eIjL4khJxk4 | Cassé | Nolwenn Leroy
+https://youtu.be/smjSsZ6oBfY | Toi + Moi | Grégoire
+https://youtu.be/P4V0YpOaDBA | Double je | Christophe Willem
+https://youtu.be/X1sGmdCnE0k | Face à la mer | Calogero et Passi
+https://youtu.be/pDo0sNaaMjk | La femme chocolat | Olivia Ruiz
+https://youtu.be/VKbML7RORWY | Les mots | Mylène Farmer et Seal
+https://youtu.be/mb54ty4Wo8M | J'ai tout oublié | Marc Lavoine
 ```
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/jCoC0Oz0nTE | Seul | Garou
-https://youtu.be/9evvI9HdbYw | Manhattan-Kaboul | Renaud et Axelle Red
-https://youtu.be/11iyBDqvjp8 | Quelqu'un m'a dit | Carla Bruni
-https://youtu.be/MiCUZlFY6NM | Cassé | Nolwenn Leroy
-https://youtu.be/Mavy0ggrBPo | Toi + Moi | Grégoire
+https://youtu.be/t8Cg4L6P-eI | Seul | Garou
+https://youtu.be/u1Ux8RYVs-U | Manhattan-Kaboul | Renaud et Axelle Red
+https://youtu.be/lPMOnfLgPf4 | Quelqu'un m'a dit | Carla Bruni
+https://youtu.be/eIjL4khJxk4 | Cassé | Nolwenn Leroy
+https://youtu.be/smjSsZ6oBfY | Toi + Moi | Grégoire
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/jCoC0Oz0nTE | Seul | Garou
-https://youtu.be/9evvI9HdbYw | Manhattan-Kaboul | Renaud et Axelle Red
-https://youtu.be/11iyBDqvjp8 | Quelqu'un m'a dit | Carla Bruni
-https://youtu.be/MiCUZlFY6NM | Cassé | Nolwenn Leroy
-https://youtu.be/Mavy0ggrBPo | Toi + Moi | Grégoire
+https://youtu.be/t8Cg4L6P-eI | Seul | Garou
+https://youtu.be/u1Ux8RYVs-U | Manhattan-Kaboul | Renaud et Axelle Red
+https://youtu.be/lPMOnfLgPf4 | Quelqu'un m'a dit | Carla Bruni
+https://youtu.be/eIjL4khJxk4 | Cassé | Nolwenn Leroy
+https://youtu.be/smjSsZ6oBfY | Toi + Moi | Grégoire
 ```

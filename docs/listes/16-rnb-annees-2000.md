@@ -2,32 +2,32 @@
 
 ## Blind test (10 titres)
 ```
-https://youtu.be/VW5en00dLmM | Yeah! | Usher
-https://youtu.be/8ZQbTME777s | Dilemma | Nelly et Kelly Rowland
-https://youtu.be/33TZVShoW0A | Family Affair | Mary J. Blige
-https://youtu.be/GBKSNliwXOA | Say My Name | Destiny's Child
-https://youtu.be/6f_ePoFKJx4 | No One | Alicia Keys
-https://youtu.be/oVGRTQDqhs8 | Umbrella | Rihanna
-https://youtu.be/-D2wodefcBQ | So Sick | Ne-Yo
-https://youtu.be/GeAHN19eGc8 | Let Me Love You | Mario
-https://youtu.be/xrS2W1LUZD0 | We Belong Together | Mariah Carey
-https://youtu.be/3qB20A7c0hc | Irreplaceable | Beyoncé
+https://youtu.be/XGXZOQ8yTU4 | Yeah! | Usher
+https://youtu.be/UeWot3ZGNHs | Dilemma | Nelly et Kelly Rowland
+https://youtu.be/byFdFFgTnCc | Family Affair | Mary J. Blige
+https://youtu.be/Ajez9PaCgek | Say My Name | Destiny's Child
+https://youtu.be/6NU-th_NJNs | No One | Alicia Keys
+https://youtu.be/xXD5tltX9Pg | Umbrella | Rihanna
+https://youtu.be/c610JhPElxc | So Sick | Ne-Yo
+https://youtu.be/D6vCMxmkMKI | Let Me Love You | Mario
+https://youtu.be/PrRj_FXclKQ | We Belong Together | Mariah Carey
+https://youtu.be/Nw8LyN21OO8 | Irreplaceable | Beyoncé
 ```
 
 ## Karaoké (5 titres, ~20 min)
 ```
-https://youtu.be/VW5en00dLmM | Yeah! | Usher
-https://youtu.be/8ZQbTME777s | Dilemma | Nelly et Kelly Rowland
-https://youtu.be/33TZVShoW0A | Family Affair | Mary J. Blige
-https://youtu.be/GBKSNliwXOA | Say My Name | Destiny's Child
-https://youtu.be/6f_ePoFKJx4 | No One | Alicia Keys
+https://youtu.be/XGXZOQ8yTU4 | Yeah! | Usher
+https://youtu.be/UeWot3ZGNHs | Dilemma | Nelly et Kelly Rowland
+https://youtu.be/byFdFFgTnCc | Family Affair | Mary J. Blige
+https://youtu.be/Ajez9PaCgek | Say My Name | Destiny's Child
+https://youtu.be/6NU-th_NJNs | No One | Alicia Keys
 ```
 
 ## NPLP (5 titres, ~20 min)
 ```
-https://youtu.be/VW5en00dLmM | Yeah! | Usher
-https://youtu.be/8ZQbTME777s | Dilemma | Nelly et Kelly Rowland
-https://youtu.be/33TZVShoW0A | Family Affair | Mary J. Blige
-https://youtu.be/GBKSNliwXOA | Say My Name | Destiny's Child
-https://youtu.be/6f_ePoFKJx4 | No One | Alicia Keys
+https://youtu.be/XGXZOQ8yTU4 | Yeah! | Usher
+https://youtu.be/UeWot3ZGNHs | Dilemma | Nelly et Kelly Rowland
+https://youtu.be/byFdFFgTnCc | Family Affair | Mary J. Blige
+https://youtu.be/Ajez9PaCgek | Say My Name | Destiny's Child
+https://youtu.be/6NU-th_NJNs | No One | Alicia Keys
 ```
