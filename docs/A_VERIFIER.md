@@ -216,3 +216,8 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 34 — sauts de 10 s
 - [ ] (LiLoo, avec le vrai YouTube sur la TV ; recharger la page TV avant) ⏪ / ⏩ 10 s pendant un Karaoké, un extrait de blind test et une chanson TCLP, y compris après l'arrêt sur la ligne. Si la reprise est encore mauvaise : noter le jeu et ce qu'on voit (image figée, silence, paroles décalées…).
+
+## Session 35 — propositions et réglages
+- [x] (test auto, services simulés) 3 jeux : audio officiel + paroles, joueur prévenu, limite de 3 ; ordre et replis des réglages ; correction des durées ; aucune erreur JS.
+- [ ] (LiLoo) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
+- [ ] (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).

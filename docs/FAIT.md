@@ -320,3 +320,8 @@
 - Reculer après l'arrêt sur la ligne TCLP ou après la fin d'un extrait de blind test : la chanson repart, et l'arrêt automatique se refait.
 - ⏩ ne saute plus par-dessus la ligne à trouver (arrivée 3 s avant) ; deux appuis rapprochés font bien 20 s.
 - Test : `docs/test-e2e-saut.mjs` (nouveau, faux lecteur YouTube). Décalage, blind auto, candidat, suivante : OK. `test-e2e-media.mjs` et `test-e2e-quiz.mjs` échouent avec et sans ce changement.
+
+## Session 35 — 24/12/2026 (propositions dans les 3 jeux, réglages repliables)
+- Joueurs : choix du jeu (Karaoké, Blind test, TCLP) ; onglet « Proposer ». L'animateur complète seul : base, listes, API YouTube (audio officiel, `js/recherche.js`), paroles .lrc.
+- Réglages : ordre Écran TV, Pauses, Barème ; base et journal repliables ; base regroupée (liste, artiste, initiale), filtre et correction des durées incohérentes (🪄 et ✎, y compris chansons retirées).
+- Test : `docs/test-e2e-propositions.mjs` (sans serveur PeerJS grâce à `docs/faux-peer.js` ; YouTube et paroles simulés).

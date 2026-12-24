@@ -178,45 +178,17 @@
 <section id="tab-data" class="hidden">
   <h2>⚙️ Données & réglages</h2>
   <div class="card">
-    <p class="muted">Vos listes sont enregistrées dans ce navigateur. Exportez-les pour les sauvegarder ou les ouvrir sur un autre appareil.</p>
-    <div class="row"><button class="btn g" id="d-export">⬇ Exporter (.json)</button><label class="btn" style="margin:0;color:var(--txt)">⬆ Importer<input type="file" id="d-import" accept=".json,application/json" class="hidden"></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="d-demo">Charger la démo</button><button class="btn ko" id="d-clear">Tout effacer</button></div>
+    <h2>Écran TV</h2>
+    <label>Titre affiché sur l'écran d'accueil</label>
+    <input id="d-title" placeholder="🎤 Tu connais les paroles ?">
+    <label>Sous-titre</label>
+    <input id="d-sub" placeholder="Bonne année 2027 !">
+    <div class="row" style="margin-top:8px"><button class="btn p" id="d-home">Afficher l'accueil</button><button class="btn" id="d-lobby">Afficher le QR code</button></div>
   </div>
   <div class="card">
-    <h2>📚 Base de chansons</h2>
-    <p class="muted">Toutes vos chansons, y compris celles retirées des listes. Ici, 🗑 supprime définitivement : la chanson disparaît aussi des listes des trois jeux.</p>
-    <select id="b-game"><option value="karaoke">Karaoké</option><option value="blind">Blind test</option><option value="lyrics">Tu connais les paroles ?</option></select>
-    <input id="b-search" placeholder="Chercher un titre ou un artiste" style="margin-top:8px">
-    <p class="muted" id="b-count"></p>
-    <ul class="list" id="b-list"></ul>
-    <div class="row" style="margin-top:8px"><button class="btn" id="b-all">↩ Tout reprendre</button><button class="btn ko" id="b-none">🗑 Tout supprimer</button></div>
-    <h3>🔄 Liens YouTube des listes</h3>
-    <p class="muted">Les listes fournies utilisent maintenant l'audio officiel (plus de vidéos avec paroles). Ce bouton met à jour le lien des chansons déjà enregistrées, sans toucher aux paroles, décalages ni scores. Les chansons marquées « ⏱ » ont des paroles, un début ou un refrain à re-régler.</p>
-    <button class="btn g" id="m-liens">🔄 Mettre à jour les liens depuis les listes</button>
-    <p class="muted" id="m-liens-status" aria-live="polite"></p>
-    <h3>⏱ Durées audio / paroles</h3>
-    <p class="muted">Compare la durée de chaque audio YouTube à celle de ses paroles .lrc (Karaoké et Paroles). Un écart de plus de 3 s veut souvent dire que le .lrc a été fait pour une autre version : paroles décalées. Le bouton retrouve aussi sur LRCLIB la durée des paroles déjà enregistrées.</p>
-    <button class="btn" id="m-durees">⏱ Vérifier les durées</button>
-    <p class="muted" id="m-durees-status" aria-live="polite"></p>
-  </div>
-  <div class="card">
-    <h2>☁️ Synchronisation</h2>
-    <p class="muted">Retrouvez vos listes et les paroles sur tous vos appareils et d'une soirée à l'autre, dans un dépôt GitHub privé. Collez la clé une fois sur chaque appareil ; ne la partagez pas.</p>
-    <label>Clé d'accès GitHub</label>
-    <input id="s-token" type="password" autocomplete="off" placeholder="github_pat_…">
-    <label>Dépôt privé</label>
-    <input id="s-repo" autocomplete="off">
-    <div class="row" style="margin-top:8px"><button class="btn g" id="s-save">Enregistrer</button><button class="btn" id="s-sync">⟳ Synchroniser</button></div>
-    <p class="muted" id="s-status" aria-live="polite"></p>
-    <button class="btn" id="s-purge">Retirer les paroles de cet appareil</button>
-  </div>
-  <div class="card">
-    <h2>🩺 Journal des problèmes</h2>
-    <p class="muted">Connexions, déconnexions et erreurs de la TV, de ce téléphone et des joueurs (500 dernières entrées, gardées sur ce téléphone). À copier ou exporter pour comprendre une panne. Ni paroles, ni photos, ni clé.</p>
-    <select id="j-filter"><option value="">Tout</option><option value="pb">Problèmes seulement</option><option value="tv">TV</option><option value="host">Ce téléphone (animateur)</option><option value="player">Joueurs</option></select>
-    <p class="muted" id="j-count"></p>
-    <div id="j-list" class="journal"></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">📋 Copier</button><button class="btn g" id="j-export">⬇ Exporter (.txt)</button><button class="btn ko" id="j-clear">Vider</button></div>
+    <h2>⏸ Pauses</h2>
+    <label>Pendant une session, proposer un bilan provisoire</label>
+    <select id="d-pause"><option value="0">Jamais</option><option value="5">Toutes les 5 chansons</option><option value="10">Toutes les 10 chansons</option><option value="15">Toutes les 15 chansons</option><option value="20">Toutes les 20 chansons</option></select>
   </div>
   <div class="card">
     <h2>🎧 Barème du blind test</h2>
@@ -231,17 +203,58 @@
     </div>
   </div>
   <div class="card">
-    <h2>⏸ Pauses</h2>
-    <label>Pendant une session, proposer un bilan provisoire</label>
-    <select id="d-pause"><option value="0">Jamais</option><option value="5">Toutes les 5 chansons</option><option value="10">Toutes les 10 chansons</option><option value="15">Toutes les 15 chansons</option><option value="20">Toutes les 20 chansons</option></select>
+    <h2>🔎 Recherche automatique (propositions)</h2>
+    <p class="muted">Quand un joueur propose une chanson, l'appli cherche l'audio officiel et les paroles. Pour les chansons absentes de la base et des listes, il faut une clé gratuite « YouTube Data API v3 » (quelques dizaines de chansons par jour). Sur console.cloud.google.com : créer un projet, activer « YouTube Data API v3 », puis Identifiants → Créer une clé API.</p>
+    <label>Clé API YouTube</label>
+    <input id="y-key" type="password" autocomplete="off" placeholder="AIza…">
+    <div class="row" style="margin-top:8px"><button class="btn g" id="y-save">Enregistrer</button><button class="btn" id="y-manquants">⟳ Compléter les propositions</button></div>
+    <p class="muted" id="y-status" aria-live="polite"></p>
+  </div>
+  <details class="card" id="r-base">
+    <summary>📚 Base de chansons</summary>
+    <p class="muted">Toutes vos chansons, y compris celles retirées des listes. Ici, 🗑 supprime définitivement : la chanson disparaît aussi des listes des trois jeux.</p>
+    <select id="b-game"><option value="karaoke">Karaoké</option><option value="blind">Blind test</option><option value="lyrics">Tu connais les paroles ?</option></select>
+    <input id="b-search" placeholder="Chercher un titre ou un artiste" style="margin-top:8px">
+    <select id="b-groupe" aria-label="Regrouper" style="margin-top:8px"><option value="session">Regrouper par liste</option><option value="artiste">Regrouper par artiste</option><option value="lettre">Regrouper par initiale</option></select>
+    <label class="inline"><input type="checkbox" id="b-ecarts"> ⏱ Seulement les durées incohérentes</label>
+    <p class="muted" id="b-count"></p>
+    <ul class="list" id="b-list"></ul>
+    <div class="row" style="margin-top:8px"><button class="btn" id="b-all">↩ Tout reprendre</button><button class="btn ko" id="b-none">🗑 Tout supprimer</button></div>
+    <h3>🔄 Liens YouTube des listes</h3>
+    <p class="muted">Les listes fournies utilisent maintenant l'audio officiel (plus de vidéos avec paroles). Ce bouton met à jour le lien des chansons déjà enregistrées, sans toucher aux paroles, décalages ni scores. Les chansons marquées « ⏱ » ont des paroles, un début ou un refrain à re-régler.</p>
+    <button class="btn g" id="m-liens">🔄 Mettre à jour les liens depuis les listes</button>
+    <p class="muted" id="m-liens-status" aria-live="polite"></p>
+    <h3>⏱ Durées audio / paroles</h3>
+    <p class="muted">Compare la durée de chaque audio YouTube à celle de ses paroles .lrc (Karaoké et Paroles). Un écart de plus de 3 s veut souvent dire que le .lrc a été fait pour une autre version : paroles décalées. Le bouton retrouve aussi sur LRCLIB la durée des paroles déjà enregistrées.</p>
+    <button class="btn" id="m-durees">⏱ Vérifier les durées</button>
+    <p class="muted" id="m-durees-status" aria-live="polite"></p>
+    <p class="muted">Pour corriger : « 🪄 » cherche d'autres paroles de la bonne durée ; sinon ✎ à côté de la chanson (autres paroles ou autre lien).</p>
+    <button class="btn" id="b-auto">🪄 Corriger automatiquement</button>
+    <p class="muted" id="b-auto-status" aria-live="polite"></p>
+  </details>
+  <details class="card" id="r-journal">
+    <summary>🩺 Journal des problèmes</summary>
+    <p class="muted">Connexions, déconnexions et erreurs de la TV, de ce téléphone et des joueurs (500 dernières entrées, gardées sur ce téléphone). À copier ou exporter pour comprendre une panne. Ni paroles, ni photos, ni clé.</p>
+    <select id="j-filter"><option value="">Tout</option><option value="pb">Problèmes seulement</option><option value="tv">TV</option><option value="host">Ce téléphone (animateur)</option><option value="player">Joueurs</option></select>
+    <p class="muted" id="j-count"></p>
+    <div id="j-list" class="journal"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">📋 Copier</button><button class="btn g" id="j-export">⬇ Exporter (.txt)</button><button class="btn ko" id="j-clear">Vider</button></div>
+  </details>
+  <div class="card">
+    <h2>☁️ Synchronisation</h2>
+    <p class="muted">Retrouvez vos listes et les paroles sur tous vos appareils et d'une soirée à l'autre, dans un dépôt GitHub privé. Collez la clé une fois sur chaque appareil ; ne la partagez pas.</p>
+    <label>Clé d'accès GitHub</label>
+    <input id="s-token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <label>Dépôt privé</label>
+    <input id="s-repo" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button class="btn g" id="s-save">Enregistrer</button><button class="btn" id="s-sync">⟳ Synchroniser</button></div>
+    <p class="muted" id="s-status" aria-live="polite"></p>
+    <button class="btn" id="s-purge">Retirer les paroles de cet appareil</button>
   </div>
   <div class="card">
-    <h2>Écran TV</h2>
-    <label>Titre affiché sur l'écran d'accueil</label>
-    <input id="d-title" placeholder="🎤 Tu connais les paroles ?">
-    <label>Sous-titre</label>
-    <input id="d-sub" placeholder="Bonne année 2027 !">
-    <div class="row" style="margin-top:8px"><button class="btn p" id="d-home">Afficher l'accueil</button><button class="btn" id="d-lobby">Afficher le QR code</button></div>
+    <p class="muted">Vos listes sont enregistrées dans ce navigateur. Exportez-les pour les sauvegarder ou les ouvrir sur un autre appareil.</p>
+    <div class="row"><button class="btn g" id="d-export">⬇ Exporter (.json)</button><label class="btn" style="margin:0;color:var(--txt)">⬆ Importer<input type="file" id="d-import" accept=".json,application/json" class="hidden"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="d-demo">Charger la démo</button><button class="btn ko" id="d-clear">Tout effacer</button></div>
   </div>
 </section>
 
@@ -312,6 +325,7 @@
 <script src="js/demo.js"></script>
 <script src="js/listes.js"></script>
 <script src="js/paroles.js"></script>
+<script src="js/recherche.js"></script>
 <script src="js/synchro.js"></script>
 <script src="js/remote.js"></script>
 </body>

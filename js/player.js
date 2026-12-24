@@ -144,8 +144,9 @@
     }
     if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'ackKvote') { if (m.ok) myVote = m.n; $('kv-status').textContent = m.ok ? '✓ Merci pour ton vote (' + m.n + ' ★)' : '⚠ ' + m.reason; renderKvote(); }
+    if (m.t === 'sgInfo') $('sg-status').textContent = m.msg;
     if (m.t === 'ackSuggest') {
-      $('sg-status').textContent = m.ok ? `✓ Ajoutée à la file (n°${m.pos}).` : '⚠ ' + (m.reason || 'Proposition refusée.');
+      $('sg-status').textContent = m.ok ? `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…` : '⚠ ' + (m.reason || 'Proposition refusée.');
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
     if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; lk.stop(); showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
@@ -290,7 +291,7 @@
   $('sg-send').onclick = () => {
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
-    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim() }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
+    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim(), game: $('sg-game').value }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
   };
   [$('a-title'), $('a-artist')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('a-send').click(); }));
 
@@ -310,7 +311,7 @@
   document.querySelectorAll('.player nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
   /* ---------- Affichage ---------- */
-  const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Karaoké !',
+  const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Proposer !',
     lyrics: '📝 Tu connais les paroles ? Regarde l\'écran !', blind: '🎧 Blind test' };
   function render() {
     if (!me || !joined) return;

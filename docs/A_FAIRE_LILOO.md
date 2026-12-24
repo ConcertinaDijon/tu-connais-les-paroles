@@ -48,3 +48,6 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] Trouver ou créer les fichiers **.lrc** pour Tu connais les paroles ? (une ligne = `[mm:ss.xx]texte`).
 - [ ] Créer les équipes dans l'onglet Scores.
 - [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde.
+
+## Recherche automatique des vidéos (session 35)
+- [ ] Sur console.cloud.google.com : créer un projet, activer « YouTube Data API v3 », créer une clé API (gratuite), la coller dans ⚙️ Réglages → Recherche automatique. Conseil : restreindre la clé à cette API et à l'adresse du site. Ne jamais la mettre dans le dépôt.

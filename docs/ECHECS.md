@@ -65,3 +65,8 @@
 - Une page animateur laissée ouverte sans TV réessayait toutes les 6 s toute la nuit et noyait le journal (500 entrées) : attente croissante, pause quand la page est cachée, journal limité. Ne pas remettre un délai fixe court pour « introuvable ».
 - Un même téléphone ne peut pas être animateur et joueur dans deux navigateurs : celui en arrière-plan est suspendu par Android et perd sa liaison.
 - `localStorage` / journal : ouvrir la même page 4 fois en 7 s (rechargements) produisait de fausses « signalisation perdue » sous Firefox : ignorées après `pagehide` (non reproduit sous Chrome headless, d'où un test qui ne prouve rien sur ce point).
+
+## Session 35
+- Bac à sable sans accès à `googleapis.com` ni au paquet `peer` : tests avec `page.route` et `docs/faux-peer.js`.
+- Une recherche YouTube sans clé depuis le navigateur n'est pas fiable (`youtubei` est une API interne) : on utilise l'API officielle avec la clé de LiLoo.
+- Heredoc : un `cat > fichier` sans entrée bloque la commande jusqu'au délai.

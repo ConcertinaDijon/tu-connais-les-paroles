@@ -354,3 +354,9 @@ label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
 /* Karaoké sans .lrc (P7) : bandeau discret en bas de la TV */
 .tv #nolyrics{position:fixed;left:50%;transform:translateX(-50%);top:2vh;z-index:12;padding:1vh 2vw;border-radius:1vw;background:rgba(0,0,0,.6);color:#fff;font-size:2vw}
 .list li.lrc-bilan.maj{color:#ffb627}
+
+/* Réglages repliables et groupes de la base */
+details.card>summary{cursor:pointer;font-size:18px;font-weight:700;padding:4px 0}
+details.card[open]>summary{margin-bottom:8px}
+label.inline input[type=checkbox]{width:auto}
+#b-list li.grp button{width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-weight:700;padding:4px 0}

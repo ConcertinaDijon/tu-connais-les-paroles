@@ -202,7 +202,7 @@
   const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
   // Recherche de l'audio officiel (chaîne de l'artiste ou « - Topic ») : ni clip, ni vidéo à paroles, ni reprise, ni karaoké, ni live (demande de LiLoo, 23/12/2026)
   const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.artist, s.title, 'audio officiel'].filter(Boolean).join(' '));
-  const isPending = s => !s.yt && !s.lrc && !s.media;          // proposition d'un joueur sans vidéo : à trouver sur YouTube
+  const isPending = s => !s.yt && !s.media && (!s.lrc || !!s.suggestedBy);   // proposition d'un joueur sans vidéo : à trouver sur YouTube
 
   function applyRoster(list) {
     const seen = new Set();
@@ -302,21 +302,73 @@
     if (m.t === 'kvote') { onKVote(pid, m); return; }
     if (m.t === 'suggest') {
       const title = clip(m.title), artist = clip(m.artist);
+      const game = SGAMES[m.game] ? m.game : 'karaoke';
       const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
       const rule = suggestRule(pid); if (!rule.ok) return nak(rule.reason);
       if (!title) return nak('Il faut au moins un titre.');
       const raw = clip(m.yt, 200), yt = TCLP.ytId(raw);
       if (raw && !yt) return nak('Ce lien YouTube n\'est pas reconnu (laisse vide si tu n\'en as pas).');
       const key = TCLP.simplify(title + ' ' + artist);
-      if (data.karaoke.some(x => !x.done && TCLP.simplify((x.title || '') + ' ' + (x.artist || '')) === key)) return nak('Cette chanson est déjà dans la file.');
-      const mine = data.karaoke.filter(x => !x.done && x.suggestedBy === pid).length;
+      if (data[game].some(x => (game !== 'karaoke' || !x.done) && TCLP.simplify((x.title || '') + ' ' + (x.artist || '')) === key)) return nak('Cette chanson est déjà dans la liste.');
+      const mine = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid).length;
       if (mine >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
-      data.karaoke.push({ id: TCLP.uid(), yt, title, artist, start: 0, singer: p.pseudo, suggestedBy: pid, duration: 0, lrc: '' });
+      const ses = sessions()[game];
+      const s = { id: TCLP.uid(), yt: yt || '', title, artist, start: 0, singer: game === 'karaoke' ? p.pseudo : '', suggestedBy: pid, proposePar: p.pseudo,
+        duration: 0, lrc: '', session: ses && ses.active && ses.name ? ses.name : PROPOSITIONS };
+      data[game].push(s);
       save(); render();
-      const pos = data.karaoke.filter(x => !x.done).length;
-      toPlayer(pid, { t: 'ackSuggest', ok: true, pos });
-      notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} »` + (yt ? '' : ' (vidéo à trouver)'));
+      const pos = data[game].filter(x => x.suggestedBy && !x.done && !x.joue).length;
+      toPlayer(pid, { t: 'ackSuggest', ok: true, pos, jeu: SGAMES[game] });
+      notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]})`);
+      aCompleter(game, s.id, pid);
     }
+  }
+
+  /* ---------- Compléter une proposition : audio officiel et paroles .lrc ----------
+     D'abord la base et les listes fournies (sans clé), puis l'API YouTube (recherche.js) et les sources de paroles. Une chanson à la fois. */
+  const PROPOSITIONS = '🙋 Propositions';
+  let fileAttente = Promise.resolve();
+  const aCompleter = (game, id, pid) => (fileAttente = fileAttente.then(() => completer(game, id, pid)).catch(e => console.error(e)));
+  const incomplete = (game, s) => (!s.yt && !s.media) || (game !== 'blind' && !(s.lrc || '').trim());
+  async function completer(game, id, pid) {
+    const trouve = () => data[game].find(x => x.id === id);
+    let s = trouve(); if (!s || !s.title) return;
+    const memeChanson = (titre, artiste) => TCLP.simplify(titre) === TCLP.simplify(s.title) && (!s.artist || TCLP.fuzzy(s.artist, artiste, true));
+    const anciens = typeof TCLP_ANCIENS === 'undefined' ? {} : TCLP_ANCIENS;
+    const connues = Object.keys(SGAMES).flatMap(g => synchro.toutes(g)).filter(x => x.id !== s.id && memeChanson(x.title, x.artist));
+    // 1. la base : lien, paroles et décalage déjà réglés
+    const avecLien = connues.find(x => x.yt && (x.lrc || '').trim()) || connues.find(x => x.yt);
+    if (!s.yt && avecLien) { s.yt = anciens[avecLien.yt] || avecLien.yt; if (avecLien.ytDuree && s.yt === avecLien.yt) s.ytDuree = avecLien.ytDuree; if (!s.artist) s.artist = avecLien.artist || ''; }
+    const avecLrc = connues.find(x => (x.lrc || '').trim() && x.yt === s.yt) || connues.find(x => (x.lrc || '').trim());
+    if (!(s.lrc || '').trim() && avecLrc && game !== 'blind') { s.lrc = avecLrc.lrc; if (avecLrc.yt === s.yt && avecLrc.offset) s.offset = avecLrc.offset; }
+    // 2. les listes fournies
+    if (!s.yt) {
+      const t = [...tableListes()].find(([k]) => { const [ti, ar] = k.split('|'); return memeChanson(ti, ar); });
+      if (t) s.yt = t[1];
+    }
+    // 3. YouTube
+    let souci = '';
+    if (!s.yt && !s.media) {
+      try {
+        const v = await TCLP_YT.chercher(s.title, s.artist);
+        s = trouve(); if (!s) return;
+        if (v && !s.yt) { s.yt = v.yt; s.ytDuree = v.duree; }
+        else if (!v) souci = TCLP_YT.cle() ? 'audio officiel introuvable' : 'pas de clé YouTube (⚙️ Réglages)';
+      } catch (e) { souci = e.message; }
+    }
+    // 4. les paroles
+    if (game !== 'blind' && !(s.lrc || '').trim()) {
+      try {
+        const hit = await TCLP_PAROLES.meilleure(s.title, s.artist, dureeAudio(s));
+        s = trouve(); if (!s) return;
+        if (hit && !(s.lrc || '').trim()) { s.lrc = TCLP_PAROLES.avecDuree(hit.lrc, hit.duration); if (!s.artist) s.artist = hit.artist; }
+      } catch (e) {}
+    }
+    s = trouve(); if (!s) return;
+    save(); render();
+    const manque = [!s.yt && !s.media ? 'la vidéo' : '', game !== 'blind' && !(s.lrc || '').trim() ? 'les paroles' : ''].filter(Boolean).join(' et ');
+    notice(manque ? `⚠ « ${s.title} » : ${manque} à trouver` + (souci ? ' · ' + souci : '') : `✓ « ${s.title} » prête (${SGAMES[game]})`);
+    if (pid) toPlayer(pid, { t: 'sgInfo', msg: manque ? `« ${s.title} » est ajoutée ; l'animateur doit encore trouver ${manque}.` : `✓ « ${s.title} » est prête !` });
   }
   const MAX_PENDING = 3;
   /* Vote du karaoké (pour le fun) : les autres joueurs notent le chanteur de 1 à 5 étoiles ; moyenne × 2 = points de karaoké (indépendants des autres jeux). */
@@ -657,7 +709,7 @@
     const ligne = (s, i) => `
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + (s.session || '')) ? 'replie' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
-        <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
+        <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
         ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
@@ -746,11 +798,11 @@
   $('media-clear').onclick = () => { mediaDraft = null; showMediaName(); };
   const form = $('dlg-form');
   document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openSong(b.dataset.add, null));
-  function openSong(game, i, parolesSeules = false) {
+  function openSong(game, i, parolesSeules = false, horsListe = null) {
     $('dlg').classList.toggle('paroles-seules', parolesSeules);   // fenêtre réduite aux paroles
-    editing = { game, i };
-    const s = i == null ? {} : data[game][i];
-    $('dlg-title').textContent = (i == null ? 'Ajouter' : 'Modifier') + ' — ' + ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Tu connais les paroles ?' })[game];
+    editing = { game, i, horsListe };
+    const s = horsListe || (i == null ? {} : data[game][i]);
+    $('dlg-title').textContent = (i == null && !horsListe ? 'Ajouter' : 'Modifier') + ' — ' + ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Tu connais les paroles ?' })[game];
     if (parolesSeules) $('dlg-title').textContent = 'Paroles — ' + songLine(s);
     form.yt.value = s.yt ? 'https://youtu.be/' + s.yt : '';
     form.title.value = s.title || ''; form.artist.value = s.artist || '';
@@ -820,7 +872,7 @@
     form.lrc.value = TCLP_PAROLES.avecDuree(hit.lrc, hit.duration);
     if (!form.artist.value && hit.artist) form.artist.value = hit.artist;
     $('lrc-status').textContent = '✓ Paroles de ' + hit.source + ' : « ' + hit.track + ' » — ' + hit.artist + (hit.duration ? ' (durée ' + TCLP.fmt(hit.duration) + ')' : '') + '. Vérifiez que cela correspond à votre version.'
-      + (() => { const d = editing && dureeAudio({ yt: TCLP.ytId(form.yt.value), ytDuree: editing.i != null ? data[editing.game][editing.i].ytDuree : 0 }); return d && hit.duration ? (Math.abs(d - hit.duration) > TOL_DUREE ? ' ⚠ L\'audio dure ' + TCLP.fmt(d) + ' : écart de ' + Math.round(Math.abs(d - hit.duration)) + ' s, paroles probablement décalées.' : ' ✓ Même durée que l\'audio.') : ''; })();
+      + (() => { const d = editing && dureeAudio({ yt: TCLP.ytId(form.yt.value), ytDuree: editing.horsListe ? editing.horsListe.ytDuree : editing.i != null ? data[editing.game][editing.i].ytDuree : 0 }); return d && hit.duration ? (Math.abs(d - hit.duration) > TOL_DUREE ? ' ⚠ L\'audio dure ' + TCLP.fmt(d) + ' : écart de ' + Math.round(Math.abs(d - hit.duration)) + ' s, paroles probablement décalées.' : ' ✓ Même durée que l\'audio.') : ''; })();
     if (hit.url) {
       const l = document.createElement('a');
       l.href = hit.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = ' Fiche sur Megalobiz ↗';
@@ -873,12 +925,13 @@
   };
   $('dlg').addEventListener('close', () => {
     if ($('dlg').returnValue !== 'ok' || !editing) return;
-    const { game, i } = editing;
+    const { game, i, horsListe } = editing;
     const rawYt = form.yt.value.trim();
     const yt = TCLP.ytId(rawYt);
     if (rawYt && !yt) { alert('Lien YouTube non reconnu.'); return; }
     if (!yt && !mediaDraft && !(game !== 'blind' && form.lrc.value.trim())) { alert(game === 'blind' ? 'Un lien YouTube ou un fichier audio/vidéo est nécessaire.' : 'Il faut un lien YouTube, un fichier ou des paroles.'); return; }
-    const prev = i == null ? { id: TCLP.uid() } : data[game][i];
+    const prev = horsListe || (i == null ? { id: TCLP.uid() } : data[game][i]);
+    const avant = { yt: prev.yt, lrc: prev.lrc };
     const s = Object.assign({}, prev, {
       yt, title: form.title.value.trim(), artist: form.artist.value.trim(),
       start: TCLP.parseTime(form.start.value), chorus: TCLP.parseTime(form.chorus.value), singer: form.singer.value.trim(),
@@ -890,7 +943,9 @@
     if (prev.yt !== yt) delete s.check;
     if (prev.yt !== yt || prev.start !== s.start || prev.chorus !== s.chorus) delete s.aRegler;   // revu à la main
     if (prev.lrc !== s.lrc) delete s.hideIndex;
-    if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
+    if (horsListe) majReserve(game, s);
+    else if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
+    if (i != null || horsListe) propager(s, avant);
     const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
     save(); render();
     if (newFile) M.put(s.media.id, newFile).then(() => { localHas.add(s.media.id); render(); syncMedia(s.media.id); })
@@ -978,7 +1033,7 @@
     ensureSessionUi();
     for (const g of Object.keys(SGAMES)) {
       const sel = $('sess-sel-' + g), names = sessionNames(g), c = sessions()[g];
-      const keep = sel.value || (c && c.name) || names[names.length - 1] || '';
+      const keep = sel.value || (c && c.name) || names.filter(n => n !== PROPOSITIONS).pop() || '';
       sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)} (${data[g].filter(s => s.session === n).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
       sel.value = names.includes(keep) || keep === '' ? keep : '';
       $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
@@ -1099,7 +1154,7 @@
     const list = data.karaoke, s = list[i]; if (!s) return;
     if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher l\'audio officiel sur YouTube, puis ✎ pour coller le lien.'); return; }
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
-    data.cur.karaoke = i; s.done = false; save();
+    data.cur.karaoke = i; s.done = false; if (s.suggestedBy) s.joue = true; save();
     countPlayed('karaoke', s);
     openKVote(s);
     setScene(karaokeScene(s));
@@ -1124,7 +1179,7 @@
   // Paroles (TCLP) : chanson suivante de la liste (ou de la session en cours)
   function nextLyrics() {
     const c = data.cur.lyrics ?? -1;
-    const n = data.lyrics.findIndex((x, j) => j > c && inSession('lyrics', x) && (x.lrc || '').trim());
+    const n = data.lyrics.findIndex((x, j) => j > c && inSession('lyrics', x) && (x.lrc || '').trim() && !(x.suggestedBy && isPending(x)));
     if (n < 0) {
       if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
       alert('Plus de chanson dans la liste des paroles 🎉'); return;
@@ -1191,7 +1246,7 @@
   function playBlind(i) {
     const s = data.blind[i]; if (!s) return;
     if (!s.yt && !s.media) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' » : touchez 🔎 puis ✎ pour coller le lien YouTube.'); return; }
-    data.cur.blind = i; save();
+    data.cur.blind = i; if (s.suggestedBy) s.joue = true; save();
     countPlayed('blind', s);
     const duration = s.duration || data.settings.blindDuration || 20;
     if (B) clearTimeout(B.revealTimer);
@@ -1223,7 +1278,7 @@
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
   $('b-next').onclick = () => {
     const c = data.cur.blind ?? -1;
-    const n = data.blind.findIndex((x, j) => j > c && inSession('blind', x));
+    const n = data.blind.findIndex((x, j) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x)));
     if (n < 0) {
       if (sessions().blind && sessions().blind.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('blind'); return; }
       alert('Fin du blind test ! Affichez les scores 🏆'); return;
@@ -1316,7 +1371,7 @@
     data.cur.lyrics = i; save();
     parsed = TCLP.parseLrc(s.lrc);
     if (!parsed.lines.length) { alert('Cette chanson n\'a pas de paroles. Modifiez-la (✎) pour en ajouter.'); return; }
-    countPlayed('lyrics', s);
+    countPlayed('lyrics', s); if (s.suggestedBy && !s.joue) { s.joue = true; save(); }
     advanceLevel();
     L = null; newRound(false);
     scene = lyricsScene();
@@ -1516,15 +1571,53 @@
   };
   $('d-clear').onclick = () => { if (!confirm('Effacer toutes les listes, les joueurs et les scores ?')) return; data = blank(); forgetSession(); save(); render(); };
   /* ---------- Base de chansons (dans les listes ou retirées) ---------- */
+  // Chanson retirée des listes : sa copie est dans data.reserve
+  function majReserve(game, s) { const e = data.reserve && data.reserve[game] && data.reserve[game][s.id]; if (e && e.s) { e.s = s; e.maj = Date.now(); } }
+  // Une correction (lien ou paroles) vaut aussi pour les copies identiques de la même chanson (autres jeux, base)
+  function propager(s, avant) {
+    if (avant.yt === s.yt && avant.lrc === s.lrc) return;
+    const copie = x => x !== s && synchro.nom(x) === synchro.nom(s) && x.yt === avant.yt && x.lrc === avant.lrc && !x.media;
+    const corriger = x => { x.yt = s.yt; x.lrc = s.lrc; if (avant.lrc !== s.lrc) { x.offset = s.offset || 0; delete x.hideIndex; } };
+    for (const g of Object.keys(SGAMES)) {
+      data[g].filter(copie).forEach(corriger);
+      Object.values((data.reserve && data.reserve[g]) || {}).filter(e => e.s && copie(e.s)).forEach(e => { corriger(e.s); e.maj = Date.now(); });
+    }
+  }
+  const incoherentes = () => [...new Set(['karaoke', 'lyrics'].flatMap(g => synchro.toutes(g)).filter(ecartDuree))];
+  const ouverts = new Set();             // groupes dépliés de la base
   function renderBase() {
-    const game = $('b-game').value, q = TCLP.simplify($('b-search').value);
+    const game = $('b-game').value, q = TCLP.simplify($('b-search').value), mode = $('b-groupe').value, seul = $('b-ecarts').checked;
     const tout = synchro.toutes(game), dehors = new Set(synchro.retirees(game).map(s => s.id));
-    const vues = tout.filter(s => TCLP.simplify(songLine(s)).includes(q)).sort((a, b) => songLine(a).localeCompare(songLine(b), 'fr'));
+    const avecEcart = new Set(game === 'blind' ? [] : tout.filter(ecartDuree));
+    const vues = tout.filter(s => TCLP.simplify(songLine(s)).includes(q) && (!seul || avecEcart.has(s))).sort((a, b) => songLine(a).localeCompare(songLine(b), 'fr'));
     const reprises = vues.filter(s => dehors.has(s.id));
-    $('b-count').textContent = tout.length + ' chanson(s), dont ' + dehors.size + ' hors liste' + (q ? ' · ' + vues.length + ' trouvée(s)' : '');
+    $('b-count').textContent = tout.length + ' chanson(s), dont ' + dehors.size + ' hors liste' + (game === 'blind' ? '' : ' · ⏱ ' + avecEcart.size + ' durée(s) incohérente(s)') + (q || seul ? ' · ' + vues.length + ' affichée(s)' : '');
     const lieux = s => synchro.jeuxDe(s).map(g => SGAMES[g]).join(', ');
-    $('b-list').innerHTML = vues.map(s => `<li><div class="t"><b>${esc(songLine(s))}</b><small>${esc(lieux(s) ? 'Dans : ' + lieux(s) : 'Dans aucune liste')}</small></div>
-      ${dehors.has(s.id) ? `<button class="btn s g" data-back="${esc(s.id)}">↩ Reprendre</button>` : ''}<button class="btn s ko" data-forget="${esc(s.id)}" title="Supprimer de la base">🗑</button></li>`).join('');
+    const groupe = s => mode === 'artiste' ? (s.artist || '').trim() || 'Sans artiste'
+      : mode === 'lettre' ? (TCLP.simplify(songLine(s)).charAt(0).toUpperCase().match(/[A-Z]/) || ['0-9'])[0]
+      : s.session || 'Hors session';
+    const ligne = s => {
+      const ec = avecEcart.has(s) ? ecartDuree(s) : null;
+      return `<li><div class="t"><b>${esc(songLine(s))}</b><small>${esc(lieux(s) ? 'Dans : ' + lieux(s) : 'Dans aucune liste')}</small>${ec ? `<span class="tag ko">⏱ ${esc(ec.txt)}</span>` : ''}</div>
+      ${dehors.has(s.id) ? `<button class="btn s g" data-back="${esc(s.id)}" title="Reprendre dans la liste">↩</button>` : ''}<button class="btn s ${ec ? 'g' : ''}" data-fix="${esc(s.id)}" title="Corriger">✎</button><button class="btn s ko" data-forget="${esc(s.id)}" title="Supprimer de la base">🗑</button></li>`;
+    };
+    const groupes = new Map();
+    vues.forEach(s => { const g = groupe(s); if (!groupes.has(g)) groupes.set(g, []); groupes.get(g).push(s); });
+    const noms = [...groupes.keys()].sort((a, b) => a.localeCompare(b, 'fr'));
+    $('b-list').innerHTML = noms.map((n, k) => {
+      const l = groupes.get(n), ouvert = !!q || seul || ouverts.has(mode + '|' + n), nb = l.filter(s => avecEcart.has(s)).length;
+      return `<li class="grp"><button type="button" data-bgrp="${k}" aria-expanded="${ouvert}">${ouvert ? '▾' : '▸'} ${esc(n)} <small>${l.length}${nb ? ' · ⏱ ' + nb : ''}</small></button></li>` + (ouvert ? l.map(ligne).join('') : '');
+    }).join('') || '<li class="muted">Aucune chanson.</li>';
+    $('b-list').querySelectorAll('[data-bgrp]').forEach(b => b.onclick = () => {
+      const k = mode + '|' + noms[Number(b.dataset.bgrp)];
+      if (ouverts.has(k)) ouverts.delete(k); else ouverts.add(k);
+      renderBase();
+    });
+    $('b-list').querySelectorAll('[data-fix]').forEach(b => b.onclick = () => {
+      const s = vues.find(x => x.id === b.dataset.fix), i = data[game].indexOf(s);
+      openSong(game, i < 0 ? null : i, false, i < 0 ? s : null);
+    });
+    $('b-auto').disabled = !incoherentes().length;
     $('b-all').disabled = !reprises.length; $('b-none').disabled = !vues.length;
     const reprendre = ids => { ids.forEach(id => synchro.reprendre(game, id)); save(); render(); };
     const supprimer = chansons => {
@@ -1544,7 +1637,29 @@
       if (confirm('Supprimer définitivement ces ' + vues.length + ' chanson(s) de la base et de tous les jeux, avec leurs paroles ?' + (n ? ' ' + n + ' sont dans la liste en cours.' : ''))) supprimer(vues);
     };
   }
-  $('b-game').onchange = $('b-search').oninput = () => renderBase();
+  $('b-game').onchange = $('b-search').oninput = $('b-groupe').onchange = $('b-ecarts').onchange = () => renderBase();
+  // Correction automatique : d'autres paroles dont la durée colle à l'audio (3 s près), sinon on ne touche à rien
+  $('b-auto').onclick = async () => {
+    const liste = incoherentes(), st = $('b-auto-status'), btn = $('b-auto');
+    if (!liste.length || !confirm('Chercher d\'autres paroles pour ' + liste.length + ' chanson(s) ? Seules des paroles de la bonne durée remplacent les anciennes (décalage remis à 0).')) return;
+    btn.disabled = true; let ok = 0; const restent = [];
+    for (let i = 0; i < liste.length; i++) {
+      const s = liste[i];
+      if (!ecartDuree(s)) { ok++; continue; }        // déjà corrigée en tant que copie d'une autre
+      st.textContent = `Correction ${i + 1}/${liste.length}…`;
+      try {
+        const audio = dureeAudio(s), hit = await TCLP_PAROLES.meilleure(s.title, s.artist, audio);
+        const lrc = hit && hit.duration && Math.abs(hit.duration - audio) <= TOL_DUREE ? TCLP_PAROLES.avecDuree(hit.lrc, hit.duration) : '';
+        if (!lrc || ecartDuree(Object.assign({}, s, { lrc }))) { restent.push(s); continue; }
+        const avant = { yt: s.yt, lrc: s.lrc };
+        s.lrc = lrc; s.offset = 0; delete s.hideIndex; delete s.aRegler;
+        Object.keys(SGAMES).forEach(g => { if (synchro.retirees(g).includes(s)) majReserve(g, s); });
+        propager(s, avant); ok++; save();
+      } catch (e) { restent.push(s); }
+    }
+    btn.disabled = false; render();
+    st.innerHTML = '✓ ' + ok + ' corrigée(s).' + (restent.length ? '<br>À corriger à la main avec ✎ : ' + restent.map(s => esc(songLine(s))).join(' · ') : '');
+  };
 
   /* ---------- Mise à jour des liens YouTube depuis les listes (P7 : audio officiel à la place des vidéos à paroles) ----------
      Remplace l'ancien lien (TCLP_ANCIENS) ou complète un lien manquant, dans les trois jeux et la base ; paroles, décalage et scores restent.
@@ -1622,6 +1737,23 @@
     } catch (e) {}                                        // échec : message déjà affiché, rien n'est effacé
   };
   window.addEventListener('online', () => { if (!synchro.config().pause) reessayer(); });
+  /* Recherche automatique sur YouTube : clé gardée sur cet appareil (ni export, ni synchro) */
+  $('y-key').value = TCLP_YT.cle();
+  $('y-save').onclick = () => { TCLP_YT.setCle($('y-key').value.trim()); $('y-status').textContent = TCLP_YT.cle() ? '✓ Clé enregistrée sur cet appareil.' : 'Clé retirée : seules la base et les listes fournies servent.'; };
+  $('y-manquants').onclick = async () => {
+    const restantes = () => Object.keys(SGAMES).flatMap(g => data[g].filter(s => s.suggestedBy && incomplete(g, s)).map(s => [g, s.id]));
+    const todo = restantes();
+    if (!todo.length) { $('y-status').textContent = 'Aucune proposition incomplète.'; return; }
+    $('y-status').textContent = 'Recherche pour ' + todo.length + ' proposition(s)…';
+    await Promise.all(todo.map(([g, id]) => aCompleter(g, id)));
+    $('y-status').textContent = 'Terminé : ' + restantes().length + ' proposition(s) encore incomplète(s).';
+  };
+  /* Cartes repliables des réglages : état gardé sur l'appareil */
+  document.querySelectorAll('details.card').forEach(d => {
+    const k = 'tclp-ouvert-' + d.id;
+    try { d.open = localStorage.getItem(k) === '1'; } catch (e) {}
+    d.addEventListener('toggle', () => { try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) {} });
+  });
   /* Barème du blind test */
   function renderBscore() { const b = bscore(); $('bs-t').value = b.t; $('bs-a').value = b.a; $('bs-1').value = b.b[0] || 0; $('bs-2').value = b.b[1] || 0; $('bs-3').value = b.b[2] || 0; }
   renderBscore();

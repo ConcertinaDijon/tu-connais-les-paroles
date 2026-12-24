@@ -109,18 +109,20 @@
 
   <section id="tab-kara" class="hidden">
     <div class="card">
-      <h2>🎤 Proposer une chanson</h2>
+      <h2>🙋 Proposer une chanson</h2>
       <div id="sg-closed" class="alert hidden">Les propositions sont fermées pour le moment.</div>
+      <label for="sg-game">Pour quel jeu ?</label>
+      <select id="sg-game"><option value="karaoke">🎤 Karaoké</option><option value="blind">🎧 Blind test</option><option value="lyrics">📝 Tu connais les paroles ?</option></select>
       <label for="sg-title">Titre</label>
       <input id="sg-title" maxlength="60" autocomplete="off">
       <label for="sg-artist">Artiste</label>
       <input id="sg-artist" maxlength="60" autocomplete="off">
-      <label for="sg-yt">Lien YouTube karaoké (facultatif)</label>
+      <label for="sg-yt">Lien YouTube, audio officiel (facultatif : l'appli le cherche)</label>
       <input id="sg-yt" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off">
-      <button class="btn p big" id="sg-send">Ajouter à la file</button>
-      <p class="muted" id="sg-status">Les chansons passent dans l'ordre d'arrivée. Maximum 3 en attente par personne.</p>
+      <button class="btn p big" id="sg-send">Proposer</button>
+      <p class="muted" id="sg-status">L'appli cherche la vidéo et les paroles. Maximum 3 chansons en attente par personne.</p>
     </div>
-    <div class="card"><h2>⏭ File d'attente</h2><ol id="queue" class="list"></ol></div>
+    <div class="card"><h2>⏭ File d'attente du karaoké</h2><ol id="queue" class="list"></ol></div>
   </section>
 
   <section id="tab-board" class="hidden">
@@ -136,7 +138,7 @@
 
   <nav>
     <button data-tab="jeu" class="act"><span>🎮</span>Jeu</button>
-    <button data-tab="kara"><span>🎤</span>Karaoké</button>
+    <button data-tab="kara"><span>🙋</span>Proposer</button>
     <button data-tab="board"><span>🏆</span>Scores</button>
   </nav>
 </main>

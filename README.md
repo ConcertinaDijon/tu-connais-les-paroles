@@ -55,6 +55,10 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 
 **Sessions et pauses** : chaque liste chargée forme une session. En mode **Préparer**, la liste est rangée par session : touchez un titre de session pour la replier. Pendant une session, **⏸ Bilan provisoire** affiche les scores sur la TV sans la terminer ; l'appli le propose aussi toutes les 10 chansons (réglable dans ⚙️ Réglages → Pauses).
 
+**🔎 Recherche automatique** (⚙️ Réglages, facultatif) : clé gratuite « YouTube Data API v3 » (console.cloud.google.com : créer un projet, activer l'API, créer une clé API) à coller sur le téléphone de l'animateur. Sans clé, seules la base et les listes fournies donnent un lien.
+
+**Réglages** : Écran TV, Pauses et Barème en haut ; la base de chansons et le journal se replient. La base se regroupe par liste, artiste ou initiale, filtre les **⏱ durées incohérentes** et les corrige (🪄 automatique, ou ✎).
+
 **📚 Base de chansons** (⚙️ Réglages) : « Vider la liste » (jeu affiché seulement) et 🗑 retirent les chansons de la liste sans les perdre. La base montre toutes les chansons : on y reprend les retirées, ou on supprime définitivement une chanson (avec ses paroles), ce qui la retire aussi des listes des trois jeux (même titre et même artiste). La base est synchronisée.
 
 **☁️ Synchronisation** (⚙️ Réglages) : les listes (chansons, sessions, liens, ordre) et les paroles sont gardées dans un dépôt GitHub **privé** et retrouvées sur vos autres appareils et aux soirées suivantes (rapprochement par titre + artiste).
@@ -69,7 +73,7 @@ Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposen
 
 Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouvre `…/player.html` et tape le code), choisit un **pseudo** et un **avatar** (une caricature de personnalité parmi 65, ou sa **propre photo** prise avec l'appareil photo ou choisie dans la galerie), et c'est tout : Android ou iPhone, sans application.
 - **Blind test** : le joueur tape le titre et l'artiste sur son téléphone. Après la révélation, la réponse est corrigée automatiquement (vous pouvez corriger d'un toucher) : **1 point pour le titre, 1 point pour l'artiste**. Renseignez bien titre et artiste dans vos chansons de blind test.
-- **Karaoké** : chaque joueur propose des chansons (titre, artiste, lien YouTube facultatif) qui s'ajoutent à la file **dans l'ordre d'arrivée**. Si la vidéo manque, le bouton 🔎 de la télécommande ouvre la recherche YouTube, puis ✎ pour coller le lien. Bouton « Propositions » pour les fermer.
+- **Proposer une chanson** (Karaoké, Blind test ou Tu connais les paroles ?) : chaque joueur choisit le jeu, puis titre et artiste (lien facultatif). L'appli cherche l'**audio officiel** (base et listes fournies d'abord, puis YouTube avec la clé) et les **paroles .lrc** (sauf blind test). Si quelque chose manque : 🔎 puis ✎, ou ⚙️ Réglages → « ⟳ Compléter les propositions ». 3 chansons en attente maximum par joueur. Le joueur qui propose connaît la réponse au blind test.
 - Sans joueurs, l'appli fonctionne comme avant avec des équipes.
 
 ## 4. Pendant le jeu
