@@ -1097,7 +1097,7 @@
   }
   function playKaraoke(i) {
     const list = data.karaoke, s = list[i]; if (!s) return;
-    if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher une version karaoké sur YouTube, puis ✎ pour coller le lien.'); return; }
+    if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher l\'audio officiel sur YouTube, puis ✎ pour coller le lien.'); return; }
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
     data.cur.karaoke = i; s.done = false; save();
     countPlayed('karaoke', s);
