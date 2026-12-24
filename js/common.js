@@ -77,6 +77,24 @@ const TCLP = (() => {
   // Découpage en mots commun aux blancs de la TV, au remplissage et à la vérification :
   // on coupe aussi après les apostrophes et traits d'union (« n'ai » = « n' » + « ai ») ; la ponctuation seule est ignorée.
   function tokens(x) { return String(x || '').split(/\s+|(?<=['’-])/).filter(w => norm(w)); }
+  /* Partie cachée en TCLP (P11) : les `cache` derniers mots de la ligne i (null ou 0 = la ligne entière),
+     sur `lignes` lignes (2 en Finale : la ligne i entière et la suivante). Si la ligne a moins de mots que prévu, elle est cachée entière.
+     Un « mot » = séparé par des espaces et pas seulement de la ponctuation (« t'aime » compte pour un).
+     → {pre (texte visible avant les blancs), parts (texte caché de chaque ligne), truth (tout le texte caché), n (nombre de tokens cachés), lines} */
+  function cut(lines, i, cache, lignes) {
+    const l = lines && lines[i]; if (!l) return null;
+    const w = words(l.text);
+    let k = 0;
+    if (cache > 0) {
+      let c = 0; k = w.length;
+      while (k > 0 && c < cache) { k--; if (norm(w[k])) c++; }
+      if (c < cache || !w.slice(0, k).some(norm)) k = 0;      // trop court : ligne entière
+    }
+    const parts = [w.slice(k).join(' ')];
+    if (lignes === 2 && lines[i + 1] && tokens(lines[i + 1].text).length) parts.push(lines[i + 1].text);
+    const truth = parts.join(' ');
+    return { pre: w.slice(0, k).join(' '), parts, truth, n: tokens(truth).length, lines: parts.length };
+  }
   function compare(proposal, truth) {
     const P = tokens(proposal), T = tokens(truth);
     const n = Math.max(P.length, T.length);
@@ -294,7 +312,7 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Chrome (surtout sur Android) cache l'adresse locale du téléphone derrière un nom « xxxx.local » (mDNS) dans WebRTC,

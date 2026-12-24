@@ -70,4 +70,5 @@
 ## Navigation (suite de la session 15, à décider avec LiLoo)
 - [x] (22/12) Séparer « Préparer » et « Animer » dans chaque jeu.
 - [x] (22/12) Un gros bouton pour l'étape suivante.
-- TCLP : mots cachés en fin de ligne selon le niveau (demande de LiLoo, 24/12) : PROMPTS.md, P11.
+- [x] (24/12, session 36) TCLP : mots cachés en fin de ligne selon le niveau (P11).
+- [ ] Rappeler à LiLoo la clé YouTube (P10, partie 1) : reportée par LiLoo le 24/12, « il faudra me le rappeler ». La partie 2 de P10 (proposeur sans points) n'est pas faite non plus.

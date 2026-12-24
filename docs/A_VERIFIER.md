@@ -221,3 +221,8 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto, services simulés) 3 jeux : audio officiel + paroles, joueur prévenu, limite de 3 ; ordre et replis des réglages ; correction des durées ; aucune erreur JS.
 - [ ] (LiLoo) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
 - [ ] (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).
+
+## Session 36 — mots cachés selon le niveau (P11)
+- [x] (test auto) Niveaux 1, 2, 3, Finale et « Sans niveaux » sur la TV ; indice plafonné ; quiz à 1 mot ; candidat ; rechargement de l'animateur ; +10 en Finale : `docs/test-e2e-niveaux-mots.mjs`.
+- [ ] (LiLoo, vraie chanson avec .lrc) Niveau 1 puis 2 : la chanson s'arrête au début de la ligne, la TV montre le début de la ligne puis les blancs ; le chant ne donne pas la réponse ? Finale : les 2 lignes de blancs tiennent à l'écran ?
+- [ ] (LiLoo) Quiz au niveau 1 : les 4 mots proposés sont-ils crédibles (même longueur) ?

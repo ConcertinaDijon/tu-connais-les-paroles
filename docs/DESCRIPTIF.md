@@ -182,7 +182,11 @@ et définir `localStorage['tclp-peer'] = '{"host":"127.0.0.1","port":9000,"path"
 Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chrome).
 
 ## Niveaux « Tu connais les paroles ? » (session 16)
-- `LEVELS` (remote.js) : mots de la ligne, points, aides. État de la partie : `data.lv = {i: 0..3, played: [chansons]}` ; réglages `settings.levels` (vrai par défaut) et `settings.perLevel` (2). Remis à zéro au démarrage d'une session Paroles et par « Scores à 0 ».
+- `LEVELS` (remote.js) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points inchangés (1, 2, 5, 10).
+- `TCLP.cut(lines, i, cache, lignes)` (common.js) → `{pre, parts, truth, n, lines}` : texte visible, texte caché par ligne, tout le texte caché (comparé par `TCLP.compare`), nombre de cases (`TCLP.tokens`). Ligne plus courte que prévu = cachée entière. Utilisé par la TV (blancs, remplissage, correction ; en Finale les cases débordent sur la 2e ligne), l'animateur (paroles attendues, vérification, quiz, indice) et rien d'autre.
+- `L.hideWords` / `L.hideLines` (voyagent dans `scene.lyrics`, gardés dans `tclp-session-v1`) ; absents = ligne entière (anciennes sessions, mode « Sans niveaux »). `L.hints` plafonné à `n − 1` (jamais toute la réponse ; indice interdit au niveau 1). `autoPick` propose une ligne assez longue pour garder des mots visibles (suivante non vide en Finale), plutôt au milieu.
+- Quiz : choix = partie cachée ; leurres = même découpage d'autres lignes, même nombre de mots puis même longueur. Aide « 1er mot » : 1re lettre quand un seul mot est caché.
+- `pstate.lcand` ajoute `mots` (nombre de cases), `lignes`, `part` (fin de ligne ou ligne entière) : le téléphone du candidat affiche « À trouver : … », jamais les mots. État de la partie : `data.lv = {i: 0..3, played: [chansons]}` ; réglages `settings.levels` (vrai par défaut) et `settings.perLevel` (2). Remis à zéro au démarrage d'une session Paroles et par « Scores à 0 ».
 - `L.level` (texte affiché par la TV) et `L.pts` sont fixés à l'ouverture de la manche ; ils voyagent dans `scene.lyrics`.
 - `song.hideManual` : ligne choisie à la main, prioritaire sur le tirage par niveau.
 - Quiz : points du niveau, +moitié (au moins 1) pour le plus rapide ; disponible au niveau 1 seulement.

@@ -92,6 +92,7 @@ body.tv{overflow:hidden;background:#000}
 .tv .w.good,.tv .w.bad,.tv .w.pending{vertical-align:top}
 .tv .w.pending{color:#fff}
 .tv .w.cont{margin-left:-.5vw}
+.tv .w.vis{vertical-align:top;margin-left:0}
 .tv .w.extra{color:#ff9f43;text-decoration:line-through;opacity:.9}
 .tv .w.extra::after{content:'?';font-size:.5em;vertical-align:super;margin-left:.2vw}
 .tv #verdict{z-index:14;font-size:9vw;font-weight:900;pointer-events:none;transition:opacity .4s}

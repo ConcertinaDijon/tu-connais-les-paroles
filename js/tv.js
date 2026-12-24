@@ -568,29 +568,36 @@
     } else hide('scores');
   }
 
-  /* Ligne cachée : blancs, indices, proposition ou vérification animée */
-  function hiddenLineHtml(text) {
+  /* Partie cachée (P11) : selon le niveau, les derniers mots de la ligne, la ligne entière ou 2 lignes (TCLP.cut).
+     Renvoie une liste de cases par ligne cachée : blancs, indices, proposition ou vérification animée. */
+  const cutOf = ly => lyricsData && ly && ly.hideIndex != null ? TCLP.cut(lyricsData.lines, ly.hideIndex, ly.hideWords, ly.hideLines) : null;
+  function hiddenRows(c) {
     const ly = scene.lyrics || {};
-    const truth = TCLP.tokens(text);                  // même découpage que TCLP.compare (apostrophes, traits d'union)
+    const text = c.truth, truth = TCLP.tokens(text);  // même découpage que TCLP.compare (apostrophes, traits d'union)
     const glue = (arr, i) => i > 0 && /['’-]$/.test(arr[i - 1]) ? ' cont' : '';     // « n' » + « ai » collés
+    let cells;
     if (ly.check) {
       const cmp = TCLP.compare(ly.check.proposal, text);
-      return cmp.words.map((r, i) => {
-        const c = glue(cmp.words.map(x => x.truth || x.said), i);
-        if (i > checkAnim.step) return `<span class="w pending${c}">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
-        if (r.ok) return `<span class="w good${c}">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
+      cells = cmp.words.map((r, i) => {
+        const g = glue(cmp.words.map(x => x.truth || x.said), i);
+        if (i > checkAnim.step) return `<span class="w pending${g}">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
+        if (r.ok) return `<span class="w good${g}">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
         if (!r.truth) return `<span class="w bad extra"><s>${TCLP.esc(r.said)}</s><em>en trop</em></span>`;
-        return `<span class="w bad${c}"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
-      }).join('');
+        return `<span class="w bad${g}"><s>${TCLP.esc(r.said || '∅')}</s><em>${TCLP.esc(r.truth || '∅')}</em></span>`;
+      });
+    } else if (ly.revealAll) cells = truth.map((w, i) => `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`);
+    else {
+      // Proposition : chaque mot prend sa place dans les blancs, les blancs restants restent visibles, les mots en trop sont signalés
+      const prop = TCLP.tokens(ly.proposal || ''), n = Math.min(ly.hints || 0, truth.length - 1);   // jamais toute la réponse en indice
+      cells = truth.map((w, i) => prop[i] ? `<span class="w prop${glue(prop, i)}">${TCLP.esc(prop[i])}</span>`
+        : i < n ? `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`
+        : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`);
+      for (let i = truth.length; i < prop.length; i++) cells.push(`<span class="w extra">${TCLP.esc(prop[i])}</span>`);
     }
-    if (ly.revealAll) return truth.map((w, i) => `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`).join('');
-    // Proposition : chaque mot prend sa place dans les blancs, les blancs restants restent visibles, les mots en trop sont signalés
-    const prop = TCLP.tokens(ly.proposal || ''), n = ly.hints || 0;
-    const cells = truth.map((w, i) => prop[i] ? `<span class="w prop${glue(prop, i)}">${TCLP.esc(prop[i])}</span>`
-      : i < n ? `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`
-      : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`);
-    for (let i = truth.length; i < prop.length; i++) cells.push(`<span class="w extra">${TCLP.esc(prop[i])}</span>`);
-    return cells.join('');
+    // Finale : les cases de la 1re ligne, puis celles de la 2e (les mots en trop vont à la fin de la dernière)
+    const n0 = TCLP.tokens(c.parts[0]).length;
+    const rows = c.lines > 1 ? [cells.slice(0, n0), cells.slice(n0)] : [cells];
+    return rows.map((r, i) => (i === 0 && c.pre ? `<span class="w vis">${TCLP.esc(c.pre)}</span> ` : '') + r.join(''));
   }
 
   function currentIndex(t) {
@@ -611,6 +618,7 @@
     const L = lyricsData.lines;
     let idx = currentIndex(now());
     const hideIdx = scene.mode === 'lyrics' ? ly.hideIndex : null;
+    const c = hideIdx != null ? cutOf(ly) : null, hl = c ? c.lines : 1, hid = c ? hiddenRows(c) : [];
     if (hideIdx != null && (ly.check || ly.proposal || ly.revealAll || ly.hints || stoppedAt === hideIdx) && idx < hideIdx) idx = hideIdx;
     if (scene.quiz && hideIdx != null) idx = hideIdx;          // pendant le quiz, la ligne à trouver reste à l'écran
     const rows = [];
@@ -619,10 +627,10 @@
       let cls = k < 0 ? 'past' : (k === 0 ? 'cur' : '');
       if (i < 0 || i >= L.length) { rows.push(`<div class="l ${cls}">&nbsp;</div>`); continue; }
       let html;
-      if (i === hideIdx && !(ly.revealAll && ly.continued && i < idx)) html = hiddenLineHtml(L[i].text);
+      if (c && i >= hideIdx && i < hideIdx + hl && !(ly.revealAll && ly.continued && i < idx)) html = hid[i - hideIdx];
       else html = TCLP.esc(L[i].text) || '♪';
-      // ne pas montrer les lignes qui suivent la ligne cachée avant la révélation
-      if (hideIdx != null && i > hideIdx && !ly.revealAll && !ly.continued) html = '&nbsp;';
+      // ne pas montrer les lignes qui suivent la partie cachée avant la révélation
+      if (hideIdx != null && i >= hideIdx + hl && !ly.revealAll && !ly.continued) html = '&nbsp;';
       rows.push(`<div class="l ${cls}">${html}</div>`);
     }
     const out = rows.join('');
@@ -634,7 +642,8 @@
     checkAnim.id = id; checkAnim.step = -1;
     const ly = scene.lyrics; const L = lyricsData && lyricsData.lines;
     if (!L || ly.hideIndex == null) return;
-    const total = TCLP.compare(ly.check.proposal, L[ly.hideIndex].text).words.length;
+    const c = cutOf(ly); if (!c) return;
+    const total = TCLP.compare(ly.check.proposal, c.truth).words.length;
     const tick = () => {
       checkAnim.step++;
       lastLyricsHtml = ''; renderLyrics();

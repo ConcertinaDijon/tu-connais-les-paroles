@@ -275,6 +275,9 @@
     const lc = state && state.lcand, mine = !!(lc && lc.pid === me.id && lc.open);
     $('lc-box').classList.toggle('hidden', !mine);
     if (!mine) { lcStop(); return false; }
+    // P11 : combien de mots chercher (jamais les mots eux-mêmes)
+    const n = lc.mots || 0, pl = n > 1 ? 's' : '';
+    $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
     if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; $('lc-heard').textContent = ''; $('lc-text').value = ''; $('lc-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
     return true;
   }
