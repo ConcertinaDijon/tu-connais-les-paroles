@@ -37,7 +37,7 @@
 - Lecture des fichiers **.kar / .mid** (karaoké MIDI) : synthé navigateur (ex. `html-midi-player`/`soundfont-player`) + extraction des paroles des événements *lyrics* du MIDI.
 - ✅ Import de fichiers audio/vidéo locaux avec `.lrc` (session 3). Reste : mode hors ligne PWA, lecture des `.kar`/`.mid`.
 - (fait, session 35, pour les propositions) Recherche YouTube avec clé API. Reste possible : même bouton dans « ＋ Ajouter ».
-- Exclure le proposeur des points de sa propre chanson (blind test, TCLP) : demandé par LiLoo le 24/12, voir PROMPTS.md, P10.
+- Points du proposeur sur sa propre chanson (aucun au blind test, réduits en TCLP) : demandé par LiLoo le 24/12, voir PROMPTS.md, P10.
 - Mode « buzzer » : les joueurs buzzent depuis leur téléphone (même système PeerJS).
 - Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).
 - Serveur TURN si la connexion 4G ↔ Wi-Fi pose problème.
