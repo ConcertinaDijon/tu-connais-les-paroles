@@ -23,7 +23,7 @@ https://youtu.be/Ajez9PaCgek | Say My Name | Destiny's Child
 https://youtu.be/6NU-th_NJNs | No One | Alicia Keys
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/XGXZOQ8yTU4 | Yeah! | Usher
 https://youtu.be/UeWot3ZGNHs | Dilemma | Nelly et Kelly Rowland

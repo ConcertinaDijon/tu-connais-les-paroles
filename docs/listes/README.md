@@ -5,31 +5,31 @@ Les chansons qui commencent par un lien `https://youtu.be/…` pointent vers l'*
 `anciens-liens.tsv` garde la correspondance ancien lien → nouveau (bouton « 🔄 Mettre à jour les liens depuis les listes » de l'appli) et `durees.tsv` la durée de chaque audio (comparée à celle des `.lrc`).
 Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé la vidéo. Aucune parole n'est fournie ici (droits d'auteur).
 
-- [Tubes français des années 80](01-francais-annees-80.md) : 29 blind test, 5 karaoké, 5 NPLP
-- [Variété française 90-2000](02-francais-90-2000.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Tubes internationaux des années 80](03-tubes-internationaux-80s.md) : 29 blind test, 5 karaoké, 5 NPLP
-- [Pop et rock 90s-2000s](04-pop-rock-90-2000.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Disco, funk et soul](05-disco-funk-soul.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Grands classiques de la chanson française](06-classiques-francais.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Rock légendaire](07-rock-legendaire.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Dessins animés, films et génériques](08-dessins-animes-et-films.md) : 29 blind test, 5 karaoké, 5 NPLP
-- [Hits des années 2010-2020](09-hits-2010-2020.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Tubes français des années 80](01-francais-annees-80.md) : 29 blind test, 5 karaoké, 5 TCLP
+- [Variété française 90-2000](02-francais-90-2000.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Tubes internationaux des années 80](03-tubes-internationaux-80s.md) : 29 blind test, 5 karaoké, 5 TCLP
+- [Pop et rock 90s-2000s](04-pop-rock-90-2000.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Disco, funk et soul](05-disco-funk-soul.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Grands classiques de la chanson française](06-classiques-francais.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Rock légendaire](07-rock-legendaire.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Dessins animés, films et génériques](08-dessins-animes-et-films.md) : 29 blind test, 5 karaoké, 5 TCLP
+- [Hits des années 2010-2020](09-hits-2010-2020.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 TCLP
 
 > **Après toute modification d'un fichier de cette liste, relancer `python3 tools/make_listes.py`** : il régénère `js/listes.js`, utilisé par le menu « charger un thème » de l'appli.
-- [Noël et réveillon](11-noel-et-reveillon.md) : 21 blind test, 5 karaoké, 5 NPLP
-- [Années 60 et yéyé](12-annees-60-yeye.md) : 18 blind test, 5 karaoké, 5 NPLP
-- [Comédies musicales françaises](13-comedies-musicales.md) : 15 blind test, 5 karaoké, 5 NPLP
-- [Tubes français des années 2000](14-francais-annees-2000.md) : 20 blind test, 5 karaoké, 5 NPLP
-- [Les classiques du rap français](15-rap-francais.md) : 10 blind test, 5 karaoké, 5 NPLP
-- [R&B des années 2000](16-rnb-annees-2000.md) : 10 blind test, 5 karaoké, 5 NPLP
-- [Variété française années 1990](17-variete-annees-90.md) : 9 blind test, 5 karaoké, 5 NPLP
-- [Variété française années 2000](18-variete-annees-2000.md) : 10 blind test, 5 karaoké, 5 NPLP
-- [Variété française années 2010](19-variete-annees-2010.md) : 10 blind test, 5 karaoké, 5 NPLP
-- [Variété française années 2020](20-variete-annees-2020.md) : 10 blind test, 5 karaoké, 5 NPLP
-- [Génériques de séries cultes](21-series-cultes.md) : 10 blind test, 5 karaoké, 5 NPLP
-- [Pimba portugais des années 1990](22-pimba-annees-90.md) : 16 blind test, karaoké et NPLP (tous avec lien : 7 paroles, 9 audios officiels ; .lrc via LRCLIB)
-- [Pimba portugais des années 2000](23-pimba-annees-2000.md) : 16 blind test, karaoké et NPLP (tous avec lien : 5 paroles, 11 audios officiels ; .lrc via LRCLIB)
-- [Chansons pleines d'émotion](24-chansons-emotion.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Chansons pour mettre l'ambiance](25-mettre-l-ambiance.md) : 30 blind test, 5 karaoké, 5 NPLP
-- [Chansons en duo](26-chansons-en-duo.md) : 30 blind test, 5 karaoké, 5 NPLP
+- [Noël et réveillon](11-noel-et-reveillon.md) : 21 blind test, 5 karaoké, 5 TCLP
+- [Années 60 et yéyé](12-annees-60-yeye.md) : 18 blind test, 5 karaoké, 5 TCLP
+- [Comédies musicales françaises](13-comedies-musicales.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Tubes français des années 2000](14-francais-annees-2000.md) : 20 blind test, 5 karaoké, 5 TCLP
+- [Les classiques du rap français](15-rap-francais.md) : 10 blind test, 5 karaoké, 5 TCLP
+- [R&B des années 2000](16-rnb-annees-2000.md) : 10 blind test, 5 karaoké, 5 TCLP
+- [Variété française années 1990](17-variete-annees-90.md) : 9 blind test, 5 karaoké, 5 TCLP
+- [Variété française années 2000](18-variete-annees-2000.md) : 10 blind test, 5 karaoké, 5 TCLP
+- [Variété française années 2010](19-variete-annees-2010.md) : 10 blind test, 5 karaoké, 5 TCLP
+- [Variété française années 2020](20-variete-annees-2020.md) : 10 blind test, 5 karaoké, 5 TCLP
+- [Génériques de séries cultes](21-series-cultes.md) : 10 blind test, 5 karaoké, 5 TCLP
+- [Pimba portugais des années 1990](22-pimba-annees-90.md) : 16 blind test, karaoké et TCLP (tous avec lien : 7 paroles, 9 audios officiels ; .lrc via LRCLIB)
+- [Pimba portugais des années 2000](23-pimba-annees-2000.md) : 16 blind test, karaoké et TCLP (tous avec lien : 5 paroles, 11 audios officiels ; .lrc via LRCLIB)
+- [Chansons pleines d'émotion](24-chansons-emotion.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Chansons pour mettre l'ambiance](25-mettre-l-ambiance.md) : 30 blind test, 5 karaoké, 5 TCLP
+- [Chansons en duo](26-chansons-en-duo.md) : 30 blind test, 5 karaoké, 5 TCLP

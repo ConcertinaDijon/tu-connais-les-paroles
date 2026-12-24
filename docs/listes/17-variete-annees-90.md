@@ -22,7 +22,7 @@ https://youtu.be/jtssC13qIsM | La Corrida | Francis Cabrel
 https://youtu.be/kx__ZL5wPck | Tout | Lara Fabian
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/eP8HEml4dgw | Place des grands hommes | Patrick Bruel
 https://youtu.be/6TUnl0L0mL8 | Savoir aimer | Florent Pagny

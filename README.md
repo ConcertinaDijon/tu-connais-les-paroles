@@ -1,4 +1,4 @@
-# 🎤 Viens on chante
+# 🎤 Tu connais les paroles ?
 
 Site web gratuit pour animer une soirée avec trois jeux : **Karaoké**, **Blind test** et **Tu connais les paroles ?**.
 Un écran (la télé) affiche, un téléphone (l'animateur) commande. Aucune installation, aucun compte.

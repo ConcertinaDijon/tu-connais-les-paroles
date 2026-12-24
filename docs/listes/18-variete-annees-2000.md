@@ -23,7 +23,7 @@ https://youtu.be/eIjL4khJxk4 | Cassé | Nolwenn Leroy
 https://youtu.be/smjSsZ6oBfY | Toi + Moi | Grégoire
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/t8Cg4L6P-eI | Seul | Garou
 https://youtu.be/u1Ux8RYVs-U | Manhattan-Kaboul | Renaud et Axelle Red

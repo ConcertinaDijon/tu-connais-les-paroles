@@ -43,7 +43,7 @@ https://youtu.be/oMfMUfgjiLg | Sweet Child o' Mine | Guns N' Roses
 https://youtu.be/HzvDofigTKQ | Let It Be | The Beatles
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/BSTsnWoslP4 | Bohemian Rhapsody | Queen
 https://youtu.be/mQER0A0ej0M | Hey Jude | The Beatles
