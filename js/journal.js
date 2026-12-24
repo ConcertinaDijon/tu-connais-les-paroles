@@ -6,7 +6,7 @@
   const KEY = 'tclp-journal', MAX = 500;
   let ctx = { role: '?', room: () => '', pseudo: () => '' };
   const subs = [];
-  let list = [];
+  let list = [], clearedAt = Number(localStorage.getItem(KEY + '-vide')) || 0;
   try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(list)) list = []; } catch (e) { list = []; }
 
   function browser() {
@@ -45,7 +45,7 @@
     if (!Array.isArray(arr)) return 0;
     const have = new Set(list.map(x => x.id)), add = [];
     for (const x of arr.slice(-MAX)) {
-      if (!x || typeof x.id !== 'string' || have.has(x.id) || !isFinite(x.at)) continue;
+      if (!x || typeof x.id !== 'string' || have.has(x.id) || !isFinite(x.at) || x.at <= clearedAt) continue;
       const e = { id: clean(x.id, 20), at: Number(x.at), r: clean(x.r, 10), k: clean(x.k, 8), m: clean(x.m), room: clean(x.room, 8), p: clean(from && from.pseudo || x.p, 16), b: clean(x.b, 60) };
       if (x.x) e.x = clean(x.x, 200);
       have.add(e.id); add.push(e);
@@ -78,7 +78,8 @@
     a.href = URL.createObjectURL(blob); a.download = 'journal-tclp-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.txt'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  function clear() { list = []; save(); for (const f of subs) { try { f([]); } catch (er) {} } }
+  // Vider : on retient l'heure, pour que la TV ou un joueur qui renvoie son historique à la reconnexion ne le remplisse pas à nouveau.
+  function clear() { list = []; clearedAt = Date.now(); try { localStorage.setItem(KEY + '-vide', String(clearedAt)); } catch (e) {} save(); for (const f of subs) { try { f([]); } catch (er) {} } }
 
   // Suivi WebRTC d'une liaison PeerJS : états ICE et type de chemin (direct, via STUN, via relais TURN).
   /* À appeler dès la création de la liaison (avant son ouverture) : les échecs WebRTC (failed, disconnected) sont notés

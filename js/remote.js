@@ -58,7 +58,8 @@
       if (!s.online && s.kind !== 'connecting') alertMsg(s.msg + ' Nouvel essai automatique… (touchez ici pour réessayer tout de suite)', true);
     }
   });
-  $('global-alert').addEventListener('click', () => { if (!lk.online()) lk.retry(); });
+  // Toucher l'alerte : nouvel essai, après avoir autorisé le micro sur Chrome (voir TCLP.iceUnmask dans common.js)
+  $('global-alert').addEventListener('click', async () => { if (lk.online()) return; if (await TCLP.iceUnmask.needed()) await TCLP.iceUnmask.ask(); lk.retry(); });
 
   /* ---------- Journal des problèmes (voir js/journal.js) ----------
      L'animateur garde ses entrées et celles reçues de la TV ({t:'log'}) et des joueurs (relayées par la TV). */

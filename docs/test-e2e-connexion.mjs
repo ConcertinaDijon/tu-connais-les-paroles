@@ -95,8 +95,9 @@ console.log('J. le canal ne s\'ouvre jamais : délai limite puis reprise automat
 const pj = await mk(mob, 'PJ'); await pj.goto(BASE + 'player.html?room=' + code0);
 await pj.evaluate(() => { window.__blockConnect = true; });
 await pj.fill('#pseudo', 'Bloque'); await pj.click('.av-btn[data-id=mj]'); await pj.click('#join-btn');
-ok(await until(() => pj.$eval('#join-msg', e => !e.classList.contains('hidden') && e.textContent.length > 10), 40000), 'message clair affiché (plus de « Connexion… » éternel)');
-ok(await pj.evaluate(() => TCLP.journal.list().some(e => /lente \(service joint, WebRTC/.test(e.m))), 'journal : la panne dit où ça bloque (service joint, WebRTC pas commencé)');
+// (sur Chrome, « Autorise le micro… » s'affiche d'abord : on attend le message de panne, pas n'importe quel message)
+ok(await until(() => pj.$eval('#join-msg', e => !e.classList.contains('hidden') && e.textContent.length > 10 && !/^Autorise le micro/.test(e.textContent)), 70000), 'message clair affiché (plus de « Connexion… » éternel)');
+ok(await until(() => pj.evaluate(() => TCLP.journal.list().some(e => /lente \(service joint, WebRTC/.test(e.m))), 20000), 'journal : la panne dit où ça bloque (service joint, WebRTC pas commencé)');
 await pj.evaluate(() => { window.__blockConnect = false; });
 ok(await until(() => pj.$eval('#s-game', e => !e.classList.contains('hidden')), 40000), 'dès que le réseau revient, la connexion se fait seule');
 

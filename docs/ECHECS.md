@@ -65,6 +65,8 @@
 - Une page animateur laissée ouverte sans TV réessayait toutes les 6 s toute la nuit et noyait le journal (500 entrées) : attente croissante, pause quand la page est cachée, journal limité. Ne pas remettre un délai fixe court pour « introuvable ».
 - Un même téléphone ne peut pas être animateur et joueur dans deux navigateurs : celui en arrière-plan est suspendu par Android et perd sa liaison.
 - `localStorage` / journal : ouvrir la même page 4 fois en 7 s (rechargements) produisait de fausses « signalisation perdue » sous Firefox : ignorées après `pagehide` (non reproduit sous Chrome headless, d'où un test qui ne prouve rien sur ce point).
+- Joueur Chrome Android ↔ TV Firefox sur le même Wi-Fi : jamais de liaison, sans erreur (délai dépassé). Chrome et Firefox cachent l'adresse locale (`xxxx.local`, mDNS) et Chromium sur Android ne résout pas ces noms ; le TURN gratuit de PeerJS (`eu-0.turn.peerjs.com`) ne sert pas de secours. Chrome donne la vraie adresse dès que le **micro est autorisé** pour le site (vérifié dans le bac à sable : `.local` sans permission, IP avec) : il suffit qu'un des deux côtés la donne.
+- `test-e2e-journal.mjs` « vider » échouait une fois sur deux : la TV renvoie tout son journal à chaque reconnexion de l'animateur. Corrigé (heure du vidage retenue), ce n'était pas un test instable.
 
 ## Session 35
 - Bac à sable sans accès à `googleapis.com` ni au paquet `peer` : tests avec `page.route` et `docs/faux-peer.js`.

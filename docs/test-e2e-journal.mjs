@@ -29,7 +29,7 @@ const all = JSON.stringify(await J());
 ok(!/github_pat_ABC|base64,AAAA/.test(all) && /clé masquée/.test(all), 'clé et image masquées');
 const e0 = (await J()).find(e => e.r === 'player');
 ok(e0 && e0.b && e0.room === code && e0.at > 0, 'date, navigateur, salle présents', e0 && e0.b);
-await host.evaluate(() => document.querySelector('button[data-tab=data]').click());
+await host.evaluate(() => { document.querySelector('button[data-tab=data]').click(); document.getElementById('r-journal').open = true; });   // journal repliable (session 35)
 await host.waitForTimeout(300);
 ok(await host.$$eval('#j-list .j', l => l.length) > 3, 'carte Réglages : journal affiché');
 await host.selectOption('#j-filter', 'pb'); await host.waitForTimeout(200);
@@ -42,7 +42,7 @@ await host.evaluate(() => { for (let i = 0; i < 600; i++) TCLP.journal.log('info
 ok((await J()).length === 500, 'limité à 500 entrées');
 host.on('dialog', d => d.accept());
 await host.evaluate(() => { document.querySelector('button[data-tab=data]').click(); document.getElementById('j-clear').click(); });
-ok((await J()).length <= 2, 'vider');
+{ const jj = await J(); ok(jj.length <= 2, 'vider', jj.length + ' ' + jj.slice(0,5).map(e=>e.r+':'+e.k+':'+e.m).join(' / ')); }
 // joueur bloqué : bouton « Copier le diagnostic »
 const px = await mk(mob, 'PX'); await px.goto(BASE + 'player.html?room=ZZZZ');
 await px.fill('#pseudo', 'Perdu'); await px.click('.av-btn[data-id=mj]'); await px.click('#join-btn');

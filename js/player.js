@@ -41,7 +41,10 @@
     if (selAvatar === 'photo') me.photo = selPhoto;
     localStorage.setItem(KEY, JSON.stringify(me)); localStorage.setItem('tclp-player-room', room);
     wantJoin = true; $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion…';
-    lk.retry();
+    TCLP.iceUnmask.needed().then(async need => {
+      if (need) { joinMsg('Autorise le micro : il sert aux réponses à voix haute et permet à Chrome de se connecter à la télé.'); await TCLP.iceUnmask.ask(); joinMsg(''); }
+      if (wantJoin) lk.retry();
+    });
   };
   $('change-me').onclick = () => { wantJoin = false; joined = false; lk.stop(); showJoin(); };
 
@@ -100,7 +103,7 @@
       if (s.kind === 'connecting') { if (!joined && s.tries > 1) { $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion… (essai ' + s.tries + ')'; } return; }
       setDot(false);
       if (!joined) {
-        const conseil = s.kind === 'notfound' ? ' Vérifie le code et que la télé est allumée.' : ' Nouvel essai automatique… Si ça dure : même Wi-Fi que la télé, ou passe en 4G (ou l\'inverse).';
+        const conseil = s.kind === 'notfound' ? ' Vérifie le code et que la télé est allumée.' : ' Nouvel essai automatique… Si ça dure : touche « Réessayer » et autorise le micro (Chrome), sinon même Wi-Fi que la télé, ou passe en 4G (ou l\'inverse).';
         if (s.kind === 'notfound') { $('room-box').classList.remove('hidden'); $('room-input').value = room; }
         failJoin(s.msg + conseil);
       }
