@@ -23,7 +23,7 @@ https://youtu.be/k7iVAQYpHl4 | La symphonie des éclairs | Zaho de Sagazan
 https://youtu.be/Ncf17L8z1EU | Un jour je marierai un ange | Pierre de Maere
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/JgCE4IqxeZU | Le reste | Clara Luciani
 https://youtu.be/iNJLlOM7nX8 | Bruxelles je t'aime | Angèle

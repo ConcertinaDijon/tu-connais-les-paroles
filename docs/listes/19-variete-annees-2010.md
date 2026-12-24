@@ -23,7 +23,7 @@ https://youtu.be/4_xI8-YgjUE | Christine | Christine and the Queens
 https://youtu.be/AWl8sjo318Y | Pas là | Vianney
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/zj5XcUpQoa4 | Jour 1 | Louane
 https://youtu.be/9p8Sv3L96S8 | Color Gitano | Kendji Girac

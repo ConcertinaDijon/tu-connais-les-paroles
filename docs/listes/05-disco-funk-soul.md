@@ -43,7 +43,7 @@ https://youtu.be/z2qoihbzc3E | Stayin' Alive | Bee Gees
 https://youtu.be/JzqGZjFnYnA | Respect | Aretha Franklin
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/_GX3XwAHOr4 | I Will Survive | Gloria Gaynor
 https://youtu.be/YkLLcIKhJ64 | Dancing Queen | ABBA

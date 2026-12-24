@@ -12,7 +12,7 @@
     choix de la ligne à trouver (ou tirage automatique), décalage des paroles ±0,25 s, mode paroles non synchronisées (défilement manuel),
     équipes et scores, export/import JSON, démo.
   - Paroles sans vidéo : horloge interne (utile pour la démo et si la musique vient d'ailleurs).
-- Test de bout en bout réussi en local (Chrome sans interface + serveur PeerJS local) : connexion TV↔téléphone, manche NOPLP complète
+- Test de bout en bout réussi en local (Chrome sans interface + serveur PeerJS local) : connexion TV↔téléphone, manche TCLP complète
   (arrêt automatique à 0:15 sur la bonne ligne, proposition, vérification, suite), scores, scène blind test (masque + révélation).
 - Fichiers de suivi créés dans `docs/`, mode d'emploi `LISEZMOI.md`.
 - Code publié sur GitHub : https://github.com/ConcertinaDijon/tu-connais-les-paroles (branche `main`, fichier `.nojekyll` pour GitHub Pages).
@@ -43,19 +43,19 @@
 ## Session 3 — 20/12/2026 (Claude, fil « Ajouter fichiers audio/vidéo et paroles synchronisées »)
 - **Fichiers audio/vidéo locaux** (MP3, M4A, WAV, OGG, MP4, WebM…, 300 Mo max) dans les 3 jeux, à la place d'un lien YouTube, avec les `.lrc` déjà gérés :
   - Téléphone animateur : fenêtre d'édition d'une chanson → « 🎵 Choisir un fichier ». Le fichier est gardé dans IndexedDB du téléphone (`js/media.js`) puis **envoyé à la TV par PeerJS** (morceaux de 48 Ko, contrôle de débit) ; l'étiquette de la liste passe de « envoi x % » à « sur la TV ». Renvoi automatique si la TV n'a pas le fichier (après vidage du navigateur, nouvelle TV).
-  - TV : stockage IndexedDB, lecture par un élément `<video>` (audio = fond animé), mêmes commandes que YouTube (lecture, pause, ±10 s, volume, arrêt automatique NOPLP, fin d'extrait blind test).
+  - TV : stockage IndexedDB, lecture par un élément `<video>` (audio = fond animé), mêmes commandes que YouTube (lecture, pause, ±10 s, volume, arrêt automatique TCLP, fin d'extrait blind test).
   - **Ajout direct sur la TV** (PC/Chromebook) : bouton « 📂 Ajouter un fichier… » dans le lobby ; le fichier apparaît chez l'animateur comme une chanson karaoké à compléter.
 - Test automatisé `docs/test-e2e-media.mjs` : import d'un WAV de 30 s + `.lrc`, envoi à la TV, lecture, ligne de paroles courante affichée. OK.
 
 ### Session 3 (suite) — listes de soirée, blind test au micro
-- `docs/listes/` : **10 thèmes** (français 80s, français 90-2000, tubes internationaux 80s, pop-rock 90-2000, disco/funk/soul, classiques français, rock légendaire, dessins animés/films, hits 2010-2020, soirée/danse) ; pour chacun ~35 titres de blind test, 5 karaoké, 5 NPLP (≈ 20 min par jeu). **Titres et artistes seulement** : aucune parole protégée n'est écrite ici, et les liens YouTube restent à trouver (🔎).
+- `docs/listes/` : **10 thèmes** (français 80s, français 90-2000, tubes internationaux 80s, pop-rock 90-2000, disco/funk/soul, classiques français, rock légendaire, dessins animés/films, hits 2010-2020, soirée/danse) ; pour chacun ~35 titres de blind test, 5 karaoké, 5 TCLP (≈ 20 min par jeu). **Titres et artistes seulement** : aucune parole protégée n'est écrite ici, et les liens YouTube restent à trouver (🔎).
 - « Coller une liste » accepte maintenant `titre | artiste | refrain` (sans lien : chanson « vidéo à trouver »). Nouveau champ **refrain** (m:ss) par chanson de blind test.
 - **Blind test au micro** : bouton « 🎤 Répondre à voix haute » sur `player.html` (Web Speech API, fr-FR). Le texte entendu est envoyé (`{t:'voice',key,text}`), l'animateur compare avec titre/artiste (`TCLP.inText`, mots entiers, petites fautes tolérées). Dès qu'un joueur a titre + artiste : 2,5 s pour les autres, puis révélation automatique, **saut au refrain** (`song.chorus`) et affichage TV de l'avatar + temps de réponse de chaque joueur (`scene.blind.found`). Points toujours validés par l'animateur.
 - Test auto `docs/test-e2e-voix.mjs` (reconnaissance vocale simulée) : OK.
 
 ### Session 3 (fin) — sources et liens YouTube
 - `docs/SOURCES.md` : sites gratuits de .lrc (LRCLIB, LRCGET), de fichiers karaoké (.kar/.mid, répertoire du karaoké) et de musique libre.
-- Liens YouTube « paroles » ajoutés pour 50 titres (5 karaoké/NPLP par thème + mêmes titres des blind tests), trouvés par recherche web ; non testés dans l'appli.
+- Liens YouTube « paroles » ajoutés pour 50 titres (5 karaoké/TCLP par thème + mêmes titres des blind tests), trouvés par recherche web ; non testés dans l'appli.
 
 - Bouton « 🔎 Chercher sur LRCLIB » dans la fenêtre d'une chanson : récupère le .lrc synchronisé (API publique lrclib.net, appel depuis le navigateur). **Non testé** : le sandbox n'a pas accès à lrclib.net.
 
@@ -66,7 +66,7 @@
 - Les 10 thèmes de `docs/listes/` sont **intégrés** : `js/listes.js` (généré par `python3 tools/make_listes.py` depuis les `.md`, qui restent la source ; ne pas éditer à la main). Dans « Coller une liste » (karaoké et blind test), un menu **« charger un thème »** remplit la zone de texte (un thème ou « Tous les thèmes ») ; on peut la modifier avant « Ajouter ».
 - « Coller une liste » ne crée plus de **doublon** (même titre + artiste) et complète le lien YouTube d'une chanson déjà présente qui n'en avait pas.
 - Test auto Playwright (chargement d'un thème, 29 ajoutées, 2ᵉ chargement = 29 déjà présentes) : OK.
-- Les listes NPLP restent dans les `.md` (une chanson NPLP a besoin d'un `.lrc`, pas d'un simple lien).
+- Les listes TCLP restent dans les `.md` (une chanson TCLP a besoin d'un `.lrc`, pas d'un simple lien).
 - **Liens YouTube** : 235 titres de blind test ont reçu un lien « paroles/lyrics » (recherche Firecrawl, 236 requêtes ≈ 431 crédits, choix automatique du résultat dont le titre et l'artiste correspondent le mieux, sans karaoké/cover/live). Il reste 6 titres sans lien (voir `docs/listes/README.md`). **Liens non vérifiés à la main** : certains peuvent être une mauvaise version ou refuser l'intégration.
 - QR code « Animateur » de la TV : agrandi (12vw) avec marge blanche (comme celui des joueurs), car trop petit et sans marge il était mal reconnu par les téléphones. À vérifier par LiLoo sur la vraie TV.
 
@@ -85,12 +85,12 @@
 - Nouveau test `docs/test-e2e-quiz.mjs` ; les 6 tests automatiques passent (sans YouTube ni PeerJS public).
 
 ## Session 7 — 21/12/2026 (Claude, fil du projet : nouvelles listes)
-- 4 nouveaux thèmes dans `docs/listes/` (11 à 14) : Noël et réveillon, années 60 et yéyé, comédies musicales, tubes français des années 2000. 77 titres avec lien YouTube, 5 karaoké + 5 NPLP par thème.
+- 4 nouveaux thèmes dans `docs/listes/` (11 à 14) : Noël et réveillon, années 60 et yéyé, comédies musicales, tubes français des années 2000. 77 titres avec lien YouTube, 5 karaoké + 5 TCLP par thème.
 - `js/listes.js` régénéré (14 thèmes).
 - Liens choisis d'après le titre des résultats de recherche, non lus ni testés dans l'appli.
 - Onglet Paroles : « Coller une liste » avec les thèmes et recherche automatique des paroles sur LRCLIB ; bouton « ⬇ Paroles manquantes ». Testé avec LRCLIB simulé (70 chansons), pas avec le vrai service.
 - Bouton « Coller une liste » renommé « Charger une liste ». Nouvelles listes : seuls les liens dont le titre annonce des paroles sont gardés (8 remplacés, 3 chansons retirées : 74 titres). Listes 1 à 10 non revérifiées.
-- Anciens thèmes (1 à 10) : les 50 chansons de karaoké et NPLP vérifiées d'après le titre des résultats de recherche (13 liens gardés, 37 remplacés, y compris dans les listes blind test). Les autres titres de blind test ne sont pas revérifiés.
+- Anciens thèmes (1 à 10) : les 50 chansons de karaoké et TCLP vérifiées d'après le titre des résultats de recherche (13 liens gardés, 37 remplacés, y compris dans les listes blind test). Les autres titres de blind test ne sont pas revérifiés.
 
 ## Session 8 — 21/12/2026 (Claude, fil du projet : synchro, sons, dictée, propositions)
 - **Décalage des paroles par chanson** : l'onglet Karaoké a maintenant « Décalage paroles de cette chanson » (±0,25 s), gardé dans `song.offset` (comme l'onglet Paroles). Chaque chanson a son propre réglage, rien n'est commun.
@@ -144,7 +144,7 @@
 - Boutons en relief (action principale pleine, importante avec contour, suppression en rouge discret, effet d'enfoncement).
 - Police Outfit (licence OFL, copiée dans `vendor/fonts/`). Tout le thème est dans `css/theme.css`.
 - Publication : préparé sur la branche `theme-couleurs-par-jeu`, puis **publié dans `main` le 22/12** avec l'accord de LiLoo.
-- Retours de LiLoo (22/12) : couleurs validées ; ajout d'un **fond plein à la couleur de chaque jeu** (variable `--zbg` dans `css/theme.css`) ; le jeu « N'oubliez pas les paroles » est **renommé « Tu connais les paroles ? »** (interface et docs ; les noms internes `lyrics` / `nplp` ne changent pas).
+- Retours de LiLoo (22/12) : couleurs validées ; ajout d'un **fond plein à la couleur de chaque jeu** (variable `--zbg` dans `css/theme.css`) ; le jeu « N'oubliez pas les paroles » est **renommé « Tu connais les paroles ? »** (interface et docs ; les noms internes `lyrics` / `tclp` ne changent pas).
 - Titre de la soirée / de l'application : **« Viens on chante »** (demande de LiLoo, 22/12). Le nom du dépôt et son adresse ne changent pas.
 
 ## Session 13 — 22/12/2026 (son de mauvaise réponse)
@@ -295,3 +295,10 @@
 - **Durées audio ↔ .lrc** (demande de LiLoo) : durée de chaque audio des listes (`docs/listes/durees.tsv` → `TCLP_DUREES`), durée mesurée par la TV pour les autres (`s.ytDuree`) ; la recherche automatique de paroles choisit le .lrc dont la durée est la plus proche ; balise `[length: m:ss]` ajoutée au .lrc ; pastille « ⏱ Durée : audio … ≠ paroles … » (écart > 3 s) et bouton Réglages « ⏱ Vérifier les durées » (retrouve sur LRCLIB la durée des paroles déjà enregistrées).
 - Recherche YouTube de l'appli (🔎) : « artiste titre audio officiel » pour les trois jeux (plus de « karaoké »).
 - Nouveau test `docs/test-e2e-liens.mjs` (22 vérifications, OK) ; `test-e2e-paroles.mjs` adapté à la balise `[length:]` ; paroles, décalage, listes, vider, synchro : OK.
+
+## Session 31 — 24/12/2026 (revue de l'appli, nom et TCLP)
+- Revue « à améliorer, modifier, simplifier » (20 points classés par priorité) : Claude Doc https://claude.ai/artifact/EGi7sYFu7BnTJfRsXhcm3w ; les points retenus sont reportés dans `docs/A_FAIRE.md`.
+- **Nom de l'appli** : « Tu connais les paroles ? » partout (titres des pages, logo TV, accueil, joueur, carte titre par défaut, diagnostic du journal, README, DESCRIPTIF), à la place de « Viens on chante » (demande de LiLoo, 24/12).
+- **TCLP** : toutes les mentions NOPLP / NPLP remplacées par TCLP (docs, listes, `tools/make_listes.py`). Les sections des listes s'appellent `## TCLP` ; la clé des thèmes dans `js/listes.js` (régénéré) et `TCLP_CIBLES` devient `tclp` (remote.js suit). Les données enregistrées (`tclp-data-v1`, clé `lyrics`) ne changent pas.
+- Décision de LiLoo (24/12) : le Karaoké garde l'audio officiel, avec un `.lrc` obligatoire pour avoir le texte à l'écran.
+- Test : `docs/test-e2e-listes.mjs` OK (menus des trois jeux, dont TCLP) ; syntaxe de tous les fichiers JS vérifiée.

@@ -6,12 +6,21 @@
 - [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, session 29). Si le Wi-Fi invité ou la 4G échouent encore : TURN personnel gratuit (`localStorage['tclp-turn']`).
 - [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
 - [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.
+- [ ] (24/12, décision de LiLoo) Karaoké = audio officiel + `.lrc` obligatoire : la veille, « ⬇ Paroles manquantes » sur les listes Karaoké et TCLP, retirer les chansons Karaoké restées sans paroles, puis exporter le JSON (LiLoo le fera).
+- [ ] (24/12) Répétition générale de 30 min (TV + animateur + 3 téléphones dont un en 4G, 3 chansons par jeu, une coupure Wi-Fi, une veille) : LiLoo dira quand.
+
+## Après la soirée (revue du 24/12, détail dans le Claude Doc cité dans FAIT.md, session 31)
+- Mode « soirée » qui replie les réglages avancés ; ne garder que les sources de paroles qui répondent en vrai.
+- Numéro de version affiché, synchro refusée depuis une version plus ancienne.
+- Découper `js/remote.js` par jeu ; ranger les tests e2e dans `tests/`, réparer les 4 cassés, un lanceur commun ; `tools/__pycache__` dans `.gitignore`.
+- Compléter le format JSON de `DESCRIPTIF.md` ; archiver les vieilles sessions de `FAIT.md` ; nettoyer `A_VERIFIER.md`, `A_FAIRE.md` et `A_FAIRE_LILOO.md` (éléments périmés depuis P7).
+- Dépôt public alors que l'usage est privé : revoir avec Cloudflare Pages.
 - [ ] Réparer les 4 tests e2e en retard sur l'interface (voir ECHECS.md).
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
 1. Dépôt **public pour l'instant** (choix de LiLoo, 21/12/2026) ; le passage en privé sera revu plus tard (il faudrait alors Cloudflare Pages, voir docs/A_FAIRE_LILOO.md). Sur la TV, LiLoo ouvre la page `…/tv.html`.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
-4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour NOPLP) et à faire un export JSON de sauvegarde.
+4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour TCLP) et à faire un export JSON de sauvegarde.
 
 ## Petites idées (session 5)
 - Avec beaucoup de joueurs, l'onglet Blind test de l'animateur devient long (un bouton « +1 » par joueur avant la liste) : replier ces boutons.
@@ -32,7 +41,7 @@
 - Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).
 - Serveur TURN si la connexion 4G ↔ Wi-Fi pose problème.
 - Mode hors ligne (PWA) pour les fichiers importés.
-- Minuteur visible pour le candidat NOPLP.
+- Minuteur visible pour le candidat TCLP.
 
 ## Suite session 3
 1. **Outil « synchroniser des paroles »** dans la télécommande : coller un texte, écouter le morceau, toucher à chaque ligne → génère le `.lrc` (pas encore fait).
@@ -45,7 +54,7 @@
 ## Quiz à 4 choix (session 6)
 - Retours de LiLoo après essai (durée, points, difficulté).
 - Autres fonctions de l'original, non demandées à ce stade (voir `replica/features.csv`) : expérience/niveaux/succès, quiz à choix sur le titre.
-- [ ] Listes 1 à 10 : confirmer que chaque lien YouTube montre les paroles (karaoké et NPLP faits le 21/12/2026 ; restent les titres de blind test seul).
+- [ ] Listes 1 à 10 : confirmer que chaque lien YouTube montre les paroles (karaoké et TCLP faits le 21/12/2026 ; restent les titres de blind test seul).
 
 ## Session 8
 - ✅ Blind test : LiLoo a choisi (21/12/2026) « correction automatique + l'animateur corrige d'un toucher avant d'attribuer les points, scores en direct dans la barre TV » : c'est le fonctionnement actuel, rien à changer.

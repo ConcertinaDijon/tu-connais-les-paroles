@@ -43,7 +43,7 @@ https://youtu.be/pRIZohFFOMo | Someone You Loved | Lewis Capaldi
 https://youtu.be/Gg_3RhDlEI4 | S'il suffisait d'aimer | Céline Dion
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/WRHZoMq3TXc | Je l'aime à mourir | Francis Cabrel
 https://youtu.be/i8qpARGgtys | Puisque tu pars | Jean-Jacques Goldman

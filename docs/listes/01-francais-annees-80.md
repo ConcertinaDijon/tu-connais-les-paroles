@@ -42,7 +42,7 @@ https://youtu.be/nZylrg6nuDc | Voyage voyage | Desireless
 https://youtu.be/kTzhJfpJAgE | Ella, elle l'a | France Gall
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/XavPcnd9Imk | Quand la musique est bonne | Jean-Jacques Goldman
 https://youtu.be/k0uL5VomrKI | Les Lacs du Connemara | Michel Sardou
