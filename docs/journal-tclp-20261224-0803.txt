@@ -1,0 +1,141 @@
+24/12 00:39:15 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 00:39:28 · Animateur · conn · La connexion à la TV est lente. [timeout, essai 1] · Firefox 162 · Android · salle 9KU3
+24/12 00:39:29 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:39:29 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 2] · Firefox 162 · Android · salle 9KU3
+24/12 00:39:35 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:39:35 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 3] · Firefox 162 · Android · salle 9KU3
+24/12 00:39:41 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:39:41 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 4] · Firefox 162 · Android · salle 9KU3
+24/12 00:39:47 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:39:47 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 5] · Firefox 162 · Android · salle 9KU3
+24/12 00:39:53 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:39:53 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 6] · Firefox 162 · Android · salle 9KU3
+24/12 00:39:59 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:39:59 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 7] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:05 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:05 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 8] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:11 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:11 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 9] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:17 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:17 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 10] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:23 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:23 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 11] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:29 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:29 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 12] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:36 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:36 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 13] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:42 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:42 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 14] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:48 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:48 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 15] · Firefox 162 · Android · salle 9KU3
+24/12 00:40:54 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:40:54 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 16] · Firefox 162 · Android · salle 9KU3
+24/12 00:41:06 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 00:41:06 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 00:41:06 · Animateur · conn · Problème de connexion (network). [error, essai 16] · Firefox 162 · Android · salle 9KU3
+24/12 00:42:32 · Animateur · info · Retour après 92 s en arrière-plan ou en veille · Firefox 162 · Android · salle 9KU3
+24/12 00:42:32 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:42:32 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 1] · Firefox 162 · Android · salle 9KU3
+24/12 00:42:38 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:42:38 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 2] · Firefox 162 · Android · salle 9KU3
+24/12 00:42:45 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 00:42:45 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 00:42:45 · Animateur · conn · Problème de connexion (network). [error, essai 2] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:27 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 00:56:28 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:56:28 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:30 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 00:56:30 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 00:56:30 · Animateur · conn · Problème de connexion (network). [error, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:30 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 00:56:31 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:56:31 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:32 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 00:56:34 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 00:56:34 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 00:56:34 · Animateur · conn · Problème de connexion (network). [error, essai 1] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:34 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 00:56:35 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:56:35 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:41 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:56:41 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 1] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:47 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:56:47 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 2] · Firefox 162 · Android · salle 9KU3
+24/12 00:56:53 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:56:53 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 3] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:00 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:00 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 4] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:08 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:08 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 5] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:14 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:14 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 6] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:20 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:20 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 7] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:26 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:26 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 8] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:32 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:32 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 9] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:39 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:39 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 10] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:45 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:45 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 11] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:51 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:51 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 12] · Firefox 162 · Android · salle 9KU3
+24/12 00:57:57 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:57:57 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 13] · Firefox 162 · Android · salle 9KU3
+24/12 00:58:03 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:58:03 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 14] · Firefox 162 · Android · salle 9KU3
+24/12 00:58:10 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:58:10 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 15] · Firefox 162 · Android · salle 9KU3
+24/12 00:58:16 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:58:16 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 16] · Firefox 162 · Android · salle 9KU3
+24/12 00:58:22 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:58:22 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 17] · Firefox 162 · Android · salle 9KU3
+24/12 00:58:28 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 00:58:28 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 18] · Firefox 162 · Android · salle 9KU3
+24/12 00:58:38 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 00:58:38 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 00:58:38 · Animateur · conn · Problème de connexion (network). [error, essai 18] · Firefox 162 · Android · salle 9KU3
+24/12 07:34:08 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 07:34:08 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 07:34:08 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 07:34:14 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 07:34:14 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 1] · Firefox 162 · Android · salle 9KU3
+24/12 07:34:21 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 07:34:21 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 2] · Firefox 162 · Android · salle 9KU3
+24/12 07:34:27 · Animateur · peer · Erreur PeerJS peer-unavailable : Could not connect to peer tclp-v1-9KU3 · Firefox 162 · Android · salle 9KU3
+24/12 07:34:27 · Animateur · conn · Écran TV « 9KU3 » introuvable. [notfound, essai 3] · Firefox 162 · Android · salle 9KU3
+24/12 07:34:33 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 07:34:33 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 07:34:33 · Animateur · conn · Problème de connexion (network). [error, essai 3] · Firefox 162 · Android · salle 9KU3
+24/12 07:49:46 · TV · info · Page ouverte (TV) · Firefox 150 · Android · salle 9KU3
+24/12 07:49:47 · TV · peer · Service de connexion joint, salle 9KU3 · Firefox 150 · Android · salle 9KU3
+24/12 07:50:33 · TV · conn · Animateur connecté · Firefox 150 · Android · salle 9KU3
+24/12 07:50:35 · TV · ice · Chemin appareil d6c35c : direct (même réseau) udp · Firefox 150 · Android · salle 9KU3
+24/12 07:50:37 · Animateur · info · Page ouverte (Animateur) · Firefox 162 · Android · salle 9KU3
+24/12 07:50:38 · Animateur · conn · Connecté à la TV · Firefox 162 · Android · salle 9KU3
+24/12 07:50:39 · Animateur · ice · Chemin TV : direct (même réseau) udp · Firefox 162 · Android · salle 9KU3
+24/12 07:51:45 · TV · ice · WebRTC appareil d6c35c : disconnected · Firefox 150 · Android · salle 9KU3
+24/12 07:51:45 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 07:51:45 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 07:51:52 · Animateur · ice · WebRTC TV : disconnected · Firefox 162 · Android · salle 9KU3
+24/12 07:51:57 · TV · conn · Animateur déconnecté · Firefox 150 · Android · salle 9KU3
+24/12 07:53:39 · TV · conn · Animateur connecté · Firefox 150 · Android · salle 9KU3
+24/12 07:53:40 · TV · ice · Chemin appareil d6c35c : direct (même réseau) udp · Firefox 150 · Android · salle 9KU3
+24/12 07:53:43 · Animateur · conn · Connexion à la TV perdue. [lost, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 07:53:43 · Animateur · ice · WebRTC TV : closed · Firefox 162 · Android · salle 9KU3
+24/12 07:53:43 · Animateur · info · Retour après 124 s en arrière-plan ou en veille · Firefox 162 · Android · salle 9KU3
+24/12 07:53:44 · Animateur · conn · Connecté à la TV · Firefox 162 · Android · salle 9KU3
+24/12 07:53:45 · Animateur · ice · Chemin TV : direct (même réseau) udp · Firefox 162 · Android · salle 9KU3
+24/12 08:02:32 · Animateur · peer · Erreur PeerJS network : Lost connection to server. · Firefox 162 · Android · salle 9KU3
+24/12 08:02:32 · Animateur · peer · Service de connexion (signalisation) perdu · Firefox 162 · Android · salle 9KU3
+24/12 08:02:35 · TV · ice · WebRTC appareil d6c35c : disconnected · Firefox 150 · Android · salle 9KU3
+24/12 08:02:41 · Animateur · ice · WebRTC TV : disconnected · Firefox 162 · Android · salle 9KU3
+24/12 08:02:42 · TV · conn · Animateur déconnecté · Firefox 150 · Android · salle 9KU3
+24/12 08:02:59 · Animateur · conn · Connexion à la TV perdue. [lost, essai 0] · Firefox 162 · Android · salle 9KU3
+24/12 08:02:59 · Animateur · ice · WebRTC TV : closed · Firefox 162 · Android · salle 9KU3
+24/12 08:03:20 · TV · conn · Animateur connecté · Firefox 150 · Android · salle 9KU3
+24/12 08:03:21 · TV · ice · Chemin appareil d6c35c : direct (même réseau) udp · Firefox 150 · Android · salle 9KU3
+24/12 08:03:24 · Animateur · info · Retour après 58 s en arrière-plan ou en veille · Firefox 162 · Android · salle 9KU3
+24/12 08:03:25 · Animateur · conn · Connecté à la TV · Firefox 162 · Android · salle 9KU3
+24/12 08:03:26 · Animateur · ice · Chemin TV : direct (même réseau) udp · Firefox 162 · Android · salle 9KU3
