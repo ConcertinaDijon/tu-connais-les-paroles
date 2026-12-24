@@ -213,3 +213,6 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) TV introuvable : essais espacés, pause page cachée, journal limité ; connexion et journal sans régression.
 - [ ] (LiLoo) Le joueur « LiLoo » du 24/12 était-il sur le **même téléphone** que l'animateur (Chrome + Firefox) ? Si oui, c'est normal : Android coupe le navigateur en arrière-plan. Tester avec deux téléphones.
 - [ ] (LiLoo) Si un joueur reste encore sur « Connexion… » : envoyer son diagnostic ; la ligne « connexion lente (…) » dit maintenant si c'est le service de connexion ou la liaison directe (WebRTC) qui bloque.
+
+## Session 34 — sauts de 10 s
+- [ ] (LiLoo, avec le vrai YouTube sur la TV ; recharger la page TV avant) ⏪ / ⏩ 10 s pendant un Karaoké, un extrait de blind test et une chanson TCLP, y compris après l'arrêt sur la ligne. Si la reprise est encore mauvaise : noter le jeu et ce qu'on voit (image figée, silence, paroles décalées…).

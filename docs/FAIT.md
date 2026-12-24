@@ -314,3 +314,9 @@
 - `TCLP.link` (common.js) : TV introuvable → attente croissante 6, 6, 10, 15, 20 puis 30 s ; plus d'essai tant que la page est cachée (reprise immédiate au retour) ; journal : seulement les 3 premiers « introuvable » puis 1 sur 10 ; message « la page TV est-elle ouverte avec ce code ? » ; les coupures dues à un rechargement/fermeture (`pagehide`) ne sont plus notées.
 - Journal plus parlant : « connexion lente » dit où ça bloque (service joint ou non, état WebRTC) ; `watchConn` branché dès la demande de liaison (échecs WebRTC notés même sans ouverture) ; la TV note une demande reçue mais pas ouverte après 10 s ; retour d'arrière-plan noté dès 10 s (au lieu de 30).
 - Test : `docs/test-e2e-introuvable.mjs` (nouveau) ; `test-e2e-connexion.mjs` et `test-e2e-journal.mjs` passent.
+
+## Session 34 — 24/12/2026 (⏪ / ⏩ 10 s : la lecture reprenait mal)
+- Demande de LiLoo. Corrigé dans `js/tv.js` : la lecture continue après un saut (on la relance, même si YouTube est en mémoire tampon) ; en pause volontaire elle reste en pause.
+- Reculer après l'arrêt sur la ligne TCLP ou après la fin d'un extrait de blind test : la chanson repart, et l'arrêt automatique se refait.
+- ⏩ ne saute plus par-dessus la ligne à trouver (arrivée 3 s avant) ; deux appuis rapprochés font bien 20 s.
+- Test : `docs/test-e2e-saut.mjs` (nouveau, faux lecteur YouTube). Décalage, blind auto, candidat, suivante : OK. `test-e2e-media.mjs` et `test-e2e-quiz.mjs` échouent avec et sans ce changement.

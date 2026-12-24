@@ -304,12 +304,38 @@
     else if (video) { playerReady && player.pauseVideo(); }
     else if (clock.running) { clock.base = clockNow(); clock.running = false; }
   }
+  let lastSeek = { at: -1e9, s: 0 };
   function seek(s) {
     s = Math.max(0, s);
+    // on note AVANT de sauter si la lecture doit continuer (en mémoire tampon, YouTube ne se dit pas « en lecture »)
+    const resume = isPlaying() || isBuffering() || endedByUs(s);
+    lastSeek = { at: performance.now(), s };
     if (isMedia()) { mv.currentTime = s; }
     else if (video) { playerReady && player.seekTo(s, true); }
     else { clock.base = s; clock.since = performance.now(); }
     rearm(s);
+    if (resume) play();
+  }
+  /* ⏪ / ⏩ : deux appuis rapprochés s'additionnent (la position lue est en retard juste après un saut), et une avance
+     ne saute jamais par-dessus la ligne à trouver : on arrive quelques secondes avant, l'arrêt se fait normalement. */
+  function seekRel(d) {
+    const t = performance.now() - lastSeek.at < 1000 ? lastSeek.s : now();
+    let s = t + d;
+    const tStop = stopTime();
+    if (d > 0 && armed && tStop != null && s > tStop - 3) s = Math.max(t, tStop - 3);
+    seek(s);
+  }
+  const isBuffering = () => !isMedia() && !!video && !!(playerReady && player.getPlayerState && player.getPlayerState() === 3);
+  function stopTime() {           // moment de l'arrêt automatique TCLP, ou null s'il n'y en a pas
+    const ly = scene.lyrics;
+    if (scene.mode !== 'lyrics' || !ly || ly.hideIndex == null || !lyricsData || !lyricsData.timed || ly.continued) return null;
+    return lyricsData.lines[ly.hideIndex].t + (ly.offset || 0);
+  }
+  const blindEndTime = () => { const b = scene.mode === 'blind' && scene.blind; return b && !b.revealed && b.duration ? (b.start || 0) + b.duration : null; };
+  // lecture arrêtée par l'appli (ligne à trouver, fin d'extrait) et on revient avant cet arrêt : elle doit repartir
+  function endedByUs(s) {
+    const tStop = stopTime(), end = blindEndTime();
+    return (stoppedAt != null && tStop != null && s < tStop - 0.2) || (end != null && !blindArmed && s < end - 0.2);
   }
   function now() {
     if (isMedia()) return mv.currentTime || 0;
@@ -334,7 +360,7 @@
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
       case 'seek': seek(m.s); break;
-      case 'rel': seek(now() + m.d); break;
+      case 'rel': seekRel(m.d); break;
       case 'volume': mv.volume = Math.min(1, Math.max(0, m.v / 100)); if (playerReady) player.setVolume(m.v); break;
       case 'continue': armed = false; hide('stopflash'); play(); break;
       case 'ping': break;
@@ -620,11 +646,9 @@
   function stopCheckAnim() { clearTimeout(checkAnim.timer); checkAnim = { id: null, step: -1, timer: null }; }
 
   function rearm(s) {
-    const ly = scene.lyrics;
-    if (scene.mode === 'lyrics' && ly && ly.hideIndex != null && lyricsData && lyricsData.timed && !ly.continued) {
-      const tStop = lyricsData.lines[ly.hideIndex].t + (ly.offset || 0);
-      if (s < tStop - 0.2) { armed = true; stoppedAt = null; hide('stopflash'); }
-    }
+    const tStop = stopTime(), end = blindEndTime();
+    if (tStop != null && s < tStop - 0.2) { armed = true; stoppedAt = null; hide('stopflash'); }
+    if (end != null && s < end - 0.2) blindArmed = true;
   }
 
   /* ---------- Boucle : arrêts automatiques, compte à rebours, statut ---------- */
