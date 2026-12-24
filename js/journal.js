@@ -81,17 +81,32 @@
   function clear() { list = []; save(); for (const f of subs) { try { f([]); } catch (er) {} } }
 
   // Suivi WebRTC d'une liaison PeerJS : états ICE et type de chemin (direct, via STUN, via relais TURN).
+  /* À appeler dès la création de la liaison (avant son ouverture) : les échecs WebRTC (failed, disconnected) sont notés
+     même si elle ne s'ouvre jamais ; le chemin (direct, STUN, TURN) est noté 1,5 s après l'ouverture. */
   function watchConn(c, who) {
-    const pc = c && c.peerConnection; if (!pc || pc._tclpWatch) return; pc._tclpWatch = true;
-    const quiet = new Set(['new', 'checking', 'connected', 'completed']);
-    pc.addEventListener('iceconnectionstatechange', () => { const s = pc.iceConnectionState; if (!quiet.has(s)) log('ice', 'WebRTC ' + (who ? who + ' : ' : '') + s); });
-    setTimeout(async () => {
+    const pc = c && c.peerConnection;
+    if (pc && !pc._tclpWatch) {
+      pc._tclpWatch = true;
+      const quiet = new Set(['new', 'checking', 'connected', 'completed']);
+      pc.addEventListener('iceconnectionstatechange', () => { const s = pc.iceConnectionState; if (!quiet.has(s)) log('ice', 'WebRTC ' + (who ? who + ' : ' : '') + s); });
+    }
+    if (!c || c._tclpPath) return;
+    c._tclpPath = true;
+    const path = () => setTimeout(async () => {
+      const pc = c.peerConnection; if (!pc) return;
       try {
         const st = await pc.getStats(); let pair = null; const cand = {};
         st.forEach(r => { if (r.type === 'candidate-pair' && (r.nominated || r.selected) && r.state === 'succeeded') pair = r; if (r.type === 'local-candidate' || r.type === 'remote-candidate') cand[r.id] = r; });
         if (pair && cand[pair.localCandidateId]) { const t = cand[pair.localCandidateId].candidateType; log('ice', 'Chemin ' + (who ? who + ' : ' : '') + ({ host: 'direct (même réseau)', srflx: 'direct via STUN', prflx: 'direct', relay: 'relais TURN' }[t] || t) + (cand[pair.localCandidateId].protocol ? ' ' + cand[pair.localCandidateId].protocol : '')); }
       } catch (e) {}
     }, 1500);
+    if (c.open) path(); else if (c.on) c.on('open', path);
+  }
+  // État d'une liaison qui ne s'ouvre pas, pour le journal : « WebRTC checking », « pas de WebRTC »…
+  function connState(c) {
+    const pc = c && c.peerConnection;
+    if (!pc) return 'WebRTC pas encore commencé';
+    return 'WebRTC ' + pc.iceConnectionState + (pc.signalingState && pc.signalingState !== 'stable' ? ', offre ' + pc.signalingState : '');
   }
 
   // Erreurs JavaScript et promesses rejetées
@@ -104,14 +119,14 @@
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') hiddenAt = Date.now();
-    else if (hiddenAt && Date.now() - hiddenAt > 30000) { log('info', 'Retour après ' + Math.round((Date.now() - hiddenAt) / 1000) + ' s en arrière-plan ou en veille'); hiddenAt = 0; }
+    else if (hiddenAt && Date.now() - hiddenAt > 10000) { log('info', 'Retour après ' + Math.round((Date.now() - hiddenAt) / 1000) + ' s en arrière-plan ou en veille'); hiddenAt = 0; }
   });
   window.addEventListener('offline', () => log('conn', 'Réseau du téléphone coupé'));
   window.addEventListener('online', () => log('conn', 'Réseau du téléphone revenu'));
 
   TCLP.journal = {
     init(o) { ctx = Object.assign(ctx, o); log('info', 'Page ouverte (' + (ROLE[ctx.role] || ctx.role) + ')'); },
-    log, merge, text, diagnostic, copy, exporter, clear, watchConn,
+    log, merge, text, diagnostic, copy, exporter, clear, watchConn, connState,
     list: () => list.slice(),
     recent: (n = 100) => list.slice(-n),
     onAdd(f) { subs.push(f); }

@@ -112,27 +112,40 @@ const TCLP = (() => {
      kind : connecting | ok | timeout | notfound | error | lost | silence | noroom */
   function link(o) {
     const HB = 4000, SILENT = 14000, TIMEOUT = 12000, DELAYS = [1000, 2000, 3000, 5000, 8000, 10000];
-    let peer = null, conn = null, online = false, stopped = true, tries = 0, lastRx = 0, notFound = false, timer = null, dog = null, hb = null;
-    const J = (k, m) => { try { TCLP.journal && TCLP.journal.log(k, m); } catch (e) {} };
+    /* TV introuvable (pas encore allumée) : attente croissante jusqu'à 30 s, pause quand la page est cachée,
+       et seulement quelques lignes au journal (journal du 24/12 : une nuit d'essais toutes les 6 s le remplissait). */
+    const NF_DELAYS = [6000, 6000, 10000, 15000, 20000, 30000];
+    let peer = null, conn = null, online = false, stopped = true, tries = 0, lastRx = 0, notFound = false, nf = 0, timer = null, dog = null, hb = null, leaving = false;
+    const noisy = () => nf > 3 && nf % 10 !== 0;           // essais « introuvable » répétés : on n'en note qu'un sur 10
+    const J = (k, m) => { if (leaving) return; try { TCLP.journal && TCLP.journal.log(k, m); } catch (e) {} };
     const st = (kind, msg) => {
       if (kind === 'ok') J('conn', 'Connecté à la TV' + (tries > 1 ? ' (essai ' + tries + ')' : ''));
+      else if (kind === 'notfound') { if (!noisy()) J('conn', (msg || kind) + ' [notfound, essai ' + tries + (nf > 1 ? ', ' + nf + 'e fois' : '') + ']'); }
       else if (kind !== 'connecting' && kind !== 'noroom') J('conn', (msg || kind) + ' [' + kind + ', essai ' + tries + ']');
       try { o.onState && o.onState({ online, kind, msg: msg || '', tries }); } catch (e) { console.warn(e); }
     };
-    const delay = () => notFound ? 6000 : DELAYS[Math.min(Math.max(tries, 1) - 1, DELAYS.length - 1)];
+    const delay = () => notFound ? NF_DELAYS[Math.min(Math.max(nf, 1) - 1, NF_DELAYS.length - 1)] : DELAYS[Math.min(Math.max(tries, 1) - 1, DELAYS.length - 1)];
     function killConn() { if (!conn) return; const c = conn; conn = null; c._old = true; try { c.close(); } catch (e) {} o.onConn && o.onConn(null); }
     function killPeer() { if (!peer) return; const p = peer; peer = null; p._old = true; try { p.destroy(); } catch (e) {} }
     function down(kind, msg, rebuild) {
       clearTimeout(dog); online = false; killConn(); if (rebuild) killPeer();
       st(kind, msg);
-      if (!stopped) { clearTimeout(timer); timer = setTimeout(attempt, delay()); }
+      clearTimeout(timer);
+      if (stopped || (notFound && document.visibilityState === 'hidden')) return;   // page cachée : on reprend au retour (wake)
+      timer = setTimeout(attempt, delay());
     }
     function attempt() {
       if (stopped) return;
       clearTimeout(timer); clearTimeout(dog); tries++;
       if (!o.room()) { st('noroom'); return; }
       st('connecting', 'Connexion à la TV…');
-      dog = setTimeout(() => { if (!online && !stopped) { notFound = false; down('timeout', 'La connexion à la TV est lente.', tries % 2 === 0); } }, TIMEOUT);
+      dog = setTimeout(() => {
+        if (online || stopped) return;
+        // Où ça bloque ? service de connexion (0.peerjs.com) pas joint, ou liaison directe (WebRTC) qui n'aboutit pas.
+        const svc = !peer ? 'service ?' : peer.open ? 'service joint' : peer.disconnected ? 'service perdu' : 'service pas encore joint';
+        let wr = 'pas de demande à la TV'; try { if (conn) wr = TCLP.journal ? TCLP.journal.connState(conn) : 'liaison en cours'; } catch (e) {}
+        notFound = false; down('timeout', 'La connexion à la TV est lente (' + svc + ', ' + wr + ').', tries % 2 === 0);
+      }, TIMEOUT);
       if (!peer || peer.destroyed) {
         const p = peer = new Peer(TCLP.peerOptions());
         p.on('open', () => { if (p === peer && !online) openConn(); });
@@ -141,9 +154,10 @@ const TCLP = (() => {
         p.on('error', e => {
           if (p !== peer) return;
           console.warn('peer error', e.type);
-          J('peer', 'Erreur PeerJS ' + e.type + (e.message ? ' : ' + e.message : ''));
+          if (e.type === 'peer-unavailable') nf++;
+          if (e.type !== 'peer-unavailable' || !noisy()) J('peer', 'Erreur PeerJS ' + e.type + (e.message ? ' : ' + e.message : ''));
           if (online && conn && conn.open) return;                       // la liaison directe marche : on ignore l'erreur de signalisation
-          if (e.type === 'peer-unavailable') { notFound = true; down('notfound', 'Écran TV « ' + o.room() + ' » introuvable.', false); }
+          if (e.type === 'peer-unavailable') { notFound = true; down('notfound', 'Écran TV « ' + o.room() + ' » introuvable : la page TV est-elle ouverte avec ce code ?', false); }
           else down('error', 'Problème de connexion (' + e.type + ').', true);
         });
       } else if (peer.open) openConn();
@@ -152,11 +166,11 @@ const TCLP = (() => {
     function openConn() {
       killConn();
       const c = conn = peer.connect(TCLP.PREFIX + o.room(), { reliable: true });
+      try { TCLP.journal && TCLP.journal.watchConn(c, 'TV'); } catch (e) {}
       c.on('open', () => {
         if (c !== conn) return;
-        clearTimeout(dog); online = true; tries = 0; notFound = false; lastRx = Date.now();
+        clearTimeout(dog); online = true; tries = 0; notFound = false; nf = 0; lastRx = Date.now();
         o.onConn && o.onConn(c); startHb(); st('ok');
-        try { TCLP.journal && TCLP.journal.watchConn(c, 'TV'); } catch (e) {}
         o.onOpen && o.onOpen(c);
       });
       c.on('data', m => { if (c !== conn) return; lastRx = Date.now(); if (m && m.t === 'pong') return; o.onData && o.onData(m); });
@@ -183,10 +197,11 @@ const TCLP = (() => {
       else { tries = 0; clearTimeout(timer); timer = setTimeout(attempt, 300); }
     }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
-    window.addEventListener('online', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake);
+    window.addEventListener('online', wake); window.addEventListener('pageshow', () => { leaving = false; wake(); }); window.addEventListener('focus', wake);
+    window.addEventListener('pagehide', () => { leaving = true; });   // rechargement / fermeture : la coupure qui suit n'est pas une panne
     return {
-      start() { stopped = false; tries = 0; notFound = false; if (!online) attempt(); },
-      retry() { stopped = false; tries = 0; notFound = false; clearTimeout(timer); clearTimeout(dog); online = false; killConn(); killPeer(); attempt(); },
+      start() { stopped = false; tries = 0; notFound = false; nf = 0; if (!online) attempt(); },
+      retry() { stopped = false; tries = 0; notFound = false; nf = 0; clearTimeout(timer); clearTimeout(dog); online = false; killConn(); killPeer(); attempt(); },
       stop() { stopped = true; online = false; clearTimeout(timer); clearTimeout(dog); clearInterval(hb); killConn(); },
       send(m) { if (conn && conn.open) { try { conn.send(m); return true; } catch (e) {} } return false; },
       conn: () => conn,

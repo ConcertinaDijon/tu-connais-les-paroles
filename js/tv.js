@@ -65,7 +65,9 @@
     p.on('open', () => { if (p !== peer) return; idTries = 0; updateConnState(); J.log('peer', 'Service de connexion joint, salle ' + code); });
     p.on('connection', c => {
       c._seen = Date.now();
-      c.on('open', () => J.watchConn(c, 'appareil ' + String(c.peer || '').slice(0, 6)));
+      const who = 'appareil ' + String(c.peer || '').slice(0, 6);
+      J.watchConn(c, who);
+      setTimeout(() => { if (!c.open && !c._old && p === peer) J.log('conn', 'Demande de ' + who + ' reçue, liaison pas ouverte après 10 s (' + J.connState(c) + ')'); }, 10000);
       c.on('data', m => { c._seen = Date.now(); onConnData(c, m); });
       c.on('close', () => dropConn(c));
       c.on('error', () => dropConn(c));
