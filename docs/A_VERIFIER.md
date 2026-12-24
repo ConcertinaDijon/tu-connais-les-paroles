@@ -208,3 +208,8 @@ Testé avec un GitHub simulé seulement.
 ## Session 32 — titres introuvables (P8)
 - [ ] (LiLoo) Écouter les 19 choix de `docs/VIDEOS_A_VERIFIER.md` (section « Anciens introuvables »), surtout Pour la peine (clip ou audio ?), les 4 audios mis en ligne par des particuliers et les 3 versions « en public ».
 - [ ] (LiLoo) « 🔄 Mettre à jour les liens depuis les listes » : les chansons déjà enregistrées reçoivent les nouveaux liens ; les vidéos de particuliers acceptent-elles l'intégration (« 🔍 Tester les vidéos ») ?
+
+## Session 33 — journal des problèmes
+- [x] (test auto) TV introuvable : essais espacés, pause page cachée, journal limité ; connexion et journal sans régression.
+- [ ] (LiLoo) Le joueur « LiLoo » du 24/12 était-il sur le **même téléphone** que l'animateur (Chrome + Firefox) ? Si oui, c'est normal : Android coupe le navigateur en arrière-plan. Tester avec deux téléphones.
+- [ ] (LiLoo) Si un joueur reste encore sur « Connexion… » : envoyer son diagnostic ; la ligne « connexion lente (…) » dit maintenant si c'est le service de connexion ou la liaison directe (WebRTC) qui bloque.

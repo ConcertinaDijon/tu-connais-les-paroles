@@ -60,3 +60,8 @@
 - La recherche par titre rate des Art Tracks qui existent (Nirvana, Born This Way, Antoine) : chercher l'album avec le filtre « Albums » (`params` `EgWKAQIYAWoQEAMQBBAJEAoQBRAREBAQFQ%3D%3D`) puis lister ses pistes avec `browse` (id `MPREb_…`) ; la durée est dans `fixedColumns`.
 - Après une centaine de requêtes rapprochées, `youtubei.googleapis.com` répond **HTTP 403** pendant plusieurs minutes : espacer les requêtes (quelques secondes) et attendre. Pendant ce temps, la recherche web (Firecrawl, `site:music.youtube.com`) donne des pistes (titre, chaîne, durée).
 - `player` répond de plus en plus souvent `LOGIN_REQUIRED` (« confirmez que vous n'êtes pas un robot ») : prendre la durée affichée dans les résultats de recherche ou les pistes d'album.
+
+## Session 33 (journal du 24/12)
+- Une page animateur laissée ouverte sans TV réessayait toutes les 6 s toute la nuit et noyait le journal (500 entrées) : attente croissante, pause quand la page est cachée, journal limité. Ne pas remettre un délai fixe court pour « introuvable ».
+- Un même téléphone ne peut pas être animateur et joueur dans deux navigateurs : celui en arrière-plan est suspendu par Android et perd sa liaison.
+- `localStorage` / journal : ouvrir la même page 4 fois en 7 s (rechargements) produisait de fausses « signalisation perdue » sous Firefox : ignorées après `pagehide` (non reproduit sous Chrome headless, d'où un test qui ne prouve rien sur ce point).
