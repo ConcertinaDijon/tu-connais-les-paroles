@@ -1,7 +1,7 @@
 # Listes de soirée (20 minutes par jeu et par thème)
 
 Chaque fichier contient 3 blocs à coller dans « 📋 Charger une liste » de l'onglet correspondant (une chanson par ligne : `lien | titre | artiste | début | refrain` ou `titre | artiste | refrain`).
-Les chansons qui commencent par un lien `https://youtu.be/…` pointent vers l'**audio officiel** (demande de LiLoo du 23/12/2026) : Art Track « - Topic » de YouTube Music, ou audio de la chaîne de l'artiste ; jamais de clip, de vidéo à paroles, de reprise, de karaoké ni de live (sauf chanson qui n'existe qu'en public, signalée dans `docs/VIDEOS_A_VERIFIER.md`). Les paroles à l'écran viennent donc des `.lrc` (« ⬇ Paroles manquantes ») : en Karaoké, une chanson sans `.lrc` n'affiche aucun texte. Les quelques titres sans audio officiel trouvé gardent leur ancien lien ou n'en ont pas : voir `docs/VIDEOS_A_VERIFIER.md` (bouton 🔎 puis ✎ pour coller un lien). Certaines vidéos refusent l'intégration : utiliser « 🔍 Tester les vidéos » avant la soirée.
+Les chansons qui commencent par un lien `https://youtu.be/…` pointent vers l'**audio officiel** (demande de LiLoo du 23/12/2026) : Art Track « - Topic » de YouTube Music, ou audio de la chaîne de l'artiste ; jamais de clip, de vidéo à paroles, de reprise, de karaoké ni de live (sauf chanson qui n'existe qu'en public, signalée dans `docs/VIDEOS_A_VERIFIER.md`). Les paroles à l'écran viennent donc des `.lrc` (« ⬇ Paroles manquantes ») : en Karaoké, une chanson sans `.lrc` n'affiche aucun texte. Quelques titres sans audio officiel en ligne pointent vers l'audio original mis en ligne par un particulier ou vers un enregistrement officiel en public : voir `docs/VIDEOS_A_VERIFIER.md` (bouton 🔎 puis ✎ pour coller un lien). Certaines vidéos refusent l'intégration : utiliser « 🔍 Tester les vidéos » avant la soirée.
 `anciens-liens.tsv` garde la correspondance ancien lien → nouveau (bouton « 🔄 Mettre à jour les liens depuis les listes » de l'appli) et `durees.tsv` la durée de chaque audio (comparée à celle des `.lrc`).
 Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé la vidéo. Aucune parole n'est fournie ici (droits d'auteur).
 
@@ -12,7 +12,7 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Disco, funk et soul](05-disco-funk-soul.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Grands classiques de la chanson française](06-classiques-francais.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Rock légendaire](07-rock-legendaire.md) : 30 blind test, 5 karaoké, 5 TCLP
-- [Dessins animés, films et génériques](08-dessins-animes-et-films.md) : 29 blind test, 5 karaoké, 5 TCLP
+- [Dessins animés, films et génériques](08-dessins-animes-et-films.md) : 28 blind test, 5 karaoké, 5 TCLP
 - [Hits des années 2010-2020](09-hits-2010-2020.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 TCLP
 
@@ -28,7 +28,7 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Variété française années 2010](19-variete-annees-2010.md) : 10 blind test, 5 karaoké, 5 TCLP
 - [Variété française années 2020](20-variete-annees-2020.md) : 10 blind test, 5 karaoké, 5 TCLP
 - [Génériques de séries cultes](21-series-cultes.md) : 10 blind test, 5 karaoké, 5 TCLP
-- [Pimba portugais des années 1990](22-pimba-annees-90.md) : 16 blind test, karaoké et TCLP (tous avec lien : 7 paroles, 9 audios officiels ; .lrc via LRCLIB)
+- [Pimba portugais des années 1990](22-pimba-annees-90.md) : 16 blind test, karaoké et TCLP (tous avec lien : 6 paroles, 10 audios officiels ; .lrc via LRCLIB)
 - [Pimba portugais des années 2000](23-pimba-annees-2000.md) : 16 blind test, karaoké et TCLP (tous avec lien : 5 paroles, 11 audios officiels ; .lrc via LRCLIB)
 - [Chansons pleines d'émotion](24-chansons-emotion.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Chansons pour mettre l'ambiance](25-mettre-l-ambiance.md) : 30 blind test, 5 karaoké, 5 TCLP

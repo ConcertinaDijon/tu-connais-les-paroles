@@ -4,7 +4,7 @@
 ```
 https://youtu.be/lsCtPfZ5UbA | J'irai où tu iras | Céline Dion et Jean-Jacques Goldman
 https://youtu.be/SVi0OkMEJjA | La Seine | Vanessa Paradis et -M-
-https://youtu.be/V7O5hszdxt4 | Avant toi | Vitaa et Slimane
+https://youtu.be/rC49e8Bh3jE | Avant toi | Vitaa et Slimane
 https://youtu.be/W2V4C4_MdY4 | Ça va ça vient | Vitaa et Slimane
 https://youtu.be/bye2rLqQarQ | De l'or | Vitaa et Slimane
 https://youtu.be/T1t9oHMjKto | Je te le donne | Vitaa et Slimane
@@ -37,7 +37,7 @@ https://youtu.be/bV_fUSYlgDk | Reste | Maître Gims et Sting
 ## Karaoké (5 titres, ~20 min)
 ```
 https://youtu.be/lsCtPfZ5UbA | J'irai où tu iras | Céline Dion et Jean-Jacques Goldman
-https://youtu.be/V7O5hszdxt4 | Avant toi | Vitaa et Slimane
+https://youtu.be/rC49e8Bh3jE | Avant toi | Vitaa et Slimane
 https://youtu.be/DPXHMBKY39M | Shallow | Lady Gaga et Bradley Cooper
 https://youtu.be/VHK5k2ieudc | Don't Go Breaking My Heart | Elton John et Kiki Dee
 https://youtu.be/r3BWaRkJ58M | I Got You Babe | Sonny & Cher
@@ -46,7 +46,7 @@ https://youtu.be/r3BWaRkJ58M | I Got You Babe | Sonny & Cher
 ## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/lsCtPfZ5UbA | J'irai où tu iras | Céline Dion et Jean-Jacques Goldman
-https://youtu.be/V7O5hszdxt4 | Avant toi | Vitaa et Slimane
+https://youtu.be/rC49e8Bh3jE | Avant toi | Vitaa et Slimane
 https://youtu.be/DPXHMBKY39M | Shallow | Lady Gaga et Bradley Cooper
 https://youtu.be/VHK5k2ieudc | Don't Go Breaking My Heart | Elton John et Kiki Dee
 https://youtu.be/r3BWaRkJ58M | I Got You Babe | Sonny & Cher

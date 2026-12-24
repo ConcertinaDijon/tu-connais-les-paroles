@@ -204,3 +204,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) « 🔍 Tester les vidéos » sur quelques listes : les Art Tracks « - Topic » s'intègrent-ils sur la TV (Freebox / PC) ? Les vignettes (image fixe en TCLP) sont celles des pochettes.
 - [ ] (LiLoo) Écouter les choix particuliers et les 19 introuvables : `docs/VIDEOS_A_VERIFIER.md`.
 - [ ] (LiLoo) « ⏱ Vérifier les durées » avec la vraie connexion à LRCLIB : les écarts signalés correspondent-ils à des paroles décalées ?
+
+## Session 32 — titres introuvables (P8)
+- [ ] (LiLoo) Écouter les 19 choix de `docs/VIDEOS_A_VERIFIER.md` (section « Anciens introuvables »), surtout Pour la peine (clip ou audio ?), les 4 audios mis en ligne par des particuliers et les 3 versions « en public ».
+- [ ] (LiLoo) « 🔄 Mettre à jour les liens depuis les listes » : les chansons déjà enregistrées reçoivent les nouveaux liens ; les vidéos de particuliers acceptent-elles l'intégration (« 🔍 Tester les vidéos ») ?

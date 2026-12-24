@@ -10,7 +10,7 @@ https://youtu.be/V_hlg45-95Y | California (Newport Beach) | Phantom Planet
 https://youtu.be/Qu0dIn3_2Zc | Save Me (Smallville) | Remy Zero
 https://youtu.be/BZXTL3Z7hQw | I'm Always Here (Alerte à Malibu) | Jimi Jamison
 https://youtu.be/fyuc1jlGW5E | Where You Lead (Gilmore Girls) | Carole King
-https://youtu.be/Msvv_1cXi5c | How Soon Is Now (Charmed) | Love Spit Love
+https://youtu.be/pDnv5XpmBoM | How Soon Is Now (Charmed) | Love Spit Love
 https://youtu.be/bfy8EJAPmT4 | Where Everybody Knows Your Name (Cheers) | Gary Portnoy
 ```
 

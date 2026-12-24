@@ -302,3 +302,8 @@
 - **TCLP** : toutes les mentions NOPLP / NPLP remplacées par TCLP (docs, listes, `tools/make_listes.py`). Les sections des listes s'appellent `## TCLP` ; la clé des thèmes dans `js/listes.js` (régénéré) et `TCLP_CIBLES` devient `tclp` (remote.js suit). Les données enregistrées (`tclp-data-v1`, clé `lyrics`) ne changent pas.
 - Décision de LiLoo (24/12) : le Karaoké garde l'audio officiel, avec un `.lrc` obligatoire pour avoir le texte à l'écran.
 - Test : `docs/test-e2e-listes.mjs` OK (menus des trois jeux, dont TCLP) ; syntaxe de tous les fichiers JS vérifiée.
+
+## Session 32 — 24/12/2026 (P8 : les 19 titres introuvables)
+- LiLoo a lancé P8 sans réponses : Claude a refait la recherche lui-même. Nouvelle méthode : parcourir les **pistes d'un album** YouTube Music (`browse` sur l'id `MPREb_…`) au lieu de la seule recherche par titre, plus la recherche YouTube classique pour les chaînes d'artistes.
+- 16 liens remplacés (8 audios officiels, 3 enregistrements officiels « en public », 4 audios originaux mis en ligne par des particuliers faute d'officiel, 1 générique sur la chaîne officielle Pokémon France), 3 titres inexistants : 2 remplacés (Allumer le feu, Prince Ali), 1 retiré (Vers l'infini et au-delà).
+- `docs/listes/anciens-liens.tsv` (16 lignes) et `durees.tsv` (16 durées ; Cha-La sans durée) complétés, `js/listes.js` régénéré. Détail et choix à écouter : `docs/VIDEOS_A_VERIFIER.md`.

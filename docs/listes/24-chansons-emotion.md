@@ -14,7 +14,7 @@ https://youtu.be/LAyPdgQHLCI | Manureva | Alain Chamfort
 https://youtu.be/eYZg-a0UqxE | Morgane de toi | Renaud
 https://youtu.be/WRHZoMq3TXc | Je l'aime à mourir | Francis Cabrel
 https://youtu.be/BVYzIY8t_HA | C'est écrit | Francis Cabrel
-https://youtu.be/mWDpIZ0nsjM | Caruso | Lara Fabian
+https://youtu.be/tf4Y3bG73-0 | Caruso | Lara Fabian
 https://youtu.be/ZgR7hrupf7Y | Je vole | Louane
 https://youtu.be/A_g6TNROS0c | Si t'étais là | Louane
 https://youtu.be/uzTS9TS8xsI | Je sais pas | Céline Dion
