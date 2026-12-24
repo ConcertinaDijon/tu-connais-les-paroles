@@ -902,7 +902,7 @@
   let bulkGame = null, bulkSession = '';
   document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; bulkSession = ''; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
   // Thèmes prêts à l'emploi (js/listes.js, généré depuis docs/listes/)
-  function themeKey() { return bulkGame === 'lyrics' ? 'nplp' : bulkGame; }
+  function themeKey() { return bulkGame === 'lyrics' ? 'tclp' : bulkGame; }
   // Un blind test passe vite : il faut plus de titres (TCLP_CIBLES.blind) que pour un karaoké ou un TCLP (5).
   // Les thèmes sont regroupés en familles ; la famille entière donne assez de titres pour un blind test.
   const dedup = lines => { const vu = new Set(); return lines.filter(l => { const p = l.split('|').map(x => x.trim().toLowerCase()), k = /^https?:/.test(p[0]) ? p[1] + '|' + p[2] : p[0] + '|' + p[1]; if (vu.has(k)) return false; vu.add(k); return true; }); };
@@ -1097,7 +1097,7 @@
   }
   function playKaraoke(i) {
     const list = data.karaoke, s = list[i]; if (!s) return;
-    if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher une version karaoké sur YouTube, puis ✎ pour coller le lien.'); return; }
+    if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher l\'audio officiel sur YouTube, puis ✎ pour coller le lien.'); return; }
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
     data.cur.karaoke = i; s.done = false; save();
     countPlayed('karaoke', s);
@@ -1551,7 +1551,7 @@
      La synchro envoie ensuite les listes modifiées (la liste la plus récente gagne). */
   function tableListes() {
     const t = new Map();
-    TCLP_LISTES.forEach(th => ['karaoke', 'blind', 'nplp'].forEach(g => th[g].forEach(l => {
+    TCLP_LISTES.forEach(th => ['karaoke', 'blind', 'tclp'].forEach(g => th[g].forEach(l => {
       const p = l.split('|').map(x => x.trim()), yt = TCLP.ytId(p[0]);
       if (yt) t.set(TCLP.simplify(p[1]) + '|' + TCLP.simplify(p[2]), yt);
     })));

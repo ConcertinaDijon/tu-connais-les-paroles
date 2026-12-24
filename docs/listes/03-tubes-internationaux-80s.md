@@ -42,7 +42,7 @@ https://youtu.be/lYBUbBu4W08 | Never Gonna Give You Up | Rick Astley
 https://youtu.be/QAo_Ycocl1E | Africa | Toto
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/gvLMhpzYic0 | Girls Just Want to Have Fun | Cyndi Lauper
 https://youtu.be/HzdD8kbDzZA | Take On Me | a-ha

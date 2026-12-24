@@ -1,11 +1,11 @@
-# Descriptif de l'application — « Viens on chante »
+# Descriptif de l'application — « Tu connais les paroles ? »
 
 > Fichiers de suivi pour reprendre le travail depuis n'importe quel compte ou session Claude :
 > `CLAUDE.md` (consignes, à la racine) · `DESCRIPTIF.md` (ce fichier) · `FAIT.md` · `A_VERIFIER.md` · `ECHECS.md` · `A_FAIRE.md` · `PROMPTS.md`.
 > Mettez-les à jour à la fin de chaque session.
 
 ## But
-Animation de soirée (Nouvel An) avec 3 jeux : Karaoké, Blind test, Tu connais les paroles ? (NOPLP).
+Animation de soirée (Nouvel An) avec 3 jeux : Karaoké, Blind test, Tu connais les paroles ? (TCLP).
 Contraintes de la propriétaire (LiLoo) : tout gratuit, vidéos YouTube de préférence, import possible de fichiers paroles/karaoké,
 la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (téléphone, PC, Chromebook ou tablette).
 
@@ -38,7 +38,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `js/paroles.js` | Recherche de `.lrc` en ligne : LRCLIB, puis Megalobiz (30/min, 1 000/jour, balise `[re:fiche]`), puis lrcmux (≈ 45 recherches/h, pause après un 429) ; puis LyricsPlus (lyricsplus.binimum.org, miroir prjktla.workers.dev) et LrcApi (api.lrc.cx) ; automatique = titre et artiste concordants ; lien vers Lyricsify (pas d'API, Cloudflare) |
 | `js/synchro.js` | Paroles synchronisées dans un dépôt GitHub privé (`paroles.json`, clé `titre\|artiste`, la plus récente `maj` gagne, `lrc` vide = effacées). Listes dans `listes.json` (sans paroles ; par jeu, `data.listMaj` / `data.listBase` ; dernière modification gagne, réunion à la première synchro). Clé dans `localStorage['tclp-synchro']` ; `song.lrcMaj` date la modification ; refuse un dépôt public. Base : `data.reserve[jeu][id] = {maj, s}` ou `{maj, suppr:true}`, synchronisée sous `base` dans `listes.json` (date la plus récente par chanson) ; « Vider » et 🗑 y rangent les chansons, seule la carte « Base de chansons » (Réglages) les supprime ; `data.oublis` = paroles à effacer en ligne ; la suppression depuis la base retire la chanson (même titre + artiste) de toutes les listes (`def:true`, retirée aussi d'une liste en ligne plus ancienne) |
 | `js/media.js` | Fichiers audio/vidéo importés : stockage IndexedDB (`tclp-media`) + envoi par morceaux via PeerJS |
-| `js/listes.js` | Thèmes de chansons (karaoké/blind/NPLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Charger une liste » |
+| `js/listes.js` | Thèmes de chansons (karaoké/blind/TCLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Charger une liste » |
 | `js/demo.js` | Données de démo (comptines domaine public) |
 | `css/style.css` | Styles TV (unités vw/vh, 16:9) et télécommande (mobile) |
 | `css/theme.css` | Thème : couleurs par jeu (`--z`, attribut `data-zone` sur `body` ou `#stage`), boutons, police ; chargé après `style.css` |
@@ -47,7 +47,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 
 ## Architecture
 - La **TV est « bête »** : elle reçoit des *scènes* et des commandes de lecture. Elle ne garde que ce qui dépend du temps de lecture :
-  arrêt automatique sur la ligne cachée (NOPLP), fin d'extrait (blind test), animation de vérification mot à mot.
+  arrêt automatique sur la ligne cachée (TCLP), fin d'extrait (blind test), animation de vérification mot à mot.
 - La **télécommande** détient les données et la logique. Plusieurs télécommandes peuvent se connecter à la même TV.
 - Code de salle TV : 4 caractères, gardé dans `localStorage['tclp-tv-code']`. Identifiant PeerJS = `tclp-v1-` + code.
 
@@ -146,7 +146,7 @@ TV → télécommande :
 - Vote : joueur → TV → animateur `{t:'kvote', key, n(1-5)}` ; retour `ackKvote{ok,n|reason}` ; `pstate.kvote = {key, open, singer, pseudo, result{avg,pts,n}}`. Points = round(moyenne × 2).
 
 ## Listes par famille (session 11)
-- `js/listes.js` (généré) expose `TCLP_LISTES` (thèmes), `TCLP_FAMILLES` (`{nom, ids[]}`) et `TCLP_CIBLES` (`{blind:30, karaoke:5, nplp:5}`). Les familles se définissent dans `tools/make_listes.py` (chaque thème dans exactement une famille).
+- `js/listes.js` (généré) expose `TCLP_LISTES` (thèmes), `TCLP_FAMILLES` (`{nom, ids[]}`) et `TCLP_CIBLES` (`{blind:30, karaoke:5, tclp:5}`). Les familles se définissent dans `tools/make_listes.py` (chaque thème dans exactement une famille).
 - Menu « Charger une liste » : valeurs `fN` = famille entière (union dédoublonnée), `tNN` = un thème, `all` = tout. Le nom choisi devient `song.session`.
 
 ## Fichiers audio/vidéo locaux (session 3)
@@ -170,7 +170,7 @@ song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration 
 ```
 
 ## Paroles automatiques (session 7)
-- « Charger une liste » dans l'onglet Paroles charge la clé `nplp` des thèmes, puis `fetchMissingLrc()` (remote.js) interroge LRCLIB, Megalobiz, lrcmux, LyricsPlus puis LrcApi (`TCLP_PAROLES.meilleure`, titre et artiste obligatoirement concordants) pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
+- « Charger une liste » dans l'onglet Paroles charge la clé `tclp` des thèmes, puis `fetchMissingLrc()` (remote.js) interroge LRCLIB, Megalobiz, lrcmux, LyricsPlus puis LrcApi (`TCLP_PAROLES.meilleure`, titre et artiste obligatoirement concordants) pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
 
 ## Tester en local
 `python3 -m http.server 8080` dans le dossier, ouvrir `http://localhost:8080/tv.html` puis `remote.html?room=CODE` dans un autre onglet.

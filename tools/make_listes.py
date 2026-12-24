@@ -8,13 +8,13 @@ for f in sorted(glob.glob(os.path.join(racine, 'docs/listes/[0-9]*.md'))):
     txt = open(f, encoding='utf-8').read()
     nom = re.search(r'^# (.+)$', txt, re.M).group(1).strip()
     t = {'id': os.path.basename(f)[:2], 'nom': nom}
-    for cle, titre in (('karaoke', 'Karaoké'), ('blind', 'Blind test'), ('nplp', 'NPLP')):
+    for cle, titre in (('karaoke', 'Karaoké'), ('blind', 'Blind test'), ('tclp', 'TCLP')):
         m = re.search(r'^## ' + titre + r'.*?\n```\n(.*?)```', txt, re.M | re.S)
         t[cle] = [l.strip() for l in m.group(1).splitlines() if l.strip()] if m else []
     themes.append(t)
 # Familles : regroupements de thèmes. Un blind test passe vite (≈ 30 titres pour 20 min), un karaoké ou un TCLP beaucoup moins (≈ 5).
 # Les thèmes courts en blind test se jouent donc plutôt via leur famille.
-CIBLES = {'karaoke': 5, 'blind': 30, 'nplp': 5}
+CIBLES = {'karaoke': 5, 'blind': 30, 'tclp': 5}
 FAMILLES = [
     ('Français : années 60 à 80', ['12', '06', '01']),
     ('Français : années 90 à aujourd\'hui', ['02', '17', '14', '18', '19', '20']),

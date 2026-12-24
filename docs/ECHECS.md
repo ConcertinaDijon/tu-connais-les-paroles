@@ -25,7 +25,7 @@
 - Quiz : si la chanson avait dépassé la ligne cachée, la TV ne l'affichait plus. Corrigé (`scene.quiz` force la ligne affichée).
 - Sur la démo (une seule chanson chargée), les leurres peuvent être des lignes déjà vues : charger plusieurs chansons avec paroles donne de meilleurs choix.
 
-- Session 7 : vérifier ~280 liens avec 4 agents en parallèle a épuisé la limite d'utilisation de 5 h avant toute modification. Faire plutôt de petits lots (karaoké/NPLP d'abord), avec un commit par lot.
+- Session 7 : vérifier ~280 liens avec 4 agents en parallèle a épuisé la limite d'utilisation de 5 h avant toute modification. Faire plutôt de petits lots (karaoké/TCLP d'abord), avec un commit par lot.
 
 ## Session 8
 - Tests Playwright sur la télécommande : la barre d'onglets fixe intercepte les clics (« subtree intercepts pointer events »). → cliquer par `element.click()` en JS (voir `rc` dans `test-e2e-session8.mjs`) et attendre ~250 ms après « Enregistrer » (la fenêtre se ferme de façon asynchrone).
@@ -54,9 +54,9 @@
 - Pièges du tri automatique : l'artiste d'une liste trop court (« -M- » → « m ») matche n'importe quoi (MUJI BGM) ; « Boney M Party Group » contient « Boney M » ; un titre entre parenthèses peut être une salle de concert (« (Bobino 64) ») ; « L'hymne de nos campagnes 2019 » est un réenregistrement ; un album « Remix Album » ou « Live » trahit la version. → règles dans le tri : noms d'artiste ≥ 3 lettres, mots interdits dans l'artiste et l'album, parenthèses avec chiffres refusées, durée < 2 min suspecte, puis relecture de toutes les propositions.
 - Les thèmes « dessins animés / génériques » ont comme artiste le nom du film : la recherche automatique échoue, il faut chercher à la main (VF d'origine).
 - `player` renvoie `LOGIN_REQUIRED` (sans durée) pour ~15 % des vidéos depuis le bac à sable : prendre la durée affichée dans les résultats de recherche.
-- ~~Album *Nevermind* de Nirvana absent de YouTube Music~~ : faux (session 31), il est là ; la recherche par titre ne le sortait pas. Chercher l'**album** (filtre Albums) puis lire ses pistes (`browse` sur `MPREb_…`).
+- ~~Album *Nevermind* de Nirvana absent de YouTube Music~~ : faux (session 32), il est là ; la recherche par titre ne le sortait pas. Chercher l'**album** (filtre Albums) puis lire ses pistes (`browse` sur `MPREb_…`).
 
-## Session 31 (P8, titres introuvables)
+## Session 32 (P8, titres introuvables)
 - La recherche par titre rate des Art Tracks qui existent (Nirvana, Born This Way, Antoine) : chercher l'album avec le filtre « Albums » (`params` `EgWKAQIYAWoQEAMQBBAJEAoQBRAREBAQFQ%3D%3D`) puis lister ses pistes avec `browse` (id `MPREb_…`) ; la durée est dans `fixedColumns`.
 - Après une centaine de requêtes rapprochées, `youtubei.googleapis.com` répond **HTTP 403** pendant plusieurs minutes : espacer les requêtes (quelques secondes) et attendre. Pendant ce temps, la recherche web (Firecrawl, `site:music.youtube.com`) donne des pistes (titre, chaîne, durée).
 - `player` répond de plus en plus souvent `LOGIN_REQUIRED` (« confirmez que vous n'êtes pas un robot ») : prendre la durée affichée dans les résultats de recherche ou les pistes d'album.

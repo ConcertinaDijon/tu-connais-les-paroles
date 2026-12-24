@@ -12,7 +12,7 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Détail Freebox Pop (Android TV) : un navigateur du Play Store (TV Bro ou autre) ouvre-t-il `tv.html` ? Le bouton Démarrer est-il cliquable à la télécommande Freebox ? La vidéo YouTube intégrée se lit-elle ? Le plein écran marche-t-il ?
 - [ ] **Cast d'un onglet Chrome** (PC → Freebox Pop via Chromecast intégré) : décalage son/image acceptable ?
 - [ ] Synchronisation des paroles avec une vraie vidéo YouTube et un vrai `.lrc` (le décalage ±0,25 s suffit-il ?).
-- [ ] Arrêt automatique NOPLP avec une vraie vidéo (précision ~0,15 s ; la lecture YouTube peut s'arrêter un peu après).
+- [ ] Arrêt automatique TCLP avec une vraie vidéo (précision ~0,15 s ; la lecture YouTube peut s'arrêter un peu après).
 - [x] Hébergement GitHub Pages : le site s'ouvre (LiLoo, 20/12/2026). À revérifier si l'hébergement change (Netlify si le dépôt passe en privé).
 - [ ] Affichage de la télécommande sur différents téléphones (Android Chrome, iPhone Safari).
 - [ ] Publicités YouTube : comportement du masque blind test pendant une pub (la pub pourrait être visible/masquée).
@@ -205,6 +205,6 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Écouter les choix particuliers et les 19 introuvables : `docs/VIDEOS_A_VERIFIER.md`.
 - [ ] (LiLoo) « ⏱ Vérifier les durées » avec la vraie connexion à LRCLIB : les écarts signalés correspondent-ils à des paroles décalées ?
 
-## Session 31 — titres introuvables (P8)
+## Session 32 — titres introuvables (P8)
 - [ ] (LiLoo) Écouter les 19 choix de `docs/VIDEOS_A_VERIFIER.md` (section « Anciens introuvables »), surtout Pour la peine (clip ou audio ?), les 4 audios mis en ligne par des particuliers et les 3 versions « en public ».
 - [ ] (LiLoo) « 🔄 Mettre à jour les liens depuis les listes » : les chansons déjà enregistrées reçoivent les nouveaux liens ; les vidéos de particuliers acceptent-elles l'intégration (« 🔍 Tester les vidéos ») ?

@@ -17,6 +17,7 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 
 ## Règles du projet
 - Langue : **français** (interface, commentaires, docs, messages de commit).
+- Nom de l'appli : **« Tu connais les paroles ? »** (demande de LiLoo, 24/12/2026). Le 3e jeu s'écrit **TCLP**, jamais NOPLP ni NPLP.
 - **Site statique**, sans build ni framework : HTML + CSS + JavaScript simple. Les librairies sont copiées dans `vendor/` (pas de CDN obligatoire).
 - **Tout doit rester gratuit** (hébergement, services, librairies).
 - **Usage strictement privé** : l'appli est réservée à un usage personnel, non commercial, sans diffusion publique (mention dans `README.md`). Ne pas ajouter de licence libre ni de promotion publique du site sans l'accord de LiLoo.

@@ -43,7 +43,7 @@ https://youtu.be/1ZCoVWGGNTY | La Mer | Charles Trenet
 https://youtu.be/4flCGuzCGOc | Que je t'aime | Johnny Hallyday
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/qPU8mENUBXk | La Vie en rose | Édith Piaf
 https://youtu.be/t6wjCcWC2aE | Non, je ne regrette rien | Édith Piaf

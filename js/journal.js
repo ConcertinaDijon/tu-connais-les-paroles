@@ -63,7 +63,7 @@
   function diagnostic(etat) {
     let room = '', pseudo = '';
     try { room = ctx.room() || ''; pseudo = ctx.pseudo() || ''; } catch (e) {}
-    return ['Diagnostic Viens on chante · ' + when(Date.now()), 'Rôle : ' + (ROLE[ctx.role] || ctx.role) + (pseudo ? ' « ' + clean(pseudo, 16) + ' »' : ''), 'Salle : ' + (room || '?'),
+    return ['Diagnostic Tu connais les paroles ? · ' + when(Date.now()), 'Rôle : ' + (ROLE[ctx.role] || ctx.role) + (pseudo ? ' « ' + clean(pseudo, 16) + ' »' : ''), 'Salle : ' + (room || '?'),
       'Navigateur : ' + BROWSER, 'En ligne (réseau) : ' + (navigator.onLine ? 'oui' : 'non'), etat ? 'État : ' + clean(etat) : '', '', text(list.slice(-60))].filter(x => x !== '').join('\n');
   }
   async function copy(t) {

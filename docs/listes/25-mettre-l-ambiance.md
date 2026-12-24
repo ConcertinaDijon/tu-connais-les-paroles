@@ -43,7 +43,7 @@ https://youtu.be/E8HkC5RzK-Q | On va s'aimer | Gilbert Montagné
 https://youtu.be/GmK5_lnQUbE | Sweet Caroline | Neil Diamond
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/mNYlzaoQ7Tg | Les Sardines | Patrick Sébastien
 https://youtu.be/0rRlaNqU_jQ | I Gotta Feeling | The Black Eyed Peas

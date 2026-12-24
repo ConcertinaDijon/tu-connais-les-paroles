@@ -42,7 +42,7 @@ https://youtu.be/OP1Q1flNbVA | Les Démons de minuit | Images
 https://youtu.be/wV1FrqwZyKw | Born This Way | Lady Gaga
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/ZRaOzXS1slI | Alexandrie Alexandra | Claude François
 https://youtu.be/Z7EsuR5I8SE | Macarena | Los del Río

@@ -34,7 +34,7 @@ https://youtu.be/GJvGf_ifiKw | Last Christmas | Wham!
 https://youtu.be/O1x-hOOrl5E | Rockin' Around the Christmas Tree | Brenda Lee
 ```
 
-## NPLP (5 titres, ~20 min)
+## TCLP (5 titres, ~20 min)
 ```
 https://youtu.be/ESSSFk7k3QY | Petit Papa Noël | Tino Rossi
 https://youtu.be/NNX533FFr_w | Vive le vent | Chant de Noël
