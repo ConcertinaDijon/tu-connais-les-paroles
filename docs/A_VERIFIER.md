@@ -221,3 +221,9 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto, services simulés) 3 jeux : audio officiel + paroles, joueur prévenu, limite de 3 ; ordre et replis des réglages ; correction des durées ; aucune erreur JS.
 - [ ] (LiLoo) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
 - [ ] (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).
+
+## Session 36 — points du proposeur
+- [x] (test auto, `test-e2e-proposeur.mjs`) Blind test : proposeur sans points ni bonus, révélation auto sans l'attendre, pas de bouton « + » ; TCLP : 2,5 au candidat proposeur (niveau 3), quiz 0,5 sans bonus et bonus au plus rapide des autres ; affichage « 2,5 » ; règle gardée après rechargement de l'animateur et du joueur.
+- [x] (test auto) `test-e2e-connexion`, `-journal`, `-chrome-micro`, `-propositions`, `-blind-auto`, `-candidat` passent après la fusion de la PR 18.
+- [ ] (LiLoo) En vrai : proposer une chanson depuis un téléphone, la jouer en blind test puis en TCLP ; vérifier les messages sur le téléphone du proposeur et chez l'animateur, et les scores avec virgule sur la TV.
+- [ ] `test-e2e-joueurs`, `-reprise` et `-quiz` échouent (délai dépassé) déjà sur `main` avant cette session : à réparer (voir A_FAIRE).

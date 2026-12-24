@@ -116,6 +116,7 @@
     <div id="l-stop-alert" class="alert hidden" style="margin-top:10px">⏸ Arrêt ! Le candidat chante la suite. Tapez sa proposition.</div>
     <label for="l-cand">Candidat (il dicte ou écrit sur son téléphone)</label>
     <div class="row"><select id="l-cand" style="flex:1"></select><label class="inline"><input type="checkbox" id="l-direct"> Envoi direct à la TV</label></div>
+    <div id="l-own" class="alert hidden" style="margin-top:6px"></div>
     <div id="l-heard" class="muted hidden"></div>
     <label>Paroles attendues (visible par vous seul)</label>
     <div id="l-truth" class="muted" style="font-size:16px;color:var(--gold)"></div>
@@ -163,6 +164,7 @@
     <ul class="rules">
       <li><b>🎧 Blind test</b> : l'appli, dès qu'une réponse arrive (titre, artiste, bonus aux 3 plus rapides). L'animateur corrige d'un toucher.</li>
       <li><b>📝 Tu connais les paroles ?</b> : l'appli, au candidat, si toute la ligne est juste après « Vérifier » (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.</li>
+      <li><b>🙈 Chanson proposée par un joueur</b> : il connaît la réponse. Blind test : aucun point pour lui sur ce titre (les bonus vont aux autres). Tu connais les paroles ? : moitié des points (0,5 · 1 · 2,5 · 5) et pas de bonus du plus rapide au quiz.</li>
       <li><b>🎤 Karaoké</b> : les joueurs, par leur vote (moyenne × 2).</li>
     </ul>
   </div>

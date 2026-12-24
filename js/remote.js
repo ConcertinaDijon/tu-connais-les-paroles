@@ -26,9 +26,17 @@
   function addPts(pid, game, pts) {
     const p = data.players[pid]; if (!p) return;
     const sc = p.sc || (p.sc = { blind: 0, lyrics: 0, karaoke: 0 });
-    sc[game] = (sc[game] || 0) + pts;
-    if (game !== 'karaoke') p.score += pts;
+    const r1 = x => Math.round(x * 10) / 10;                 // demi-points possibles (P10) : pas d'erreurs d'arrondi qui s'accumulent
+    sc[game] = r1((sc[game] || 0) + pts);
+    if (game !== 'karaoke') p.score = r1((p.score || 0) + pts);
   }
+  /* Le joueur qui a proposé la chanson en cours (song.suggestedBy) connaît la réponse (P10) :
+     blind test = aucun point dessus (ni bonus, ni comptage pour la révélation automatique) ;
+     TCLP = moitié des points du niveau, et pas de bonus du plus rapide au quiz. Karaoké : inchangé.
+     Calculé depuis data (chanson en cours) : la règle tient après rechargement et reconnexion. */
+  const ownerOf = g => { const s = data[g] && data[g][data.cur[g]]; return (s && s.suggestedBy) || null; };
+  const ptsFor = (pid, pts) => pid && pid === ownerOf('lyrics') ? pts / 2 : pts;      // TCLP seulement
+  const fmt = TCLP.fmtPts;
   const gameNow = () => scene.mode === 'lyrics' ? 'lyrics' : scene.mode === 'karaoke' ? 'karaoke' : 'blind';
   const scOf = p => Object.assign({ blind: 0, lyrics: 0, karaoke: 0 }, p.sc || {});
   const clip = (x, n = 60) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
@@ -243,7 +251,7 @@
     let blind = null;
     if (scene.mode === 'blind' && scene.blind && B) {
       const s = data.blind[data.cur.blind] || {}, rev = !!scene.blind.revealed;
-      blind = { key: B.key, n: B.n, open: B.open, revealed: rev, title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
+      blind = { key: B.key, n: B.n, open: B.open, revealed: rev, own: ownerOf('blind'), title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
         results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, base: r.base, bonus: r.bonus, rank: r.rank }])) };
     }
     const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
@@ -255,6 +263,7 @@
     send({ t: 'pstate', state: { mode: scene.mode, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
       singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null,
       react: reactRule(),
+      lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
       lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued } : null,
       kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
   }
@@ -273,6 +282,7 @@
     if (m.t === 'react') { onReact(pid, m); return; }
     if (m.t === 'answer') {                      // réponse écrite : corrigée tout de suite, rang = heure de réception
       if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
+      if (pid === ownerOf('blind')) { toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'C\'est ta chanson : pas de points pour toi.' }); return; }
       const old = blindEff(pid);
       if (old && (old.t || old.a) && !B.answers[pid].voice) { toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'Ta réponse est déjà validée ✔' }); return; }
       const s = data.blind[data.cur.blind] || {}, ms = Date.now() - (B.t0 || Date.now());
@@ -284,7 +294,7 @@
       onBlindAnswer(pid);
     }
     if (m.t === 'voice') {                       // réponse au micro : texte entendu par le téléphone du joueur
-      if (!B || !B.open || m.key !== B.key) return;
+      if (!B || !B.open || m.key !== B.key || pid === ownerOf('blind')) return;
       const s = data.blind[data.cur.blind] || {}, text = clip(m.text, 200);
       const prev = B.answers[pid];
       if (prev && !prev.voice && (blindEff(pid).t || blindEff(pid).a)) return;          // déjà validé à l'écrit
@@ -417,8 +427,9 @@
   const blindDone = pid => { const e = blindEff(pid); return !!e && e.t && (e.a || !songHasArtist()); };
   function blindResults() {
     const R = {}; if (!B) return R;
-    const sc = bscore(), order = [];
+    const sc = bscore(), order = [], own = ownerOf('blind');
     for (const [pid, a] of Object.entries(B.answers)) {
+      if (pid === own) continue;                  // sa propre chanson : jamais de points (même après une correction à la main)
       const e = blindEff(pid) || { t: false, a: false };
       const base = (e.t ? sc.t : 0) + (e.a ? sc.a : 0);
       R[pid] = { id: pid, t: e.t, a: e.a, base, bonus: 0, rank: 0, ms: a.ms != null ? a.ms : (a.pend || 0), pts: base, voice: !!a.voice, pend: a.voice && a.ms == null };
@@ -452,7 +463,7 @@
      (2,5 s pour laisser les derniers), ou fin de l'extrait (blindEnd), ou l'animateur. */
   function checkAutoReveal() {
     if (!B || !B.open || scene.mode !== 'blind' || B.revealTimer) return;
-    const online = playersArr().filter(p => p.online && p.pseudo).map(p => p.id);
+    const own = ownerOf('blind'), online = playersArr().filter(p => p.online && p.pseudo && p.id !== own).map(p => p.id);
     // « fini » : tout trouvé, ou réponse écrite validée (un joueur au micro peut encore compléter)
     const done = online.filter(blindDone).length, fini = online.filter(id => { const e = blindEff(id); return blindDone(id) || (e && (e.t || e.a) && !B.answers[id].voice); }).length;
     if (done >= 3 || (online.length && fini === online.length)) B.revealTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500);
@@ -465,9 +476,11 @@
     if (!B || (!online.length && !Object.keys(B.answers).length)) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
     const R = blindResults(), list = Object.values(R).sort((x, y) => (x.pend - y.pend) || (x.ms - y.ms));
-    const waiting = online.filter(p => !B.answers[p.id] || R[p.id].pend);
+    const own = ownerOf('blind'), ownP = own && data.players[own];
+    const waiting = online.filter(p => p.id !== own && (!B.answers[p.id] || !R[p.id] || R[p.id].pend));
     const av = pid => { const p = data.players[pid] || { pseudo: '?', avatar: 'patate' }; return `<img class="av" src="${pSrc(p)}" alt=""><b>${esc(p.pseudo)}</b>`; };
-    let h = `<div class="muted">📱 ${list.filter(r => !r.pend).length} réponse(s) · ${online.length} joueur(s) connecté(s). Corrigées automatiquement : touchez 🎵 ou 🎤 pour corriger, les points suivent${B.open ? '' : ' (même après la révélation)'}.</div>`;
+    let h = ownP ? `<div class="alert">🙈 Chanson proposée par <b>${esc(ownP.pseudo)}</b> : pas de points pour lui ou elle sur ce titre (les bonus vont aux autres).</div>` : '';
+    h += `<div class="muted">📱 ${list.filter(r => !r.pend).length} réponse(s) · ${online.length} joueur(s) connecté(s). Corrigées automatiquement : touchez 🎵 ou 🎤 pour corriger, les points suivent${B.open ? '' : ' (même après la révélation)'}.</div>`;
     h += list.map(r => {
       const a = B.answers[r.id];
       const pts = r.pts ? `<b class="pts">+${r.pts}</b>${r.bonus ? `<small> (dont ${r.bonus} rapidité)</small>` : ''}` : '<b class="pts ko">0</b>';
@@ -516,7 +529,13 @@
     clearTimeout(quizTimer); Q.open = false; Q.results = {};
     const good = Object.entries(Q.answers).filter(([, a]) => a.c === Q.answer).sort((a, b) => a[1].ms - b[1].ms);
     for (const [pid, a] of Object.entries(Q.answers)) Q.results[pid] = { c: a.c, pts: 0 };
-    good.forEach(([pid], i) => { const base = (L && L.pts) || 1, pts = i === 0 ? base + Math.max(1, Math.round(base / 2)) : base; Q.results[pid].pts = pts; addPts(pid, 'lyrics', pts); });
+    // le bonus va au plus rapide des autres : celui qui a proposé la chanson a la moitié des points, sans bonus
+    const base = (L && L.pts) || 1, own = ownerOf('lyrics'); let bonus = true;
+    good.forEach(([pid]) => {
+      let pts = base;
+      if (pid === own) pts = base / 2; else if (bonus) { pts = base + Math.max(1, Math.round(base / 2)); bonus = false; }
+      Q.results[pid].pts = pts; addPts(pid, 'lyrics', pts);
+    });
     Q.resultsArr = Object.entries(Q.results).map(([id, r]) => ({ id, pts: r.pts }));
     L.revealAll = true; save(); pushLyrics(); render();
     cue(good.length ? 'good' : 'bad');
@@ -1383,6 +1402,7 @@
     $('now-label').innerHTML = 'Paroles : <b>' + esc(songLine(s)) + '</b>';
     alertMsg('');
     render();
+    if (s.suggestedBy && data.players[s.suggestedBy]) notice('🙈 Chanson proposée par ' + data.players[s.suggestedBy].pseudo + ' : ses points sont réduits de moitié.');
   }
   function clearVerdict() { clearTimeout(verdictTimer); if (L) L.verdict = null; }
   function pushLyrics() { if (!L) return; const b = scene.banner; scene = lyricsScene(); scene.banner = b; sendScene(); renderLyricsPanel(); }
@@ -1416,14 +1436,14 @@
   function awardCand() {
     const pid = data.lcand, p = data.players[pid];
     if (!L || L.award || !p || !p.pseudo) return;
-    L.award = { pid, pts: L.pts || 1 }; addPts(pid, 'lyrics', L.award.pts); save(); render();
-    notice('🏆 +' + L.award.pts + ' pour ' + p.pseudo);
+    L.award = { pid, pts: ptsFor(pid, L.pts || 1) }; addPts(pid, 'lyrics', L.award.pts); save(); render();
+    notice('🏆 +' + fmt(L.award.pts) + ' pour ' + p.pseudo + (pid === ownerOf('lyrics') ? ' (moitié des points : c\'est sa chanson)' : ''));
   }
   function renderAward() {
     const el = $('l-award'), a = L && L.award, p = a && data.players[a.pid];
     el.classList.toggle('hidden', !a);
     if (!a) return;
-    el.innerHTML = `✔ +${a.pts} point${a.pts > 1 ? 's' : ''} donné${a.pts > 1 ? 's' : ''} à <b>${esc(p ? p.pseudo : '?')}</b> (ligne juste). <button class="btn s" id="l-award-undo">Annuler</button>`;
+    el.innerHTML = `✔ +${fmt(a.pts)} point${a.pts > 1 ? 's' : ''} donné${a.pts > 1 ? 's' : ''} à <b>${esc(p ? p.pseudo : '?')}</b> (ligne juste${a.pid === ownerOf('lyrics') ? ', moitié des points : c\'est sa chanson' : ''}). <button class="btn s" id="l-award-undo">Annuler</button>`;
     $('l-award-undo').onclick = () => { if (!L || !L.award) return; addPts(L.award.pid, 'lyrics', -L.award.pts); L.award = null; L.awardUndone = true; save(); sendScene(); render(); renderAward(); };
   }
   function renderCand() {
@@ -1432,6 +1452,9 @@
     if (sel.innerHTML !== html) sel.innerHTML = html;
     sel.value = data.lcand || '';
     $('l-direct').checked = !!data.settings.lDirect;
+    const own = ownerOf('lyrics'), op = own && data.players[own], lo = $('l-own');
+    lo.classList.toggle('hidden', !op);
+    if (op) lo.innerHTML = `🙈 Chanson proposée par <b>${esc(op.pseudo)}</b> : comme candidat ou au quiz, ses points sont réduits de moitié (et pas de bonus du plus rapide).`;
   }
   $('l-cand').onchange = e => { data.lcand = e.target.value || null; candPrev = ''; save(); schedulePush(); renderStep(); };
   $('l-direct').onchange = e => { data.settings.lDirect = e.target.checked; save(); if (e.target.checked && $('l-prop').value.trim()) showProp(); };
@@ -1509,13 +1532,15 @@
   /* ---------- Équipes & scores ---------- */
   function teamButtons(el) {
     const n = el.id === 'l-teams' ? (L && L.pts) || (level() || { pts: 1 }).pts : 1;
-    const pl = playersArr().filter(p => p.pseudo && p.online);
+    const lyr = el.id === 'l-teams', own = el.id === 'b-teams' ? ownerOf('blind') : null;
+    const pl = playersArr().filter(p => p.pseudo && p.online && p.id !== own);          // blind test : pas de bouton pour celui qui a proposé la chanson
+    const nOf = pid => lyr ? ptsFor(pid, n) : n;
     if (pl.length) {
-      const btns = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${n} ${esc(p.pseudo)} (${p.score})</button>`).join('');
+      const btns = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${fmt(nOf(p.id))} ${esc(p.pseudo)} (${fmt(p.score)})</button>`).join('');
       // blind test avec joueurs connectés : les points sont automatiques, les +1 sont repliés (risque de points en double)
       if (el.id === 'b-teams') { const op = el.querySelector('details') && el.querySelector('details').open; el.innerHTML = `<details class="manual-pts" ${op ? 'open' : ''}><summary class="muted">➕ Points à la main (déjà automatiques avec les téléphones)</summary><div class="row">${btns}</div></details>`; }
       else el.innerHTML = btns;
-      el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { addPts(b.dataset.pp, gameNow(), n); save(); sendScene(); render(); });
+      el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { addPts(b.dataset.pp, gameNow(), gameNow() === 'lyrics' ? ptsFor(b.dataset.pp, n) : n); save(); sendScene(); render(); });
       return;
     }
     el.innerHTML = data.teams.map((t, i) => `<button class="btn s ok" data-pt="${i}">+${n} ${esc(t.name)} (${t.score})</button>`).join('');
@@ -1525,7 +1550,7 @@
     const pl = playersArr().filter(p => p.pseudo).sort((a, b) => b.score - a.score);
     $('players').innerHTML = pl.length ? pl.map(p => `
       <div class="team"><img class="av" src="${pSrc(p)}" alt=""><span style="flex:1;min-width:0"><b>${esc(p.pseudo)}</b> <span class="dot ${p.online ? 'on' : ''}" style="width:8px;height:8px"></span></span>
-        <button class="btn s" data-ps="${p.id}" data-v="-1">−</button><span class="sc">${p.score}</span><button class="btn s ok" data-ps="${p.id}" data-v="1">+</button><button class="btn s" data-prm="${p.id}">🗑</button></div>`).join('')
+        <button class="btn s" data-ps="${p.id}" data-v="-1">−</button><span class="sc">${fmt(p.score)}</span><button class="btn s ok" data-ps="${p.id}" data-v="1">+</button><button class="btn s" data-prm="${p.id}">🗑</button></div>`).join('')
       : '<p class="muted">Aucun joueur pour l\'instant. Affichez le QR code sur la TV : les joueurs le scannent avec leur téléphone.</p>';
     $('players').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { data.players[b.dataset.ps].score += Number(b.dataset.v); save(); sendScene(); render(); });
     $('players').querySelectorAll('[data-prm]').forEach(b => b.onclick = () => {

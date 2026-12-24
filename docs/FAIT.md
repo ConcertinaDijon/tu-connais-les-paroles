@@ -329,3 +329,12 @@
 - Test : `docs/test-e2e-propositions.mjs` (sans serveur PeerJS grâce à `docs/faux-peer.js` ; YouTube et paroles simulés).
 - Préparé le prompt P10 (clé YouTube + proposeur sans points), à exécuter dans une autre session.
 - Préparé le prompt P11 (TCLP : mots cachés selon le niveau).
+
+## Session 36 — 24/12/2026 (fusion PR 18, P10 partie 2 : points du proposeur)
+- PR #18 (micro sur Chrome) fusionnée dans `main` : conflits de FAIT.md/ECHECS.md résolus ; `test-e2e-connexion` (J) et `test-e2e-journal` adaptés (message « Autorise le micro », journal repliable).
+- P10 (2) : le joueur qui a proposé la chanson en cours (`suggestedBy`) la connaît. `ownerOf(jeu)` dans remote.js, calculé depuis `data` (tient après rechargement et reconnexion).
+  - Blind test : ses réponses sont refusées (« C'est ta chanson : pas de points pour toi »), il n'est pas dans `blindResults` (donc ni points, ni bonus : ils vont aux autres, même après une correction à la main), pas compté dans « 3 ont trouvé » / « tous ont fini », pas de bouton « + » pour lui ; l'animateur voit « 🙈 Chanson proposée par … ». Son téléphone affiche « C'est ta chanson » sans titre ni artiste avant la révélation.
+  - TCLP : candidat ou quiz avec la moitié des points (0,5 · 1 · 2,5 · 5), boutons verts aussi ; au quiz, le bonus va au plus rapide des autres. Animateur prévenu (alerte au choix de la chanson + encadré sous « Candidat »), joueur prévenu (encadré + texte du quiz).
+  - Demi-points affichés avec une virgule partout (`TCLP.fmtPts`, common.js) : télécommande, TV, téléphones. `addPts` arrondit au dixième.
+  - Règles mises à jour : télécommande, page joueur, README. Test : `docs/test-e2e-proposeur.mjs` (faux-peer, sans serveur).
+- P10 (1) clé YouTube : guidage de LiLoo commencé (étape 1 : projet + activation de l'API), suite dans le fil.
