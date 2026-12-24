@@ -9,7 +9,7 @@ https://youtu.be/fTQmZerqKps | Aimer | Damien Sargue et Cécilia Cara / Roméo e
 https://youtu.be/Dry7hEBAM3s | Tatoue-moi | Mikelangelo Loconte / Mozart l'Opéra Rock
 https://youtu.be/7svMLLxcJYE | L'Assasymphonie | Florent Mothe / Mozart l'Opéra Rock
 https://youtu.be/AShP5LlBfmE | Ça ira mon amour | Rod Janois / 1789
-https://youtu.be/DxZJfkaGIoA | Pour la peine | 1789, les amants de la Bastille
+https://youtu.be/jP0VCyUFjDs | Pour la peine | 1789, les amants de la Bastille
 https://youtu.be/LSW3Dxu2_1Y | Être à la hauteur | Emmanuel Moire
 https://youtu.be/4n8Gexyv8s8 | Je fais de toi mon essentiel | Emmanuel Moire
 https://youtu.be/JxQ7Aox_rHU | Le Blues du businessman | Claude Dubois / Starmania

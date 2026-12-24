@@ -295,3 +295,8 @@
 - **Durées audio ↔ .lrc** (demande de LiLoo) : durée de chaque audio des listes (`docs/listes/durees.tsv` → `TCLP_DUREES`), durée mesurée par la TV pour les autres (`s.ytDuree`) ; la recherche automatique de paroles choisit le .lrc dont la durée est la plus proche ; balise `[length: m:ss]` ajoutée au .lrc ; pastille « ⏱ Durée : audio … ≠ paroles … » (écart > 3 s) et bouton Réglages « ⏱ Vérifier les durées » (retrouve sur LRCLIB la durée des paroles déjà enregistrées).
 - Recherche YouTube de l'appli (🔎) : « artiste titre audio officiel » pour les trois jeux (plus de « karaoké »).
 - Nouveau test `docs/test-e2e-liens.mjs` (22 vérifications, OK) ; `test-e2e-paroles.mjs` adapté à la balise `[length:]` ; paroles, décalage, listes, vider, synchro : OK.
+
+## Session 31 — 24/12/2026 (P8 : les 19 titres introuvables)
+- LiLoo a lancé P8 sans réponses : Claude a refait la recherche lui-même. Nouvelle méthode : parcourir les **pistes d'un album** YouTube Music (`browse` sur l'id `MPREb_…`) au lieu de la seule recherche par titre, plus la recherche YouTube classique pour les chaînes d'artistes.
+- 16 liens remplacés (8 audios officiels, 3 enregistrements officiels « en public », 4 audios originaux mis en ligne par des particuliers faute d'officiel, 1 générique sur la chaîne officielle Pokémon France), 3 titres inexistants : 2 remplacés (Allumer le feu, Prince Ali), 1 retiré (Vers l'infini et au-delà).
+- `docs/listes/anciens-liens.tsv` (16 lignes) et `durees.tsv` (16 durées ; Cha-La sans durée) complétés, `js/listes.js` régénéré. Détail et choix à écouter : `docs/VIDEOS_A_VERIFIER.md`.

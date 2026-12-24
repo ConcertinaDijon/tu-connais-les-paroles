@@ -4,29 +4,35 @@ Depuis le 23/12/2026, les listes `docs/listes/*.md` pointent vers l'**audio offi
 
 Avant la soirée : dans l'appli, « 🔍 Tester les vidéos » sur chaque liste chargée (certaines chaînes refusent l'intégration).
 
-## Introuvables : pas d'audio officiel trouvé (19)
+## Anciens introuvables : réglés le 24/12/2026 (P8, 19 titres)
 
-Ces titres gardent leur ancien lien (vidéo à paroles) ou n'en ont pas. Collez un lien audio officiel après les deux-points si vous en trouvez un, ou dites à Claude de retirer le titre.
+Deuxième recherche plus poussée (pistes des albums sur YouTube Music, chaînes des artistes). À écouter avant la soirée ; collez un autre lien avec ✎ si un choix ne convient pas.
 
-- [ ] Banana Split – Lio (01) : seul l'album de remixes de 2016 est sur YouTube Music. Ancien lien gardé.
-- [ ] Pour que tu restes – Johnny Hallyday (02) : aucune chanson de ce titre chez Johnny Hallyday. Titre à vérifier (pas de lien).
-- [ ] Smells Like Teen Spirit – Nirvana (04) : album *Nevermind* absent de YouTube Music (seul le clip existe). Ancien lien gardé.
-- [ ] Come As You Are – Nirvana (04) : idem. Ancien lien gardé.
-- [ ] Il en faut peu pour être heureux – Le Livre de la jungle (08) : version française absente. Ancien lien gardé.
-- [ ] Cha-La Head-Cha-La – Dragon Ball Z (08) : version originale absente. Ancien lien gardé.
-- [ ] Pokémon – Générique (08) : générique français original absent (que des reprises). Ancien lien gardé.
-- [ ] Un monde parfait – Aladdin (08) : pas de chanson de ce titre dans *Aladdin*. Titre à vérifier (pas de lien).
-- [ ] Vers l'infini et au-delà – Toy Story (08) : c'est une réplique de Buzz, pas une chanson. Titre à remplacer ? (pas de lien)
-- [ ] Supercalifragilisticexpialidocious – Mary Poppins (08) : version du film absente. Ancien lien gardé.
-- [ ] Born This Way – Lady Gaga (10) : absent des résultats. Ancien lien gardé.
-- [ ] Ces soirées-là – Yannick (10) : version originale absente. Ancien lien gardé.
-- [ ] Les Élucubrations – Antoine (12) : absente. Ancien lien gardé.
-- [ ] Pour la peine – 1789, les amants de la Bastille (13) : version de la troupe absente. Ancien lien gardé.
-- [ ] How Soon Is Now (Charmed) – Love Spit Love (21) : absente. Ancien lien gardé.
-- [ ] Milla – Netinho (22) : absente. Ancien lien gardé.
-- [ ] Caruso – Lara Fabian (24) : seule une version en public existe. Ancien lien gardé.
-- [ ] Le petit bonhomme en mousse – Patrick Sébastien (25) : absente. Ancien lien gardé.
-- [ ] Avant toi – Vitaa et Slimane (26) : absente des résultats. Ancien lien gardé.
+Audio officiel trouvé :
+- [ ] Banana Split – Lio (01) : « Le Banana Split », album *Lio* (Art Track, 2:34).
+- [ ] Smells Like Teen Spirit et Come As You Are – Nirvana (04) : album *Nevermind* (Art Tracks), présent finalement.
+- [ ] Supercalifragilisticexpialidocious – Mary Poppins (08) : bande originale du film de 1964 (Julie Andrews, Dick Van Dyke), en anglais.
+- [ ] Born This Way – Lady Gaga (10) : album *Born This Way* (Art Track).
+- [ ] Les Élucubrations – Antoine (12) : « Les élucubrations d'Antoine », premier album de 1966.
+- [ ] Pour la peine – 1789 (13) : chaîne officielle de la troupe (1789VEVO, 3:23). À écouter : vérifier que ce n'est pas le clip.
+- [ ] How Soon Is Now (Charmed) – Love Spit Love (21) : bande originale du film *The Craft* (1996), l'enregistrement repris dans Charmed.
+- [ ] Avant toi – Vitaa et Slimane (26) : « Audio Officiel » de la chaîne VersuS du duo.
+
+Enregistrement « en public » officiel (la chanson n'existe que comme ça, comme Amsterdam) :
+- [ ] Milla – Netinho (22) : « Ao Vivo em Aracaju / 1996 », l'album d'origine du tube.
+- [ ] Caruso – Lara Fabian (24) : album *Hit Man Returns* (concert David Foster) ; pas de version studio.
+- [ ] Le petit bonhomme en mousse – Patrick Sébastien (25) : album *Best Teuf* (titré « Live », c'est la version des radios).
+
+Pas d'audio officiel en ligne : audio original mis en ligne par un particulier (à défaut, comme le permet la règle) :
+- [ ] Il en faut peu pour être heureux – Le Livre de la jungle (08) : version française du film (2:08).
+- [ ] Cha-La Head-Cha-La – Dragon Ball Z (08) : générique japonais de 1989 (Hironobu Kageyama).
+- [ ] Ces soirées-là – Yannick (10) : version radio de l'album *C'est ça qu'on aime* (2000), « Audio HQ ».
+- [ ] Pokémon – Générique (08) : générique français de la saison 1 sur la **chaîne officielle Pokémon France** (version TV, 1:05).
+
+Titres qui n'existaient pas, remplacés ou retirés :
+- [ ] « Pour que tu restes – Johnny Hallyday » (02) → **Allumer le feu** (1998), même audio que dans le thème 06.
+- [ ] « Un monde parfait – Aladdin » (08) → **Prince Ali** (Richard Darbois, VF de 1992). Ce rêve bleu reste dans la liste.
+- [ ] « Vers l'infini et au-delà – Toy Story » (08) : retiré (c'est une réplique). Je suis ton ami reste. Le blind test du thème 08 passe à 28 titres.
 
 ## Artistes corrigés dans les listes
 

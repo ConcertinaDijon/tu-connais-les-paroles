@@ -4,7 +4,7 @@
 ```
 https://youtu.be/teqb8W3Zapk | Il est vraiment phénoménal | Patrick Sébastien
 https://youtu.be/mNYlzaoQ7Tg | Les Sardines | Patrick Sébastien
-https://youtu.be/e9fX4x9NsE8 | Le petit bonhomme en mousse | Patrick Sébastien
+https://youtu.be/Bfmd5zWvYQs | Le petit bonhomme en mousse | Patrick Sébastien
 https://youtu.be/7ceFOzXwFiU | La Danse des canards | J.J. Lionel
 https://youtu.be/4sXksRgF5RM | La Chenille | La Bande à Basile
 https://youtu.be/OLZm5wekIEo | Tourner les serviettes | Patrick Sébastien

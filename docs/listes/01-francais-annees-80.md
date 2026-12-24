@@ -27,7 +27,7 @@ https://youtu.be/YVFTFV3IEqk | Être une femme | Michel Sardou
 https://youtu.be/6_45LRuhqQQ | Tombé pour la France | Étienne Daho
 https://youtu.be/PmZCNWLBDjY | Elle a les yeux revolver | Marc Lavoine
 https://youtu.be/dwrWjjfKWCo | Besoin de rien, envie de toi | Peter et Sloane
-https://youtu.be/OwYfmZMgHyw | Banana Split | Lio
+https://youtu.be/sJZ1G0e5bWU | Banana Split | Lio
 https://youtu.be/OXawsmu2Gtw | Mistral gagnant | Renaud
 https://youtu.be/ecYVH1PvN8A | Là-bas | Jean-Jacques Goldman
 https://youtu.be/aZH97UIeh3Q | Le Téléphone pleure | Claude François

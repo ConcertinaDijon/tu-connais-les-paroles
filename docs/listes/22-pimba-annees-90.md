@@ -7,7 +7,7 @@
 ## Blind test (16 titres)
 ```
 https://youtu.be/ClN7yfTbfGM | Pimba Pimba | Emanuel
-https://youtu.be/UidpctuhDjE | Milla | Netinho
+https://youtu.be/kaUxcN-4JLM | Milla | Netinho
 https://youtu.be/ABdCljm5q04 | Apita o Comboio | Zimbro
 https://youtu.be/NMJEg98C6zI | Bacalhau à Portuguesa | Quim Barreiros
 https://youtu.be/5bIwJ7pe6W8 | Sonhos de menino | Tony Carreira
@@ -27,7 +27,7 @@ https://youtu.be/vwmxUBowYSw | O Bicho | Iran Costa
 ## Karaoké (16 titres)
 ```
 https://youtu.be/ClN7yfTbfGM | Pimba Pimba | Emanuel
-https://youtu.be/UidpctuhDjE | Milla | Netinho
+https://youtu.be/kaUxcN-4JLM | Milla | Netinho
 https://youtu.be/ABdCljm5q04 | Apita o Comboio | Zimbro
 https://youtu.be/NMJEg98C6zI | Bacalhau à Portuguesa | Quim Barreiros
 https://youtu.be/5bIwJ7pe6W8 | Sonhos de menino | Tony Carreira
@@ -47,7 +47,7 @@ https://youtu.be/vwmxUBowYSw | O Bicho | Iran Costa
 ## NPLP (16 titres)
 ```
 https://youtu.be/ClN7yfTbfGM | Pimba Pimba | Emanuel
-https://youtu.be/UidpctuhDjE | Milla | Netinho
+https://youtu.be/kaUxcN-4JLM | Milla | Netinho
 https://youtu.be/ABdCljm5q04 | Apita o Comboio | Zimbro
 https://youtu.be/NMJEg98C6zI | Bacalhau à Portuguesa | Quim Barreiros
 https://youtu.be/5bIwJ7pe6W8 | Sonhos de menino | Tony Carreira
