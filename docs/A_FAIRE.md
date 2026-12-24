@@ -70,3 +70,4 @@
 ## Navigation (suite de la session 15, à décider avec LiLoo)
 - [x] (22/12) Séparer « Préparer » et « Animer » dans chaque jeu.
 - [x] (22/12) Un gros bouton pour l'étape suivante.
+- TCLP : mots cachés en fin de ligne selon le niveau (demande de LiLoo, 24/12) : PROMPTS.md, P11.

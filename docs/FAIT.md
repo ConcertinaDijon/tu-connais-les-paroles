@@ -326,3 +326,4 @@
 - Réglages : ordre Écran TV, Pauses, Barème ; base et journal repliables ; base regroupée (liste, artiste, initiale), filtre et correction des durées incohérentes (🪄 et ✎, y compris chansons retirées).
 - Test : `docs/test-e2e-propositions.mjs` (sans serveur PeerJS grâce à `docs/faux-peer.js` ; YouTube et paroles simulés).
 - Préparé le prompt P10 (clé YouTube + proposeur sans points), à exécuter dans une autre session.
+- Préparé le prompt P11 (TCLP : mots cachés selon le niveau).
