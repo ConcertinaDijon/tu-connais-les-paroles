@@ -15,7 +15,7 @@
 - Découper `js/remote.js` par jeu ; ranger les tests e2e dans `tests/`, réparer les 4 cassés, un lanceur commun ; `tools/__pycache__` dans `.gitignore`.
 - Compléter le format JSON de `DESCRIPTIF.md` ; archiver les vieilles sessions de `FAIT.md` ; nettoyer `A_VERIFIER.md`, `A_FAIRE.md` et `A_FAIRE_LILOO.md` (éléments périmés depuis P7).
 - Dépôt public alors que l'usage est privé : revoir avec Cloudflare Pages.
-- [ ] Réparer les 4 tests e2e en retard sur l'interface (voir ECHECS.md).
+- [ ] Réparer les tests e2e en retard sur l'interface (voir ECHECS.md) ; le 24/12 (session 36) : `test-e2e-joueurs`, `-reprise`, `-quiz`, `-media` échouent sur `main`.
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
 1. Dépôt **public pour l'instant** (choix de LiLoo, 21/12/2026) ; le passage en privé sera revu plus tard (il faudrait alors Cloudflare Pages, voir docs/A_FAIRE_LILOO.md). Sur la TV, LiLoo ouvre la page `…/tv.html`.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
@@ -70,5 +70,5 @@
 ## Navigation (suite de la session 15, à décider avec LiLoo)
 - [x] (22/12) Séparer « Préparer » et « Animer » dans chaque jeu.
 - [x] (22/12) Un gros bouton pour l'étape suivante.
-- [x] (24/12, session 36) TCLP : mots cachés en fin de ligne selon le niveau (P11).
-- [ ] Rappeler à LiLoo la clé YouTube (P10, partie 1) : reportée par LiLoo le 24/12, « il faudra me le rappeler ». La partie 2 de P10 (proposeur sans points) n'est pas faite non plus.
+- [x] (25/12, session 37) TCLP : mots cachés en fin de ligne selon le niveau (P11).
+- [ ] Rappeler à LiLoo la clé YouTube (P10, partie 1) : reportée par LiLoo le 24/12, « il faudra me le rappeler ». La partie 2 de P10 (proposeur) est dans la PR #19.

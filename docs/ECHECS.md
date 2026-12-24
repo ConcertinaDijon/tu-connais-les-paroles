@@ -72,3 +72,11 @@
 - Bac à sable sans accès à `googleapis.com` ni au paquet `peer` : tests avec `page.route` et `docs/faux-peer.js`.
 - Une recherche YouTube sans clé depuis le navigateur n'est pas fiable (`youtubei` est une API interne) : on utilise l'API officielle avec la clé de LiLoo.
 - Heredoc : un `cat > fichier` sans entrée bloque la commande jusqu'au délai.
+
+## Session 36
+- Fusion de la PR 18 : `mergeable_state: dirty` (FAIT.md et ECHECS.md modifiés des deux côtés) → fusion locale de la branche dans `main`, conflits résolus en gardant les deux textes, push sur `main` (GitHub marque alors la PR comme fusionnée).
+- `test-e2e-connexion` J échouait après la fusion : sur Chrome, « Autorise le micro… » s'affiche d'abord dans `#join-msg`, le test le prenait pour le message de panne. Attendre un message qui ne commence pas par « Autorise le micro » (le message de panne, lui, contient « autorise le micro »).
+- `test-e2e-journal` cassé sur `main` depuis la session 35 : le journal est dans un `<details>` replié (`#r-journal`), l'ouvrir avant `selectOption`.
+- Tests faux-peer avec plusieurs joueurs : même contexte obligatoire (BroadcastChannel), donc même `localStorage` → le 2e joueur reprend le pseudo du 1er. Solution : `addInitScript` qui garde le joueur de l'onglet dans `sessionStorage` (voir `test-e2e-proposeur.mjs`).
+- Le panneau TCLP de l'animateur n'est rendu que si l'onglet Paroles est ouvert (`tab === 'lyrics'`) : dans un test, cliquer `button[data-tab=lyrics]` d'abord.
+- Ne pas lancer plusieurs tests e2e à serveur PeerJS en même temps (port 9000 déjà pris : EADDRINUSE).

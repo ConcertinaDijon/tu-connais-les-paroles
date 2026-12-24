@@ -315,6 +315,9 @@ const TCLP = (() => {
   return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
+/* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */
+TCLP.fmtPts = n => String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
+
 /* Chrome (surtout sur Android) cache l'adresse locale du téléphone derrière un nom « xxxx.local » (mDNS) dans WebRTC,
    et Chrome Android ne sait pas lire ces noms : deux appareils qui les cachent tous les deux (ex. joueur Chrome + TV Firefox)
    ne trouvent pas le chemin direct, même sur le même Wi-Fi (journal du 24/12). Une fois le micro autorisé pour le site,

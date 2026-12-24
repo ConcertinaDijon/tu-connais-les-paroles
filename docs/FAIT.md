@@ -330,7 +330,16 @@
 - Préparé le prompt P10 (clé YouTube + proposeur sans points), à exécuter dans une autre session.
 - Préparé le prompt P11 (TCLP : mots cachés selon le niveau).
 
-## Session 36 — 24/12/2026 (P11 : mots cachés selon le niveau)
+## Session 36 — 24/12/2026 (fusion PR 18, P10 partie 2 : points du proposeur)
+- PR #18 (micro sur Chrome) fusionnée dans `main` : conflits de FAIT.md/ECHECS.md résolus ; `test-e2e-connexion` (J) et `test-e2e-journal` adaptés (message « Autorise le micro », journal repliable).
+- P10 (2) : le joueur qui a proposé la chanson en cours (`suggestedBy`) la connaît. `ownerOf(jeu)` dans remote.js, calculé depuis `data` (tient après rechargement et reconnexion).
+  - Blind test : ses réponses sont refusées (« C'est ta chanson : pas de points pour toi »), il n'est pas dans `blindResults` (donc ni points, ni bonus : ils vont aux autres, même après une correction à la main), pas compté dans « 3 ont trouvé » / « tous ont fini », pas de bouton « + » pour lui ; l'animateur voit « 🙈 Chanson proposée par … ». Son téléphone affiche « C'est ta chanson » sans titre ni artiste avant la révélation.
+  - TCLP : candidat ou quiz avec la moitié des points (0,5 · 1 · 2,5 · 5), boutons verts aussi ; au quiz, le bonus va au plus rapide des autres. Animateur prévenu (alerte au choix de la chanson + encadré sous « Candidat »), joueur prévenu (encadré + texte du quiz).
+  - Demi-points affichés avec une virgule partout (`TCLP.fmtPts`, common.js) : télécommande, TV, téléphones. `addPts` arrondit au dixième.
+  - Règles mises à jour : télécommande, page joueur, README. Test : `docs/test-e2e-proposeur.mjs` (faux-peer, sans serveur).
+- P10 (1) clé YouTube : guidage de LiLoo commencé (étape 1 : projet + activation de l'API), suite dans le fil.
+
+## Session 37 — 25/12/2026 (P11 : mots cachés selon le niveau)
 - Demande de LiLoo : exécuter P11 (la clé YouTube de P10 est reportée : à lui rappeler).
 - Le niveau dit combien de mots sont cachés, toujours à la fin de la ligne choisie : niveau 1 = le dernier mot, 2 = les 3 derniers, 3 = la ligne entière, Finale = la ligne choisie et la suivante. Ligne trop courte = cachée entière. Points inchangés (1, 2, 5, 10). « Sans niveaux » = ligne entière comme avant.
 - `TCLP.cut` (common.js) calcule la partie cachée ; `LEVELS` (`cache`, `lignes`) et `autoPick` revus : la ligne proposée par défaut a assez de mots pour en garder de visibles (et une suivante non vide en Finale) ; l'animateur en touche une autre dans la liste.
@@ -339,4 +348,5 @@
 - Quiz : les choix sont la partie cachée, leurres pris au même endroit d'autres lignes, de même longueur ; l'aide « 1er mot » donne la 1re lettre quand un seul mot est caché.
 - Candidat : son téléphone affiche « À trouver : le dernier mot / les 3 derniers mots / toute la ligne / 2 lignes entières » (nombre de mots seulement, jamais le texte).
 - Reprise : `L.hideWords` / `L.hideLines` sont gardés dans la session ; une ancienne session sans ces champs = ligne entière.
+- Branche fusionnée avec celle de la PR #19 (points du proposeur) : la PR #20 se fusionne après la #19. `test-e2e-proposeur.mjs` adapté (au niveau 1, la bonne réponse du quiz est le dernier mot) : OK.
 - Test : `docs/test-e2e-niveaux-mots.mjs` (nouveau, 26 vérifications, OK). `-candidat`, `-quiz`, `-session8` OK ; `-reprise` échoue avec et sans ce changement (déjà noté dans ECHECS.md).

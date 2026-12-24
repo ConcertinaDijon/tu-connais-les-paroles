@@ -534,8 +534,8 @@
     const q = scene.mode === 'lyrics' && scene.quiz;
     const answered = new Set(q ? (q.open ? q.answered : []) : b.revealed ? [] : (b.answered || []));
     const pts = new Map(((q ? q.results : b.results) || []).map(r => [r.id, r.pts]));
-    const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${p.score}</b>` +
-      (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${pts.get(p.id)}</i>` : '') + '</div>';
+    const cell = p => `<div class="pc">${p.avatar ? `<img src="${srcOf(p.avatar, p.id)}" alt="">` : ''}<span>${TCLP.esc(p.pseudo)}</span><b>${TCLP.fmtPts(p.score)}</b>` +
+      (answered.has(p.id) ? '<i class="ck">✓</i>' : '') + (pts.has(p.id) && pts.get(p.id) > 0 ? `<i class="pts">+${TCLP.fmtPts(pts.get(p.id))}</i>` : '') + '</div>';
     // Bulles du blind test : avatar vert (au moins un élément juste) ou rouge, 🎵 titre / 🎤 artiste trouvés ; jamais le texte.
     // Après la révélation : rang, temps et points.
     const bub = scene.mode === 'blind' ? (b.bubbles || []) : [];
@@ -555,7 +555,7 @@
       const rc = scene.recap, rows = rc.rows || [], cols = rows.length > 16 ? 3 : rows.length > 6 ? 2 : 1;
       $('scores').className = 'layer cols' + cols;
       $('scores').innerHTML = `<h2>${rc.pause ? '⏸ Bilan provisoire' : '🏁 Fin de la session'}</h2><div class="rsub">${TCLP.esc(rc.name)}</div>` + (rows.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(rows.length / cols)},auto)">` + rows.map((t, i) =>
-        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 && t.delta > 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>+${t.delta}</b><i class="tot">${t.score}</i></div>`).join('') + '</div><p class="rleg">+ points de la session · total de la soirée en gris</p>' : '<p>Aucun joueur</p>');
+        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 && t.delta > 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>+${TCLP.fmtPts(t.delta)}</b><i class="tot">${TCLP.fmtPts(t.score)}</i></div>`).join('') + '</div><p class="rleg">+ points de la session · total de la soirée en gris</p>' : '<p>Aucun joueur</p>');
       show('scores');
     } else if (scene.showScores) {
       const sorted = [...entries].sort((a, b) => b.score - a.score);
@@ -563,7 +563,7 @@
       $('scores').className = 'layer cols' + cols;
       const best = (k, ico) => { const m = Math.max(0, ...sorted.map(p => (p.sc || {})[k] || 0)); return m > 0 ? `<span>${ico} ${sorted.filter(p => ((p.sc || {})[k] || 0) === m).map(p => TCLP.esc(p.pseudo)).join(', ')} <small>(${m})</small></span>` : ''; };
       $('scores').innerHTML = '<h2>🏆 Scores</h2>' + `<div class="best">${best('blind', '🎧')}${best('lyrics', '📝')}${best('karaoke', '🎤')}</div>` + (sorted.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(sorted.length / cols)},auto)">` + sorted.map((t, i) =>
-        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${t.score}</b>${t.sc ? `<small class="gs">🎧${t.sc.blind || 0} 📝${t.sc.lyrics || 0} 🎤${t.sc.karaoke || 0}</small>` : ''}</div>`).join('') + '</div>' : '<p>Aucun joueur</p>');
+        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${TCLP.fmtPts(t.score)}</b>${t.sc ? `<small class="gs">🎧${TCLP.fmtPts(t.sc.blind)} 📝${TCLP.fmtPts(t.sc.lyrics)} 🎤${TCLP.fmtPts(t.sc.karaoke)}</small>` : ''}</div>`).join('') + '</div>' : '<p>Aucun joueur</p>');
       show('scores');
     } else hide('scores');
   }

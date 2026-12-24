@@ -181,7 +181,7 @@
     if (!q) return;
     if (q.key !== quizKey) {
       quizKey = q.key; myChoice = null; removed = []; quizEnd = Date.now() + q.left * 1000;
-      $('qz-status').textContent = '1 point par bonne réponse, +1 pour le plus rapide. Un seul essai !';
+      $('qz-status').textContent = state.lown === me.id ? 'C\'est ta chanson : moitié des points, sans bonus du plus rapide. Un seul essai !' : 'Les points du niveau par bonne réponse, et un bonus pour le plus rapide. Un seul essai !';
       setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
     }
     const r = q.results && q.results[me.id];
@@ -195,7 +195,7 @@
     });
     $('qz-fifty').disabled = !q.open || myChoice != null || !!jokers.fifty;
     $('qz-hint').disabled = !q.open || myChoice != null || !!jokers.hint;
-    if (!q.open) $('qz-status').textContent = r ? (r.pts ? '🎉 Bravo ! +' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté !') : 'Tu n\'as pas répondu à temps.';
+    if (!q.open) $('qz-status').textContent = r ? (r.pts ? '🎉 Bravo ! +' + TCLP.fmtPts(r.pts) + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté !') : 'Tu n\'as pas répondu à temps.';
     tickQuiz();
   }
   function tickQuiz() { const q = state && state.quiz; $('qz-time').textContent = q && q.open ? Math.max(0, Math.ceil((quizEnd - Date.now()) / 1000)) + ' s' : ''; }
@@ -331,14 +331,15 @@
     ph.classList.toggle('hidden', !PH); if (PH) ph.textContent = PH;
     const board = (state && state.board) || [];
     const idx = board.findIndex(p => p.id === me.id);
-    $('me-score').textContent = idx >= 0 ? board[idx].score : 0;
+    $('me-score').textContent = idx >= 0 ? TCLP.fmtPts(board[idx].score) : 0;
     $('me-rank').textContent = idx >= 0 ? `${idx + 1}${idx === 0 ? 'er' : 'e'} sur ${board.length}` : '';
-    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${srcOf(p.id, p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b><small>${p.sc ? `🎧${p.sc.blind || 0} 📝${p.sc.lyrics || 0} 🎤${p.sc.karaoke || 0}` : ''}</small></span><b class="pt">${p.score}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
+    $('board').innerHTML = board.length ? board.map((p, i) => `<li class="${p.id === me.id ? 'cur' : ''}"><b class="rk">${i + 1}</b><img class="av" src="${srcOf(p.id, p.avatar)}" alt=""><span class="t"><b>${esc(p.pseudo)}</b><small>${p.sc ? `🎧${TCLP.fmtPts(p.sc.blind)} 📝${TCLP.fmtPts(p.sc.lyrics)} 🎤${TCLP.fmtPts(p.sc.karaoke)}` : ''}</small></span><b class="pt">${TCLP.fmtPts(p.score)}</b></li>`).join('') : '<li class="muted">Pas encore de score.</li>';
 
     const b = state && state.blind;
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
     renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
+    $('own-lyrics').classList.toggle('hidden', !(state && state.mode === 'lyrics' && state.lown === me.id));
     $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz) || cand);
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
@@ -352,8 +353,9 @@
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
       }
       if (!b.open) { micWanted = false; stopMic(); }
-      const mine = b.results && b.results[me.id], green = !!(mine && (mine.t || mine.a));
-      const form = b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
+      const mine = b.results && b.results[me.id], green = !!(mine && (mine.t || mine.a)), own = b.own === me.id;
+      if (own) { micWanted = false; stopMic(); }
+      const form = !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
       $('blind-form').classList.toggle('hidden', !form);
       $('blind-closed').classList.toggle('hidden', form);
       if (!form) {
@@ -361,9 +363,11 @@
         if (b.revealed) {
           h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
           const r = mine;
-          if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
+          if (own) h += '<p class="res">🙈 C\'était ta chanson : pas de points pour toi.</p>';
+          else if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
           else h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
-        } else if (b.open && green) h = `<p class="res">✔ Réponse validée : ${mine.t ? '🎵 titre' : ''}${mine.t && mine.a ? ' + ' : ''}${mine.a ? '🎤 artiste' : ''}${mine.rank ? `<br>⚡ ${mine.rank}${mine.rank === 1 ? 'er' : 'e'} à trouver` : ''}</p><p class="muted">Attends la révélation sur l'écran !</p>`;
+        } else if (own) h = '<p class="res">🙈 C\'est ta chanson : pas de points pour toi</p><p class="muted">Laisse les autres chercher… et ne souffle rien !</p>';
+        else if (b.open && green) h = `<p class="res">✔ Réponse validée : ${mine.t ? '🎵 titre' : ''}${mine.t && mine.a ? ' + ' : ''}${mine.a ? '🎤 artiste' : ''}${mine.rank ? `<br>⚡ ${mine.rank}${mine.rank === 1 ? 'er' : 'e'} à trouver` : ''}</p><p class="muted">Attends la révélation sur l'écran !</p>`;
         else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
         $('blind-closed').innerHTML = h;
       }

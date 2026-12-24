@@ -222,7 +222,13 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
 - [ ] (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).
 
-## Session 36 — mots cachés selon le niveau (P11)
+## Session 36 — points du proposeur
+- [x] (test auto, `test-e2e-proposeur.mjs`) Blind test : proposeur sans points ni bonus, révélation auto sans l'attendre, pas de bouton « + » ; TCLP : 2,5 au candidat proposeur (niveau 3), quiz 0,5 sans bonus et bonus au plus rapide des autres ; affichage « 2,5 » ; règle gardée après rechargement de l'animateur et du joueur.
+- [x] (test auto) `test-e2e-connexion`, `-journal`, `-chrome-micro`, `-propositions`, `-blind-auto`, `-candidat` passent après la fusion de la PR 18.
+- [ ] (LiLoo) En vrai : proposer une chanson depuis un téléphone, la jouer en blind test puis en TCLP ; vérifier les messages sur le téléphone du proposeur et chez l'animateur, et les scores avec virgule sur la TV.
+- [ ] `test-e2e-joueurs`, `-reprise` et `-quiz` échouent (délai dépassé) déjà sur `main` avant cette session : à réparer (voir A_FAIRE).
+
+## Session 37 — mots cachés selon le niveau (P11)
 - [x] (test auto) Niveaux 1, 2, 3, Finale et « Sans niveaux » sur la TV ; indice plafonné ; quiz à 1 mot ; candidat ; rechargement de l'animateur ; +10 en Finale : `docs/test-e2e-niveaux-mots.mjs`.
 - [ ] (LiLoo, vraie chanson avec .lrc) Niveau 1 puis 2 : la chanson s'arrête au début de la ligne, la TV montre le début de la ligne puis les blancs ; le chant ne donne pas la réponse ? Finale : les 2 lignes de blancs tiennent à l'écran ?
 - [ ] (LiLoo) Quiz au niveau 1 : les 4 mots proposés sont-ils crédibles (même longueur) ?
