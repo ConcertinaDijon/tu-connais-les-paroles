@@ -50,4 +50,5 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde.
 
 ## Recherche automatique des vidéos (session 35)
+À faire accompagnée, dans une autre session : PROMPTS.md, P10.
 - [ ] Sur console.cloud.google.com : créer un projet, activer « YouTube Data API v3 », créer une clé API (gratuite), la coller dans ⚙️ Réglages → Recherche automatique. Conseil : restreindre la clé à cette API et à l'adresse du site. Ne jamais la mettre dans le dépôt.
