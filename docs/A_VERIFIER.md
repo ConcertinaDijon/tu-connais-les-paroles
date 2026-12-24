@@ -211,5 +211,5 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 33 — journal des problèmes
 - [x] (test auto) TV introuvable : essais espacés, pause page cachée, journal limité ; connexion et journal sans régression.
-- [ ] (LiLoo) Le joueur « LiLoo » du 24/12 était-il sur le **même téléphone** que l'animateur (Chrome + Firefox) ? Si oui, c'est normal : Android coupe le navigateur en arrière-plan. Tester avec deux téléphones.
+- [ ] (LiLoo) Joueur sur **Chrome** (même Wi-Fi) : en rejoignant, Chrome demande le micro → accepter → le joueur doit se connecter. S'il bloque encore, envoyer le diagnostic. Si on refuse le micro, essayer Firefox.
 - [ ] (LiLoo) Si un joueur reste encore sur « Connexion… » : envoyer son diagnostic ; la ligne « connexion lente (…) » dit maintenant si c'est le service de connexion ou la liaison directe (WebRTC) qui bloque.

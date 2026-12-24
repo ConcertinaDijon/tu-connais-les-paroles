@@ -60,6 +60,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 
 ## Journal des problèmes (session 29)
 - `js/journal.js` → `TCLP.journal` : `init({role, room(), pseudo()})`, `log(kind, msg, extra)`, `merge(list, {pseudo})`, `text()`, `diagnostic(état)`, `copy`, `exporter`, `clear`, `watchConn(conn, qui)` (ICE dès la demande de liaison + type de chemin à l'ouverture), `connState(conn)` (état WebRTC d'une liaison pas ouverte, pour le journal).
+- `TCLP.iceUnmask` : `needed()` (pas Firefox et micro pas autorisé), `ask()` (demande le micro et le libère) : sur Chrome, le micro autorisé fait annoncer la vraie adresse locale au lieu de `xxxx.local`. Appelé quand le joueur rejoint et quand l'animateur touche l'alerte de connexion. `clear()` du journal retient son heure (`tclp-journal-vide`) : `merge` ignore les entrées plus anciennes.
 - `TCLP.link` : TV introuvable → attente 6, 6, 10, 15, 20 puis 30 s, aucun essai quand la page est cachée, journal limité (3 premiers puis 1 sur 10).
 - Stockage `localStorage['tclp-journal']` (500 entrées, propre à chaque appareil). Entrée : `{id, at, r, k, m, room, p, b, x?}` ; jamais de paroles, photo ni clé (nettoyage dans `clean`).
 - Messages : TV → animateur `{t:'log', list}` (à la connexion de l'animateur puis au fil de l'eau) ; joueur → TV → animateur `{t:'log', list}` (après `joined`, relayé dans `{t:'player'}`).

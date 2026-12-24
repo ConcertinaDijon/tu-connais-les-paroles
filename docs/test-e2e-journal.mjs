@@ -42,7 +42,7 @@ await host.evaluate(() => { for (let i = 0; i < 600; i++) TCLP.journal.log('info
 ok((await J()).length === 500, 'limité à 500 entrées');
 host.on('dialog', d => d.accept());
 await host.evaluate(() => { document.querySelector('button[data-tab=data]').click(); document.getElementById('j-clear').click(); });
-ok((await J()).length <= 2, 'vider');
+{ const jj = await J(); ok(jj.length <= 2, 'vider', jj.length + ' ' + jj.slice(0,5).map(e=>e.r+':'+e.k+':'+e.m).join(' / ')); }
 // joueur bloqué : bouton « Copier le diagnostic »
 const px = await mk(mob, 'PX'); await px.goto(BASE + 'player.html?room=ZZZZ');
 await px.fill('#pseudo', 'Perdu'); await px.click('.av-btn[data-id=mj]'); await px.click('#join-btn');

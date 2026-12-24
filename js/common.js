@@ -297,6 +297,26 @@ const TCLP = (() => {
   return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
+/* Chrome (surtout sur Android) cache l'adresse locale du téléphone derrière un nom « xxxx.local » (mDNS) dans WebRTC,
+   et Chrome Android ne sait pas lire ces noms : deux appareils qui les cachent tous les deux (ex. joueur Chrome + TV Firefox)
+   ne trouvent pas le chemin direct, même sur le même Wi-Fi (journal du 24/12). Une fois le micro autorisé pour le site,
+   Chrome donne la vraie adresse locale et la liaison directe marche. Firefox : rien à faire ici.
+   needed() : vrai si ça peut aider (pas Firefox, micro pas encore autorisé) ; ask() : demande le micro et le libère aussitôt. */
+TCLP.iceUnmask = {
+  async needed() {
+    if (/Firefox|FxiOS/.test(navigator.userAgent) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    try { const st = await navigator.permissions.query({ name: 'microphone' }); return st.state !== 'granted'; } catch (e) { return true; }
+  },
+  async ask() {
+    const J = m => { try { TCLP.journal && TCLP.journal.log('ice', m); } catch (e) {} };
+    try {
+      const s = await Promise.race([navigator.mediaDevices.getUserMedia({ audio: true }), new Promise((_, no) => setTimeout(() => no({ name: 'pas de réponse' }), 20000))]);
+      s.getTracks().forEach(t => t.stop());
+      J('Micro autorisé : adresse locale visible pour la liaison directe'); return true;
+    } catch (e) { J('Micro refusé (' + (e && e.name || e) + ') : liaison directe peut-être impossible sur Chrome'); return false; }
+  }
+};
+
 /* Empêche l'écran de se mettre en veille (Wake Lock). Sans effet si le navigateur ne le permet pas.
    Le verrou est perdu quand la page passe en arrière-plan : on le redemande au retour ou au toucher suivant. */
 TCLP.keepAwake = function () {
