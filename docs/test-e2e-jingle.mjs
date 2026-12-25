@@ -58,6 +58,17 @@ await tv.evaluate(() => { window.__yt = []; window.__sons = []; });
 await rc('#k-next'); await tv.waitForTimeout(800);
 s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
 check('2e morceau : pas de jingle, lancement direct', !s.sons.some(x => x.k === 'jingle') && s.yt.some(x => x.k === 'load' && x.id === 'bbbbbbbbbbb'), JSON.stringify({ yt: s.yt.map(x => x.k), sons: s.sons.map(x => x.k) }));
+// Bouton « 🎺 Jingle » : son + animation à la demande
+await tv.evaluate(() => { window.__sons = []; });
+await rc('#sfx-jingle'); await tv.waitForTimeout(600);
+const man = await tv.evaluate(() => ({ sons: window.__sons.map(x => x.k), vis: !document.getElementById('jingle').classList.contains('hidden') }));
+check('bouton 🎺 Jingle : son et animation sur la TV', man.sons.includes('jingle') && man.vis, JSON.stringify(man));
+check('TV et animateur : même version, pas d\'alerte', !/autre version/.test(await rm.textContent('#global-alert')));
+// TV restée ouverte sur une ancienne version : l'animateur prévient
+const rm2 = await mk({ width: 400, height: 860 }, true);
+await rm2.route('**/js/common.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/const VERSION = '[^']*'/, "const VERSION = 'future'") }); });
+await rm2.goto('http://localhost:8080/remote.html?room=' + code); await rm2.waitForSelector('#dot.on', { timeout: 15000 }); await rm2.waitForTimeout(800);
+check('version différente : alerte « rechargez la page de la TV »', /rechargez la page de la TV/.test(await rm2.textContent('#global-alert')), await rm2.textContent('#global-alert'));
 check('aucune erreur JS', !logs.length, logs.join(' | '));
 console.log(fails.length ? 'ÉCHECS : ' + fails.length : 'TOUT OK');
 await b.close(); srv.kill('SIGKILL'); process.exit(fails.length ? 1 : 0);

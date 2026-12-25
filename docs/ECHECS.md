@@ -99,3 +99,7 @@
 
 ## Session 42
 - Test e2e : cliquer « ▶ Démarrer la session » juste après le rechargement de l'animateur échoue parfois (TV pas encore reliée, `needTv()`) ; et une proposition envoyée juste après ce rechargement peut se perdre (« Envoi… » sans réponse). Solution dans le test : recliquer tant que la session n'est pas active, attendre 2 s après le rechargement.
+
+## Session 41 bis — mise à jour non vue par la TV
+- La page de la TV reste ouverte des heures : après une fusion, elle garde l'ancien JavaScript, alors que le téléphone (rechargé) a le nouveau. Une nouveauté gérée par la TV « ne marche pas ». Solution : `TCLP.VERSION` (à changer à chaque nouveauté côté TV) et alerte chez l'animateur.
+- Dans un test Playwright, `TCLP` est un `const` global (pas `window.TCLP`) : pour simuler une autre version, réécrire `js/common.js` avec `page.route`.

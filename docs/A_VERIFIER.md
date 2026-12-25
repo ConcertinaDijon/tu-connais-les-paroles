@@ -264,3 +264,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?
 - [ ] `test-e2e-synchro.mjs` plante sur `main` du 25/12 (`#b-game` invisible, base repliée) : à réparer.
 - [ ] (LiLoo) Relais collé sur un téléphone → « ⟳ Synchroniser » sur l'autre : le relais apparaît dans Réglages › Relais.
+
+## Session 41 bis — jingle
+- [x] (test auto) Bouton 🎺 Jingle, alerte de version différente : `docs/test-e2e-jingle.mjs`.
+- [ ] (LiLoo) Recharger la TV et le téléphone, toucher 🎺 Jingle : son et animation sur la TV ? Puis « ▶ Démarrer la session » et lancer un morceau.

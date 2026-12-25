@@ -172,12 +172,21 @@
   }
 
   function send(m) { lk.send(m); }
+  // La page de la TV reste souvent ouverte des heures : après une mise à jour de l'appli, elle garde l'ancien code.
+  let tvVersionWarned = '';
+  function checkTvVersion(st) {
+    const v = st.version || 'ancienne';
+    if (v === TCLP.VERSION || tvVersionWarned === v) return;
+    tvVersionWarned = v;
+    J.log('conn', 'TV en version ' + v + ', animateur en ' + TCLP.VERSION);
+    alertMsg('📺 La TV utilise une autre version de l\'appli que ce téléphone : rechargez la page de la TV (puis « Démarrer l\'écran TV ») et rechargez aussi celle-ci, sinon certaines nouveautés (jingle…) ne marchent pas.', true);
+  }
   // Avertit si la télécommande n'est pas reliée à la TV (sinon les boutons d'écran semblent « ne rien faire »)
   function needTv() { if (conn && conn.open) return false; alert('La télécommande n\'est pas reliée à la TV (pastille rouge en haut). Entrez le code affiché sur la TV, puis réessayez.'); return true; }
 
   function onTv(m) {
     if (!m) return;
-    if (m.status) { tv = m.status; onStatus(); }
+    if (m.status) { tv = m.status; onStatus(); checkTvVersion(m.status); }
     if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
@@ -1140,16 +1149,17 @@
     send({ t: 'pause' });
     setScene({ mode: 'home', title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
     $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
+    notice('🎺 Le jingle sera joué sur la TV au lancement du premier morceau.');
     render();
   }
   /* Jingle de lancement : le premier morceau lancé après « Démarrer la session » part avec {jingle:true} ;
      la TV joue sons/jingle.mp3 puis démarre la vidéo JINGLE_MS plus tard (voir load() dans js/tv.js). */
-  const JINGLE_MS = 3200;
+  const JINGLE_MS = 3200, JINGLE_LABEL = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?' };
   function withJingle(game, v) {
     const c = sessions()[game];
     if (!v || !v.autoplay || !c || !c.active || !c.jingle) return v;
     delete c.jingle; save(); sfxBusy = Date.now() + 4500;
-    const label = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?' }[game];
+    const label = JINGLE_LABEL[game];
     return Object.assign({}, v, { jingle: c.name ? { title: c.name, sub: label } : { title: label } });
   }
   function sessionRows(game, c) {
@@ -1309,6 +1319,12 @@
   let sfxBusy = 0; const reactAt = {};
   function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
   document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
+  $('sfx-jingle').onclick = () => {                     // jingle + animation à la demande, sans retarder la chanson
+    if (needTv()) return;
+    const c = sessions()[tab], label = JINGLE_LABEL[tab];
+    send({ t: 'sfx', kind: 'jingle', jingle: c && c.active && c.name ? { title: c.name, sub: label } : { title: label || 'C\'est parti !' } });
+    sfxBusy = Date.now() + 4500;
+  };
   const blindListening = () => scene.mode === 'blind' && scene.blind && !scene.blind.revealed;
   function reactRule() {
     if (data.settings.playerSfx === false) return { ok: false, reason: 'Les sons des joueurs sont coupés par l\'animateur.' };

@@ -389,3 +389,10 @@
 - Animateur : message « Pensez à lancer cette thématique ! », et dans la carte 🎬 Session du jeu un rappel permanent « 🙋 Thématique(s) à lancer » (chansons et proposeurs, bouton 🎯 qui choisit la session) ; ces thématiques sont marquées 🙋 dans la liste des sessions ; rappel aussi à la fin d'une session. Le rappel disparaît quand la thématique est lancée ou la chanson jouée.
 - Test : `docs/test-e2e-themes-proposees.mjs` (16 vérifications) ; `test-e2e-propositions` et `test-e2e-proposeur` passent toujours. Capture : `/mnt/project-files/tclp/captures/thematique-a-lancer.png` (fichiers du projet).
 - Relais synchronisé (demande de LiLoo, 25/12 23 h) : `relais.json` dans le dépôt privé de synchro (`{version, relais: {maj, url, list}}`), le plus récent gagne ; enregistrer un relais lance une synchro ; un appareil qui le reçoit l'envoie à sa TV. Test : `docs/test-e2e-relais-synchro.mjs`.
+
+## Session 41 bis — 26/12/2026 (jingle introuvable chez LiLoo)
+- LiLoo n'arrivait pas à entendre le jingle. Causes probables : la page de la TV restée ouverte avec l'ancien code (le jingle est géré par la TV), une session lancée avant la mise à jour (pas de drapeau `jingle`), ou le mp3 pas encore chargé au 1er lancement.
+- `TCLP.VERSION` (common.js) : la TV l'envoie dans son statut ; l'animateur affiche « rechargez la page de la TV » si elle diffère (et le note au journal).
+- Bouton « 🎺 Jingle » dans la barre des effets : son + animation à la demande, sans retarder la chanson.
+- TV : le jingle attend la fin du chargement des sons ; si `jingle.mp3` manque, fanfare synthétisée de secours (noté au journal).
+- « ▶ Démarrer la session » affiche « 🎺 Le jingle sera joué au lancement du premier morceau ».

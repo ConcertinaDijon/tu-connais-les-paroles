@@ -90,6 +90,8 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 ## Jingle de lancement de session (session 41)
 - `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (remote.js) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.
 - TV (`load()` de tv.js) : `sons/jingle.mp3` (`TCLP.sons.play('jingle')`), couche `#jingle` (animation CSS dans theme.css, couleur `--z` du jeu), vidéo chargée sans lecture puis `play()` après `JINGLE_MS` (3200 ms, même valeur dans remote.js). `pause`, un nouveau `load` ou `play` annulent l'attente et retirent l'animation.
+- Bouton « 🎺 Jingle » : `{t:'sfx', kind:'jingle', jingle:{title, sub}}` → son + animation sans délai. Secours : fanfare synthétisée si le mp3 manque.
+- `TCLP.VERSION` (common.js) envoyé par la TV dans `status.version` ; l'animateur alerte si différent. **Changer cette valeur à chaque modification de tv.js / sons.js / theme.css utile en soirée.**
 
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
