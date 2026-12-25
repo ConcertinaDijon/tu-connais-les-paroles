@@ -107,15 +107,53 @@ const TCLP = (() => {
 
   /* Options PeerJS. Par défaut : serveur public gratuit de PeerJS (0.peerjs.com).
      Pour utiliser votre propre serveur : localStorage.setItem('tclp-peer', '{"host":"...","port":443,"path":"/","secure":true}')
-     Relais réseau (WebRTC) : STUN Google/Twilio + TURN gratuit de PeerJS en UDP et en TCP (utile en Wi-Fi invité ou en 4G).
-     Pour ajouter votre propre TURN : localStorage.setItem('tclp-turn', '[{"urls":"turn:mon.serveur:3478","username":"u","credential":"p"}]') */
+     Relais réseau (WebRTC) : STUN Google/Twilio ; relais TURN gratuit « Open Relay » de Metered (identifiants calculés
+     ici à partir de son secret public, valables 48 h) ; TURN de PeerJS ; et le relais personnel collé dans
+     ⚙️ Réglages › Relais (localStorage 'tclp-turn', transmis à la TV par l'animateur). Voir TCLP.turn plus bas. */
+  // SHA-1 et HMAC-SHA1 (synchrones : les options PeerJS sont lues sans attendre) pour l'authentification TURN « REST ».
+  function sha1(bytes) {
+    const l = bytes.length, n = ((l + 8) >> 6) + 1, w = new Uint32Array(n * 16);
+    for (let i = 0; i < l; i++) w[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    w[l >> 2] |= 0x80 << (24 - (l % 4) * 8); w[n * 16 - 1] = l * 8;
+    let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0; const x = new Uint32Array(80);
+    for (let b = 0; b < w.length; b += 16) {
+      for (let t = 0; t < 80; t++) x[t] = t < 16 ? w[b + t] : ((v => (v << 1) | (v >>> 31))(x[t - 3] ^ x[t - 8] ^ x[t - 14] ^ x[t - 16]));
+      let a = h0, bb = h1, c = h2, d = h3, e = h4;
+      for (let t = 0; t < 80; t++) {
+        const f = t < 20 ? (bb & c) | (~bb & d) : t < 40 ? bb ^ c ^ d : t < 60 ? (bb & c) | (bb & d) | (c & d) : bb ^ c ^ d;
+        const k = t < 20 ? 0x5A827999 : t < 40 ? 0x6ED9EBA1 : t < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+        const tmp = (((a << 5) | (a >>> 27)) + f + e + k + x[t]) >>> 0;
+        e = d; d = c; c = (bb << 30) | (bb >>> 2); bb = a; a = tmp;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + bb) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+    }
+    const out = new Uint8Array(20); [h0, h1, h2, h3, h4].forEach((v, i) => { out[i * 4] = v >>> 24; out[i * 4 + 1] = (v >>> 16) & 255; out[i * 4 + 2] = (v >>> 8) & 255; out[i * 4 + 3] = v & 255; });
+    return out;
+  }
+  function hmacSha1B64(key, msg) {
+    const enc = t => new TextEncoder().encode(t);
+    let k = enc(key); if (k.length > 64) k = sha1(k);
+    const kp = new Uint8Array(64); kp.set(k);
+    const ipad = kp.map(v => v ^ 0x36), opad = kp.map(v => v ^ 0x5c), m = enc(msg);
+    const inner = new Uint8Array(64 + m.length); inner.set(ipad); inner.set(m, 64);
+    const outer = new Uint8Array(84); outer.set(opad); outer.set(sha1(inner), 64);
+    return btoa(String.fromCharCode(...sha1(outer)));
+  }
+  // Open Relay (Metered) : relais gratuit dont le secret est public (« staticauth », prévu pour Nextcloud Talk).
+  function openRelay() {
+    if (localStorage.getItem('tclp-openrelay') === '0') return [];
+    const user = String(Math.floor(Date.now() / 1000) + 48 * 3600) + ':tclp';
+    const h = 'staticauth.openrelay.metered.ca';
+    return [{ urls: ['turn:' + h + ':80', 'turn:' + h + ':80?transport=tcp', 'turn:' + h + ':443', 'turn:' + h + ':443?transport=tcp'], username: user, credential: hmacSha1B64('openrelayprojectsecret', user) }];
+  }
+  function ownTurn() { try { const x = JSON.parse(localStorage.getItem('tclp-turn') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
   function iceServers() {
-    const l = [
+    return [
       { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
+      ...ownTurn(),
+      ...openRelay(),
       { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
     ];
-    try { const x = JSON.parse(localStorage.getItem('tclp-turn') || '[]'); if (Array.isArray(x)) l.push(...x); } catch (e) {}
-    return l;
   }
   function peerOptions() {
     let o = {};
@@ -152,8 +190,11 @@ const TCLP = (() => {
       if (stopped || (notFound && document.visibilityState === 'hidden')) return;   // page cachée : on reprend au retour (wake)
       timer = setTimeout(attempt, delay());
     }
+    let micState = '';                                  // état du micro (Chrome), noté avec les connexions lentes
+    function readMic() { try { navigator.permissions.query({ name: 'microphone' }).then(st => { micState = ', micro ' + ({ granted: 'autorisé', denied: 'refusé', prompt: 'pas demandé' }[st.state] || st.state); }, () => {}); } catch (e) {} }
     function attempt() {
       if (stopped) return;
+      readMic();
       clearTimeout(timer); clearTimeout(dog); tries++;
       if (!o.room()) { st('noroom'); return; }
       st('connecting', 'Connexion à la TV…');
@@ -162,7 +203,7 @@ const TCLP = (() => {
         // Où ça bloque ? service de connexion (0.peerjs.com) pas joint, ou liaison directe (WebRTC) qui n'aboutit pas.
         const svc = !peer ? 'service ?' : peer.open ? 'service joint' : peer.disconnected ? 'service perdu' : 'service pas encore joint';
         let wr = 'pas de demande à la TV'; try { if (conn) wr = TCLP.journal ? TCLP.journal.connState(conn) : 'liaison en cours'; } catch (e) {}
-        notFound = false; down('timeout', 'La connexion à la TV est lente (' + svc + ', ' + wr + ').', tries % 2 === 0);
+        notFound = false; down('timeout', 'La connexion à la TV est lente (' + svc + ', ' + wr + micState + ').', tries % 2 === 0);
       }, TIMEOUT);
       if (!peer || peer.destroyed) {
         const p = peer = new Peer(TCLP.peerOptions());
@@ -312,11 +353,55 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { simplify, fuzzy, inText, newId, peerOptions, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, inText, newId, peerOptions, iceServers, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */
 TCLP.fmtPts = n => String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
+
+/* Relais personnel (TURN), collé dans ⚙️ Réglages › Relais : soit le lien de l'API Metered
+   (https://xxx.metered.live/api/v1/turn/credentials?apiKey=…, relu à chaque ouverture), soit le bloc « iceServers »
+   (JSON ou code JavaScript copié du tableau de bord). Stocké dans localStorage 'tclp-turn' (liste) et 'tclp-turn-url'. */
+TCLP.turn = {
+  parse(text) {
+    const t = String(text || '').trim();
+    if (!t) return { list: [] };
+    const url = t.match(/https:\/\/[^\s"']+\/turn\/credentials\?apiKey=[^\s"']+/);
+    if (url) return { url: url[0] };
+    try { const j = JSON.parse(t); const l = Array.isArray(j) ? j : j.iceServers; if (Array.isArray(l) && l.length) return { list: l }; } catch (e) {}
+    // Code JavaScript : { urls: "…", username: "…", credential: "…" }, …
+    const list = [];
+    for (const b of t.split(/\}\s*,?/)) {
+      const urls = [...b.matchAll(/urls?\s*:\s*(\[[^\]]*\]|["'][^"']+["'])/g)].map(m => (m[1].match(/["']([^"']+)["']/g) || []).map(x => x.slice(1, -1))).flat();
+      const u = (b.match(/username\s*:\s*["']([^"']+)["']/) || [])[1], c = (b.match(/credential\s*:\s*["']([^"']+)["']/) || [])[1];
+      if (urls.length) list.push(Object.assign({ urls }, u ? { username: u } : {}, c ? { credential: c } : {}));
+    }
+    return list.length ? { list } : { error: 'Format non reconnu : collez le lien de l\'API Metered ou le bloc « iceServers ».' };
+  },
+  async fetchUrl(url) {
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const l = await r.json(); if (!Array.isArray(l) || !l.length) throw new Error('réponse vide');
+    return l;
+  },
+  async save(text) {
+    const p = this.parse(text);
+    if (p.error) throw new Error(p.error);
+    if (p.url) { const l = await this.fetchUrl(p.url); localStorage.setItem('tclp-turn-url', p.url); localStorage.setItem('tclp-turn', JSON.stringify(l)); return l; }
+    localStorage.removeItem('tclp-turn-url');
+    if (p.list.length) localStorage.setItem('tclp-turn', JSON.stringify(p.list)); else localStorage.removeItem('tclp-turn');
+    return p.list;
+  },
+  async refresh() { const u = localStorage.getItem('tclp-turn-url'); if (!u) return; try { localStorage.setItem('tclp-turn', JSON.stringify(await this.fetchUrl(u))); } catch (e) {} },
+  // Essai réel : le navigateur obtient-il une adresse de relais avec ces serveurs ? → nombre d'adresses « relay »
+  async test(servers, ms = 8000) {
+    const pc = new RTCPeerConnection({ iceServers: servers, iceTransportPolicy: 'relay' }); let n = 0;
+    pc.onicecandidate = e => { if (e.candidate && / typ relay/.test(e.candidate.candidate)) n++; };
+    pc.createDataChannel('t'); await pc.setLocalDescription(await pc.createOffer());
+    await new Promise(r => { const t = setTimeout(r, ms); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }; });
+    pc.close(); return n;
+  }
+};
+TCLP.turn.refresh();
 
 /* Chrome (surtout sur Android) cache l'adresse locale du téléphone derrière un nom « xxxx.local » (mDNS) dans WebRTC,
    et Chrome Android ne sait pas lire ces noms : deux appareils qui les cachent tous les deux (ex. joueur Chrome + TV Firefox)

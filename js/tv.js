@@ -111,6 +111,12 @@
   function onConnData(c, m) {
     if (!m || !m.t) return;
     if (m.t === 'ping' && c._role) { safeSend(c, { t: 'pong' }); return; }       // battement de cœur
+    if (m.t === 'turn' && c._role === 'host') {                                   // relais personnel envoyé par l'animateur (Réglages › Relais)
+      try { if (Array.isArray(m.list) && m.list.length) localStorage.setItem('tclp-turn', JSON.stringify(m.list.slice(0, 10))); else localStorage.removeItem('tclp-turn'); } catch (e) {}
+      if (peer && peer.options && peer.options.config) peer.options.config.iceServers = TCLP.iceServers();   // pour les prochaines liaisons
+      J.log('info', 'Relais personnel ' + (Array.isArray(m.list) && m.list.length ? 'reçu de l\'animateur' : 'retiré'));
+      return;
+    }
     if (m.t === 'log' && c._role === 'host') return;                              // l'animateur n'envoie pas son journal à la TV
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';

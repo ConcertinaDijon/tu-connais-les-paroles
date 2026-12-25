@@ -1,0 +1,40 @@
+// Test du relais de connexion (TURN) : identifiants Open Relay valides, relais personnel collé dans Réglages › Relais,
+// envoyé à la TV et appliqué à ses prochaines liaisons. Le bac à sable n'a pas accès aux relais : « Tester » doit
+// seulement répondre sans planter. Prérequis : voir test-e2e-connexion.mjs.
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+const BASE = 'http://localhost:8080/';
+const srv = spawn('node', ['-e', "import('peer').then(({PeerServer})=>PeerServer({port:9000,path:'/',host:'127.0.0.1'},()=>console.log('up')))"], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise(r => srv.stdout.once('data', r));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); if (!c) fails++; };
+const peerCfg = () => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false, config: { iceServers: [] } }));
+const errs = [];
+const mk = async (o, n) => { const c = await b.newContext(o); await c.addInitScript(peerCfg); const p = await c.newPage(); p.on('pageerror', e => errs.push(n + ': ' + e.message)); return p; };
+const tv = await mk({ viewport: { width: 1280, height: 720 } }, 'TV'); await tv.goto(BASE + 'tv.html'); await tv.click('#start-btn');
+await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
+const code = await tv.textContent('#code');
+const or = await tv.evaluate(() => TCLP.iceServers().find(x => /openrelay/.test(x.urls[0])));
+ok(or && or.credential === createHmac('sha1', 'openrelayprojectsecret').update(or.username).digest('base64'), 'Open Relay : identifiants calculés (HMAC-SHA1)', or && or.username);
+ok(Number(or.username.split(':')[0]) > Date.now() / 1000 + 47 * 3600, 'valables 48 h');
+const host = await mk({ viewport: { width: 390, height: 844 }, isMobile: true }, 'HOST'); await host.goto(BASE + 'remote.html?room=' + code); await host.waitForSelector('#dot.on', { timeout: 15000 });
+await host.evaluate(() => { document.querySelector('button[data-tab=data]').click(); document.getElementById('r-relais').open = true; });
+await host.fill('#t-turn', 'iceServers: [ { urls: "turn:global.relay.metered.ca:80", username: "u1", credential: "p1", }, { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "u1", credential: "p1", } ]');
+await host.evaluate(() => document.getElementById('t-save').click());
+await host.waitForFunction(() => /Relais enregistré/.test(document.getElementById('t-status').textContent), null, { timeout: 5000 }).catch(() => {});
+ok(/2 serveurs.*Envoyé à la TV/.test(await host.textContent('#t-status')), 'relais collé (code JavaScript) et envoyé à la TV', await host.textContent('#t-status'));
+await tv.waitForFunction(() => (localStorage.getItem('tclp-turn') || '').includes('global.relay'), null, { timeout: 5000 }).catch(() => {});
+ok(await tv.evaluate(() => JSON.parse(localStorage.getItem('tclp-turn') || '[]').length === 2), 'TV : relais gardé');
+ok(await tv.evaluate(() => TCLP.iceServers().some(x => x.username === 'u1')), 'TV : utilisé pour les prochaines liaisons');
+ok(!(await host.evaluate(() => JSON.stringify(TCLP.journal.list()))).includes('p1'), 'aucun mot de passe dans le journal');
+await host.fill('#t-turn', 'n\'importe quoi'); await host.evaluate(() => document.getElementById('t-save').click()); await new Promise(r => setTimeout(r, 300));
+ok(/Format non reconnu/.test(await host.textContent('#t-status')), 'texte invalide : message clair');
+await host.evaluate(() => document.getElementById('t-test').click());
+ok(await host.waitForFunction(() => /Relais gratuit/.test(document.getElementById('t-status').textContent), null, { timeout: 15000 }).then(() => true, () => false), 'Tester : répond (relais injoignables depuis le bac à sable)', await host.textContent('#t-status'));
+await host.fill('#t-turn', ''); await host.evaluate(() => document.getElementById('t-save').click());
+await tv.waitForFunction(() => !localStorage.getItem('tclp-turn'), null, { timeout: 5000 }).catch(() => {});
+ok(await tv.evaluate(() => !localStorage.getItem('tclp-turn')), 'champ vidé : relais retiré aussi sur la TV');
+ok(!errs.length, 'aucune erreur JS', errs);
+console.log(fails ? `ÉCHECS : ${fails}` : 'TOUT OK');
+await b.close(); srv.kill('SIGKILL'); process.exit(fails ? 1 : 0);
