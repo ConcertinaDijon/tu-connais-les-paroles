@@ -16,17 +16,20 @@ for f in sorted(glob.glob(os.path.join(racine, 'docs/listes/[0-9]*.md'))):
 # Les thèmes courts en blind test se jouent donc plutôt via leur famille.
 CIBLES = {'karaoke': 5, 'blind': 30, 'tclp': 5}
 FAMILLES = [
-    ('Français : années 60 à 80', ['12', '06', '01']),
-    ('Français : années 90 à aujourd\'hui', ['02', '17', '14', '18', '19', '20']),
+    ('Français : années 60 à 80', ['12', '06', '01', '27', '28', '29', '30', '31', '35']),
+    ('Français : années 90 à aujourd\'hui', ['02', '17', '14', '18', '19', '20', '32', '33', '34']),
     ('International : classiques', ['03', '04', '05', '07']),
-    ('Hits récents, rap et R&B', ['09', '15', '16']),
+    ('Hits récents, rap et R&B', ['09', '15', '16', '36', '37', '38', '39', '40']),
     ('Fêtes et réveillon', ['10', '11']),
     ('Pimba portugais', ['22', '23']),
     ('Écran et scène', ['08', '13', '21']),
     ('Émotion, ambiance et duos', ['24', '25', '26']),
+    ('Spécial artistes français', ['27', '28', '29', '30', '31', '32', '33', '34', '35']),
+    ('Spécial stars internationales', ['36', '37', '38', '39', '40']),
 ]
 vus = [i for _, ids in FAMILLES for i in ids]
-assert sorted(vus) == sorted(t['id'] for t in themes), 'chaque thème doit être dans une famille'
+# Un thème peut figurer dans plusieurs familles (les « Spécial artiste » sont aussi rangés par époque)
+assert set(vus) == {t['id'] for t in themes}, 'chaque thème doit être dans une famille'
 familles = [{'nom': n, 'ids': ids} for n, ids in FAMILLES]
 # Anciens liens remplacés (P7) : « ancien<TAB>nouveau<TAB>titre<TAB>artiste », pour mettre à jour les chansons déjà enregistrées
 anciens = {}
