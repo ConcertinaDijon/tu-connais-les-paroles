@@ -83,3 +83,7 @@
 
 ## Session 38 — liens YouTube impossibles
 - `tools/cherche_audio.py` : youtubei.googleapis.com refusé (403, réglages réseau du compte). La recherche web ne donne ni la chaîne ni la durée : pas de lien ajouté sans vérification. Solution : session avec ce domaine autorisé, ou clé YouTube dans l'appli.
+
+## Session 40 — jingles
+- Les jingles « émission TV » de Freesound sont presque tous sous licence non commerciale ou avec attribution, et ce sont souvent des boucles longues qui coupent mal. Solution retenue : jingles composés en synthèse (`tools/make_jingles.py`, numpy + scipy, `pip install scipy`), sans aucun droit.
+- Bac à sable : pas d'écoute possible ; contrôle par enveloppe de volume et spectrogramme (ffmpeg `showspectrumpic`). Le choix final se fait à l'oreille par LiLoo.

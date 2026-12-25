@@ -361,3 +361,10 @@
 - LiLoo guidée pas à pas : projet Google Cloud, « YouTube Data API v3 » activée, clé API restreinte à cette API et au site (`https://concertinadijon.github.io/*` : en cross-origin, le navigateur n'envoie que l'origine comme référent, d'où le `/*` sur le domaine), collée dans ⚙️ Réglages › Recherche automatique sur le téléphone de l'animateur. La clé n'est jamais passée par la conversation ni le dépôt.
 - Test de LiLoo : une proposition de joueur absente des listes dans chacun des 3 jeux → tout fonctionne (audio officiel et paroles). Aucune retouche de `js/recherche.js` nécessaire.
 - Journal (`js/journal.js`) : les clés Google (`AIza…`) et les paramètres `key=` des adresses sont masqués, comme les clés GitHub.
+
+## Session 40 — 25/12/2026 (jingle et animation de lancement de session)
+- 7 jingles proposés à LiLoo (5 composés par Claude avec `tools/make_jingles.py`, 2 de Freesound) ; LiLoo a choisi le **E** (« fanfare synthé ») → `sons/jingle.mp3`.
+- « ▶ Démarrer la session » arme `data.sessions[jeu].jingle` ; le 1er morceau lancé ensuite (karaoké, extrait de blind test ou « Lancer la chanson » en TCLP) part avec `video.jingle = {title, sub}`.
+- TV : joue le jingle, affiche une animation plein écran aux couleurs du jeu (barres lumineuses, anneaux, étincelles, nom de la session) puis démarre la vidéo 3,2 s plus tard. Pause, nouveau chargement ou lecture forcée annulent l'attente.
+- Blind test : le chrono des réponses (`B.t0`) est décalé de la durée du jingle.
+- Test : `docs/test-e2e-jingle.mjs` (faux lecteur YouTube).

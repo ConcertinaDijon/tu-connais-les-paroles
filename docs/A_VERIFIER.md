@@ -240,3 +240,8 @@ Testé avec un GitHub simulé seulement.
 ## Session 39 — clé YouTube
 - [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
 - [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
+
+## Session 40 — jingle de lancement
+- [x] (test auto) Jingle joué au 1er morceau seulement, vidéo préparée puis lancée 3,2 s après, animation affichée puis retirée : `docs/test-e2e-jingle.mjs`.
+- [ ] (LiLoo, vraie TV) Le jingle s'entend bien et la chanson YouTube démarre juste après, sans trou trop long ni chevauchement gênant (régler `JINGLE_MS` dans `js/tv.js` et `js/remote.js` si besoin).
+- [ ] (LiLoo, Freebox / Firefox Android) L'animation est fluide sur la TV.
