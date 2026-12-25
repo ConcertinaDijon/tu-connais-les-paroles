@@ -219,7 +219,7 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 35 — propositions et réglages
 - [x] (test auto, services simulés) 3 jeux : audio officiel + paroles, joueur prévenu, limite de 3 ; ordre et replis des réglages ; correction des durées ; aucune erreur JS.
-- [ ] (LiLoo) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
+- [x] (LiLoo, 25/12, session 39) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
 - [ ] (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).
 
 ## Session 36 — points du proposeur
@@ -236,3 +236,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 38
 - [ ] Menu « Charger une liste » : les 14 thèmes et les 2 nouvelles familles (test e2e non lancé, playwright-core absent).
 - [ ] Titres et artistes des thèmes 27 à 40, écrits de mémoire : à confirmer en ajoutant les liens.
+
+## Session 39 — clé YouTube
+- [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
+- [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
