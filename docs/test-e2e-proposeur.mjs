@@ -80,11 +80,11 @@ ok(await until(async () => await score(own) === 2.5, 12000), 'candidat proposeur
 ok(/\+2,5 points/.test(await host.textContent('#l-award')), 'affiché avec une virgule chez l\'animateur', await host.textContent('#l-award'));
 ok(await until(async () => (await p1.textContent('#me-score')).trim() === '2,5'), 'score « 2,5 » sur son téléphone', await p1.textContent('#me-score'));
 
-// Quiz (niveau 1 : 1 point, quiz permis) : le proposeur répond juste en premier, Bea juste ensuite, Cali faux
+// Quiz (niveau 1 : 1 point, quiz permis ; depuis P11 la réponse est le dernier mot, « ici ») : le proposeur répond juste en premier, Bea juste ensuite, Cali faux
 await host.evaluate(() => { document.querySelector('[data-lv="0"]').click(); document.getElementById('q-go').click(); });
 ok(await until(() => p1.isVisible('#quiz-box')), 'quiz ouvert');
 ok(/moitié des points/.test(await p1.textContent('#qz-status')), 'quiz : le proposeur sait que ses points sont réduits', await p1.textContent('#qz-status'));
-const pick = async (p, good) => { const btns = await p.$$('#qz-choices [data-c]'); for (const bt of btns) { const t = await bt.textContent(); if (/voici la ligne cachee ici/.test(t) === good) { await bt.click(); return; } } };
+const pick = async (p, good) => { const btns = await p.$$('#qz-choices [data-c]'); for (const bt of btns) { const t = await bt.textContent(); if (/^[A-D]?ici\s*$/.test(t.trim()) === good) { await bt.click(); return; } } };
 await pick(p1, true); await new Promise(r => setTimeout(r, 300));
 await pick(P.Bea, true); await new Promise(r => setTimeout(r, 300));
 await pick(P.Cali, false);

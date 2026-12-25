@@ -338,3 +338,15 @@
   - Demi-points affichés avec une virgule partout (`TCLP.fmtPts`, common.js) : télécommande, TV, téléphones. `addPts` arrondit au dixième.
   - Règles mises à jour : télécommande, page joueur, README. Test : `docs/test-e2e-proposeur.mjs` (faux-peer, sans serveur).
 - P10 (1) clé YouTube : guidage de LiLoo commencé (étape 1 : projet + activation de l'API), suite dans le fil.
+
+## Session 37 — 25/12/2026 (P11 : mots cachés selon le niveau)
+- Demande de LiLoo : exécuter P11 (la clé YouTube de P10 est reportée : à lui rappeler).
+- Le niveau dit combien de mots sont cachés, toujours à la fin de la ligne choisie : niveau 1 = le dernier mot, 2 = les 3 derniers, 3 = la ligne entière, Finale = la ligne choisie et la suivante. Ligne trop courte = cachée entière. Points inchangés (1, 2, 5, 10). « Sans niveaux » = ligne entière comme avant.
+- `TCLP.cut` (common.js) calcule la partie cachée ; `LEVELS` (`cache`, `lignes`) et `autoPick` revus : la ligne proposée par défaut a assez de mots pour en garder de visibles (et une suivante non vide en Finale) ; l'animateur en touche une autre dans la liste.
+- TV : mots visibles suivis des blancs ; remplissage et correction vert/rouge sur la seule partie cachée ; en Finale les cases passent sur la 2e ligne. L'arrêt automatique reste au début de la ligne choisie (pas d'horodatage mot à mot).
+- Animateur : « paroles attendues » = visible + caché (nombre de mots), lignes surlignées, vérification sur la partie cachée. Indice plafonné à « tous les mots sauf un », interdit au niveau 1.
+- Quiz : les choix sont la partie cachée, leurres pris au même endroit d'autres lignes, de même longueur ; l'aide « 1er mot » donne la 1re lettre quand un seul mot est caché.
+- Candidat : son téléphone affiche « À trouver : le dernier mot / les 3 derniers mots / toute la ligne / 2 lignes entières » (nombre de mots seulement, jamais le texte).
+- Reprise : `L.hideWords` / `L.hideLines` sont gardés dans la session ; une ancienne session sans ces champs = ligne entière.
+- Branche fusionnée avec celle de la PR #19 (points du proposeur) : la PR #20 se fusionne après la #19. `test-e2e-proposeur.mjs` adapté (au niveau 1, la bonne réponse du quiz est le dernier mot) : OK.
+- Test : `docs/test-e2e-niveaux-mots.mjs` (nouveau, 26 vérifications, OK). `-candidat`, `-quiz`, `-session8` OK ; `-reprise` échoue avec et sans ce changement (déjà noté dans ECHECS.md).
