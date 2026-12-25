@@ -275,3 +275,9 @@ Testé avec un GitHub simulé seulement.
 ## Session 41 bis — jingle
 - [x] (test auto) Bouton 🎺 Jingle, alerte de version différente : `docs/test-e2e-jingle.mjs`.
 - [ ] (LiLoo) Recharger la TV et le téléphone, toucher 🎺 Jingle : son et animation sur la TV ? Puis « ▶ Démarrer la session » et lancer un morceau.
+
+## Session 44 — joueur ouvert deux fois, « Copier »
+- [x] (test auto) Même joueur dans deux onglets : plus de boucle, l'ancien s'arrête et peut reprendre : `docs/test-e2e-deux-onglets.mjs`. `test-e2e-connexion` et `test-e2e-journal` passent.
+- [ ] (LiLoo) Recharger TV, animateur et joueurs. Ouvrir le même joueur sur 2 onglets : le 1er affiche « Ta partie est ouverte ailleurs ».
+- [ ] (LiLoo) Journal › « Copier » : le collage contient bien les dernières lignes ?
+- [ ] (LiLoo) Signalisation PeerJS perdue en boucle le 26/12 de 00h05 à 00h24 (TV et animateur) : panne de 0.peerjs.com ou du réseau ? À revoir si ça se reproduit.

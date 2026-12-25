@@ -92,10 +92,11 @@
   /* ---------- Connexion ---------- */
   /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js.
      Au retour de veille, la liaison est testée et refaite seule ; le joueur n'a rien à ressaisir (même id, score gardé par l'animateur). */
+  const TAB = Math.random().toString(36).slice(2, 10);   // identifie cet onglet (2 onglets ou 2 appareils = même joueur)
   const lk = TCLP.link({
     room: () => room,
     onConn: c => { conn = c; },
-    onOpen: c => { c.send({ t: 'hi', role: 'player' }); c.send({ t: 'join', id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); },
+    onOpen: c => { c.send({ t: 'hi', role: 'player' }); c.send({ t: 'join', tab: TAB, id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); },
     onData: m => onData(m),
     onState: s => {
       lastState = s.kind + (s.msg ? ' · ' + s.msg : '') + ' · essai ' + s.tries;
@@ -114,7 +115,7 @@
   });
   // Chrome : le micro autorisé rend la liaison directe possible (voir TCLP.iceUnmask). Aussi au retour automatique d'un joueur déjà inscrit.
   const unmask = async () => { if (await TCLP.iceUnmask.needed()) await TCLP.iceUnmask.ask(); };
-  $('offline').addEventListener('click', async () => { await unmask(); lk.retry(); });
+  $('offline').addEventListener('click', async () => { wantJoin = true; await unmask(); lk.retry(); });
   function connect() { unmask().then(() => lk.start()); }
   function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Réessayer'; }
   const send = m => lk.send(m);
@@ -123,6 +124,11 @@
   function onData(m) {
     if (!m) return;
     if (m.t === 'joinNack') { wantJoin = false; lk.stop(); failJoin(m.reason || 'Impossible de rejoindre.'); $('join-btn').textContent = 'Rejoindre la partie'; return; }
+    if (m.t === 'replaced') {                  // la partie a été reprise ailleurs (autre onglet ou appareil) avec ce joueur
+      wantJoin = false; lk.stop(); J.log('conn', 'Partie reprise sur un autre onglet ou appareil : arrêt ici');
+      setDot(false); $('offline').textContent = 'Ta partie est ouverte ailleurs (autre onglet ou téléphone). Touche ici pour la reprendre ici.';
+      return;
+    }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
     if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)) }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
