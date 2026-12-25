@@ -244,3 +244,6 @@ Testé avec un GitHub simulé seulement.
 ## Session 34
 - [ ] (LiLoo) Réseau du 25/12 au soir (même lieu que le 24 ? VPN ou bloqueur de pubs sur le téléphone Chrome ?) ; nouveau diagnostic avec la version qui note micro et adresses.
 - [ ] `test-e2e-journal.mjs` « copier » échoue aussi sur `main` du 25/12 (presse-papiers) : à regarder.
+- [ ] (LiLoo) ⚙️ Réglages › 🛰 Relais › « Tester les relais » sur le téléphone : le relais gratuit est-il joignable ? (le bac à sable ne peut pas y accéder)
+- [ ] (LiLoo) Avec le réseau du 25/12 : joueur Chrome et animateur se connectent-ils maintenant (au besoin par le relais) ? Le journal dira « Chemin … relais TURN ».
+- [ ] (LiLoo, si le relais gratuit est injoignable) Compte gratuit metered.ca → coller le lien de l'API dans Réglages › Relais.
