@@ -90,6 +90,17 @@
     const pc = c && c.peerConnection;
     if (pc && !pc._tclpWatch) {
       pc._tclpWatch = true;
+      /* Adresses reçues de l'autre appareil au fil de l'eau (PeerJS les envoie une à une après l'offre/la réponse).
+         Safari/iOS ne les remet pas toujours dans remoteDescription : on les compte ici, refusées comprises. */
+      pc._tclpFar = { got: [], bad: 0 };
+      const add = pc.addIceCandidate;
+      if (typeof add === 'function') pc.addIceCandidate = function (cand, ...rest) {
+        const line = cand && (cand.candidate !== undefined ? cand.candidate : '');
+        if (line) pc._tclpFar.got.push(line);
+        const r = add.call(pc, cand, ...rest);
+        if (r && r.catch) r.catch(() => { pc._tclpFar.bad++; });
+        return r;
+      };
       const quiet = new Set(['new', 'checking', 'connected', 'completed']);
       pc.addEventListener('iceconnectionstatechange', () => { const s = pc.iceConnectionState; if (!quiet.has(s)) log('ice', 'WebRTC ' + (who ? who + ' : ' : '') + s); });
     }
@@ -109,19 +120,30 @@
   function connState(c) {
     const pc = c && c.peerConnection;
     if (!pc) return 'WebRTC pas encore commencé';
-    return 'WebRTC ' + pc.iceConnectionState + (pc.signalingState && pc.signalingState !== 'stable' ? ', offre ' + pc.signalingState : '')
-      + ', ici ' + cands(pc.localDescription) + ', en face ' + cands(pc.remoteDescription);
+    const f = farInfo(c);
+    const sig = !pc.remoteDescription ? (pc.signalingState === 'have-local-offer' ? ', pas de réponse de l\'autre appareil' : ', offre ' + pc.signalingState) : '';
+    return 'WebRTC ' + pc.iceConnectionState + sig + ', ici ' + cands(pc.localDescription) + ', en face ' + label(f.n) + (f.bad ? ' (' + f.bad + ' refusée' + (f.bad > 1 ? 's' : '') + ')' : '');
   }
   /* Adresses annoncées (sans les afficher) : « local » = adresse locale réelle, « caché » = nom xxxx.local (mDNS),
      « stun » = adresse publique, « turn » = relais. Ex. « 1 caché + 1 stun ». */
-  function cands(d) {
-    const n = { local: 0, 'caché': 0, stun: 0, turn: 0 };
-    String(d && d.sdp || '').split('\n').forEach(l => {
-      const m = l.match(/candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/); if (!m) return;
-      if (m[2] === 'host') n[/\.local$/.test(m[1]) ? 'caché' : 'local']++; else if (m[2] === 'relay') n.turn++; else n.stun++;
+  function count(lines) {
+    const n = { local: 0, 'caché': 0, stun: 0, turn: 0 }, seen = new Set();
+    lines.forEach(l => {
+      const m = String(l).match(/candidate:\S+ \d+ \S+ \d+ (\S+) (\d+) typ (\w+)/); if (!m) return;
+      const k = m[1] + ' ' + m[2] + ' ' + m[3]; if (seen.has(k)) return; seen.add(k);
+      if (m[3] === 'host') n[/\.local$/.test(m[1]) ? 'caché' : 'local']++; else if (m[3] === 'relay') n.turn++; else n.stun++;
     });
-    const t = Object.keys(n).filter(k => n[k]).map(k => n[k] + ' ' + k).join(' + ');
-    return t || 'aucune adresse';
+    return n;
+  }
+  const label = n => Object.keys(n).filter(k => n[k]).map(k => n[k] + ' ' + k).join(' + ') || 'aucune adresse';
+  const cands = d => label(count(String(d && d.sdp || '').split('\n')));
+  /* Ce que l'autre appareil a annoncé : réponse reçue ? combien d'adresses (dans sa réponse + reçues ensuite) ?
+     « joignable » = adresses utilisables hors du même Wi-Fi (stun ou turn). */
+  function farInfo(c) {
+    const pc = c && c.peerConnection; if (!pc) return { answered: false, n: count([]), bad: 0, reach: 0 };
+    const far = pc._tclpFar || { got: [], bad: 0 };
+    const n = count(String(pc.remoteDescription && pc.remoteDescription.sdp || '').split('\n').concat(far.got));
+    return { answered: !!pc.remoteDescription, n, bad: far.bad, reach: n.stun + n.turn };
   }
 
   // Erreurs JavaScript et promesses rejetées
@@ -141,7 +163,7 @@
 
   TCLP.journal = {
     init(o) { ctx = Object.assign(ctx, o); log('info', 'Page ouverte (' + (ROLE[ctx.role] || ctx.role) + ')'); },
-    log, merge, text, diagnostic, copy, exporter, clear, watchConn, connState,
+    log, merge, text, diagnostic, copy, exporter, clear, watchConn, connState, farInfo,
     list: () => list.slice(),
     recent: (n = 100) => list.slice(-n),
     onAdd(f) { subs.push(f); }

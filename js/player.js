@@ -103,7 +103,9 @@
       if (s.kind === 'connecting') { if (!joined && s.tries > 1) { $('join-btn').disabled = true; $('join-btn').textContent = 'Connexion… (essai ' + s.tries + ')'; } return; }
       setDot(false);
       if (!joined) {
-        const conseil = s.kind === 'notfound' ? ' Vérifie le code et que la télé est allumée.' : ' Nouvel essai automatique… Si ça dure : touche « Réessayer » et autorise le micro (Chrome), sinon même Wi-Fi que la télé, ou passe en 4G (ou l\'inverse).';
+        let conseil = s.kind === 'notfound' ? ' Vérifie le code et que la télé est allumée.' : ' Nouvel essai automatique… Si ça dure : touche « Réessayer » et autorise le micro (Chrome), sinon même Wi-Fi que la télé, ou passe en 4G (ou l\'inverse).';
+        // La télé a répondu mais n'annonce aucune adresse joignable de l'extérieur (pas de relais) : en 4G/5G, impossible (iPhone 5G, 25/12)
+        if (s.far && s.far.answered && !s.far.reach) conseil = ' La télé n\'est joignable que depuis son Wi-Fi : connecte-toi au Wi-Fi de la maison (si tu es en 4G/5G), puis touche « Réessayer ».';
         if (s.kind === 'notfound') { $('room-box').classList.remove('hidden'); $('room-input').value = room; }
         failJoin(s.msg + conseil);
       }

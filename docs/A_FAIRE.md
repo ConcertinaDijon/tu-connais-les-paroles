@@ -79,3 +79,6 @@
 ## Liens des thèmes 27 à 40 (25/12)
 - [x] (session 40) Audios officiels ajoutés : 205/210. Reste 5 titres de blind test à remplacer ou à compléter (voir `docs/VIDEOS_A_VERIFIER.md`) et 115 durées à relever (`tools/cherche_audio.py --duree`).
 - [ ] Ou : étendre « ⟳ Compléter les propositions » à toute chanson sans lien (clé YouTube, environ 100 recherches par jour).
+
+## Après la session 43 (iPhone en 5G)
+- Si un joueur en 4G/5G échoue alors que la TV affiche « ✓ relais joignable » : donner aussi le relais aux joueurs (par exemple dans le lien du QR code), au prix d'identifiants Metered visibles par les invités. À décider avec LiLoo, journal de l'animateur à l'appui.

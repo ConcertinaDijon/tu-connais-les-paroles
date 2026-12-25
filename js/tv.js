@@ -90,6 +90,21 @@
       }
     });
   }
+  /* Relais de la TV (iPhone en 5G, 25/12 : « en face aucune adresse ») : un joueur hors du Wi-Fi de la TV ne passe que si
+     la TV annonce une adresse joignable de l'extérieur, au mieux un relais TURN. On teste donc le relais personnel de la TV
+     au démarrage et à chaque relais reçu ; le résultat va au journal et à l'animateur (Réglages › Relais). */
+  let relay = { done: false, own: 0, n: 0 };
+  async function checkRelay() {
+    const own = TCLP.ownTurn().filter(x => [].concat(x.urls || []).some(u => /^turns?:/.test(u)));
+    let n = 0;
+    if (own.length) { try { n = await TCLP.turn.test(TCLP.compactIce(own)); } catch (e) { n = 0; } }
+    relay = { done: true, own: own.length, n };
+    J.log('ice', !own.length ? 'Relais de la TV : aucun relais personnel ; les joueurs en 4G/5G ou sur un autre réseau risquent de ne pas pouvoir se connecter (⚙️ Réglages › Relais sur l\'animateur)'
+      : n ? 'Relais de la TV : OK (' + n + ' adresse' + (n > 1 ? 's' : '') + ' relais)' : 'Relais de la TV : injoignable depuis la TV (lien ou identifiants ? quota Metered ?)');
+    broadcast(Object.assign({ t: 'tvRelay' }, relay));
+  }
+  setTimeout(checkRelay, 3000);
+
   function keepPeer() {                   // reconnecte le service sans toucher aux liaisons existantes
     if (!peer) return startPeer();
     if (peer.destroyed) return startPeer();
@@ -112,15 +127,17 @@
     if (!m || !m.t) return;
     if (m.t === 'ping' && c._role) { safeSend(c, { t: 'pong' }); return; }       // battement de cœur
     if (m.t === 'turn' && c._role === 'host') {                                   // relais personnel envoyé par l'animateur (Réglages › Relais)
+      const before = localStorage.getItem('tclp-turn') || '';
       try { if (Array.isArray(m.list) && m.list.length) localStorage.setItem('tclp-turn', JSON.stringify(m.list.slice(0, 10))); else localStorage.removeItem('tclp-turn'); } catch (e) {}
       if (peer && peer.options && peer.options.config) peer.options.config.iceServers = TCLP.iceServers();   // pour les prochaines liaisons
+      if ((localStorage.getItem('tclp-turn') || '') !== before || !relay.done) checkRelay(); else safeSend(c, Object.assign({ t: 'tvRelay' }, relay));
       J.log('info', 'Relais personnel ' + (Array.isArray(m.list) && m.list.length ? 'reçu de l\'animateur' : 'retiré'));
       return;
     }
     if (m.t === 'log' && c._role === 'host') return;                              // l'animateur n'envoie pas son journal à la TV
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';
-      if (c._role === 'host') { J.log('conn', 'Animateur connecté'); hosts.add(c); updateConnState(); safeSend(c, { t: 'log', list: ownLogs() }); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); }
+      if (c._role === 'host') { J.log('conn', 'Animateur connecté'); hosts.add(c); updateConnState(); safeSend(c, { t: 'log', list: ownLogs() }); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); if (relay.done) safeSend(c, Object.assign({ t: 'tvRelay' }, relay)); }
       return;
     }
     if (!c._role) {                       // ancienne télécommande sans « hi »

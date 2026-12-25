@@ -99,3 +99,9 @@
 
 ## Session 42
 - Test e2e : cliquer « ▶ Démarrer la session » juste après le rechargement de l'animateur échoue parfois (TV pas encore reliée, `needTv()`) ; et une proposition envoyée juste après ce rechargement peut se perdre (« Envoi… » sans réponse). Solution dans le test : recliquer tant que la session n'est pas active, attendre 2 s après le rechargement.
+
+## Session 43 — joueur iPhone en 5G
+- « en face aucune adresse » ne voulait pas forcément dire « la TV n'a pas répondu » : PeerJS envoie les adresses une à une après la réponse, et Safari/iOS ne les remet pas dans `remoteDescription`. Regarder l'état de signalisation (`have-local-offer` = pas de réponse) et compter les adresses reçues (`farInfo`).
+- PeerJS 1.5.5 transforme l'échec d'**une** adresse reçue (`addIceCandidate`) en erreur `webrtc` du Peer entier : ne pas détruire la liaison sur cette erreur.
+- Simulation d'adresses illisibles dans un test : les refuser des **deux** côtés, sinon un seul côté suffit (adresse « prflx » découverte en direct) et la liaison s'ouvre.
+- Un joueur invité n'a pas le relais personnel (il n'est que chez LiLoo et sur la TV) : hors du Wi-Fi, il ne passe que si la **TV** a un relais qui marche.
