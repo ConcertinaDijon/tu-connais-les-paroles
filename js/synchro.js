@@ -6,8 +6,9 @@
    Restent propres à l'appareil : joueurs, scores, sessions en cours, chansons jouées.
    La « base » (data().reserve, et « base » dans listes.json) garde les chansons retirées des listes :
    { karaoke|blind|lyrics: { id: { maj, s } ou { maj, suppr: true } } }, la date la plus récente gagne par chanson.
+   « relais.json » : { version: 1, relais: { maj, url, list } } = relais de connexion (TURN) des Réglages, le plus récent gagne.
    La clé d'accès reste dans localStorage['tclp-synchro'] : jamais dans l'export JSON ni dans le dépôt. */
-window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set() }) {
+window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set(), relaisRecu = () => {} }) {
   const CFG = 'tclp-synchro', FILE = 'paroles.json', LISTES = 'listes.json', JEUX = ['karaoke', 'blind', 'lyrics'], DEPOT = 'ConcertinaDijon/tclp-paroles';
   const config = () => { try { return JSON.parse(localStorage.getItem(CFG) || 'null') || {}; } catch (e) { return {}; } };
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
@@ -258,9 +259,18 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
         l.envois.forEach(g => { d.listBase[g] = d.listMaj[g] = listes.contenu[g].maj; });
         persist();
       }
+      await relais().catch(e => console.warn('relais', e));             // à part : une panne ici n'empêche pas la synchro
       return { recu, listes: l.recu, total: Object.values(lib).filter(x => x.lrc).length };
     }
     throw new Error('un autre appareil écrit en même temps, réessayez');
+  }
+
+  // Relais de connexion (TCLP.turn) : la version la plus récente gagne, entre cet appareil et relais.json
+  async function relais() {
+    if (!TCLP.turn) return;
+    const en = await lire('relais.json', 'relais'), ici = TCLP.turn.exporter(), la = en.contenu || {};
+    if ((la.maj || 0) > ici.maj) { if (await TCLP.turn.importer(la)) relaisRecu(); }
+    else if (ici.maj > (la.maj || 0)) await ecrire('relais.json', en.sha, { version: 1, relais: ici });
   }
 
   // Une synchronisation à la fois

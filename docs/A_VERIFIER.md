@@ -262,3 +262,5 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto, `docs/test-e2e-themes-proposees.mjs`) Proposition d'une chanson d'une autre thématique : thématique affichée au joueur, animateur prévenu, rappel dans la carte Session, pas de doublon ; chanson de la session en cours ; refus si déjà proposée ou déjà jouée.
 - [ ] (LiLoo) En vrai : un joueur propose une chanson d'une thématique chargée mais pas lancée ; le message est-il assez visible pour l'animateur ? Le rappel 🙋 de la carte Session suffit-il ?
 - [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?
+- [ ] `test-e2e-synchro.mjs` plante sur `main` du 25/12 (`#b-game` invisible, base repliée) : à réparer.
+- [ ] (LiLoo) Relais collé sur un téléphone → « ⟳ Synchroniser » sur l'autre : le relais apparaît dans Réglages › Relais.

@@ -244,7 +244,7 @@
   </details>
   <details class="card" id="r-relais">
     <summary>🛰 Relais de connexion</summary>
-    <p class="muted">Si les téléphones restent sur « Connexion… » (Wi-Fi invité, répéteur, 4G), les échanges passent par un relais sur Internet. Un relais gratuit est déjà prévu ; pour un relais plus sûr, créez un compte gratuit sur <a href="https://dashboard.metered.ca/signup?tool=turnserver" target="_blank" rel="noopener">metered.ca</a> (20 Go par mois), puis collez ici le lien de l'API (<code>https://….metered.live/api/v1/turn/credentials?apiKey=…</code>) ou le bloc « iceServers ». Il est envoyé à la TV à la connexion.</p>
+    <p class="muted">Si les téléphones restent sur « Connexion… » (Wi-Fi invité, répéteur, 4G), les échanges passent par un relais sur Internet. Un relais gratuit est déjà prévu ; pour un relais plus sûr, créez un compte gratuit sur <a href="https://dashboard.metered.ca/signup?tool=turnserver" target="_blank" rel="noopener">metered.ca</a> (20 Go par mois), puis collez ici le lien de l'API (<code>https://….metered.live/api/v1/turn/credentials?apiKey=…</code>) ou le bloc « iceServers ». Il est envoyé à la TV à la connexion, et aux autres téléphones animateur par la synchronisation (☁️, dépôt privé).</p>
     <textarea id="t-turn" rows="3" autocomplete="off" spellcheck="false" placeholder="https://….metered.live/api/v1/turn/credentials?apiKey=…"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn g" id="t-save">Enregistrer</button><button class="btn" id="t-test">🔍 Tester les relais</button></div>
     <p class="muted" id="t-status" aria-live="polite"></p>

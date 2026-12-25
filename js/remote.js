@@ -18,7 +18,8 @@
   if (!data.players || typeof data.players !== 'object') data.players = {};
   const persist = () => localStorage.setItem(STORE, JSON.stringify(data));
   const synchro = TCLP_SYNCHRO({ data: () => data, persist, changed: () => render(), skip: new Set(TCLP_DEMO.lyrics.map(s => s.id)),
-    status: t => { $('s-status').textContent = t; } });
+    status: t => { $('s-status').textContent = t; },
+    relaisRecu: () => { $('t-turn').value = localStorage.getItem('tclp-turn-url') || (TCLP.ownTurn().length ? JSON.stringify(TCLP.ownTurn()) : ''); $('t-status').textContent = '✓ Relais reçu par la synchronisation.'; sendTurn(); } });
   const save = () => { synchro.note(); persist(); schedulePush(); };
   const playersArr = () => Object.values(data.players);
   /* Points par jeu : p.sc = {blind, lyrics, karaoke}. Le total (p.score) = blind + paroles ; les points de karaoké (votes) restent à part. */
@@ -97,6 +98,7 @@
       const l = await TCLP.turn.save($('t-turn').value);
       st.textContent = l.length ? '✓ Relais enregistré (' + l.length + ' serveur' + (l.length > 1 ? 's' : '') + '). ' + (sendTurn() ? 'Envoyé à la TV.' : 'Il sera envoyé à la TV à la connexion.') + ' Rechargez la page pour l\'utiliser ici.' : 'Relais personnel retiré.';
       if (!l.length) sendTurn();
+      if (synchro.config().token) synchro.sync().catch(() => {});             // envoie le relais aux autres appareils
     } catch (e) { st.textContent = '✗ ' + (e.message || e); }
   };
   $('t-test').onclick = async () => {
