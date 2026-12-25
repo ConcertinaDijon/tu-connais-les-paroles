@@ -33,17 +33,17 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Chansons pleines d'émotion](24-chansons-emotion.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Chansons pour mettre l'ambiance](25-mettre-l-ambiance.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Chansons en duo](26-chansons-en-duo.md) : 30 blind test, 5 karaoké, 5 TCLP
-- [Spécial Jean-Jacques Goldman](27-jean-jacques-goldman.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Johnny Hallyday](28-johnny-hallyday.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Michel Berger](29-michel-berger.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Francis Cabrel](30-francis-cabrel.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial France Gall](31-france-gall.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Zazie](32-zazie.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Pascal Obispo](33-pascal-obispo.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Florent Pagny](34-florent-pagny.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Mylène Farmer](35-mylene-farmer.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Bruno Mars](36-bruno-mars.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Ed Sheeran](37-ed-sheeran.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Adele](38-adele.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Rihanna](39-rihanna.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
-- [Spécial Beyoncé](40-beyonce.md) : 15 blind test, 5 karaoké, 5 TCLP (liens YouTube à ajouter)
+- [Spécial Jean-Jacques Goldman](27-jean-jacques-goldman.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Johnny Hallyday](28-johnny-hallyday.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Michel Berger](29-michel-berger.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Francis Cabrel](30-francis-cabrel.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial France Gall](31-france-gall.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Zazie](32-zazie.md) : 15 blind test, 5 karaoké, 5 TCLP (1 ou 2 titres de blind test sans lien : voir VIDEOS_A_VERIFIER.md)
+- [Spécial Pascal Obispo](33-pascal-obispo.md) : 15 blind test, 5 karaoké, 5 TCLP (1 ou 2 titres de blind test sans lien : voir VIDEOS_A_VERIFIER.md)
+- [Spécial Florent Pagny](34-florent-pagny.md) : 15 blind test, 5 karaoké, 5 TCLP (1 ou 2 titres de blind test sans lien : voir VIDEOS_A_VERIFIER.md)
+- [Spécial Mylène Farmer](35-mylene-farmer.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Bruno Mars](36-bruno-mars.md) : 15 blind test, 5 karaoké, 5 TCLP (1 ou 2 titres de blind test sans lien : voir VIDEOS_A_VERIFIER.md)
+- [Spécial Ed Sheeran](37-ed-sheeran.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Adele](38-adele.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Rihanna](39-rihanna.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Spécial Beyoncé](40-beyonce.md) : 15 blind test, 5 karaoké, 5 TCLP
