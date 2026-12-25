@@ -109,3 +109,9 @@
 ## Session 41 bis — mise à jour non vue par la TV
 - La page de la TV reste ouverte des heures : après une fusion, elle garde l'ancien JavaScript, alors que le téléphone (rechargé) a le nouveau. Une nouveauté gérée par la TV « ne marche pas ». Solution : `TCLP.VERSION` (à changer à chaque nouveauté côté TV) et alerte chez l'animateur.
 - Dans un test Playwright, `TCLP` est un `const` global (pas `window.TCLP`) : pour simuler une autre version, réécrire `js/common.js` avec `page.route`.
+
+## Session 44 — boucle de reconnexion d'un joueur ouvert deux fois
+- Deux onglets (ou deux appareils) avec le même joueur : la TV fermait l'ancienne liaison, qui se reconnectait seule et fermait l'autre, sans fin.
+  Il faut que la TV dise à l'ancienne liaison pourquoi elle est fermée (`replaced`), mais seulement si elle vient d'un autre onglet (`tab`), sinon une simple reconnexion arrêterait le joueur.
+- « Copier » le journal entier (500 lignes) : le collage sur téléphone coupe la fin, donc les lignes les plus récentes. Copier moins, les plus récentes.
+- 26/12 00h23 : l'animateur était dans la salle « SQPM » alors que la TV était « SPQM » (code mal recopié), en plus de la panne de signalisation.

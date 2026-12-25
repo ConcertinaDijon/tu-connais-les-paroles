@@ -86,7 +86,13 @@
   }
   J.onAdd(() => renderJournal());
   $('j-filter').onchange = renderJournal;
-  $('j-copy').onclick = async () => { const ok = await J.copy(J.text()); $('j-count').textContent = ok ? '✓ Journal copié : collez-le dans un message.' : 'Copie impossible : utilisez « Exporter ».'; };
+  // Copier : seulement les 150 entrées les plus récentes (du filtre choisi). Un long texte collé est souvent coupé à la fin,
+  // ce qui faisait perdre justement les dernières lignes (25/12). Pour tout le journal : « Exporter ».
+  $('j-copy').onclick = async () => {
+    const f = $('j-filter').value, l = J.list().filter(e => !f || (f === 'pb' ? isPb(e) : e.r === f)).slice(-150);
+    const ok = await J.copy(J.text(l));
+    $('j-count').textContent = ok ? '✓ ' + l.length + ' dernières entrées copiées : collez-les dans un message. Pour tout le journal : « Exporter ».' : 'Copie impossible : utilisez « Exporter ».';
+  };
   $('j-export').onclick = () => J.exporter();
 
   /* ---------- Relais de connexion (TURN), voir TCLP.turn dans common.js ---------- */

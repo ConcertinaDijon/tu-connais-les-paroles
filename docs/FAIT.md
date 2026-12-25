@@ -405,3 +405,12 @@
 - Bouton « 🎺 Jingle » dans la barre des effets : son + animation à la demande, sans retarder la chanson.
 - TV : le jingle attend la fin du chargement des sons ; si `jingle.mp3` manque, fanfare synthétisée de secours (noté au journal).
 - « ▶ Démarrer la session » affiche « 🎺 Le jingle sera joué au lancement du premier morceau ».
+
+## Session 44 — 26/12/2026 (journal du 25/12 soir : relais, joueur en boucle, « Copier »)
+- Lecture du journal 20h–00h24 : le relais Metered marche (« Test des relais : personnel OK », chemins « relais TURN udp »).
+- Joueur « Mig test » ouvert deux fois (deux onglets ou deux téléphones) : les deux s'éjectaient toutes les 1 à 3 s (« Joueur reconnecté » en boucle).
+  Correctif : chaque onglet joueur a un identifiant (`tab` dans `join`) ; la TV envoie `{t:'replaced'}` à l'ancienne liaison si elle vient d'un autre onglet,
+  qui s'arrête et affiche « Ta partie est ouverte ailleurs… Touche ici pour la reprendre ici ». Une reconnexion du même onglet n'est pas concernée.
+- TV : plus de ligne « liaison pas ouverte après 10 s (WebRTC pas encore commencé) » pour une demande déjà fermée.
+- Animateur, Journal › « Copier » : ne copie plus que les 150 dernières entrées du filtre choisi (le long texte collé était coupé à la fin, d'où les dernières lignes manquantes). Tout le journal : « Exporter ».
+- Test : `docs/test-e2e-deux-onglets.mjs` (échoue sur l'ancien code : 4 → 19 reconnexions en 15 s).

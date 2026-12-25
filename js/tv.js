@@ -67,9 +67,9 @@
       c._seen = Date.now();
       const who = 'appareil ' + String(c.peer || '').slice(0, 6);
       J.watchConn(c, who);
-      setTimeout(() => { if (!c.open && !c._old && p === peer) J.log('conn', 'Demande de ' + who + ' reçue, liaison pas ouverte après 10 s (' + J.connState(c) + ')'); }, 10000);
+      setTimeout(() => { if (!c.open && !c._old && !c._closed && c.peerConnection && p === peer) J.log('conn', 'Demande de ' + who + ' reçue, liaison pas ouverte après 10 s (' + J.connState(c) + ')'); }, 10000);
       c.on('data', m => { c._seen = Date.now(); onConnData(c, m); });
-      c.on('close', () => dropConn(c));
+      c.on('close', () => { c._closed = true; dropConn(c); });
       c.on('error', () => dropConn(c));
     });
     p.on('disconnected', () => { if (p !== peer) return; J.log('peer', 'Service de connexion (signalisation) perdu'); $('conn-state').textContent = 'Service de connexion perdu, reconnexion…'; setTimeout(keepPeer, 1500); });
@@ -172,7 +172,14 @@
       }
       const old = players.get(id);
       c._pid = id; players.set(id, c);
-      if (old && old !== c) { try { old.close(); } catch (e) {} }
+      // L'ancienne liaison du même joueur est fermée. On le lui dit d'abord : si c'est un 2e onglet ou un 2e appareil
+      // encore ouvert, il s'arrête au lieu de se reconnecter et d'éjecter l'autre à son tour (boucle vue le 25/12).
+      c._tab = String(m.tab || '');
+      if (old && old !== c) {
+        old._old = true;
+        if (old._tab && c._tab && old._tab !== c._tab) safeSend(old, { t: 'replaced' });   // pas pour une reconnexion du même onglet
+        setTimeout(() => { try { old.close(); } catch (e) {} }, 300);
+      }
       roster.set(id, { id, pseudo, avatar, photo, online: true });
       J.log('conn', (old ? 'Joueur reconnecté : ' : 'Joueur connecté : ') + pseudo);
       safeSend(c, { t: 'joined', id, pseudo, avatar });
