@@ -368,7 +368,21 @@
 - Même soir, l'animateur (Firefox, qui marchait le 24/12) échoue aussi : liaison fermée avant ouverture toutes les ~12 s. Piste : réseau de ce soir (autre lieu / Wi-Fi invité / isolement des appareils) et relais TURN de PeerJS hors service. Proposé à LiLoo : relais TURN gratuit (compte Metered) à coller dans l'appli.
 - Relais de connexion (TURN), demandé par LiLoo : relais gratuit **Open Relay** (Metered) intégré par défaut, identifiants calculés dans `common.js` (HMAC-SHA1 du secret public « staticauth », valables 48 h ; `localStorage['tclp-openrelay']='0'` le coupe). Relais personnel dans ⚙️ Réglages › 🛰 Relais de connexion : lien de l'API Metered (relu à chaque ouverture) ou bloc « iceServers » ; envoyé à la TV (`{t:'turn', list}`), qui le garde et l'applique à ses prochaines liaisons. Bouton « Tester les relais ». Test : `docs/test-e2e-relais.mjs`.
 
-## Session 40 — 25/12/2026 (proposition d'une chanson déjà dans la base)
+## Session 40 — 25/12/2026 (liens YouTube des thèmes « Spécial artiste »)
+- Demande de LiLoo : vérifier les chansons des listes sans lien YouTube et en ajouter. Contrôle automatique : les 210 titres sans lien étaient tous dans les thèmes 27 à 40 (session 38) ; les thèmes 01 à 26 ont tous un lien.
+- 205 liens ajoutés, tous des Art Tracks officiels (« Provided to YouTube by … », chaîne « - Topic »), version studio (ni live, ni remix, ni reprise ; quelques « Remasterisé » et compilations du même enregistrement). Doublons d'ID vérifiés : aucun.
+- Recherche : `tools/cherche_audio.py` (version du client YouTube Music mise à jour : 1.20261201) pour les 100 premiers, puis youtubei a bloqué (403 « automated queries ») → recherche web Firecrawl `"Provided to YouTube by" artiste titre` sur youtube.com, qui donne titre, artiste et album (pas la durée).
+- 5 titres de blind test sans lien (introuvables ou erreurs probables de la liste) et quelques choix à écouter : `docs/VIDEOS_A_VERIFIER.md`.
+- `durees.tsv` : 90 durées ajoutées ; `js/listes.js` régénéré ; en-têtes des thèmes et `docs/listes/README.md` mis à jour.
+
+## Session 41 — 25/12/2026 (jingle et animation de lancement de session)
+- 7 jingles proposés à LiLoo (5 composés par Claude avec `tools/make_jingles.py`, 2 de Freesound) ; LiLoo a choisi le **E** (« fanfare synthé ») → `sons/jingle.mp3`.
+- « ▶ Démarrer la session » arme `data.sessions[jeu].jingle` ; le 1er morceau lancé ensuite (karaoké, extrait de blind test ou « Lancer la chanson » en TCLP) part avec `video.jingle = {title, sub}`.
+- TV : joue le jingle, affiche une animation plein écran aux couleurs du jeu (barres lumineuses, anneaux, étincelles, nom de la session) puis démarre la vidéo 3,2 s plus tard. Pause, nouveau chargement ou lecture forcée annulent l'attente.
+- Blind test : le chrono des réponses (`B.t0`) est décalé de la durée du jingle.
+- Test : `docs/test-e2e-jingle.mjs` (faux lecteur YouTube).
+
+## Session 42 — 25/12/2026 (proposition d'une chanson déjà dans la base)
 - Demande de LiLoo : quand un joueur propose une chanson qui existe déjà dans la base, lui dire dans quelle thématique elle se trouve et prévenir l'animateur qu'il faudra lancer cette thématique.
 - `onPlayer` (remote.js) : la chanson est cherchée dans la liste du jeu choisi (titre sans accents ni ponctuation, artiste facultatif et approché : `memeTitre`). Au lieu de « déjà dans la liste », la proposition est **rattachée à la chanson existante** (`suggestedBy`, `proposePar`, chanteur en karaoké s'il n'y en a pas) : pas de doublon, et les règles du proposeur (P10) s'appliquent.
 - Joueur : « ✓ Elle est déjà dans la thématique « X » : l'animateur est prévenu, il lancera cette thématique » (ou « en cours : elle passera bientôt »). Refus clairs, avec la thématique : chanson déjà jouée, déjà proposée (par soi ou par un autre joueur).

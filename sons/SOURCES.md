@@ -15,3 +15,6 @@ Si un fichier manque ou ne se charge pas, `js/sons.js` joue l'ancienne synthèse
 | aww.mp3 | « Aww » (« Cœur » des joueurs) | mélange de Freesound n°124996, 518860, 713067, 547589 (« aww »), décalés de 0 / 90 / 160 / 240 ms | 0 → 2,3 s |
 
 Restent synthétisés (validés par LiLoo) : trombone (« Se moquer »), bonne réponse, mauvaise réponse.
+
+## Jingle de lancement de session
+`jingle.mp3` (4,4 s, « fanfare synthé ») : création originale, composée en synthèse par Claude avec `tools/make_jingles.py` (jingle E), donc sans aucun droit. Choisi par LiLoo le 25/12/2026 parmi 7 propositions. Volume égalisé avec ffmpeg (`loudnorm=I=-16:TP=-1.5`).

@@ -1131,7 +1131,7 @@
     const list = data[game].filter(s => !name || s.session === name);
     if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
     const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
-    sessions()[game] = { name, base, active: true, startedAt: Date.now() };
+    sessions()[game] = { name, base, active: true, startedAt: Date.now(), jingle: true };   // jingle : à jouer avant le 1er morceau
     if (game !== 'lyrics') list.forEach(s => s.done = false);
     else data.lv = { i: 0, played: [] };
     data.cur[game] = null; save();
@@ -1139,6 +1139,16 @@
     setScene({ mode: 'home', title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
     $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
     render();
+  }
+  /* Jingle de lancement : le premier morceau lancé après « Démarrer la session » part avec {jingle:true} ;
+     la TV joue sons/jingle.mp3 puis démarre la vidéo JINGLE_MS plus tard (voir load() dans js/tv.js). */
+  const JINGLE_MS = 3200;
+  function withJingle(game, v) {
+    const c = sessions()[game];
+    if (!v || !v.autoplay || !c || !c.active || !c.jingle) return v;
+    delete c.jingle; save(); sfxBusy = Date.now() + 4500;
+    const label = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?' }[game];
+    return Object.assign({}, v, { jingle: c.name ? { title: c.name, sub: label } : { title: label } });
   }
   function sessionRows(game, c) {
     return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: scOf(p)[game], delta: scOf(p)[game] - ((c.base || {})[p.id] || 0) }))
@@ -1245,7 +1255,7 @@
     countPlayed('karaoke', s);
     openKVote(s);
     setScene(karaokeScene(s));
-    send({ t: 'load', video: videoOf(s, true, 0) });
+    send({ t: 'load', video: withJingle('karaoke', videoOf(s, true, 0)) });
     const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
     const sp = s.suggestedBy && data.players[s.suggestedBy];
     flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''), 7000, sp ? sp.avatar : null, sp ? sp.id : null);
@@ -1340,7 +1350,8 @@
     B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, fix: {}, applied: {}, doneIds: [] };
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
     renderBlindPanel();
-    send({ t: 'load', video: videoOf(s, true) });
+    const vb = withJingle('blind', videoOf(s, true)); if (vb.jingle) B.t0 += JINGLE_MS;
+    send({ t: 'load', video: vb });
     $('b-now').innerHTML = '▶ Extrait ' + (i + 1) + '/' + data.blind.length + '. ' + blindLabel();
     $('now-label').innerHTML = 'Blind test : <b>titre ' + (i + 1) + '</b>';
     alertMsg('');
@@ -1478,7 +1489,7 @@
     if (!needSong()) return;
     const s = data.lyrics[data.cur.lyrics];
     markPlayed(); newRound(true); L.started = true; scene = lyricsScene(); sendScene();
-    send({ t: 'load', video: videoOf(s, true) });
+    send({ t: 'load', video: withJingle('lyrics', videoOf(s, true)) });
     renderLyricsPanel();
   };
   $('l-back').onclick = () => send({ t: 'rel', d: -15 });

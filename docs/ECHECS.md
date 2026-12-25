@@ -90,4 +90,12 @@
 - Le TURN de PeerJS (`eu-0.turn.peerjs.com`) ne sert pas de secours. Relais gratuit sans compte : Open Relay « staticauth » (secret public `openrelayprojectsecret`, identifiants REST calculés côté navigateur) ; relais gratuit avec compte : Metered (20 Go/mois). Non joignables depuis le bac à sable (proxy) : impossible de vérifier qu'ils relaient vraiment, à tester par LiLoo.
 
 ## Session 40
+- `tools/cherche_audio.py` ne trouvait plus rien (« Aucun résultat ») avec le client 1.20251215 : client trop ancien → 1.20261201.01.00.
+- youtubei.googleapis.com a renvoyé 403 (« your computer or network may be sending automated queries ») après ~100 recherches espacées de 3 s, pendant plus de 30 min. Solution : recherche web Firecrawl `"Provided to YouTube by" artiste titre` limitée à youtube.com (Art Tracks reconnaissables, album lisible dans la description, mais pas de durée). Attention aux reprises : la description peut citer l'artiste comme compositeur (« Composer: Adele Adkins ») → vérifier que l'artiste est juste après le « · ».
+
+## Session 41 — jingles
+- Les jingles « émission TV » de Freesound sont presque tous sous licence non commerciale ou avec attribution, et ce sont souvent des boucles longues qui coupent mal. Solution retenue : jingles composés en synthèse (`tools/make_jingles.py`, numpy + scipy, `pip install scipy`), sans aucun droit.
+- Bac à sable : pas d'écoute possible ; contrôle par enveloppe de volume et spectrogramme (ffmpeg `showspectrumpic`). Le choix final se fait à l'oreille par LiLoo.
+
+## Session 42
 - Test e2e : cliquer « ▶ Démarrer la session » juste après le rechargement de l'animateur échoue parfois (TV pas encore reliée, `needTv()`) ; et une proposition envoyée juste après ce rechargement peut se perdre (« Envoi… » sans réponse). Solution dans le test : recliquer tant que la session n'est pas active, attendre 2 s après le rechargement.
