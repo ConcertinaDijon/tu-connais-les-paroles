@@ -83,3 +83,7 @@
 
 ## Session 38 — liens YouTube impossibles
 - `tools/cherche_audio.py` : youtubei.googleapis.com refusé (403, réglages réseau du compte). La recherche web ne donne ni la chaîne ni la durée : pas de lien ajouté sans vérification. Solution : session avec ce domaine autorisé, ou clé YouTube dans l'appli.
+
+## Session 34
+- Le micro demandé seulement au toucher de « Rejoindre » ne servait à rien pour un joueur déjà inscrit (reconnexion automatique au chargement) : toujours passer par `connect()`.
+- 25/12 : même l'animateur Firefox ne passe plus, alors qu'il marchait la veille → ne pas chercher seulement côté navigateur : réseau (isolement Wi-Fi, invité) et absence de vrai relais TURN.

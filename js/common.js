@@ -152,8 +152,11 @@ const TCLP = (() => {
       if (stopped || (notFound && document.visibilityState === 'hidden')) return;   // page cachée : on reprend au retour (wake)
       timer = setTimeout(attempt, delay());
     }
+    let micState = '';                                  // état du micro (Chrome), noté avec les connexions lentes
+    function readMic() { try { navigator.permissions.query({ name: 'microphone' }).then(st => { micState = ', micro ' + ({ granted: 'autorisé', denied: 'refusé', prompt: 'pas demandé' }[st.state] || st.state); }, () => {}); } catch (e) {} }
     function attempt() {
       if (stopped) return;
+      readMic();
       clearTimeout(timer); clearTimeout(dog); tries++;
       if (!o.room()) { st('noroom'); return; }
       st('connecting', 'Connexion à la TV…');
@@ -162,7 +165,7 @@ const TCLP = (() => {
         // Où ça bloque ? service de connexion (0.peerjs.com) pas joint, ou liaison directe (WebRTC) qui n'aboutit pas.
         const svc = !peer ? 'service ?' : peer.open ? 'service joint' : peer.disconnected ? 'service perdu' : 'service pas encore joint';
         let wr = 'pas de demande à la TV'; try { if (conn) wr = TCLP.journal ? TCLP.journal.connState(conn) : 'liaison en cours'; } catch (e) {}
-        notFound = false; down('timeout', 'La connexion à la TV est lente (' + svc + ', ' + wr + ').', tries % 2 === 0);
+        notFound = false; down('timeout', 'La connexion à la TV est lente (' + svc + ', ' + wr + micState + ').', tries % 2 === 0);
       }, TIMEOUT);
       if (!peer || peer.destroyed) {
         const p = peer = new Peer(TCLP.peerOptions());

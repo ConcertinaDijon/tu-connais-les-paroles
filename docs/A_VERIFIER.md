@@ -240,3 +240,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 39 — clé YouTube
 - [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
 - [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
+
+## Session 34
+- [ ] (LiLoo) Réseau du 25/12 au soir (même lieu que le 24 ? VPN ou bloqueur de pubs sur le téléphone Chrome ?) ; nouveau diagnostic avec la version qui note micro et adresses.
+- [ ] `test-e2e-journal.mjs` « copier » échoue aussi sur `main` du 25/12 (presse-papiers) : à regarder.

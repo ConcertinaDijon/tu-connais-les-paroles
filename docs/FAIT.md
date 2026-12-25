@@ -361,3 +361,8 @@
 - LiLoo guidée pas à pas : projet Google Cloud, « YouTube Data API v3 » activée, clé API restreinte à cette API et au site (`https://concertinadijon.github.io/*` : en cross-origin, le navigateur n'envoie que l'origine comme référent, d'où le `/*` sur le domaine), collée dans ⚙️ Réglages › Recherche automatique sur le téléphone de l'animateur. La clé n'est jamais passée par la conversation ni le dépôt.
 - Test de LiLoo : une proposition de joueur absente des listes dans chacun des 3 jeux → tout fonctionne (audio officiel et paroles). Aucune retouche de `js/recherche.js` nécessaire.
 - Journal (`js/journal.js`) : les clés Google (`AIza…`) et les paramètres `key=` des adresses sont masqués, comme les clés GitHub.
+
+## Session 34 — 25/12/2026 (joueur Chrome toujours bloqué)
+- Diagnostic de LiLoo (25/12 20h) : le micro n'était jamais demandé, car un joueur déjà inscrit se reconnecte seul sans toucher « Rejoindre ». Corrigé : `connect()` (player.js) passe aussi par `TCLP.iceUnmask`, et toucher le bandeau « Connexion perdue » aussi.
+- Journal : une connexion lente note maintenant l'état du micro et un résumé des adresses annoncées des deux côtés (« ici 1 caché + 1 stun, en face … »), sans afficher les adresses.
+- Même soir, l'animateur (Firefox, qui marchait le 24/12) échoue aussi : liaison fermée avant ouverture toutes les ~12 s. Piste : réseau de ce soir (autre lieu / Wi-Fi invité / isolement des appareils) et relais TURN de PeerJS hors service. Proposé à LiLoo : relais TURN gratuit (compte Metered) à coller dans l'appli.

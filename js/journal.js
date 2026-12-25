@@ -109,7 +109,19 @@
   function connState(c) {
     const pc = c && c.peerConnection;
     if (!pc) return 'WebRTC pas encore commencé';
-    return 'WebRTC ' + pc.iceConnectionState + (pc.signalingState && pc.signalingState !== 'stable' ? ', offre ' + pc.signalingState : '');
+    return 'WebRTC ' + pc.iceConnectionState + (pc.signalingState && pc.signalingState !== 'stable' ? ', offre ' + pc.signalingState : '')
+      + ', ici ' + cands(pc.localDescription) + ', en face ' + cands(pc.remoteDescription);
+  }
+  /* Adresses annoncées (sans les afficher) : « local » = adresse locale réelle, « caché » = nom xxxx.local (mDNS),
+     « stun » = adresse publique, « turn » = relais. Ex. « 1 caché + 1 stun ». */
+  function cands(d) {
+    const n = { local: 0, 'caché': 0, stun: 0, turn: 0 };
+    String(d && d.sdp || '').split('\n').forEach(l => {
+      const m = l.match(/candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/); if (!m) return;
+      if (m[2] === 'host') n[/\.local$/.test(m[1]) ? 'caché' : 'local']++; else if (m[2] === 'relay') n.turn++; else n.stun++;
+    });
+    const t = Object.keys(n).filter(k => n[k]).map(k => n[k] + ' ' + k).join(' + ');
+    return t || 'aucune adresse';
   }
 
   // Erreurs JavaScript et promesses rejetées
