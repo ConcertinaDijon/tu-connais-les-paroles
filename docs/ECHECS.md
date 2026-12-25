@@ -83,3 +83,7 @@
 
 ## Session 38 — liens YouTube impossibles
 - `tools/cherche_audio.py` : youtubei.googleapis.com refusé (403, réglages réseau du compte). La recherche web ne donne ni la chaîne ni la durée : pas de lien ajouté sans vérification. Solution : session avec ce domaine autorisé, ou clé YouTube dans l'appli.
+
+## Session 40
+- `tools/cherche_audio.py` ne trouvait plus rien (« Aucun résultat ») avec le client 1.20251215 : client trop ancien → 1.20261201.01.00.
+- youtubei.googleapis.com a renvoyé 403 (« your computer or network may be sending automated queries ») après ~100 recherches espacées de 3 s, pendant plus de 30 min. Solution : recherche web Firecrawl `"Provided to YouTube by" artiste titre` limitée à youtube.com (Art Tracks reconnaissables, album lisible dans la description, mais pas de durée). Attention aux reprises : la description peut citer l'artiste comme compositeur (« Composer: Adele Adkins ») → vérifier que l'artiste est juste après le « · ».

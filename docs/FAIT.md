@@ -361,3 +361,10 @@
 - LiLoo guidée pas à pas : projet Google Cloud, « YouTube Data API v3 » activée, clé API restreinte à cette API et au site (`https://concertinadijon.github.io/*` : en cross-origin, le navigateur n'envoie que l'origine comme référent, d'où le `/*` sur le domaine), collée dans ⚙️ Réglages › Recherche automatique sur le téléphone de l'animateur. La clé n'est jamais passée par la conversation ni le dépôt.
 - Test de LiLoo : une proposition de joueur absente des listes dans chacun des 3 jeux → tout fonctionne (audio officiel et paroles). Aucune retouche de `js/recherche.js` nécessaire.
 - Journal (`js/journal.js`) : les clés Google (`AIza…`) et les paramètres `key=` des adresses sont masqués, comme les clés GitHub.
+
+## Session 40 — 25/12/2026 (liens YouTube des thèmes « Spécial artiste »)
+- Demande de LiLoo : vérifier les chansons des listes sans lien YouTube et en ajouter. Contrôle automatique : les 210 titres sans lien étaient tous dans les thèmes 27 à 40 (session 38) ; les thèmes 01 à 26 ont tous un lien.
+- 205 liens ajoutés, tous des Art Tracks officiels (« Provided to YouTube by … », chaîne « - Topic »), version studio (ni live, ni remix, ni reprise ; quelques « Remasterisé » et compilations du même enregistrement). Doublons d'ID vérifiés : aucun.
+- Recherche : `tools/cherche_audio.py` (version du client YouTube Music mise à jour : 1.20261201) pour les 100 premiers, puis youtubei a bloqué (403 « automated queries ») → recherche web Firecrawl `"Provided to YouTube by" artiste titre` sur youtube.com, qui donne titre, artiste et album (pas la durée).
+- 5 titres de blind test sans lien (introuvables ou erreurs probables de la liste) et quelques choix à écouter : `docs/VIDEOS_A_VERIFIER.md`.
+- `durees.tsv` : 90 durées ajoutées ; `js/listes.js` régénéré ; en-têtes des thèmes et `docs/listes/README.md` mis à jour.

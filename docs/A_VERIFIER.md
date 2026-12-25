@@ -235,8 +235,13 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 38
 - [ ] Menu « Charger une liste » : les 14 thèmes et les 2 nouvelles familles (test e2e non lancé, playwright-core absent).
-- [ ] Titres et artistes des thèmes 27 à 40, écrits de mémoire : à confirmer en ajoutant les liens.
+- [x] (session 40, recherche YouTube Music) Titres et artistes des thèmes 27 à 40 : 205/210 retrouvés en Art Track officiel ; 5 douteux ou introuvables listés dans `docs/VIDEOS_A_VERIFIER.md`.
 
 ## Session 39 — clé YouTube
 - [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
 - [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
+
+## Session 40 — liens YouTube des thèmes « Spécial artiste »
+- [ ] (LiLoo) Charger quelques thèmes 27 à 40 et lancer « 🔍 Tester les vidéos » : les 205 nouveaux liens s'intègrent-ils ?
+- [ ] (LiLoo) Écouter les choix signalés « à écouter » dans `docs/VIDEOS_A_VERIFIER.md` (section du 25/12/2026).
+- [ ] 115 nouveaux liens n'ont pas de durée dans `docs/listes/durees.tsv` (trouvés par recherche web, sans durée) : pas de comparaison avec la durée du `.lrc` pour eux. À compléter avec `tools/cherche_audio.py --duree ID` quand youtubei répond.

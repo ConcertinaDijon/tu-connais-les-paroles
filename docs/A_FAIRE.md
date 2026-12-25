@@ -74,5 +74,5 @@
 - [ ] Rappeler à LiLoo la clé YouTube (P10, partie 1) : reportée par LiLoo le 24/12, « il faudra me le rappeler ». La partie 2 de P10 (proposeur) est dans la PR #19.
 
 ## Liens des thèmes 27 à 40 (25/12)
-- [ ] Ajouter les audios officiels (`tools/cherche_audio.py`, réseau requis), puis `durees.tsv` et `make_listes.py`. D'ici là, le blind test de ces thèmes n'est pas jouable.
+- [x] (session 40) Audios officiels ajoutés : 205/210. Reste 5 titres de blind test à remplacer ou à compléter (voir `docs/VIDEOS_A_VERIFIER.md`) et 115 durées à relever (`tools/cherche_audio.py --duree`).
 - [ ] Ou : étendre « ⟳ Compléter les propositions » à toute chanson sans lien (clé YouTube, environ 100 recherches par jour).

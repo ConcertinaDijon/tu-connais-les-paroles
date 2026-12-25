@@ -8,7 +8,7 @@ Le service renvoie parfois « aucun résultat » au hasard : on réessaie quelqu
 Vérifier soi-même titre, artiste et album (pas de karaoké, reprise, live, remix ; durée plausible)."""
 import json, sys, time, urllib.request
 URL = 'https://youtubei.googleapis.com/youtubei/v1/'
-V = '1.20251215.01.00'
+V = '1.20261201.01.00'
 
 def appel(chemin, corps, musique=True):
     client = {'clientName': 'WEB_REMIX', 'clientVersion': V} if musique else {'clientName': 'WEB', 'clientVersion': '2.20241201.00.00'}
