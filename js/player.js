@@ -110,8 +110,10 @@
       $('offline').textContent = 'Connexion perdue… reconnexion en cours. Touche ici pour réessayer tout de suite.';
     }
   });
-  $('offline').addEventListener('click', () => lk.retry());
-  function connect() { lk.start(); }
+  // Chrome : le micro autorisé rend la liaison directe possible (voir TCLP.iceUnmask). Aussi au retour automatique d'un joueur déjà inscrit.
+  const unmask = async () => { if (await TCLP.iceUnmask.needed()) await TCLP.iceUnmask.ask(); };
+  $('offline').addEventListener('click', async () => { await unmask(); lk.retry(); });
+  function connect() { unmask().then(() => lk.start()); }
   function failJoin(t) { joinMsg(t); $('join-btn').disabled = false; $('join-btn').textContent = 'Réessayer'; }
   const send = m => lk.send(m);
   function setDot(on) { const h = on || $('s-game').classList.contains('hidden'); $('dot').classList.toggle('on', on); $('offline').classList.toggle('hidden', h); $('diag-game').classList.toggle('hidden', h); }

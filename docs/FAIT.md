@@ -362,6 +362,12 @@
 - Test de LiLoo : une proposition de joueur absente des listes dans chacun des 3 jeux → tout fonctionne (audio officiel et paroles). Aucune retouche de `js/recherche.js` nécessaire.
 - Journal (`js/journal.js`) : les clés Google (`AIza…`) et les paramètres `key=` des adresses sont masqués, comme les clés GitHub.
 
+## Session 34 — 25/12/2026 (joueur Chrome toujours bloqué)
+- Diagnostic de LiLoo (25/12 20h) : le micro n'était jamais demandé, car un joueur déjà inscrit se reconnecte seul sans toucher « Rejoindre ». Corrigé : `connect()` (player.js) passe aussi par `TCLP.iceUnmask`, et toucher le bandeau « Connexion perdue » aussi.
+- Journal : une connexion lente note maintenant l'état du micro et un résumé des adresses annoncées des deux côtés (« ici 1 caché + 1 stun, en face … »), sans afficher les adresses.
+- Même soir, l'animateur (Firefox, qui marchait le 24/12) échoue aussi : liaison fermée avant ouverture toutes les ~12 s. Piste : réseau de ce soir (autre lieu / Wi-Fi invité / isolement des appareils) et relais TURN de PeerJS hors service. Proposé à LiLoo : relais TURN gratuit (compte Metered) à coller dans l'appli.
+- Relais de connexion (TURN), demandé par LiLoo : relais gratuit **Open Relay** (Metered) intégré par défaut, identifiants calculés dans `common.js` (HMAC-SHA1 du secret public « staticauth », valables 48 h ; `localStorage['tclp-openrelay']='0'` le coupe). Relais personnel dans ⚙️ Réglages › 🛰 Relais de connexion : lien de l'API Metered (relu à chaque ouverture) ou bloc « iceServers » ; envoyé à la TV (`{t:'turn', list}`), qui le garde et l'applique à ses prochaines liaisons. Bouton « Tester les relais ». Test : `docs/test-e2e-relais.mjs`.
+
 ## Session 40 — 25/12/2026 (liens YouTube des thèmes « Spécial artiste »)
 - Demande de LiLoo : vérifier les chansons des listes sans lien YouTube et en ajouter. Contrôle automatique : les 210 titres sans lien étaient tous dans les thèmes 27 à 40 (session 38) ; les thèmes 01 à 26 ont tous un lien.
 - 205 liens ajoutés, tous des Art Tracks officiels (« Provided to YouTube by … », chaîne « - Topic »), version studio (ni live, ni remix, ni reprise ; quelques « Remasterisé » et compilations du même enregistrement). Doublons d'ID vérifiés : aucun.

@@ -241,6 +241,13 @@ Testé avec un GitHub simulé seulement.
 - [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
 - [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
 
+## Session 34
+- [ ] (LiLoo) Réseau du 25/12 au soir (même lieu que le 24 ? VPN ou bloqueur de pubs sur le téléphone Chrome ?) ; nouveau diagnostic avec la version qui note micro et adresses.
+- [ ] `test-e2e-journal.mjs` « copier » échoue aussi sur `main` du 25/12 (presse-papiers) : à regarder.
+- [ ] (LiLoo) ⚙️ Réglages › 🛰 Relais › « Tester les relais » sur le téléphone : le relais gratuit est-il joignable ? (le bac à sable ne peut pas y accéder)
+- [ ] (LiLoo) Avec le réseau du 25/12 : joueur Chrome et animateur se connectent-ils maintenant (au besoin par le relais) ? Le journal dira « Chemin … relais TURN ».
+- [ ] (LiLoo, si le relais gratuit est injoignable) Compte gratuit metered.ca → coller le lien de l'API dans Réglages › Relais.
+
 ## Session 40 — liens YouTube des thèmes « Spécial artiste »
 - [ ] (LiLoo) Charger quelques thèmes 27 à 40 et lancer « 🔍 Tester les vidéos » : les 205 nouveaux liens s'intègrent-ils ?
 - [ ] (LiLoo) Écouter les choix signalés « à écouter » dans `docs/VIDEOS_A_VERIFIER.md` (section du 25/12/2026).
