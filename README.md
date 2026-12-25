@@ -47,7 +47,7 @@ Pensez à **Exporter** (bouton ⚙️ Réglages, en haut) pour garder une sauveg
   📋 *Charger une liste* → choisir un thème : les chansons sont ajoutées et les paroles cherchées automatiquement sur LRCLIB puis, à défaut, sur Megalobiz, lrcmux, LyricsPlus et LrcApi (gardées sur votre appareil). **⬇ Paroles manquantes** relance la recherche.
   Touchez la ligne à faire trouver dans la liste des paroles. Sans lien YouTube, les paroles défilent avec une horloge (pratique si quelqu'un joue la musique à côté).
 - Bouton **🔍 Tester les vidéos** : vérifie depuis le téléphone que chaque vidéo YouTube accepte d'être intégrée. Remplacez celles marquées *bloquée*.
-- **Thèmes tout prêts** (📋 *Charger une liste*) : voir [docs/listes](docs/listes/README.md). Derniers ajouts : chansons pleines d'émotion, pour mettre l'ambiance et en duo (famille « Émotion, ambiance et duos »). 14 thèmes « Spécial artiste » (familles « Spécial artistes français » et « Spécial stars internationales ») : leurs liens YouTube restent à ajouter. En Karaoké et TCLP, l'option **↳ tous les titres** charge le thème en entier (titres du blind test compris) au lieu de la sélection de 5.
+- **Thèmes tout prêts** (📋 *Charger une liste*) : voir [docs/listes](docs/listes/README.md). Derniers ajouts : chansons pleines d'émotion, pour mettre l'ambiance et en duo (famille « Émotion, ambiance et duos »). 14 thèmes « Spécial artiste » (familles « Spécial artistes français » et « Spécial stars internationales ») : 205 titres sur 210 ont leur audio officiel (les 5 autres : `docs/VIDEOS_A_VERIFIER.md`). En Karaoké et TCLP, l'option **↳ tous les titres** charge le thème en entier (titres du blind test compris) au lieu de la sélection de 5.
 
 Sous chaque chanson (Karaoké et Paroles), une pastille indique **✓ Paroles** ou **✗ Sans paroles** ; touchez-la pour les ajouter (chercher en ligne, **📋 Coller**, Lyricsify ou fichier .lrc), puis « Enregistrer ».
 
@@ -56,6 +56,8 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 **Sessions et pauses** : chaque liste chargée forme une session. En mode **Préparer**, la liste est rangée par session : touchez un titre de session pour la replier. Pendant une session, **⏸ Bilan provisoire** affiche les scores sur la TV sans la terminer ; l'appli le propose aussi toutes les 10 chansons (réglable dans ⚙️ Réglages → Pauses).
 
 **🔎 Recherche automatique** (⚙️ Réglages, facultatif) : clé gratuite « YouTube Data API v3 » (console.cloud.google.com : créer un projet, activer l'API, créer une clé API) à coller sur le téléphone de l'animateur. Sans clé, seules la base et les listes fournies donnent un lien.
+
+**🛰 Relais de connexion** (⚙️ Réglages, conseillé) : pour les téléphones en 4G/5G ou sur un Wi-Fi invité, collez le lien de l'API d'un relais gratuit Metered (compte sur metered.ca). Il est envoyé à la TV, synchronisé entre vos appareils, et « Tester les relais » vérifie qu'il répond (ligne « 📺 TV : ✓ relais joignable »).
 
 **Réglages** : Écran TV, Pauses et Barème en haut ; la base de chansons et le journal se replient. La base se regroupe par liste, artiste ou initiale, filtre les **⏱ durées incohérentes** et les corrige (🪄 automatique, ou ✎).
 
@@ -73,20 +75,22 @@ Où trouver des `.lrc` ? Beaucoup de lecteurs de musique et de sites en proposen
 
 Chaque joueur scanne le **QR code « Joueurs »** affiché sur la télé (ou ouvre `…/player.html` et tape le code), choisit un **pseudo** et un **avatar** (une caricature de personnalité parmi 65, ou sa **propre photo** prise avec l'appareil photo ou choisie dans la galerie), et c'est tout : Android ou iPhone, sans application.
 - **Blind test** : le joueur tape le titre et l'artiste sur son téléphone. Après la révélation, la réponse est corrigée automatiquement (vous pouvez corriger d'un toucher) : **1 point pour le titre, 1 point pour l'artiste**. Renseignez bien titre et artiste dans vos chansons de blind test.
-- **Proposer une chanson** (Karaoké, Blind test ou Tu connais les paroles ?) : chaque joueur choisit le jeu, puis titre et artiste (lien facultatif). L'appli cherche l'**audio officiel** (base et listes fournies d'abord, puis YouTube avec la clé) et les **paroles .lrc** (sauf blind test). Si quelque chose manque : 🔎 puis ✎, ou ⚙️ Réglages → « ⟳ Compléter les propositions ». 3 chansons en attente maximum par joueur. Le joueur qui propose connaît la réponse au blind test.
+- **Proposer une chanson** (Karaoké, Blind test ou Tu connais les paroles ?) : chaque joueur choisit le jeu, puis titre et artiste (lien facultatif). L'appli cherche l'**audio officiel** (base et listes fournies d'abord, puis YouTube avec la clé) et les **paroles .lrc** (sauf blind test). Si quelque chose manque : 🔎 puis ✎, ou ⚙️ Réglages → « ⟳ Compléter les propositions ». 3 chansons en attente maximum par joueur. Le joueur qui propose connaît la réponse au blind test. Si la chanson est déjà dans une thématique de la liste, le joueur l'apprend et l'animateur voit le rappel « 🙋 Thématique(s) à lancer » dans la carte 🎬 Session.
+- Un joueur ouvert sur deux onglets ou deux téléphones : le premier affiche « Ta partie est ouverte ailleurs » (touchez pour la reprendre).
 - Sans joueurs, l'appli fonctionne comme avant avec des équipes.
 
 ## 4. Pendant le jeu
 
 Chaque jeu a deux modes, en haut de l'écran : **▶ Animer** (jouer) et **🛠 Préparer** (ajouter, charger, tester, supprimer, réglages). En mode Animer, **le gros bouton donne l'étape suivante** ; les autres boutons restent disponibles en dessous.
 
-- En bas de la télécommande, au-dessus des onglets, la barre **« Sur la TV »** : ce qui passe, ⏯ Pause / lecture · 🏠 Accueil TV · ⏭ Chanson suivante. **▲ Plus** déplie ⏪ / ⏩ 10 s et le volume. Après un saut, la lecture continue (elle reste en pause si vous l'aviez mise en pause) ; ⏪ après un arrêt automatique relance la chanson, et ⏩ ne saute pas la ligne à trouver. Juste dessous, toujours visibles, les **effets sonores** (Bonne / Mauvaise réponse, applaudissements, rires, huées, tambour, suspense, fanfare, « oh non ») et l'interrupteur des sons des joueurs. Les joueurs ont 4 réactions (une toutes les 10 s, coupées pendant un extrait de blind test).
+- En bas de la télécommande, au-dessus des onglets, la barre **« Sur la TV »** : ce qui passe, ⏯ Pause / lecture · 🏠 Accueil TV · ⏭ Chanson suivante. **▲ Plus** déplie ⏪ / ⏩ 10 s et le volume. Après un saut, la lecture continue (elle reste en pause si vous l'aviez mise en pause) ; ⏪ après un arrêt automatique relance la chanson, et ⏩ ne saute pas la ligne à trouver. Juste dessous, toujours visibles, les **effets sonores** (Bonne / Mauvaise réponse, applaudissements, rires, huées, tambour, suspense, fanfare, « oh non », 🎺 Jingle) et l'interrupteur des sons des joueurs. Les joueurs ont 4 réactions (une toutes les 10 s, coupées pendant un extrait de blind test).
 - En haut : **Connecter la TV** (affiche **TV** avec un point vert une fois connecté) et **⚙️ Réglages**. En bas : Karaoké, Blind test, Paroles, Scores.
 - **Blind test** : ▶ Extrait (la vidéo est cachée, compte à rebours, arrêt automatique) → les joueurs répondent sur leur téléphone (bulles vertes/rouges sur la TV) → révélation automatique ou 👁 Révéler → ⏭ Suivant. Sans téléphones : +1 à l'équipe.
 - **Tu connais les paroles ?** : choisissez le **candidat** → ▶ Depuis le début → la chanson s'arrête toute seule sur la ligne cachée → le candidat dicte (bouton maintenu) ou écrit sur son téléphone ; ses mots arrivent dans « Proposition du candidat », corrigez-les si besoin → 📺 Afficher (les mots remplissent les blancs un par un ; ou cochez « Envoi direct ») → ✔ Vérifier (vert/rouge) → ▶ Suite. Vous pouvez aussi taper la proposition vous-même.
   💡 *Indice : 1 mot* aide le candidat. *Décalage des paroles* (−5 s, −0,25, 0, +0,25, +5 s) : paroles en avance sur le chant → +, en retard → −.
   📱 *Quiz à 4 choix* (facultatif) : activez « Quiz à l'arrêt » ; les joueurs retrouvent le mot caché sur leur téléphone (4 mots de même longueur). Niveau 1 : 1 point, 2 pour le plus rapide ; aides 50/50 et « 1er mot » (la 1re lettre quand un seul mot est caché), une fois chacune par soirée. La bonne réponse s'affiche quand tous ont répondu ou à la fin du temps.
 - **Niveaux** (communs à toute la partie) : les mots cachés sont toujours **à la fin** de la ligne choisie. 1 = **le dernier mot** (**1 point**, quiz possible, pas d'indice) · 2 = **les 3 derniers mots** (**2 points**, indice) · 3 = **la ligne entière** (**5 points**, indice) · Finale = **2 lignes entières**, la ligne choisie et la suivante (**10 points**, sans aide). Une ligne trop courte est cachée entière. L'appli propose une ligne ; touchez-en une autre dans la liste pour la choisir. La chanson s'arrête au début de la ligne choisie ; la TV montre les mots visibles suivis des blancs. Un indice ne donne jamais toute la réponse. On monte après 2 chansons (réglable de 1 à 5) ; niveau modifiable à la main, ou « Sans niveaux » (ligne entière, 1 point).
+- **Jingle de lancement** : « ▶ Démarrer la session » fait jouer le jingle et une animation plein écran sur la TV au lancement du premier morceau. Si l'animateur affiche « rechargez la page de la TV », c'est que la TV a encore l'ancienne version du site.
 - **Scores** : équipes, +/−, 📺 afficher le classement en grand sur la télé.
 
 ### Qui donne les points ?
@@ -101,6 +105,7 @@ Chaque jeu a sa couleur, sur la TV, la télécommande et les téléphones : **ro
 
 ## Limites connues
 - Internet obligatoire (YouTube + service de connexion PeerJS gratuit).
+- Un joueur en 4G/5G ne passe que si la TV a un relais qui marche (voir 🛰 Relais de connexion) ; sinon, le connecter au Wi-Fi de la maison.
 - Certaines vidéos YouTube interdisent l'intégration, ou affichent des pubs.
 - Les fichiers `.kar` / `.mid` ne sont pas encore pris en charge (voir `docs/A_FAIRE.md`).
 

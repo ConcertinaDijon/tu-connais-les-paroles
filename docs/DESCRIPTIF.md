@@ -56,7 +56,8 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - `TCLP.link(o)` (common.js) relie l'animateur et les joueurs à la TV : délai limite 12 s par essai, nouvel essai automatique (1 → 10 s, 6 s si la TV est introuvable), `{t:'ping'}` toutes les 4 s et coupure après 14 s sans aucun message, test de la liaison au retour de veille (`visibilitychange`, `online`, `pageshow`, `focus`). Une connexion remplacée est marquée et ses événements ignorés.
 - TV : répond `{t:'pong'}` à tout `ping` (après `hi`), ferme les liaisons sans message depuis 20 s, ne détruit jamais le Peer pour une erreur réseau (`keepPeer` → `peer.reconnect()`), garde son code sur `unavailable-id` (8 essais).
 - `status.stopped` (TV → animateur) = ligne où la chanson s'est arrêtée : l'animateur qui revient rattrape un `stopped` manqué.
-- Relais WebRTC : `TCLP.peerOptions().config.iceServers` = STUN Google/Twilio + TURN PeerJS (UDP et TCP) + `localStorage['tclp-turn']` (tableau JSON d'iceServers).
+- Relais WebRTC : `TCLP.peerOptions().config.iceServers` ; composition actuelle (relais personnel, Open Relay, `compactIce`) : voir « Relais (TURN) » dans la section Journal ci-dessous.
+- Même joueur ouvert deux fois (session 44) : `join` porte `tab` (identifiant de l'onglet) ; si un joueur déjà relié revient d'un autre onglet, la TV envoie `{t:'replaced'}` à l'ancienne liaison, qui s'arrête sans se reconnecter (« Ta partie est ouverte ailleurs »).
 - Test : `docs/test-e2e-connexion.mjs` lance lui-même le serveur PeerJS local (et le coupe).
 
 ## Journal des problèmes (session 29)
@@ -110,7 +111,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
   l'animateur corrige d'un toucher puis « Attribuer les points » : **1 point titre + 1 point artiste**.
 - **Karaoké** : `{t:'suggest',title,artist,yt?}` ajoute une entrée à la fin de `data.karaoke` (`suggestedBy`, `singer` = pseudo). Sans lien YouTube (ni .lrc) elle est « vidéo à trouver » : bouton 🔎 (recherche YouTube) puis ✎ pour coller le lien ; « Chanson suivante » saute ces entrées.
   Règles : pas de doublon (titre+artiste), 3 propositions en attente maximum par joueur, bouton « Propositions » pour ouvrir/fermer.
-- Messages animateur → TV ajoutés : `pstate`, `toPlayers`, `toPlayer{pid,msg}`, `forget{pid}` ; TV → animateur : `roster{list}`, `player{pid,msg}`. TV → joueur : `joined`, `joinNack`, `pstate`, `kicked` ; animateur → joueur (via `toPlayer`) : `ackAnswer`, `ackSuggest`.
+- Messages animateur → TV ajoutés : `pstate`, `toPlayers`, `toPlayer{pid,msg}`, `forget{pid}` ; TV → animateur : `roster{list}`, `player{pid,msg}`. TV → joueur : `joined`, `joinNack`, `pstate`, `kicked`, `replaced` ; animateur → joueur (via `toPlayer`) : `ackAnswer`, `ackSuggest`.
 - `scene.players` (id, pseudo, avatar, score) remplace les équipes dans la barre de scores TV dès qu'il y a des joueurs ; `scene.blind.answered/results` affichent ✓ et +N ; `scene.banner.avatar` affiche l'avatar du chanteur.
 
 ### Photos des joueurs
@@ -127,7 +128,10 @@ Télécommande → TV :
 - `{t:'play'|'pause'|'toggle'|'continue'|'ping'}` (`ping` aussi envoyé par les joueurs ; la TV répond `{t:'pong'}`), `{t:'seek', s}`, `{t:'rel', d}`, `{t:'volume', v}`
 
 TV → télécommande :
-- `{t:'hello'|'status', status:{time,playing,videoId,duration,error}}` (toutes les 0,5 s)
+- `{t:'hello'|'status', status:{time,playing,videoId,duration,error,version,stopped}}` (toutes les 0,5 s)
+- `{t:'tvRelay', own, n}` (test du relais de la TV), `{t:'log', list}` (journal)
+
+Télécommande → TV (connexion) : `{t:'turn', list}` (relais personnel), `{t:'sfx', kind, jingle?}` (effets, 🎺).
 - `{t:'stopped', index}` (arrêt sur la ligne cachée), `{t:'blindEnd'}`, `{t:'checkDone', id}`, `{t:'error', error:{code,msg,videoId}}`
 
 ## Quiz à 4 choix (session 6, onglet Paroles)

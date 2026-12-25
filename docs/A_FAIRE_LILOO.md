@@ -49,6 +49,11 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] Créer les équipes dans l'onglet Scores.
 - [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde.
 
+## Relais de connexion (25/12)
+- [x] (25/12) Compte gratuit metered.ca, lien de l'API collé dans ⚙️ Réglages › 🛰 Relais (synchronisé vers les autres appareils et envoyé à la TV).
+- [ ] Vérifier dans ⚙️ Réglages › 🛰 Relais la ligne « 📺 TV : ✓ relais joignable », puis faire rejoindre un joueur en 4G/5G (Wi-Fi coupé).
+- [ ] Après chaque mise à jour du site : **recharger la page de la TV** (l'animateur affiche « rechargez la page de la TV » sinon).
+
 ## Recherche automatique des vidéos (session 35)
 Fait le 25/12 (clé restreinte à YouTube Data API v3 et à `https://concertinadijon.github.io/*`, enregistrée sur le téléphone de l'animateur). Sur un autre appareil animateur, il faudra la recoller (elle n'est ni exportée ni synchronisée).
 - [x] (25/12, avec Claude) Sur console.cloud.google.com : créer un projet, activer « YouTube Data API v3 », créer une clé API (gratuite), la coller dans ⚙️ Réglages → Recherche automatique. Conseil : restreindre la clé à cette API et à l'adresse du site. Ne jamais la mettre dans le dépôt.

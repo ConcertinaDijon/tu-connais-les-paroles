@@ -362,7 +362,7 @@
 - Test de LiLoo : une proposition de joueur absente des listes dans chacun des 3 jeux → tout fonctionne (audio officiel et paroles). Aucune retouche de `js/recherche.js` nécessaire.
 - Journal (`js/journal.js`) : les clés Google (`AIza…`) et les paramètres `key=` des adresses sont masqués, comme les clés GitHub.
 
-## Session 34 — 25/12/2026 (joueur Chrome toujours bloqué)
+## Session 39 bis — 25/12/2026 (joueur Chrome toujours bloqué, relais de connexion ; notée « Session 34 » par erreur jusqu'au 26/12)
 - Diagnostic de LiLoo (25/12 20h) : le micro n'était jamais demandé, car un joueur déjà inscrit se reconnecte seul sans toucher « Rejoindre ». Corrigé : `connect()` (player.js) passe aussi par `TCLP.iceUnmask`, et toucher le bandeau « Connexion perdue » aussi.
 - Journal : une connexion lente note maintenant l'état du micro et un résumé des adresses annoncées des deux côtés (« ici 1 caché + 1 stun, en face … »), sans afficher les adresses.
 - Même soir, l'animateur (Firefox, qui marchait le 24/12) échoue aussi : liaison fermée avant ouverture toutes les ~12 s. Piste : réseau de ce soir (autre lieu / Wi-Fi invité / isolement des appareils) et relais TURN de PeerJS hors service. Proposé à LiLoo : relais TURN gratuit (compte Metered) à coller dans l'appli.
@@ -388,6 +388,8 @@
 - Joueur : « ✓ Elle est déjà dans la thématique « X » : l'animateur est prévenu, il lancera cette thématique » (ou « en cours : elle passera bientôt »). Refus clairs, avec la thématique : chanson déjà jouée, déjà proposée (par soi ou par un autre joueur).
 - Animateur : message « Pensez à lancer cette thématique ! », et dans la carte 🎬 Session du jeu un rappel permanent « 🙋 Thématique(s) à lancer » (chansons et proposeurs, bouton 🎯 qui choisit la session) ; ces thématiques sont marquées 🙋 dans la liste des sessions ; rappel aussi à la fin d'une session. Le rappel disparaît quand la thématique est lancée ou la chanson jouée.
 - Test : `docs/test-e2e-themes-proposees.mjs` (16 vérifications) ; `test-e2e-propositions` et `test-e2e-proposeur` passent toujours. Capture : `/mnt/project-files/tclp/captures/thematique-a-lancer.png` (fichiers du projet).
+
+## Session 42 bis — 25/12/2026 (relais de connexion synchronisé entre appareils, PR 27)
 - Relais synchronisé (demande de LiLoo, 25/12 23 h) : `relais.json` dans le dépôt privé de synchro (`{version, relais: {maj, url, list}}`), le plus récent gagne ; enregistrer un relais lance une synchro ; un appareil qui le reçoit l'envoie à sa TV. Test : `docs/test-e2e-relais-synchro.mjs`.
 
 ## Session 43 — 25/12/2026 (joueur iPhone en 5G qui ne se connecte pas)
@@ -414,3 +416,10 @@
 - TV : plus de ligne « liaison pas ouverte après 10 s (WebRTC pas encore commencé) » pour une demande déjà fermée.
 - Animateur, Journal › « Copier » : ne copie plus que les 150 dernières entrées du filtre choisi (le long texte collé était coupé à la fin, d'où les dernières lignes manquantes). Tout le journal : « Exporter ».
 - Test : `docs/test-e2e-deux-onglets.mjs` (échoue sur l'ancien code : 4 → 19 reconnexions en 15 s).
+
+## Session 45 — 26/12/2026 (relecture des documents de reprise après les PR 21 à 30)
+- Doublons de numéros : la 2e « Session 34 » (25/12, joueur Chrome + relais, PR 23) devient **Session 39 bis** dans FAIT, A_VERIFIER et ECHECS ; le relais synchronisé (PR 27), noté dans la session 42, a sa section **Session 42 bis**.
+- README : liens des thèmes « Spécial artiste » (205/210, plus « à ajouter »), 🎺 Jingle et « Démarrer la session », alerte « rechargez la page de la TV », 🛰 Relais de connexion, thématique d'une chanson proposée déjà dans la base, joueur ouvert deux fois, limite 4G/5G.
+- DESCRIPTIF : ligne « Relais WebRTC » périmée remplacée ; `join.tab` / `{t:'replaced'}`, `status.version`, `tvRelay`, `turn`, `sfx` ajoutés au protocole.
+- A_VERIFIER : relais Metered et « Tester les relais » cochés (journal du 25/12 soir), test du journal coché. A_FAIRE / A_FAIRE_LILOO : clé YouTube, P10, TURN et numéro de version marqués faits ; relais et rechargement de la TV ajoutés. PROMPTS : nouveau **P12** (réparer les tests e2e). CLAUDE.md : règle de numérotation des sessions entre fils parallèles, README à tenir à jour.
+

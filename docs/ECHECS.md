@@ -84,7 +84,7 @@
 ## Session 38 — liens YouTube impossibles
 - `tools/cherche_audio.py` : youtubei.googleapis.com refusé (403, réglages réseau du compte). La recherche web ne donne ni la chaîne ni la durée : pas de lien ajouté sans vérification. Solution : session avec ce domaine autorisé, ou clé YouTube dans l'appli.
 
-## Session 34
+## Session 39 bis (notée « Session 34 » jusqu'au 26/12)
 - Le micro demandé seulement au toucher de « Rejoindre » ne servait à rien pour un joueur déjà inscrit (reconnexion automatique au chargement) : toujours passer par `connect()`.
 - 25/12 : même l'animateur Firefox ne passe plus, alors qu'il marchait la veille → ne pas chercher seulement côté navigateur : réseau (isolement Wi-Fi, invité) et absence de vrai relais TURN.
 - Le TURN de PeerJS (`eu-0.turn.peerjs.com`) ne sert pas de secours. Relais gratuit sans compte : Open Relay « staticauth » (secret public `openrelayprojectsecret`, identifiants REST calculés côté navigateur) ; relais gratuit avec compte : Metered (20 Go/mois). Non joignables depuis le bac à sable (proxy) : impossible de vérifier qu'ils relaient vraiment, à tester par LiLoo.
