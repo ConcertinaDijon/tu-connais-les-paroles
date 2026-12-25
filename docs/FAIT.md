@@ -356,3 +356,8 @@
 - Thèmes 27 à 40 : 15 blind test, 5 karaoké, 5 TCLP (210 titres). Contrôle automatique des titres déjà présents (seul homonyme : Sweet Dreams, Eurythmics / Beyoncé).
 - Familles « Spécial artistes français » et « Spécial stars internationales » ; chaque thème est aussi dans sa famille d'époque (`make_listes.py` l'autorise désormais).
 - **Liens YouTube non ajoutés** : accès réseau bloqué (youtube.com et youtubei.googleapis.com), voir ECHECS.md.
+
+## Session 39 — 25/12/2026 (P10 partie 1 : clé YouTube)
+- LiLoo guidée pas à pas : projet Google Cloud, « YouTube Data API v3 » activée, clé API restreinte à cette API et au site (`https://concertinadijon.github.io/*` : en cross-origin, le navigateur n'envoie que l'origine comme référent, d'où le `/*` sur le domaine), collée dans ⚙️ Réglages › Recherche automatique sur le téléphone de l'animateur. La clé n'est jamais passée par la conversation ni le dépôt.
+- Test de LiLoo : une proposition de joueur absente des listes dans chacun des 3 jeux → tout fonctionne (audio officiel et paroles). Aucune retouche de `js/recherche.js` nécessaire.
+- Journal (`js/journal.js`) : les clés Google (`AIza…`) et les paramètres `key=` des adresses sont masqués, comme les clés GitHub.
