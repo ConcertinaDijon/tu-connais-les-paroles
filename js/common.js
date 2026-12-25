@@ -147,13 +147,31 @@ const TCLP = (() => {
     return [{ urls: ['turn:' + h + ':80', 'turn:' + h + ':80?transport=tcp', 'turn:' + h + ':443', 'turn:' + h + ':443?transport=tcp'], username: user, credential: hmacSha1B64('openrelayprojectsecret', user) }];
   }
   function ownTurn() { try { const x = JSON.parse(localStorage.getItem('tclp-turn') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+  /* Liste courte (iPhone en 5G, 25/12) : Firefox signale qu'au-delà de 2 serveurs la découverte ralentit et qu'à 5 ou plus
+     « ça pose problème » ; le relais Metered seul en compte 5. On regroupe donc les entrées qui ont les mêmes identifiants
+     (une entrée, plusieurs adresses), et quand un relais personnel est réglé on retire les relais gratuits, qui ne
+     répondaient plus le 25/12 (Open Relay et PeerJS). */
+  function compactIce(list) {
+    const out = [];
+    for (const x of list) {
+      if (!x || !x.urls) continue;
+      const urls = [].concat(x.urls).filter(u => typeof u === 'string' && /^(stun|turns?):/.test(u));
+      if (!urls.length || (urls.some(u => /^turns?:/.test(u)) && !(x.username && x.credential))) continue;   // TURN sans identifiants : refusé par le navigateur
+      const same = out.find(y => (y.username || '') === (x.username || '') && (y.credential || '') === (x.credential || ''));
+      if (same) urls.forEach(u => { if (!same.urls.includes(u)) same.urls.push(u); });
+      else out.push(Object.assign({ urls: urls.slice() }, x.username ? { username: x.username } : {}, x.credential ? { credential: x.credential } : {}));
+    }
+    return out;
+  }
+  const hasTurn = l => l.some(x => [].concat(x.urls || []).some(u => /^turns?:/.test(u)));
   function iceServers() {
-    return [
-      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
-      ...ownTurn(),
-      ...openRelay(),
-      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
-    ];
+    const own = ownTurn();
+    return compactIce([
+      { urls: ['stun:stun.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
+      ...own,
+      ...(hasTurn(own) ? [] : [...openRelay(),
+        { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }])
+    ]);
   }
   function peerOptions() {
     let o = {};
@@ -165,20 +183,21 @@ const TCLP = (() => {
      attente croissante, battement de cœur (ping/pong toutes les 4 s, coupure si 14 s de silence) et reprise immédiate
      au retour de veille / d'arrière-plan / du réseau. Une connexion remplacée n'en relance jamais une autre (pas de boucle).
      o = { room(), onOpen(conn), onData(msg), onConn(conn|null), onState({online, kind, msg, tries}) }
-     kind : connecting | ok | timeout | notfound | error | lost | silence | noroom */
+     kind : connecting | ok | timeout | notfound | error | lost | silence | noroom
+     far (délai dépassé seulement) : ce que la TV a annoncé, voir TCLP.journal.farInfo (null si inconnu) */
   function link(o) {
     const HB = 4000, SILENT = 14000, TIMEOUT = 12000, DELAYS = [1000, 2000, 3000, 5000, 8000, 10000];
     /* TV introuvable (pas encore allumée) : attente croissante jusqu'à 30 s, pause quand la page est cachée,
        et seulement quelques lignes au journal (journal du 24/12 : une nuit d'essais toutes les 6 s le remplissait). */
     const NF_DELAYS = [6000, 6000, 10000, 15000, 20000, 30000];
-    let peer = null, conn = null, online = false, stopped = true, tries = 0, lastRx = 0, notFound = false, nf = 0, timer = null, dog = null, hb = null, leaving = false;
+    let far = null, peer = null, conn = null, online = false, stopped = true, tries = 0, lastRx = 0, notFound = false, nf = 0, timer = null, dog = null, hb = null, leaving = false;
     const noisy = () => nf > 3 && nf % 10 !== 0;           // essais « introuvable » répétés : on n'en note qu'un sur 10
     const J = (k, m) => { if (leaving) return; try { TCLP.journal && TCLP.journal.log(k, m); } catch (e) {} };
     const st = (kind, msg) => {
       if (kind === 'ok') J('conn', 'Connecté à la TV' + (tries > 1 ? ' (essai ' + tries + ')' : ''));
       else if (kind === 'notfound') { if (!noisy()) J('conn', (msg || kind) + ' [notfound, essai ' + tries + (nf > 1 ? ', ' + nf + 'e fois' : '') + ']'); }
       else if (kind !== 'connecting' && kind !== 'noroom') J('conn', (msg || kind) + ' [' + kind + ', essai ' + tries + ']');
-      try { o.onState && o.onState({ online, kind, msg: msg || '', tries }); } catch (e) { console.warn(e); }
+      try { o.onState && o.onState({ online, kind, msg: msg || '', tries, far: kind === 'timeout' ? far : null }); } catch (e) { console.warn(e); }
     };
     const delay = () => notFound ? NF_DELAYS[Math.min(Math.max(nf, 1) - 1, NF_DELAYS.length - 1)] : DELAYS[Math.min(Math.max(tries, 1) - 1, DELAYS.length - 1)];
     function killConn() { if (!conn) return; const c = conn; conn = null; c._old = true; try { c.close(); } catch (e) {} o.onConn && o.onConn(null); }
@@ -203,6 +222,7 @@ const TCLP = (() => {
         // Où ça bloque ? service de connexion (0.peerjs.com) pas joint, ou liaison directe (WebRTC) qui n'aboutit pas.
         const svc = !peer ? 'service ?' : peer.open ? 'service joint' : peer.disconnected ? 'service perdu' : 'service pas encore joint';
         let wr = 'pas de demande à la TV'; try { if (conn) wr = TCLP.journal ? TCLP.journal.connState(conn) : 'liaison en cours'; } catch (e) {}
+        try { far = conn && TCLP.journal && TCLP.journal.farInfo ? TCLP.journal.farInfo(conn) : null; } catch (e) { far = null; }
         notFound = false; down('timeout', 'La connexion à la TV est lente (' + svc + ', ' + wr + micState + ').', tries % 2 === 0);
       }, TIMEOUT);
       if (!peer || peer.destroyed) {
@@ -216,6 +236,9 @@ const TCLP = (() => {
           if (e.type === 'peer-unavailable') nf++;
           if (e.type !== 'peer-unavailable' || !noisy()) J('peer', 'Erreur PeerJS ' + e.type + (e.message ? ' : ' + e.message : ''));
           if (online && conn && conn.open) return;                       // la liaison directe marche : on ignore l'erreur de signalisation
+          /* « webrtc » : PeerJS signale ainsi une seule adresse de la TV illisible (ex. nom .local reçu en 4G/5G) ; les autres
+             peuvent marcher, on laisse donc la liaison continuer (le délai limite s'en charge) au lieu de tout recommencer. */
+          if (e.type === 'webrtc' && conn && !conn._old) return;
           if (e.type === 'peer-unavailable') { notFound = true; down('notfound', 'Écran TV « ' + o.room() + ' » introuvable : la page TV est-elle ouverte avec ce code ?', false); }
           else down('error', 'Problème de connexion (' + e.type + ').', true);
         });
@@ -353,7 +376,7 @@ const TCLP = (() => {
     153: 'lecteur refusé (page ouverte sans adresse web, ou référent manquant)'
   };
 
-  return { simplify, fuzzy, inText, newId, peerOptions, iceServers, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */

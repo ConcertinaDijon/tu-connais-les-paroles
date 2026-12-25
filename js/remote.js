@@ -104,7 +104,7 @@
   $('t-test').onclick = async () => {
     const st = $('t-status'); st.textContent = 'Test en cours (8 s)…';
     const own = TCLP.ownTurn().filter(x => [].concat(x.urls || []).some(u => /^turns?:/.test(u)));
-    const free = TCLP.iceServers().filter(x => [].concat(x.urls || []).some(u => /openrelay/.test(u)));
+    const free = TCLP.openRelay();                                       // testé même s'il est écarté au profit du relais personnel
     const [a, b] = await Promise.all([own.length ? TCLP.turn.test(own) : Promise.resolve(null), TCLP.turn.test(free)]);
     st.textContent = (a === null ? 'Relais personnel : aucun. ' : 'Relais personnel : ' + (a ? '✓ joignable' : '✗ injoignable (lien ou identifiants ?)') + '. ') + 'Relais gratuit : ' + (b ? '✓ joignable' : '✗ injoignable') + '.';
     J.log('info', 'Test des relais : personnel ' + (a === null ? 'aucun' : a ? 'OK' : 'injoignable') + ', gratuit ' + (b ? 'OK' : 'injoignable'));
@@ -181,6 +181,7 @@
     if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
+    if (m.t === 'tvRelay') { const el = $('t-tv'); if (el) el.textContent = '📺 TV : ' + (!m.own ? 'aucun relais (joueurs en 4G/5G : connexion souvent impossible).' : m.n ? '✓ relais joignable.' : '✗ relais injoignable depuis la TV.'); }
     if (m.t === 'log') J.merge(m.list);
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
     if (m.t === 'error') {

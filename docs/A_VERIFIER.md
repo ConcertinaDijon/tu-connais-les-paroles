@@ -264,3 +264,10 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?
 - [ ] `test-e2e-synchro.mjs` plante sur `main` du 25/12 (`#b-game` invisible, base repliée) : à réparer.
 - [ ] (LiLoo) Relais collé sur un téléphone → « ⟳ Synchroniser » sur l'autre : le relais apparaît dans Réglages › Relais.
+
+## Session 43 — joueur iPhone en 5G
+- [x] (test auto, `docs/test-e2e-iphone-5g.mjs`) Liste de serveurs regroupée, relais de la TV testé et affiché à l'animateur, conseil « Wi-Fi » au joueur quand la TV n'annonce rien de joignable, journal qui compte les adresses reçues.
+- [ ] (LiLoo) Animateur › ⚙️ Réglages › 🛰 Relais : la ligne « 📺 TV : ✓ relais joignable » s'affiche une fois le relais Metered collé (sinon le relais ne marche pas depuis la TV Firefox).
+- [ ] (LiLoo) Un joueur en 4G/5G (Wi-Fi coupé) rejoint la partie quand la TV affiche « ✓ relais joignable » ; le journal dit « Chemin … relais TURN ».
+- [ ] (LiLoo) Si un joueur échoue encore : exporter le journal de l'**animateur** (il contient celui de la TV : lignes « Relais de la TV » et « Demande de appareil … reçue, liaison pas ouverte »).
+- [ ] `test-e2e.mjs` et `test-e2e-joueurs.mjs` plantent (TimeoutError) aussi sans les changements de la session 43 : à réparer.
