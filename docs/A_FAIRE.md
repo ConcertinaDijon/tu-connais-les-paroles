@@ -3,7 +3,8 @@
 ## Avant la soirée (priorité haute)
 - [x] (23/12) Retours de test : prompts P1 à P7 de `docs/PROMPTS.md` faits (sessions 29 et 30).
 - [x] (24/12, session 32) Les 19 titres introuvables ont un lien ou sont remplacés/retirés : reste à les écouter (`docs/VIDEOS_A_VERIFIER.md`).
-- [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, session 29). Si le Wi-Fi invité ou la 4G échouent encore : TURN personnel gratuit (`localStorage['tclp-turn']`).
+- [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, sessions 29, 43, 44). Relais Metered personnel en place depuis le 25/12 (⚙️ Réglages › 🛰 Relais) ; reste à voir un joueur en 4G/5G passer par le relais de la TV.
+- [ ] (26/12) Recharger la page de la TV après chaque fusion (alerte « rechargez la page de la TV » sur l'animateur) puis faire les tests LiLoo des sessions 41 bis et 44 (jingle, joueur ouvert deux fois, « Copier »).
 - [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
 - [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.
 - [ ] (24/12, décision de LiLoo) Karaoké = audio officiel + `.lrc` obligatoire : la veille, « ⬇ Paroles manquantes » sur les listes Karaoké et TCLP, retirer les chansons Karaoké restées sans paroles, puis exporter le JSON (LiLoo le fera).
@@ -11,11 +12,11 @@
 
 ## Après la soirée (revue du 24/12, détail dans le Claude Doc cité dans FAIT.md, session 31)
 - Mode « soirée » qui replie les réglages avancés ; ne garder que les sources de paroles qui répondent en vrai.
-- Numéro de version affiché, synchro refusée depuis une version plus ancienne.
+- Numéro de version : fait côté TV (`TCLP.VERSION`, session 41 bis). Reste : synchro refusée depuis une version plus ancienne.
 - Découper `js/remote.js` par jeu ; ranger les tests e2e dans `tests/`, réparer les 4 cassés, un lanceur commun ; `tools/__pycache__` dans `.gitignore`.
 - Compléter le format JSON de `DESCRIPTIF.md` ; archiver les vieilles sessions de `FAIT.md` ; nettoyer `A_VERIFIER.md`, `A_FAIRE.md` et `A_FAIRE_LILOO.md` (éléments périmés depuis P7).
 - Dépôt public alors que l'usage est privé : revoir avec Cloudflare Pages.
-- [ ] Réparer les tests e2e en retard sur l'interface (voir ECHECS.md) ; le 24/12 (session 36) : `test-e2e-joueurs`, `-reprise`, `-quiz`, `-media` échouent sur `main`.
+- [ ] Réparer les tests e2e en retard sur l'interface (voir ECHECS.md) ; le 24/12 (session 36) : `test-e2e-joueurs`, `-reprise`, `-quiz`, `-media` échouent sur `main` ; le 25/12 : `test-e2e` (sessions 43), `-synchro` (session 42). Prompt P12.
 > Actions manuelles de LiLoo : voir **docs/A_FAIRE_LILOO.md**.
 1. Dépôt **public pour l'instant** (choix de LiLoo, 21/12/2026) ; le passage en privé sera revu plus tard (il faudrait alors Cloudflare Pages, voir docs/A_FAIRE_LILOO.md). Sur la TV, LiLoo ouvre la page `…/tv.html`.
 2. Faire tous les tests de `A_VERIFIER.md`, surtout YouTube + Freebox Pop + PeerJS public.
@@ -40,10 +41,10 @@
 - Lecture des fichiers **.kar / .mid** (karaoké MIDI) : synthé navigateur (ex. `html-midi-player`/`soundfont-player`) + extraction des paroles des événements *lyrics* du MIDI.
 - ✅ Import de fichiers audio/vidéo locaux avec `.lrc` (session 3). Reste : mode hors ligne PWA, lecture des `.kar`/`.mid`.
 - (fait, session 35, pour les propositions) Recherche YouTube avec clé API. Reste possible : même bouton dans « ＋ Ajouter ».
-- Points du proposeur sur sa propre chanson (aucun au blind test, réduits en TCLP) : demandé par LiLoo le 24/12, voir PROMPTS.md, P10.
+- ✅ (sessions 36 et 39) Points du proposeur sur sa propre chanson (P10).
 - Mode « buzzer » : les joueurs buzzent depuis leur téléphone (même système PeerJS).
 - Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).
-- Serveur TURN si la connexion 4G ↔ Wi-Fi pose problème.
+- ✅ (sessions 39 bis, 42 bis, 43) Relais TURN : Open Relay par défaut, relais Metered personnel synchronisé et envoyé à la TV.
 - Mode hors ligne (PWA) pour les fichiers importés.
 - Minuteur visible pour le candidat TCLP.
 
@@ -74,7 +75,7 @@
 - [x] (22/12) Séparer « Préparer » et « Animer » dans chaque jeu.
 - [x] (22/12) Un gros bouton pour l'étape suivante.
 - [x] (25/12, session 37) TCLP : mots cachés en fin de ligne selon le niveau (P11).
-- [ ] Rappeler à LiLoo la clé YouTube (P10, partie 1) : reportée par LiLoo le 24/12, « il faudra me le rappeler ». La partie 2 de P10 (proposeur) est dans la PR #19.
+- [x] (25/12, session 39) Clé YouTube créée et collée avec LiLoo (P10, partie 1) ; partie 2 (proposeur) fusionnée (PR #19).
 
 ## Liens des thèmes 27 à 40 (25/12)
 - [x] (session 40) Audios officiels ajoutés : 205/210. Reste 5 titres de blind test à remplacer ou à compléter (voir `docs/VIDEOS_A_VERIFIER.md`) et 115 durées à relever (`tools/cherche_audio.py --duree`).

@@ -241,12 +241,12 @@ Testé avec un GitHub simulé seulement.
 - [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
 - [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
 
-## Session 34
+## Session 39 bis (notée « Session 34 » jusqu'au 26/12)
 - [ ] (LiLoo) Réseau du 25/12 au soir (même lieu que le 24 ? VPN ou bloqueur de pubs sur le téléphone Chrome ?) ; nouveau diagnostic avec la version qui note micro et adresses.
-- [ ] `test-e2e-journal.mjs` « copier » échoue aussi sur `main` du 25/12 (presse-papiers) : à regarder.
-- [ ] (LiLoo) ⚙️ Réglages › 🛰 Relais › « Tester les relais » sur le téléphone : le relais gratuit est-il joignable ? (le bac à sable ne peut pas y accéder)
+- [x] (test auto, session 44) `test-e2e-journal.mjs` passe de nouveau (« Copier » limité aux 150 dernières entrées).
+- [x] (journal de LiLoo du 25/12 soir, lu en session 44) « Tester les relais » : relais personnel Metered OK. (Open Relay gratuit : mort le 25/12, retiré quand un relais personnel est réglé.) Question d'origine : le relais gratuit est-il joignable ? (le bac à sable ne peut pas y accéder)
 - [ ] (LiLoo) Avec le réseau du 25/12 : joueur Chrome et animateur se connectent-ils maintenant (au besoin par le relais) ? Le journal dira « Chemin … relais TURN ».
-- [ ] (LiLoo, si le relais gratuit est injoignable) Compte gratuit metered.ca → coller le lien de l'API dans Réglages › Relais.
+- [x] (LiLoo, 25/12) Compte gratuit metered.ca fait, lien collé (journal : chemins « relais TURN udp »). Étape d'origine : compte gratuit metered.ca → coller le lien de l'API dans Réglages › Relais.
 
 ## Session 40 — liens YouTube des thèmes « Spécial artiste »
 - [ ] (LiLoo) Charger quelques thèmes 27 à 40 et lancer « 🔍 Tester les vidéos » : les 205 nouveaux liens s'intègrent-ils ?
@@ -263,6 +263,9 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) En vrai : un joueur propose une chanson d'une thématique chargée mais pas lancée ; le message est-il assez visible pour l'animateur ? Le rappel 🙋 de la carte Session suffit-il ?
 - [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?
 - [ ] `test-e2e-synchro.mjs` plante sur `main` du 25/12 (`#b-game` invisible, base repliée) : à réparer.
+
+## Session 42 bis — relais synchronisé
+- [x] (test auto) `docs/test-e2e-relais-synchro.mjs`.
 - [ ] (LiLoo) Relais collé sur un téléphone → « ⟳ Synchroniser » sur l'autre : le relais apparaît dans Réglages › Relais.
 
 ## Session 43 — joueur iPhone en 5G

@@ -9,6 +9,8 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 3. Regarder `docs/PROMPTS.md` : si LiLoo demande « le prochain prompt », exécuter le premier prompt non coché.
 
 ## En fin de session (obligatoire, avant le dernier commit)
+- Numéro de session : plusieurs fils travaillent en parallèle. Juste avant le dernier commit, refaire `git fetch` + fusion de `main` et prendre **le plus grand numéro de `docs/FAIT.md` + 1** (renuméroter si un autre fil a pris le même entre-temps). Mettre le même titre de section dans FAIT, A_VERIFIER et ECHECS.
+- `README.md` : mettre à jour si une fonction visible par LiLoo ou les joueurs change.
 - `docs/FAIT.md` : ajouter une section « Session N — date » avec ce qui a été fait.
 - `docs/A_VERIFIER.md` : ajouter ce qui n'a pas pu être testé ; cocher ce qui a été vérifié (et par qui : LiLoo ou test auto).
 - `docs/ECHECS.md` : noter toute impasse ou erreur rencontrée et sa solution, pour ne pas la refaire.
