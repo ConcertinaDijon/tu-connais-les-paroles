@@ -96,3 +96,6 @@
 ## Session 41 — jingles
 - Les jingles « émission TV » de Freesound sont presque tous sous licence non commerciale ou avec attribution, et ce sont souvent des boucles longues qui coupent mal. Solution retenue : jingles composés en synthèse (`tools/make_jingles.py`, numpy + scipy, `pip install scipy`), sans aucun droit.
 - Bac à sable : pas d'écoute possible ; contrôle par enveloppe de volume et spectrogramme (ffmpeg `showspectrumpic`). Le choix final se fait à l'oreille par LiLoo.
+
+## Session 42
+- Test e2e : cliquer « ▶ Démarrer la session » juste après le rechargement de l'animateur échoue parfois (TV pas encore reliée, `needTv()`) ; et une proposition envoyée juste après ce rechargement peut se perdre (« Envoi… » sans réponse). Solution dans le test : recliquer tant que la session n'est pas active, attendre 2 s après le rechargement.

@@ -257,3 +257,8 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Jingle joué au 1er morceau seulement, vidéo préparée puis lancée 3,2 s après, animation affichée puis retirée : `docs/test-e2e-jingle.mjs`.
 - [ ] (LiLoo, vraie TV) Le jingle s'entend bien et la chanson YouTube démarre juste après, sans trou trop long ni chevauchement gênant (régler `JINGLE_MS` dans `js/tv.js` et `js/remote.js` si besoin).
 - [ ] (LiLoo, Freebox / Firefox Android) L'animation est fluide sur la TV.
+
+## Session 42 — thématique des chansons proposées
+- [x] (test auto, `docs/test-e2e-themes-proposees.mjs`) Proposition d'une chanson d'une autre thématique : thématique affichée au joueur, animateur prévenu, rappel dans la carte Session, pas de doublon ; chanson de la session en cours ; refus si déjà proposée ou déjà jouée.
+- [ ] (LiLoo) En vrai : un joueur propose une chanson d'une thématique chargée mais pas lancée ; le message est-il assez visible pour l'animateur ? Le rappel 🙋 de la carte Session suffit-il ?
+- [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?

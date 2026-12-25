@@ -151,7 +151,9 @@
     if (m.t === 'ackKvote') { if (m.ok) myVote = m.n; $('kv-status').textContent = m.ok ? '✓ Merci pour ton vote (' + m.n + ' ★)' : '⚠ ' + m.reason; renderKvote(); }
     if (m.t === 'sgInfo') $('sg-status').textContent = m.msg;
     if (m.t === 'ackSuggest') {
-      $('sg-status').textContent = m.ok ? `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…` : '⚠ ' + (m.reason || 'Proposition refusée.');
+      $('sg-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Proposition refusée.')
+        : m.theme ? (m.aLancer ? `✓ Elle est déjà dans la thématique « ${m.theme} » (${m.jeu}) : l'animateur est prévenu, il lancera cette thématique.` : `✓ Elle est déjà dans la thématique « ${m.theme} », en cours (${m.jeu}) : elle passera bientôt !`)
+        : `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…`;
       if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
     if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; lk.stop(); showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }

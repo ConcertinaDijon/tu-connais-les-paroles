@@ -381,3 +381,10 @@
 - TV : joue le jingle, affiche une animation plein écran aux couleurs du jeu (barres lumineuses, anneaux, étincelles, nom de la session) puis démarre la vidéo 3,2 s plus tard. Pause, nouveau chargement ou lecture forcée annulent l'attente.
 - Blind test : le chrono des réponses (`B.t0`) est décalé de la durée du jingle.
 - Test : `docs/test-e2e-jingle.mjs` (faux lecteur YouTube).
+
+## Session 42 — 25/12/2026 (proposition d'une chanson déjà dans la base)
+- Demande de LiLoo : quand un joueur propose une chanson qui existe déjà dans la base, lui dire dans quelle thématique elle se trouve et prévenir l'animateur qu'il faudra lancer cette thématique.
+- `onPlayer` (remote.js) : la chanson est cherchée dans la liste du jeu choisi (titre sans accents ni ponctuation, artiste facultatif et approché : `memeTitre`). Au lieu de « déjà dans la liste », la proposition est **rattachée à la chanson existante** (`suggestedBy`, `proposePar`, chanteur en karaoké s'il n'y en a pas) : pas de doublon, et les règles du proposeur (P10) s'appliquent.
+- Joueur : « ✓ Elle est déjà dans la thématique « X » : l'animateur est prévenu, il lancera cette thématique » (ou « en cours : elle passera bientôt »). Refus clairs, avec la thématique : chanson déjà jouée, déjà proposée (par soi ou par un autre joueur).
+- Animateur : message « Pensez à lancer cette thématique ! », et dans la carte 🎬 Session du jeu un rappel permanent « 🙋 Thématique(s) à lancer » (chansons et proposeurs, bouton 🎯 qui choisit la session) ; ces thématiques sont marquées 🙋 dans la liste des sessions ; rappel aussi à la fin d'une session. Le rappel disparaît quand la thématique est lancée ou la chanson jouée.
+- Test : `docs/test-e2e-themes-proposees.mjs` (16 vérifications) ; `test-e2e-propositions` et `test-e2e-proposeur` passent toujours. Capture : `/mnt/project-files/tclp/captures/thematique-a-lancer.png` (fichiers du projet).
