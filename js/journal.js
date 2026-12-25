@@ -18,11 +18,13 @@
   }
   const BROWSER = browser();
 
-  // Nettoyage : pas de clé GitHub, pas d'image (photo), pas de texte long (paroles).
+  // Nettoyage : pas de clé GitHub ni Google, pas d'image (photo), pas de texte long (paroles).
   function clean(s, n = 300) {
     return String(s == null ? '' : s)
       .replace(/(github_pat_|ghp_|gho_|ghu_|ghs_)[A-Za-z0-9_]+/g, '[clé masquée]')
       .replace(/Bearer\s+\S+/gi, 'Bearer [masqué]')
+      .replace(/([?&]key=)[^&\s"']+/gi, '$1[masqué]')
+      .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[clé masquée]')                 // clé Google (YouTube Data API, P10)
       .replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, '[données masquées]')
       .replace(/\s+/g, ' ').trim().slice(0, n);
   }
