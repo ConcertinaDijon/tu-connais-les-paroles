@@ -252,3 +252,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Charger quelques thèmes 27 à 40 et lancer « 🔍 Tester les vidéos » : les 205 nouveaux liens s'intègrent-ils ?
 - [ ] (LiLoo) Écouter les choix signalés « à écouter » dans `docs/VIDEOS_A_VERIFIER.md` (section du 25/12/2026).
 - [ ] 115 nouveaux liens n'ont pas de durée dans `docs/listes/durees.tsv` (trouvés par recherche web, sans durée) : pas de comparaison avec la durée du `.lrc` pour eux. À compléter avec `tools/cherche_audio.py --duree ID` quand youtubei répond.
+
+## Session 41 — jingle de lancement
+- [x] (test auto) Jingle joué au 1er morceau seulement, vidéo préparée puis lancée 3,2 s après, animation affichée puis retirée : `docs/test-e2e-jingle.mjs`.
+- [ ] (LiLoo, vraie TV) Le jingle s'entend bien et la chanson YouTube démarre juste après, sans trou trop long ni chevauchement gênant (régler `JINGLE_MS` dans `js/tv.js` et `js/remote.js` si besoin).
+- [ ] (LiLoo, Freebox / Firefox Android) L'animation est fluide sur la TV.

@@ -177,7 +177,7 @@
     }
   };
   // Enregistrements : kind -> fichier (dans sons/). Volume déjà égalisé à l'export (ffmpeg loudnorm), VOL_FICHIER ajuste l'ensemble.
-  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', aww: 'aww.mp3' };
+  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', aww: 'aww.mp3', jingle: 'jingle.mp3' };
   const VOL_FICHIER = .9;
   let bufs = {}, bufsCtx = null, chargement = null;
   function preload(ctx) {

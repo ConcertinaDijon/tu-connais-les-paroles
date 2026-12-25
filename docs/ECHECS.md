@@ -92,3 +92,7 @@
 ## Session 40
 - `tools/cherche_audio.py` ne trouvait plus rien (« Aucun résultat ») avec le client 1.20251215 : client trop ancien → 1.20261201.01.00.
 - youtubei.googleapis.com a renvoyé 403 (« your computer or network may be sending automated queries ») après ~100 recherches espacées de 3 s, pendant plus de 30 min. Solution : recherche web Firecrawl `"Provided to YouTube by" artiste titre` limitée à youtube.com (Art Tracks reconnaissables, album lisible dans la description, mais pas de durée). Attention aux reprises : la description peut citer l'artiste comme compositeur (« Composer: Adele Adkins ») → vérifier que l'artiste est juste après le « · ».
+
+## Session 41 — jingles
+- Les jingles « émission TV » de Freesound sont presque tous sous licence non commerciale ou avec attribution, et ce sont souvent des boucles longues qui coupent mal. Solution retenue : jingles composés en synthèse (`tools/make_jingles.py`, numpy + scipy, `pip install scipy`), sans aucun droit.
+- Bac à sable : pas d'écoute possible ; contrôle par enveloppe de volume et spectrogramme (ffmpeg `showspectrumpic`). Le choix final se fait à l'oreille par LiLoo.

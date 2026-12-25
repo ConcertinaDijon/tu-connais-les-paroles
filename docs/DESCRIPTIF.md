@@ -87,6 +87,10 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
+## Jingle de lancement de session (session 41)
+- `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (remote.js) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.
+- TV (`load()` de tv.js) : `sons/jingle.mp3` (`TCLP.sons.play('jingle')`), couche `#jingle` (animation CSS dans theme.css, couleur `--z` du jeu), vidéo chargée sans lecture puis `play()` après `JINGLE_MS` (3200 ms, même valeur dans remote.js). `pause`, un nouveau `load` ou `play` annulent l'attente et retirent l'animation.
+
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
 - `TCLP.keepAwake()` (common.js) demande le Wake Lock sur les trois pages (https nécessaire).

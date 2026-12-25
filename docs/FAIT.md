@@ -374,3 +374,10 @@
 - Recherche : `tools/cherche_audio.py` (version du client YouTube Music mise à jour : 1.20261201) pour les 100 premiers, puis youtubei a bloqué (403 « automated queries ») → recherche web Firecrawl `"Provided to YouTube by" artiste titre` sur youtube.com, qui donne titre, artiste et album (pas la durée).
 - 5 titres de blind test sans lien (introuvables ou erreurs probables de la liste) et quelques choix à écouter : `docs/VIDEOS_A_VERIFIER.md`.
 - `durees.tsv` : 90 durées ajoutées ; `js/listes.js` régénéré ; en-têtes des thèmes et `docs/listes/README.md` mis à jour.
+
+## Session 41 — 25/12/2026 (jingle et animation de lancement de session)
+- 7 jingles proposés à LiLoo (5 composés par Claude avec `tools/make_jingles.py`, 2 de Freesound) ; LiLoo a choisi le **E** (« fanfare synthé ») → `sons/jingle.mp3`.
+- « ▶ Démarrer la session » arme `data.sessions[jeu].jingle` ; le 1er morceau lancé ensuite (karaoké, extrait de blind test ou « Lancer la chanson » en TCLP) part avec `video.jingle = {title, sub}`.
+- TV : joue le jingle, affiche une animation plein écran aux couleurs du jeu (barres lumineuses, anneaux, étincelles, nom de la session) puis démarre la vidéo 3,2 s plus tard. Pause, nouveau chargement ou lecture forcée annulent l'attente.
+- Blind test : le chrono des réponses (`B.t0`) est décalé de la durée du jingle.
+- Test : `docs/test-e2e-jingle.mjs` (faux lecteur YouTube).

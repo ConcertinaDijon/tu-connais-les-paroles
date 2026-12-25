@@ -280,8 +280,34 @@
     broadcast({ t: 'mediaLocal', list });
   };
 
+  /* Jingle de lancement de session : v.jingle = premier morceau d'une session. La TV joue sons/jingle.mp3, prépare la vidéo
+     sans la lancer, puis la démarre après JINGLE_MS (sauf si un autre chargement ou une pause arrive entre-temps). */
+  const JINGLE_MS = 3200;
+  let jingleTimer = null;
+  let jingleHide = null;
+  function showJingle(j) {          // j : {title, sub} (ou true) ; animation CSS (css/theme.css, #jingle), retirée après JINGLE_MS
+    const el = $('jingle'); if (!el) return;
+    const o = j && typeof j === 'object' ? j : {};
+    const sparks = Array.from({ length: 14 }, (_, i) => `<i class="spark" style="--a:${Math.round(i * 360 / 14)}deg"></i>`).join('');
+    el.innerHTML = '<i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="ring"></i><i class="ring r2"></i>' + sparks
+      + '<div class="jg-logo">🎤 Tu connais les paroles ?</div>'
+      + `<div class="jg-title">${TCLP.esc(String(o.title || 'C\'est parti !').slice(0, 60))}</div>`
+      + (o.sub ? `<div class="jg-sub">${TCLP.esc(String(o.sub).slice(0, 60))}</div>` : '');
+    el.classList.add('hidden'); void el.offsetWidth; el.classList.remove('hidden');
+    clearTimeout(jingleHide); jingleHide = setTimeout(hideJingle, JINGLE_MS);
+  }
+  function hideJingle() { clearTimeout(jingleHide); const el = $('jingle'); if (el) { el.classList.add('hidden'); el.innerHTML = ''; } }
   function load(v) {
-    // v : {id, start, end, autoplay} (YouTube), {media, kind, start, autoplay} (fichier importé) ou null (horloge interne)
+    // v : {id, start, end, autoplay, jingle?} (YouTube), {media, kind, start, autoplay, jingle?} (fichier importé) ou null (horloge interne)
+    clearTimeout(jingleTimer); jingleTimer = null;
+    if (v && v.jingle && v.autoplay) {
+      const c = audioCtx(); if (c) TCLP.sons.play('jingle', c);
+      const w = Object.assign({}, v, { autoplay: false }); delete w.jingle;
+      load(w);
+      showJingle(v.jingle);
+      jingleTimer = setTimeout(() => { jingleTimer = null; if (video === w || (!video && !w.id && !w.media)) play(); }, JINGLE_MS);
+      return;
+    }
     lastError = null;
     if (v && v.media) { loadMedia(v); return; }
     stopMedia(); $('yt').classList.remove('hidden');
@@ -301,11 +327,13 @@
   }
 
   function play() {
+    hideJingle();
     if (isMedia()) { mv.play().catch(() => {}); }
     else if (video) { playerReady && player.playVideo(); }
     else if (!clock.running) { clock.since = performance.now(); clock.running = true; }
   }
   function pause() {
+    clearTimeout(jingleTimer); jingleTimer = null; hideJingle();
     if (isMedia()) { mv.pause(); }
     else if (video) { playerReady && player.pauseVideo(); }
     else if (clock.running) { clock.base = clockNow(); clock.running = false; }
@@ -359,7 +387,7 @@
     if (!m || !m.t) return;
     switch (m.t) {
       case 'scene': setScene(m.scene); break;
-      case 'load': load(m.video); updateStill(); break;
+      case 'load': hideJingle(); load(m.video); updateStill(); break;
       case 'cue': playCue(m.kind); break;
       case 'sfx': playSfx(m); break;
       case 'play': play(); break;

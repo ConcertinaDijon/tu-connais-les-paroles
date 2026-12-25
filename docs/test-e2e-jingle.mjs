@@ -1,0 +1,63 @@
+// Test : jingle de lancement de session. « Démarrer la session » puis 1er morceau : la TV joue sons/jingle.mp3, prépare la vidéo
+// sans la lancer, puis la démarre ~3,2 s plus tard. Le morceau suivant part directement, sans jingle.
+// Prérequis : npm i peer playwright-core ; python3 -m http.server 8080 à la racine ; Chrome dans /usr/bin/google-chrome (ou CHROME=...).
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+const srv = spawn('node', ['-e', "import('peer').then(({PeerServer})=>PeerServer({port:9000,path:'/',host:'127.0.0.1'},()=>console.log('up')))"], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise(r => srv.stdout.once('data', r));
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
+const peerCfg = () => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false, config: { iceServers: [] } }));
+// Faux lecteur YouTube (le bac à sable n'a pas accès à youtube.com) : note chaque appel avec son heure
+const fakeYT = () => {
+  window.__yt = [];
+  const log = (k, a) => window.__yt.push({ k, id: a && a.videoId, at: performance.now() });
+  window.YT = { Player: function (el, o) {
+    let st = -1;
+    Object.assign(this, { loadVideoById: a => { log('load', a); st = 1; }, cueVideoById: a => { log('cue', a); st = 5; }, playVideo: () => { log('play'); st = 1; },
+      pauseVideo: () => { log('pause'); st = 2; }, stopVideo: () => {}, unMute: () => {}, setVolume: () => {}, seekTo: () => {}, getCurrentTime: () => 0, getPlayerState: () => st, getDuration: () => 200 });
+    setTimeout(() => o.events.onReady(), 50);
+  } };
+};
+const logs = [], fails = [];
+const check = (n, ok, extra = '') => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + n + ' ' + extra); if (!ok) fails.push(n); };
+const mk = async (vp, mobile, init) => { const c = await b.newContext({ viewport: vp, isMobile: mobile }); await c.addInitScript(peerCfg); if (init) await c.addInitScript(init); const p = await c.newPage(); p.on('pageerror', e => logs.push(e.message)); p.on('dialog', d => d.accept()); return p; };
+const tv = await mk({ width: 1280, height: 720 }, false, fakeYT); await tv.goto('http://localhost:8080/tv.html'); await tv.click('#start-btn');
+await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
+await tv.evaluate(() => { window.__sons = []; const p = TCLP.sons.play; TCLP.sons.play = (k, c) => { window.__sons.push({ k, at: performance.now() }); return p(k, c); }; });
+const code = await tv.textContent('#code');
+const rm = await mk({ width: 400, height: 860 }, true); await rm.goto('http://localhost:8080/remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
+const rc = async sel => { await rm.$eval(sel, e => e.click()); await rm.waitForTimeout(250); };
+check('jingle.mp3 présent dans les sons chargés', await tv.evaluate(() => TCLP.sons.fichiers().jingle === 'jingle.mp3'));
+check('jingle.mp3 servi', await tv.evaluate(() => fetch('sons/jingle.mp3').then(r => r.ok)));
+// Une session de 2 chansons de karaoké
+await rc('nav [data-tab=karaoke]');
+await rm.evaluate(() => document.querySelector('[data-mode=prep]') && document.querySelector('[data-mode=prep]').click());
+await rc('[data-bulk=karaoke]');
+await rm.fill('#bulk-text', 'https://youtu.be/aaaaaaaaaaa | Chanson Un | Artiste\nhttps://youtu.be/bbbbbbbbbbb | Chanson Deux | Artiste');
+await rc('#dlg-bulk button[value=ok]');
+await rm.evaluate(() => document.querySelector('[data-mode=anim]') && document.querySelector('[data-mode=anim]').click());
+await rc('#sess-go-karaoke'); await tv.waitForTimeout(400);
+await tv.evaluate(() => { window.__yt = []; window.__sons = []; });
+const t0 = await tv.evaluate(() => performance.now());
+await rc('#k-next');
+await tv.waitForTimeout(300); await tv.screenshot({ path: '/tmp/jingle-1.png' });
+await tv.waitForTimeout(500);
+let s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
+check('1er morceau : jingle joué par la TV', s.sons.some(x => x.k === 'jingle'), JSON.stringify(s.sons.map(x => x.k)));
+check('1er morceau : vidéo préparée sans être lancée', s.yt.some(x => x.k === 'cue' && x.id === 'aaaaaaaaaaa') && !s.yt.some(x => x.k === 'play' || x.k === 'load'), JSON.stringify(s.yt.map(x => x.k)));
+await tv.waitForTimeout(700); await tv.screenshot({ path: '/tmp/jingle-2.png' });
+const jt = await tv.evaluate(() => { const e = document.getElementById('jingle'); return { vis: !e.classList.contains('hidden'), txt: e.textContent }; });
+check('animation affichée avec le nom de la session', jt.vis && /Liste collée/.test(jt.txt) && /Karaoké/.test(jt.txt), JSON.stringify(jt));
+await tv.waitForTimeout(500); await tv.screenshot({ path: '/tmp/jingle-3.png' });
+await tv.waitForTimeout(2000);
+check('animation retirée quand la chanson démarre', await tv.evaluate(() => document.getElementById('jingle').classList.contains('hidden')));
+s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
+const pl = s.yt.find(x => x.k === 'play'), j = s.sons.find(x => x.k === 'jingle');
+check('1er morceau : la vidéo démarre après le jingle (~3,2 s)', pl && j && pl.at - j.at > 3000 && pl.at - j.at < 3800, pl && j ? Math.round(pl.at - j.at) + ' ms' : '');
+await tv.evaluate(() => { window.__yt = []; window.__sons = []; });
+await rc('#k-next'); await tv.waitForTimeout(800);
+s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
+check('2e morceau : pas de jingle, lancement direct', !s.sons.some(x => x.k === 'jingle') && s.yt.some(x => x.k === 'load' && x.id === 'bbbbbbbbbbb'), JSON.stringify({ yt: s.yt.map(x => x.k), sons: s.sons.map(x => x.k) }));
+check('aucune erreur JS', !logs.length, logs.join(' | '));
+console.log(fails.length ? 'ÉCHECS : ' + fails.length : 'TOUT OK');
+await b.close(); srv.kill('SIGKILL'); process.exit(fails.length ? 1 : 0);
