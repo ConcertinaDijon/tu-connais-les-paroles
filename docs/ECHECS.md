@@ -105,3 +105,7 @@
 - PeerJS 1.5.5 transforme l'échec d'**une** adresse reçue (`addIceCandidate`) en erreur `webrtc` du Peer entier : ne pas détruire la liaison sur cette erreur.
 - Simulation d'adresses illisibles dans un test : les refuser des **deux** côtés, sinon un seul côté suffit (adresse « prflx » découverte en direct) et la liaison s'ouvre.
 - Un joueur invité n'a pas le relais personnel (il n'est que chez LiLoo et sur la TV) : hors du Wi-Fi, il ne passe que si la **TV** a un relais qui marche.
+
+## Session 41 bis — mise à jour non vue par la TV
+- La page de la TV reste ouverte des heures : après une fusion, elle garde l'ancien JavaScript, alors que le téléphone (rechargé) a le nouveau. Une nouveauté gérée par la TV « ne marche pas ». Solution : `TCLP.VERSION` (à changer à chaque nouveauté côté TV) et alerte chez l'animateur.
+- Dans un test Playwright, `TCLP` est un `const` global (pas `window.TCLP`) : pour simuler une autre version, réécrire `js/common.js` avec `page.route`.

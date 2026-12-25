@@ -271,3 +271,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Un joueur en 4G/5G (Wi-Fi coupé) rejoint la partie quand la TV affiche « ✓ relais joignable » ; le journal dit « Chemin … relais TURN ».
 - [ ] (LiLoo) Si un joueur échoue encore : exporter le journal de l'**animateur** (il contient celui de la TV : lignes « Relais de la TV » et « Demande de appareil … reçue, liaison pas ouverte »).
 - [ ] `test-e2e.mjs` et `test-e2e-joueurs.mjs` plantent (TimeoutError) aussi sans les changements de la session 43 : à réparer.
+
+## Session 41 bis — jingle
+- [x] (test auto) Bouton 🎺 Jingle, alerte de version différente : `docs/test-e2e-jingle.mjs`.
+- [ ] (LiLoo) Recharger la TV et le téléphone, toucher 🎺 Jingle : son et animation sur la TV ? Puis « ▶ Démarrer la session » et lancer un morceau.

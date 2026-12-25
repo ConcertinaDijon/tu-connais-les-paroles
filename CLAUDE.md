@@ -31,6 +31,8 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 
 - Listes de chansons : liens YouTube **audio officiel** uniquement (chaîne de l'artiste, « - Topic » / Art Track, ou à défaut l'audio original) ; jamais de clip, de vidéo avec paroles, de reprise, de karaoké ni de live (demande de LiLoo, 23/12/2026, qui remplace celle du 21/12). Vérifier que titre et artiste concordent ; noter les introuvables dans `docs/VIDEOS_A_VERIFIER.md`. Un lien remplacé va dans `docs/listes/anciens-liens.tsv` (mise à jour des chansons déjà enregistrées) et sa durée dans `docs/listes/durees.tsv`, puis `python3 tools/make_listes.py`.
 
+- Version : changer `VERSION` dans `js/common.js` à chaque changement du code de la TV (tv.js, sons.js, css, sons/) ; l'animateur prévient alors si la page de la TV n'a pas été rechargée.
+
 ## Tester
 - Serveur local : `python3 -m http.server 8080` à la racine, puis `http://localhost:8080/tv.html` et `remote.html?room=CODE`.
 - Bac à sable Claude sans accès à YouTube ni à `0.peerjs.com` : utiliser `docs/peer-local.mjs` et `docs/test-e2e.mjs` (Playwright + Chrome), voir `docs/DESCRIPTIF.md` § « Tester en local ».

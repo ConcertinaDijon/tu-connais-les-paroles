@@ -204,8 +204,9 @@
       if (bufs[kind] && bufsCtx === ctx) jouerFichier(ctx, bufs[kind], t);
       else if (kind === 'good') victoire(t);
       else if (kind === 'bad') { buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45); }     // bê ... bêêêê
+      else if (kind === 'jingle') SFX.fanfare(ctx, t);                                    // secours si jingle.mp3 manque
       else if (SFX[kind]) SFX[kind](ctx, t);
     } catch (e) { console.warn(e); }
   }
-  TCLP.sons = { play, preload, fichiers: () => Object.assign({}, FICHIERS), has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
+  TCLP.sons = { play, preload, loaded: k => !!bufs[k] && !!bufsCtx, fichiers: () => Object.assign({}, FICHIERS), has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
 })();

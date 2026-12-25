@@ -313,12 +313,19 @@
     el.classList.add('hidden'); void el.offsetWidth; el.classList.remove('hidden');
     clearTimeout(jingleHide); jingleHide = setTimeout(hideJingle, JINGLE_MS);
   }
+  function playJingleSound() {      // attend la fin du chargement des sons (sinon le 1er jingle après l'ouverture de la TV serait muet)
+    const c = audioCtx(); if (!c) { J.log('sound', 'Jingle : son impossible (pas de contexte audio)'); return; }
+    TCLP.sons.preload(c).then(() => {
+      if (!TCLP.sons.loaded('jingle')) J.log('sound', 'Jingle : sons/jingle.mp3 non chargé, synthèse de secours');
+      TCLP.sons.play('jingle', c);
+    });
+  }
   function hideJingle() { clearTimeout(jingleHide); const el = $('jingle'); if (el) { el.classList.add('hidden'); el.innerHTML = ''; } }
   function load(v) {
     // v : {id, start, end, autoplay, jingle?} (YouTube), {media, kind, start, autoplay, jingle?} (fichier importé) ou null (horloge interne)
     clearTimeout(jingleTimer); jingleTimer = null;
     if (v && v.jingle && v.autoplay) {
-      const c = audioCtx(); if (c) TCLP.sons.play('jingle', c);
+      playJingleSound();
       const w = Object.assign({}, v, { autoplay: false }); delete w.jingle;
       load(w);
       showJingle(v.jingle);
@@ -406,7 +413,7 @@
       case 'scene': setScene(m.scene); break;
       case 'load': hideJingle(); load(m.video); updateStill(); break;
       case 'cue': playCue(m.kind); break;
-      case 'sfx': playSfx(m); break;
+      case 'sfx': if (m.kind === 'jingle') { playJingleSound(); showJingle(m.jingle || true); } else playSfx(m); break;
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -430,7 +437,7 @@
 
   function status() {
     return {
-      time: now(), playing: isPlaying(), videoId: video ? (video.media || video.id) : null,
+      version: TCLP.VERSION, time: now(), playing: isPlaying(), videoId: video ? (video.media || video.id) : null,
       duration: isMedia() ? (mv.duration || 0) : (video && playerReady && player.getDuration ? player.getDuration() : 0),
       stopped: stoppedAt,
       error: lastError

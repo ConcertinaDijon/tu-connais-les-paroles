@@ -398,3 +398,10 @@
 - PeerJS signale une adresse illisible par une erreur `webrtc` du Peer : la liaison n'est plus détruite pour ça (avant, un seul nom `.local` illisible relançait tout).
 - Joueur : si la TV a répondu sans aucune adresse joignable de l'extérieur, le message conseille « connecte-toi au Wi-Fi de la maison (si tu es en 4G/5G) ».
 - Test : `docs/test-e2e-iphone-5g.mjs` (11 vérifications) ; `test-e2e-relais`, `-connexion`, `-chrome-micro`, `-relais-synchro`, `-journal` passent toujours.
+
+## Session 41 bis — 26/12/2026 (jingle introuvable chez LiLoo)
+- LiLoo n'arrivait pas à entendre le jingle. Causes probables : la page de la TV restée ouverte avec l'ancien code (le jingle est géré par la TV), une session lancée avant la mise à jour (pas de drapeau `jingle`), ou le mp3 pas encore chargé au 1er lancement.
+- `TCLP.VERSION` (common.js) : la TV l'envoie dans son statut ; l'animateur affiche « rechargez la page de la TV » si elle diffère (et le note au journal).
+- Bouton « 🎺 Jingle » dans la barre des effets : son + animation à la demande, sans retarder la chanson.
+- TV : le jingle attend la fin du chargement des sons ; si `jingle.mp3` manque, fanfare synthétisée de secours (noté au journal).
+- « ▶ Démarrer la session » affiche « 🎺 Le jingle sera joué au lancement du premier morceau ».
