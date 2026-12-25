@@ -58,7 +58,7 @@
   const lk = TCLP.link({
     room: () => room,
     onConn: c => { conn = c; },
-    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
+    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
     onData: m => onTv(m),
     onState: s => {
       if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
@@ -87,6 +87,26 @@
   $('j-filter').onchange = renderJournal;
   $('j-copy').onclick = async () => { const ok = await J.copy(J.text()); $('j-count').textContent = ok ? '✓ Journal copié : collez-le dans un message.' : 'Copie impossible : utilisez « Exporter ».'; };
   $('j-export').onclick = () => J.exporter();
+
+  /* ---------- Relais de connexion (TURN), voir TCLP.turn dans common.js ---------- */
+  const sendTurn = () => lk.send({ t: 'turn', list: TCLP.ownTurn() });
+  $('t-turn').value = localStorage.getItem('tclp-turn-url') || (TCLP.ownTurn().length ? JSON.stringify(TCLP.ownTurn()) : '');
+  $('t-save').onclick = async () => {
+    const st = $('t-status'); st.textContent = 'Enregistrement…';
+    try {
+      const l = await TCLP.turn.save($('t-turn').value);
+      st.textContent = l.length ? '✓ Relais enregistré (' + l.length + ' serveur' + (l.length > 1 ? 's' : '') + '). ' + (sendTurn() ? 'Envoyé à la TV.' : 'Il sera envoyé à la TV à la connexion.') + ' Rechargez la page pour l\'utiliser ici.' : 'Relais personnel retiré.';
+      if (!l.length) sendTurn();
+    } catch (e) { st.textContent = '✗ ' + (e.message || e); }
+  };
+  $('t-test').onclick = async () => {
+    const st = $('t-status'); st.textContent = 'Test en cours (8 s)…';
+    const own = TCLP.ownTurn().filter(x => [].concat(x.urls || []).some(u => /^turns?:/.test(u)));
+    const free = TCLP.iceServers().filter(x => [].concat(x.urls || []).some(u => /openrelay/.test(u)));
+    const [a, b] = await Promise.all([own.length ? TCLP.turn.test(own) : Promise.resolve(null), TCLP.turn.test(free)]);
+    st.textContent = (a === null ? 'Relais personnel : aucun. ' : 'Relais personnel : ' + (a ? '✓ joignable' : '✗ injoignable (lien ou identifiants ?)') + '. ') + 'Relais gratuit : ' + (b ? '✓ joignable' : '✗ injoignable') + '.';
+    J.log('info', 'Test des relais : personnel ' + (a === null ? 'aucun' : a ? 'OK' : 'injoignable') + ', gratuit ' + (b ? 'OK' : 'injoignable'));
+  };
   $('j-clear').onclick = () => { if (confirm('Vider le journal des problèmes de ce téléphone ?')) { J.clear(); renderJournal(); } };
   function connect() {
     if (!room) { $('connect-box').classList.remove('hidden'); return; }

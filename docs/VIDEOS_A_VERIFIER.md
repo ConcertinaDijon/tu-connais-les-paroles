@@ -55,3 +55,23 @@ Titres qui n'existaient pas, remplacés ou retirés :
 - [ ] Le Prince de Bel-Air : DJ Jazzy Jeff & The Fresh Prince (Will Smith).
 - [ ] Il est vraiment phénoménal : Phenomenal Club (le groupe de Patrick Sébastien).
 - [ ] Chaud cacao – Annie Cordy : titre officiel « Cho ka ka o ».
+
+## Thèmes « Spécial artiste » (27 à 40) : liens ajoutés le 25/12/2026 (session 40)
+
+205 titres sur 210 ont un lien vers l'Art Track officiel (« - Topic »). À écouter avant la soirée :
+- [ ] Je t'aime mélancolie – Mylène Farmer (35) : seule la version « Mix 2001 » du *Best Of* est en ligne (pas la version de l'album *L'autre*).
+- [ ] Oh My God – Adele (38) : Art Track de la chaîne « Adele - Topic », titre affiché « Adele - Oh My God » : vérifier que c'est bien la chanson.
+- [ ] Happier – Ed Sheeran (37) : piste de la compilation *+-=÷× (Tour Collection)* (version studio, pas le live).
+- [ ] Versace on the Floor – Bruno Mars (36) : « Versace on the Floor (Single) », version single.
+- [ ] Tu vas me manquer – Pascal Obispo (33) : titre officiel « Tu vas me manquer (les mains qui se cherchent) ».
+- [ ] 1980 – Pascal Obispo (33) : version de la compilation *MillésimeS* (avec Melissa Mars).
+- [ ] Écoute la musique – Michel Berger (29) : titre officiel « Écoute la musique (Quelle consolation fantastique) ».
+- [ ] Merci – Florent Pagny (34) : « Merci (normal) », compilation *Master Serie*.
+- [ ] Titres de Michel Berger et France Gall : versions « Remasterisé en 2002 / 2004 » (mêmes enregistrements).
+
+Introuvables (titres de blind test laissés sans lien : bouton 🔎 puis ✎ dans l'appli, ou remplacer le titre) :
+- [ ] Être et avoir – Zazie (32) : la chanson existe (album *Za7ie*, 2010) mais aucun audio officiel trouvé.
+- [ ] Ça se fait – Pascal Obispo (33) : aucune chanson d'Obispo de ce nom trouvée ; probablement une erreur de la liste (session 38, écrite de mémoire) : à remplacer.
+- [ ] Juste un peu d'amour – Pascal Obispo (33) : chanson collective de 2024 (Obispo, Le Forestier, Jonasz, Sanson, Féfé), pas un titre d'Obispo seul ; à remplacer ou à corriger en artiste.
+- [ ] Laissez-nous respirer – Florent Pagny (34) : single de 1988 absent des plateformes (seulement des reprises et une archive télé).
+- [ ] Finesse – Bruno Mars (36) : seuls le remix avec Cardi B et des reprises apparaissent ; la version de l'album *24K Magic* n'a pas été trouvée.

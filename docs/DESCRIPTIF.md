@@ -61,6 +61,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 
 ## Journal des problèmes (session 29)
 - `js/journal.js` → `TCLP.journal` : `init({role, room(), pseudo()})`, `log(kind, msg, extra)`, `merge(list, {pseudo})`, `text()`, `diagnostic(état)`, `copy`, `exporter`, `clear`, `watchConn(conn, qui)` (ICE dès la demande de liaison + type de chemin à l'ouverture), `connState(conn)` (état WebRTC d'une liaison pas ouverte, pour le journal).
+- Relais (TURN) : `iceServers()` = STUN + relais personnel (`tclp-turn`) + Open Relay (identifiants HMAC-SHA1 48 h, coupé si `tclp-openrelay`='0') + TURN PeerJS. `TCLP.turn` : `parse` (lien API Metered, JSON ou code JS), `save`, `refresh` (relit `tclp-turn-url`), `test(servers)` (nombre d'adresses relais). Message animateur → TV `{t:'turn', list}` : la TV garde la liste et l'applique à `peer.options.config`.
 - `TCLP.iceUnmask` : `needed()` (pas Firefox et micro pas autorisé), `ask()` (demande le micro et le libère) : sur Chrome, le micro autorisé fait annoncer la vraie adresse locale au lieu de `xxxx.local`. Appelé quand le joueur rejoint et quand l'animateur touche l'alerte de connexion. `clear()` du journal retient son heure (`tclp-journal-vide`) : `merge` ignore les entrées plus anciennes.
 - `TCLP.link` : TV introuvable → attente 6, 6, 10, 15, 20 puis 30 s, aucun essai quand la page est cachée, journal limité (3 premiers puis 1 sur 10).
 - Stockage `localStorage['tclp-journal']` (500 entrées, propre à chaque appareil). Entrée : `{id, at, r, k, m, room, p, b, x?}` ; jamais de paroles, photo ni clé (nettoyage dans `clean`).
@@ -86,7 +87,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
-## Jingle de lancement de session (session 40)
+## Jingle de lancement de session (session 41)
 - `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (remote.js) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.
 - TV (`load()` de tv.js) : `sons/jingle.mp3` (`TCLP.sons.play('jingle')`), couche `#jingle` (animation CSS dans theme.css, couleur `--z` du jeu), vidéo chargée sans lecture puis `play()` après `JINGLE_MS` (3200 ms, même valeur dans remote.js). `pause`, un nouveau `load` ou `play` annulent l'attente et retirent l'animation.
 

@@ -26,6 +26,12 @@ async function run(args, label, expectMic) {
   const cands = await hostCands(p);
   if (expectMic) { ok(!/refusé/.test(mic), 'micro autorisé (déjà accordé ici, donc pas redemandé)', mic); ok(cands.length && cands.every(a => !/\.local$/.test(a)), 'adresse locale réelle annoncée (plus de .local)', cands); }
   else { ok(/refusé/.test(mic), 'micro refusé : noté au journal, sans bloquer', mic); ok(cands.some(a => /\.local$/.test(a)), 'adresse cachée (.local), comme avant', cands); }
+  if (!expectMic) {   // joueur déjà inscrit qui revient (rechargement) : connexion automatique, le micro doit être redemandé aussi
+    await p.reload(); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 30000 }).catch(() => {});
+    await new Promise(r => setTimeout(r, 2000));
+    ok((await p.evaluate(() => TCLP.journal.list().filter(e => /Micro refusé/.test(e.m)).length)) >= 2, 'retour automatique (sans toucher « Rejoindre ») : micro redemandé');
+    ok(/^WebRTC \w+, ici .+, en face .+/.test(await p.evaluate(() => TCLP.journal.connState(window.__conn))), 'journal : adresses annoncées résumées', await p.evaluate(() => TCLP.journal.connState(window.__conn)));
+  }
   ok(!errs.length, 'aucune erreur JS', errs);
   await b.close();
 }

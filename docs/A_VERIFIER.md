@@ -235,13 +235,25 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 38
 - [ ] Menu « Charger une liste » : les 14 thèmes et les 2 nouvelles familles (test e2e non lancé, playwright-core absent).
-- [ ] Titres et artistes des thèmes 27 à 40, écrits de mémoire : à confirmer en ajoutant les liens.
+- [x] (session 40, recherche YouTube Music) Titres et artistes des thèmes 27 à 40 : 205/210 retrouvés en Art Track officiel ; 5 douteux ou introuvables listés dans `docs/VIDEOS_A_VERIFIER.md`.
 
 ## Session 39 — clé YouTube
 - [x] (LiLoo, 25/12) Propositions de joueurs absentes des listes en Karaoké, Blind test et TCLP avec la vraie clé : audio officiel et paroles OK.
 - [x] (test manuel Node) Journal : `key=AIza…` et `AIza…` remplacés par « [masqué] » / « [clé masquée] ».
 
-## Session 40 — jingle de lancement
+## Session 34
+- [ ] (LiLoo) Réseau du 25/12 au soir (même lieu que le 24 ? VPN ou bloqueur de pubs sur le téléphone Chrome ?) ; nouveau diagnostic avec la version qui note micro et adresses.
+- [ ] `test-e2e-journal.mjs` « copier » échoue aussi sur `main` du 25/12 (presse-papiers) : à regarder.
+- [ ] (LiLoo) ⚙️ Réglages › 🛰 Relais › « Tester les relais » sur le téléphone : le relais gratuit est-il joignable ? (le bac à sable ne peut pas y accéder)
+- [ ] (LiLoo) Avec le réseau du 25/12 : joueur Chrome et animateur se connectent-ils maintenant (au besoin par le relais) ? Le journal dira « Chemin … relais TURN ».
+- [ ] (LiLoo, si le relais gratuit est injoignable) Compte gratuit metered.ca → coller le lien de l'API dans Réglages › Relais.
+
+## Session 40 — liens YouTube des thèmes « Spécial artiste »
+- [ ] (LiLoo) Charger quelques thèmes 27 à 40 et lancer « 🔍 Tester les vidéos » : les 205 nouveaux liens s'intègrent-ils ?
+- [ ] (LiLoo) Écouter les choix signalés « à écouter » dans `docs/VIDEOS_A_VERIFIER.md` (section du 25/12/2026).
+- [ ] 115 nouveaux liens n'ont pas de durée dans `docs/listes/durees.tsv` (trouvés par recherche web, sans durée) : pas de comparaison avec la durée du `.lrc` pour eux. À compléter avec `tools/cherche_audio.py --duree ID` quand youtubei répond.
+
+## Session 41 — jingle de lancement
 - [x] (test auto) Jingle joué au 1er morceau seulement, vidéo préparée puis lancée 3,2 s après, animation affichée puis retirée : `docs/test-e2e-jingle.mjs`.
 - [ ] (LiLoo, vraie TV) Le jingle s'entend bien et la chanson YouTube démarre juste après, sans trou trop long ni chevauchement gênant (régler `JINGLE_MS` dans `js/tv.js` et `js/remote.js` si besoin).
 - [ ] (LiLoo, Freebox / Firefox Android) L'animation est fluide sur la TV.
