@@ -350,3 +350,9 @@
 - Reprise : `L.hideWords` / `L.hideLines` sont gardés dans la session ; une ancienne session sans ces champs = ligne entière.
 - Branche fusionnée avec celle de la PR #19 (points du proposeur) : la PR #20 se fusionne après la #19. `test-e2e-proposeur.mjs` adapté (au niveau 1, la bonne réponse du quiz est le dernier mot) : OK.
 - Test : `docs/test-e2e-niveaux-mots.mjs` (nouveau, 26 vérifications, OK). `-candidat`, `-quiz`, `-session8` OK ; `-reprise` échoue avec et sans ce changement (déjà noté dans ECHECS.md).
+
+## Session 38 — 25/12/2026 (14 thèmes « Spécial artiste »)
+- Demande de LiLoo : listes pour les 3 jeux sur 14 artistes, chansons absentes des listes, avec liens YouTube, rangées aussi dans d'autres catégories.
+- Thèmes 27 à 40 : 15 blind test, 5 karaoké, 5 TCLP (210 titres). Contrôle automatique des titres déjà présents (seul homonyme : Sweet Dreams, Eurythmics / Beyoncé).
+- Familles « Spécial artistes français » et « Spécial stars internationales » ; chaque thème est aussi dans sa famille d'époque (`make_listes.py` l'autorise désormais).
+- **Liens YouTube non ajoutés** : accès réseau bloqué (youtube.com et youtubei.googleapis.com), voir ECHECS.md.

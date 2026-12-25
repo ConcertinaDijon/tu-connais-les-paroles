@@ -1119,9 +1119,499 @@ const TCLP_LISTES = [
    "https://youtu.be/VHK5k2ieudc | Don't Go Breaking My Heart | Elton John et Kiki Dee",
    "https://youtu.be/r3BWaRkJ58M | I Got You Babe | Sonny & Cher"
   ]
+ },
+ {
+  "id": "27",
+  "nom": "Spécial Jean-Jacques Goldman",
+  "karaoke": [
+   "Envole-moi | Jean-Jacques Goldman",
+   "Comme toi | Jean-Jacques Goldman",
+   "Au bout de mes rêves | Jean-Jacques Goldman",
+   "Je marche seul | Jean-Jacques Goldman",
+   "Encore un matin | Jean-Jacques Goldman"
+  ],
+  "blind": [
+   "Envole-moi | Jean-Jacques Goldman",
+   "Comme toi | Jean-Jacques Goldman",
+   "Au bout de mes rêves | Jean-Jacques Goldman",
+   "Je marche seul | Jean-Jacques Goldman",
+   "Encore un matin | Jean-Jacques Goldman",
+   "La Vie par procuration | Jean-Jacques Goldman",
+   "Elle a fait un bébé toute seule | Jean-Jacques Goldman",
+   "Il changeait la vie | Jean-Jacques Goldman",
+   "On ira | Jean-Jacques Goldman",
+   "Sache que je | Jean-Jacques Goldman",
+   "Quand tu danses | Jean-Jacques Goldman",
+   "Veiller tard | Jean-Jacques Goldman",
+   "Bonne idée | Jean-Jacques Goldman",
+   "Famille | Jean-Jacques Goldman",
+   "Tout était dit | Jean-Jacques Goldman"
+  ],
+  "tclp": [
+   "Envole-moi | Jean-Jacques Goldman",
+   "Comme toi | Jean-Jacques Goldman",
+   "Au bout de mes rêves | Jean-Jacques Goldman",
+   "Je marche seul | Jean-Jacques Goldman",
+   "Encore un matin | Jean-Jacques Goldman"
+  ]
+ },
+ {
+  "id": "28",
+  "nom": "Spécial Johnny Hallyday",
+  "karaoke": [
+   "Quelque chose de Tennessee | Johnny Hallyday",
+   "Gabrielle | Johnny Hallyday",
+   "Je te promets | Johnny Hallyday",
+   "L'Envie | Johnny Hallyday",
+   "Marie | Johnny Hallyday"
+  ],
+  "blind": [
+   "Quelque chose de Tennessee | Johnny Hallyday",
+   "Gabrielle | Johnny Hallyday",
+   "Je te promets | Johnny Hallyday",
+   "L'Envie | Johnny Hallyday",
+   "Marie | Johnny Hallyday",
+   "Retiens la nuit | Johnny Hallyday",
+   "Oh ! Ma jolie Sarah | Johnny Hallyday",
+   "La musique que j'aime | Johnny Hallyday",
+   "Diego libre dans sa tête | Johnny Hallyday",
+   "Laura | Johnny Hallyday",
+   "Derrière l'amour | Johnny Hallyday",
+   "Vivre pour le meilleur | Johnny Hallyday",
+   "Requiem pour un fou | Johnny Hallyday",
+   "Ma gueule | Johnny Hallyday",
+   "L'Idole des jeunes | Johnny Hallyday"
+  ],
+  "tclp": [
+   "Quelque chose de Tennessee | Johnny Hallyday",
+   "Gabrielle | Johnny Hallyday",
+   "Je te promets | Johnny Hallyday",
+   "L'Envie | Johnny Hallyday",
+   "Marie | Johnny Hallyday"
+  ]
+ },
+ {
+  "id": "29",
+  "nom": "Spécial Michel Berger",
+  "karaoke": [
+   "La Groupie du pianiste | Michel Berger",
+   "Quelques mots d'amour | Michel Berger",
+   "Le Paradis blanc | Michel Berger",
+   "Chanter pour ceux qui sont loin de chez eux | Michel Berger",
+   "Seras-tu là ? | Michel Berger"
+  ],
+  "blind": [
+   "La Groupie du pianiste | Michel Berger",
+   "Quelques mots d'amour | Michel Berger",
+   "Le Paradis blanc | Michel Berger",
+   "Chanter pour ceux qui sont loin de chez eux | Michel Berger",
+   "Seras-tu là ? | Michel Berger",
+   "Mademoiselle Chang | Michel Berger",
+   "Celui qui chante | Michel Berger",
+   "Les Princes des villes | Michel Berger",
+   "Attendre | Michel Berger",
+   "Pour me comprendre | Michel Berger",
+   "La Minute de silence | Michel Berger",
+   "Écoute la musique | Michel Berger",
+   "Voyou | Michel Berger",
+   "Lumière du jour | Michel Berger",
+   "Ça ne tient pas debout | Michel Berger"
+  ],
+  "tclp": [
+   "La Groupie du pianiste | Michel Berger",
+   "Quelques mots d'amour | Michel Berger",
+   "Le Paradis blanc | Michel Berger",
+   "Chanter pour ceux qui sont loin de chez eux | Michel Berger",
+   "Seras-tu là ? | Michel Berger"
+  ]
+ },
+ {
+  "id": "30",
+  "nom": "Spécial Francis Cabrel",
+  "karaoke": [
+   "Petite Marie | Francis Cabrel",
+   "L'Encre de tes yeux | Francis Cabrel",
+   "La Dame de Haute-Savoie | Francis Cabrel",
+   "Encore et encore | Francis Cabrel",
+   "Octobre | Francis Cabrel"
+  ],
+  "blind": [
+   "Petite Marie | Francis Cabrel",
+   "L'Encre de tes yeux | Francis Cabrel",
+   "La Dame de Haute-Savoie | Francis Cabrel",
+   "Encore et encore | Francis Cabrel",
+   "Octobre | Francis Cabrel",
+   "Hors saison | Francis Cabrel",
+   "Répondez-moi | Francis Cabrel",
+   "Les Murs de poussière | Francis Cabrel",
+   "Question d'équilibre | Francis Cabrel",
+   "La Cabane du pêcheur | Francis Cabrel",
+   "Elle écoute pousser les fleurs | Francis Cabrel",
+   "Animal | Francis Cabrel",
+   "La Robe et l'Échelle | Francis Cabrel",
+   "Les Chemins de traverse | Francis Cabrel",
+   "Tout le monde y pense | Francis Cabrel"
+  ],
+  "tclp": [
+   "Petite Marie | Francis Cabrel",
+   "L'Encre de tes yeux | Francis Cabrel",
+   "La Dame de Haute-Savoie | Francis Cabrel",
+   "Encore et encore | Francis Cabrel",
+   "Octobre | Francis Cabrel"
+  ]
+ },
+ {
+  "id": "31",
+  "nom": "Spécial France Gall",
+  "karaoke": [
+   "Il jouait du piano debout | France Gall",
+   "La Déclaration d'amour | France Gall",
+   "Tout pour la musique | France Gall",
+   "Babacar | France Gall",
+   "Débranche | France Gall"
+  ],
+  "blind": [
+   "Il jouait du piano debout | France Gall",
+   "La Déclaration d'amour | France Gall",
+   "Tout pour la musique | France Gall",
+   "Babacar | France Gall",
+   "Débranche | France Gall",
+   "Musique | France Gall",
+   "Samba mambo | France Gall",
+   "Viens je t'emmène | France Gall",
+   "Laisse tomber les filles | France Gall",
+   "Sacré Charlemagne | France Gall",
+   "Calypso | France Gall",
+   "Hong-Kong Star | France Gall",
+   "La Chanson d'Azima | France Gall",
+   "Mais aime-la | France Gall",
+   "Plus haut | France Gall"
+  ],
+  "tclp": [
+   "Il jouait du piano debout | France Gall",
+   "La Déclaration d'amour | France Gall",
+   "Tout pour la musique | France Gall",
+   "Babacar | France Gall",
+   "Débranche | France Gall"
+  ]
+ },
+ {
+  "id": "32",
+  "nom": "Spécial Zazie",
+  "karaoke": [
+   "Tout le monde | Zazie",
+   "Larsen | Zazie",
+   "J'envoie valser | Zazie",
+   "Rue de la paix | Zazie",
+   "Je suis un homme | Zazie"
+  ],
+  "blind": [
+   "Tout le monde | Zazie",
+   "Larsen | Zazie",
+   "J'envoie valser | Zazie",
+   "Rue de la paix | Zazie",
+   "Je suis un homme | Zazie",
+   "Rodéo | Zazie",
+   "Speed | Zazie",
+   "Sur toi | Zazie",
+   "Un point c'est toi | Zazie",
+   "Adam et Yves | Zazie",
+   "Excuse-moi | Zazie",
+   "Être et avoir | Zazie",
+   "Chanson d'ami | Zazie",
+   "Des rails | Zazie",
+   "À ma place | Zazie et Axel Bauer"
+  ],
+  "tclp": [
+   "Tout le monde | Zazie",
+   "Larsen | Zazie",
+   "J'envoie valser | Zazie",
+   "Rue de la paix | Zazie",
+   "Je suis un homme | Zazie"
+  ]
+ },
+ {
+  "id": "33",
+  "nom": "Spécial Pascal Obispo",
+  "karaoke": [
+   "Tombé pour elle | Pascal Obispo",
+   "Millésime | Pascal Obispo",
+   "Fan | Pascal Obispo",
+   "Personne | Pascal Obispo",
+   "Assassine | Pascal Obispo"
+  ],
+  "blind": [
+   "Tombé pour elle | Pascal Obispo",
+   "Millésime | Pascal Obispo",
+   "Fan | Pascal Obispo",
+   "Personne | Pascal Obispo",
+   "Assassine | Pascal Obispo",
+   "Soledad | Pascal Obispo",
+   "Tu vas me manquer | Pascal Obispo",
+   "Ça se fait | Pascal Obispo",
+   "Où et avec qui tu m'aimes | Pascal Obispo",
+   "Plus que tout au monde | Pascal Obispo",
+   "Juste un peu d'amour | Pascal Obispo",
+   "Rosa | Pascal Obispo",
+   "1980 | Pascal Obispo",
+   "Mourir demain | Pascal Obispo et Natasha St-Pier",
+   "Les Meilleurs Ennemis | Pascal Obispo et Zazie"
+  ],
+  "tclp": [
+   "Tombé pour elle | Pascal Obispo",
+   "Millésime | Pascal Obispo",
+   "Fan | Pascal Obispo",
+   "Personne | Pascal Obispo",
+   "Assassine | Pascal Obispo"
+  ]
+ },
+ {
+  "id": "34",
+  "nom": "Spécial Florent Pagny",
+  "karaoke": [
+   "Chanter | Florent Pagny",
+   "N'importe quoi | Florent Pagny",
+   "Bienvenue chez moi | Florent Pagny",
+   "Et un jour une femme | Florent Pagny",
+   "Si tu veux m'essayer | Florent Pagny"
+  ],
+  "blind": [
+   "Chanter | Florent Pagny",
+   "N'importe quoi | Florent Pagny",
+   "Bienvenue chez moi | Florent Pagny",
+   "Et un jour une femme | Florent Pagny",
+   "Si tu veux m'essayer | Florent Pagny",
+   "Châtelet Les Halles | Florent Pagny",
+   "Là où je t'emmènerai | Florent Pagny",
+   "Merci | Florent Pagny",
+   "Je trace | Florent Pagny",
+   "Les Murs porteurs | Florent Pagny",
+   "Vieillir avec toi | Florent Pagny",
+   "Le Soldat | Florent Pagny",
+   "Guérir | Florent Pagny",
+   "Laissez-nous respirer | Florent Pagny",
+   "Tue-moi | Florent Pagny"
+  ],
+  "tclp": [
+   "Chanter | Florent Pagny",
+   "N'importe quoi | Florent Pagny",
+   "Bienvenue chez moi | Florent Pagny",
+   "Et un jour une femme | Florent Pagny",
+   "Si tu veux m'essayer | Florent Pagny"
+  ]
+ },
+ {
+  "id": "35",
+  "nom": "Spécial Mylène Farmer",
+  "karaoke": [
+   "Désenchantée | Mylène Farmer",
+   "Pourvu qu'elles soient douces | Mylène Farmer",
+   "XXL | Mylène Farmer",
+   "California | Mylène Farmer",
+   "C'est une belle journée | Mylène Farmer"
+  ],
+  "blind": [
+   "Désenchantée | Mylène Farmer",
+   "Pourvu qu'elles soient douces | Mylène Farmer",
+   "XXL | Mylène Farmer",
+   "California | Mylène Farmer",
+   "C'est une belle journée | Mylène Farmer",
+   "Maman a tort | Mylène Farmer",
+   "Tristana | Mylène Farmer",
+   "Ainsi soit je... | Mylène Farmer",
+   "Je t'aime mélancolie | Mylène Farmer",
+   "Rêver | Mylène Farmer",
+   "L'Âme-stram-gram | Mylène Farmer",
+   "Innamoramento | Mylène Farmer",
+   "Que mon cœur lâche | Mylène Farmer",
+   "Oui mais... non | Mylène Farmer",
+   "Dégénération | Mylène Farmer"
+  ],
+  "tclp": [
+   "Désenchantée | Mylène Farmer",
+   "Pourvu qu'elles soient douces | Mylène Farmer",
+   "XXL | Mylène Farmer",
+   "California | Mylène Farmer",
+   "C'est une belle journée | Mylène Farmer"
+  ]
+ },
+ {
+  "id": "36",
+  "nom": "Spécial Bruno Mars",
+  "karaoke": [
+   "Just the Way You Are | Bruno Mars",
+   "Grenade | Bruno Mars",
+   "The Lazy Song | Bruno Mars",
+   "When I Was Your Man | Bruno Mars",
+   "Locked Out of Heaven | Bruno Mars"
+  ],
+  "blind": [
+   "Just the Way You Are | Bruno Mars",
+   "Grenade | Bruno Mars",
+   "The Lazy Song | Bruno Mars",
+   "When I Was Your Man | Bruno Mars",
+   "Locked Out of Heaven | Bruno Mars",
+   "Marry You | Bruno Mars",
+   "Treasure | Bruno Mars",
+   "24K Magic | Bruno Mars",
+   "That's What I Like | Bruno Mars",
+   "Talking to the Moon | Bruno Mars",
+   "Count on Me | Bruno Mars",
+   "Runaway Baby | Bruno Mars",
+   "Versace on the Floor | Bruno Mars",
+   "Finesse | Bruno Mars",
+   "Die with a Smile | Lady Gaga et Bruno Mars"
+  ],
+  "tclp": [
+   "Just the Way You Are | Bruno Mars",
+   "Grenade | Bruno Mars",
+   "The Lazy Song | Bruno Mars",
+   "When I Was Your Man | Bruno Mars",
+   "Locked Out of Heaven | Bruno Mars"
+  ]
+ },
+ {
+  "id": "37",
+  "nom": "Spécial Ed Sheeran",
+  "karaoke": [
+   "Photograph | Ed Sheeran",
+   "The A Team | Ed Sheeran",
+   "Castle on the Hill | Ed Sheeran",
+   "Bad Habits | Ed Sheeran",
+   "Galway Girl | Ed Sheeran"
+  ],
+  "blind": [
+   "Photograph | Ed Sheeran",
+   "The A Team | Ed Sheeran",
+   "Castle on the Hill | Ed Sheeran",
+   "Bad Habits | Ed Sheeran",
+   "Galway Girl | Ed Sheeran",
+   "Lego House | Ed Sheeran",
+   "Sing | Ed Sheeran",
+   "Don't | Ed Sheeran",
+   "Happier | Ed Sheeran",
+   "Shivers | Ed Sheeran",
+   "Give Me Love | Ed Sheeran",
+   "I See Fire | Ed Sheeran",
+   "Eyes Closed | Ed Sheeran",
+   "Overpass Graffiti | Ed Sheeran",
+   "Afterglow | Ed Sheeran"
+  ],
+  "tclp": [
+   "Photograph | Ed Sheeran",
+   "The A Team | Ed Sheeran",
+   "Castle on the Hill | Ed Sheeran",
+   "Bad Habits | Ed Sheeran",
+   "Galway Girl | Ed Sheeran"
+  ]
+ },
+ {
+  "id": "38",
+  "nom": "Spécial Adele",
+  "karaoke": [
+   "Set Fire to the Rain | Adele",
+   "Skyfall | Adele",
+   "Chasing Pavements | Adele",
+   "Easy on Me | Adele",
+   "Make You Feel My Love | Adele"
+  ],
+  "blind": [
+   "Set Fire to the Rain | Adele",
+   "Skyfall | Adele",
+   "Chasing Pavements | Adele",
+   "Easy on Me | Adele",
+   "Make You Feel My Love | Adele",
+   "Rumour Has It | Adele",
+   "When We Were Young | Adele",
+   "Send My Love | Adele",
+   "Water Under the Bridge | Adele",
+   "Oh My God | Adele",
+   "Hometown Glory | Adele",
+   "Turning Tables | Adele",
+   "Don't You Remember | Adele",
+   "I Drink Wine | Adele",
+   "Cold Shoulder | Adele"
+  ],
+  "tclp": [
+   "Set Fire to the Rain | Adele",
+   "Skyfall | Adele",
+   "Chasing Pavements | Adele",
+   "Easy on Me | Adele",
+   "Make You Feel My Love | Adele"
+  ]
+ },
+ {
+  "id": "39",
+  "nom": "Spécial Rihanna",
+  "karaoke": [
+   "Diamonds | Rihanna",
+   "We Found Love | Rihanna",
+   "Don't Stop the Music | Rihanna",
+   "Only Girl (In the World) | Rihanna",
+   "Stay | Rihanna"
+  ],
+  "blind": [
+   "Diamonds | Rihanna",
+   "We Found Love | Rihanna",
+   "Don't Stop the Music | Rihanna",
+   "Only Girl (In the World) | Rihanna",
+   "Stay | Rihanna",
+   "S.O.S. | Rihanna",
+   "Pon de Replay | Rihanna",
+   "Disturbia | Rihanna",
+   "Take a Bow | Rihanna",
+   "Rude Boy | Rihanna",
+   "What's My Name? | Rihanna",
+   "Man Down | Rihanna",
+   "Work | Rihanna",
+   "Where Have You Been | Rihanna",
+   "Love on the Brain | Rihanna"
+  ],
+  "tclp": [
+   "Diamonds | Rihanna",
+   "We Found Love | Rihanna",
+   "Don't Stop the Music | Rihanna",
+   "Only Girl (In the World) | Rihanna",
+   "Stay | Rihanna"
+  ]
+ },
+ {
+  "id": "40",
+  "nom": "Spécial Beyoncé",
+  "karaoke": [
+   "Halo | Beyoncé",
+   "Single Ladies | Beyoncé",
+   "If I Were a Boy | Beyoncé",
+   "Love On Top | Beyoncé",
+   "Run the World (Girls) | Beyoncé"
+  ],
+  "blind": [
+   "Halo | Beyoncé",
+   "Single Ladies | Beyoncé",
+   "If I Were a Boy | Beyoncé",
+   "Love On Top | Beyoncé",
+   "Run the World (Girls) | Beyoncé",
+   "Sweet Dreams | Beyoncé",
+   "Baby Boy | Beyoncé",
+   "Listen | Beyoncé",
+   "Déjà Vu | Beyoncé",
+   "Best Thing I Never Had | Beyoncé",
+   "Naughty Girl | Beyoncé",
+   "Formation | Beyoncé",
+   "Break My Soul | Beyoncé",
+   "Cuff It | Beyoncé",
+   "Texas Hold 'Em | Beyoncé"
+  ],
+  "tclp": [
+   "Halo | Beyoncé",
+   "Single Ladies | Beyoncé",
+   "If I Were a Boy | Beyoncé",
+   "Love On Top | Beyoncé",
+   "Run the World (Girls) | Beyoncé"
+  ]
  }
 ];
-const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Pimba portugais", "ids": ["22", "23"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}, {"nom": "Émotion, ambiance et duos", "ids": ["24", "25", "26"]}];
+const TCLP_FAMILLES = [{"nom": "Français : années 60 à 80", "ids": ["12", "06", "01", "27", "28", "29", "30", "31", "35"]}, {"nom": "Français : années 90 à aujourd'hui", "ids": ["02", "17", "14", "18", "19", "20", "32", "33", "34"]}, {"nom": "International : classiques", "ids": ["03", "04", "05", "07"]}, {"nom": "Hits récents, rap et R&B", "ids": ["09", "15", "16", "36", "37", "38", "39", "40"]}, {"nom": "Fêtes et réveillon", "ids": ["10", "11"]}, {"nom": "Pimba portugais", "ids": ["22", "23"]}, {"nom": "Écran et scène", "ids": ["08", "13", "21"]}, {"nom": "Émotion, ambiance et duos", "ids": ["24", "25", "26"]}, {"nom": "Spécial artistes français", "ids": ["27", "28", "29", "30", "31", "32", "33", "34", "35"]}, {"nom": "Spécial stars internationales", "ids": ["36", "37", "38", "39", "40"]}];
 const TCLP_CIBLES = {"karaoke": 5, "blind": 30, "tclp": 5};
 const TCLP_ANCIENS = {"-D2wodefcBQ": "c610JhPElxc", "-G8urYNrDPs": "f3XcNskAxp0", "-i_f3cWQs3o": "Wv6I6okZgVc", "-mZURD3LAW0": "BLZWkjBXfN8", "-wvEnQcwJ0c": "ypo_lAT3xUg", "0AevUi2PMkY": "aZH97UIeh3Q", "0BCOhnZoe3I": "7lyJPEoVsTI", "0Bl8dDFsAQU": "jmV9Qi3M9sM", "0FGgRPwapSs": "JzqGZjFnYnA", "0GVwDMOIPAY": "Qi65cXTs4Wo", "0JYzwadfLBk": "Y1whDcCeGdU", "0Ui-QzihJGo": "KxKV_E-wB10", "0WEA3zHJl28": "Qvu033SBMYU", "0Y56AuwrRbw": "bye2rLqQarQ", "0bupXTkn5vA": "BVYzIY8t_HA", "0feNVUwQA8U": "qPU8mENUBXk", "0iN-hemcKc8": "GmK5_lnQUbE", "10zs2ukFyCg": "mb54ty4Wo8M", "11iyBDqvjp8": "lPMOnfLgPf4", "13gc5AfepJY": "b72gdhV_rXM", "1CyfbRogjlg": "T6xbOPSUe8M", "1IRfT9UHxvA": "X1sGmdCnE0k", "1__CAdTJ5JU": "_3E7AnwYFNE", "22j50RtCylI": "WCQuf90qf9U", "2AwgAisWCAU": "hpSrLjc5SMs", "2B0mMBTwQqA": "ONlMB2oGWwE", "2M7FrmN-W-Y": "R3GGfc8r_TE", "2PJ__4Nzzkk": "ftdZ363R9kQ", "2RDS_oxYmO4": "1QJI6sPAiOg", "2VNvqXgOZAA": "uzTS9TS8xsI", "2x1MRSLbdzg": "egJFNurgNLg", "2ydCvkxuNm4": "fxHjlCBHuzA", "2zvd1JQ0EKY": "Z7EsuR5I8SE", "33TZVShoW0A": "byFdFFgTnCc", "38qKXPienqs": "xsl0tqDoCys", "3A3hgfstCxE": "8Xv_Hg8o1fw", "3IcdhsChZgQ": "OfgtI6GvsDo", "3UnpdC0S5l0": "BqXCpmHPss8", "3c30SWVKemg": "8Nzmkk1FpUA", "3eBjYYA5jaM": "k0uL5VomrKI", "3pQ2Evhn8gs": "be8MsF0lfTE", "3qB20A7c0hc": "Nw8LyN21OO8", "4BQLE_RrTSU": "6eyCDj1s4NI", "4S_vclBlGZo": "wV1FrqwZyKw", "4Xl2kSKBC0A": "JjIMGzS7AVM", "4ha1Zx0vPdE": "YujAn8QpOWY", "4jEgM53SRbI": "RAYQTfFh4xk", "4jNuuGH7ME4": "FmH6nI-iOf0", "4nvlEH4xxjM": "9y-8ZiAJiQo", "4yxz7bEKeAE": "Y5A6bOzQLdE", "5VhxVKBY1UA": "APeiyYpTEz4", "5Z0SSOwIIbA": "cuf5LNp1nbc", "5cSFjJ4CJKc": "h_JzXqxeoKw", "5eGbnVlRcRg": "DTtb9rt1tnk", "5glDAaCaazc": "4D7u5KF7SP8", "5tRfDU93mcQ": "AWl8sjo318Y", "69Wqhhun5_o": "hTWKbfoikeg", "6DBA5Wx9T7U": "kyzIQKuSqBs", "6Kua53nW4yk": "OP1Q1flNbVA", "6PrxgRUeAt8": "9d5_eWVecaM", "6WBQQaTvvyw": "YBdyc1WDlBQ", "6eoBZTOhMfQ": "iNJLlOM7nX8", "6f_ePoFKJx4": "6NU-th_NJNs", "6letvXSeVJ4": "BavRUkWfLrQ", "6s89XDbgg9A": "FgRvmoqSJcU", "6zP1WzvaKbQ": "nbwn21TU4ec", "7I278jsoLuo": "lE8zM5dOuT4", "7oKPYe53h78": "e__Pp4FxsjU", "81vNauND8BE": "fRyhqobl0sk", "8CLkVWB_Lj8": "htg8v0g_4e4", "8DNQRtmIMxk": "i3n6KH13hXs", "8HEuzJm4knQ": "0bcIjILqORM", "8HhBvBTULAI": "QJ1LOC_4n0g", "8OVNzadVgSM": "SZ_I0KZvezw", "8SaZBR2h0_c": "srgmEYIrnMY", "8TzWHf_KYzs": "BciS5krYL80", "8ZQbTME777s": "UeWot3ZGNHs", "8ZwGgh8-z_8": "pjWnInHbmJQ", "8fO8jVZ3T9g": "WlTlUseVt7E", "8jWWultGJSc": "yILr8KdTPsU", "8l-Cisa-CVk": "YhN4oAS3O4c", "8lCNzQ6sYxo": "oQT9rT74WYM", "8tqVi449Rhk": "XsCbFpn7fDo", "8xG7mH8i-WE": "1nFxMuPYeKA", "8zlzD8wmRrM": "gvLMhpzYic0", "9-C68HHcIW0": "OAC4ItP0xWM", "91h09ptH64k": "J8Wi6wr4bGs", "92V9mtLEit8": "kMz1_Ik7i4s", "9GoEseghCXw": "yqUy7sqUlJ4", "9I9c20LHmzY": "vabnZ9-ex7o", "9Q8SxnbL1ms": "CHIWNDAwTqQ", "9evvI9HdbYw": "u1Ux8RYVs-U", "9oI6yClWr-E": "ZC1Pdsppch4", "AFg79G2Y8A0": "vHAhA658hDw", "AHG2QR7uGAc": "rgg3R2tEXJI", "AIYpdjQVidc": "x9Qv47HpEqw", "ANXSa888Hlw": "fTQmZerqKps", "AUealt1vKfY": "9PazM7nBILo", "A_tWalNxyLE": "bHfrdQ8h2Pw", "Acg1ZWHlM_I": "RIjTq_OdFvo", "AorWSDSLDno": "z19IdSD4E-E", "Asiyu-wnYOo": "V_hlg45-95Y", "BJf91Co9rEg": "pRIZohFFOMo", "BO_DK5raJiU": "s2J4S3xTaXM", "BarkucxExe0": "8EL3HeZicFk", "BsD3KOII3Y0": "hwJrQnMRSG4", "BvyGNex69vo": "xpv1f6IrtlI", "CZTfinZlXb4": "kxGY3iUGvtQ", "Cd-Gga7Smyg": "0xyiUxFsLSI", "CevxZvSJLk8": "6nJuUdc2qNg", "Cgq3yb2MPIk": "vb5a-GYty-o", "CiUoRnPcJ3I": "Y6Lsr_z4hN0", "D7E93GMGy2g": "SQrKCytWbj8", "D8DI4-jljow": "5pvcfbf0PXY", "DFPjl56Zp4E": "dfNr3KNDoRs", "DMiREvBzGY0": "yYfzC8cY4j8", "DR5Znr7BZkE": "QkB5KGoY5G8", "DgW-0TzH0hc": "KhZ9yGu2wog", "DuWZbWc_nyo": "4n8Gexyv8s8", "DxZJfkaGIoA": "jP0VCyUFjDs", "E2F8mtRl1Ao": "2divrTr1zbY", "E5nFPKQ1d4I": "mQER0A0ej0M", "EWhEJvEwOHs": "sJT96ccefFA", "EXanXGVWjJ0": "PbpIyn70t8c", "Elj6ZTEtko4": "ABfQuZqq8wg", "Em9qja9oyj4": "kT9tG3BBU6I", "F71HSpQC6vk": "ACfprNhoggY", "FDMHZFJnk2s": "HvropLxYb5c", "FNh9e-osV8s": "zZOZQYIt_GI", "FQPleNP1zRU": "oolpPmuK2I8", "FkVjZVJGzHk": "QAo_Ycocl1E", "Fkj6-LN6WKI": "pTYIf2pkxzQ", "Fx9GJeKzyy0": "4AgDYTuZWOw", "G8RY_XOqJf4": "TTXwyOCFTV4", "GAbNfIddaP8": "jtssC13qIsM", "GBKSNliwXOA": "Ajez9PaCgek", "GCwqUk4cWpM": "_Uaeee_1uG4", "GWq6rNauoAA": "YkLLcIKhJ64", "GaLnO13Gia8": "BSTsnWoslP4", "GcEbB0tYoy8": "A74Xsp5RzNc", "GeAHN19eGc8": "D6vCMxmkMKI", "Gfr4dQjxefs": "EVctSiqceA0", "Gjv7EXT0VmI": "u-V3ZxvcMmk", "H5KzF0AJV_w": "FMpylbeoVeo", "HBrWqvF1TrA": "wh12s2aAP9I", "HIIX2b_UNt4": "4flCGuzCGOc", "HJ2YwtbImf0": "FfwEDxT0nOw", "HLCqZxwB290": "cKE4wJMcAkc", "HPETm78TQfo": "x_tUYBzB5TI", "IEGW_z9CL6U": "1mX2_rXDpHY", "ILKGQBWUfNY": "_TGWXpzZS2w", "IQKK1bx4_Bc": "lDl7oclJcrw", "IenrHuerjss": "IWwj1Gz96q8", "IiT9V6fGPpw": "4UM55ZuZdNo", "IrnOZoExavQ": "tVXmxaMayDY", "J4ZE_HLE33Q": "V1T5sewxgYk", "JDhn0w_r6BQ": "aelJnrqsAVw", "JpfB2dh6oL0": "P4V0YpOaDBA", "JxAQfKGppfc": "I5cv-Z49ydw", "K5iqznuTQQw": "lIv0BKeGCCI", "KSc9TCFuuJM": "Cvq6lHDatNs", "KcZ73FRFLzY": "D_QLxj8jCF0", "KhqNTjbQ71A": "GJvGf_ifiKw", "KmAbeMvjBmk": "dJqxQzxLbHM", "KoNqup77OLY": "_w3QbZzkuaE", "Kq46NAT40ss": "F6Q0RDXoc1w", "L0MK7qz13bU": "qSU560anReg", "LFZy8ctRi-I": "SmVXa2uw6Rc", "LMuDrj5BpM0": "ikFFVfObwss", "LVvkulBZLjU": "3aQZKV6wVPQ", "LccDzl_HAXs": "7fwUH0oRmkQ", "Le-cJBGPZE8": "-IHP9Acxa54", "LlUHGIeaH_k": "yHO6POz6Ea0", "LqUuvVlDWwE": "PfZoEhHbnJk", "LsSqguUAaTQ": "r3BWaRkJ58M", "LxebZAtl178": "gzxBLyT6Fic", "LzbRZh0K33w": "oMfMUfgjiLg", "M5w5FwfGYlM": "wBTI9Si0z7Q", "MF7mfppVz0E": "AShP5LlBfmE", "MNBCtaq2RIQ": "Oncu0bgdcXU", "MRnTVR_eadI": "Ln6uYNwMs1U", "MYZd8BuH85Y": "QcioIe_-5xM", "MafYPT8Qmkg": "ectgjkpq6As", "Mavy0ggrBPo": "smjSsZ6oBfY", "Md3YtO3fI2U": "ItQvCmmnF-A", "MiCUZlFY6NM": "eIjL4khJxk4", "Msvv_1cXi5c": "pDnv5XpmBoM", "MvXHGb7FK2k": "5bIwJ7pe6W8", "Mvj6Tip0hpo": "AxWejrVYcCg", "MyQj-DQ9xmk": "F5RxIkD8mFY", "MzvlalfN0Es": "WRHZoMq3TXc", "NE4Pf24pfEg": "I69YAFSW41Y", "NKbI6dpY-yo": "bYoZHAizvs0", "NMeDt3ZP7cs": "HzvDofigTKQ", "NfJ9kJuZCk0": "pDo0sNaaMjk", "NgNm1ADpQO0": "VHK5k2ieudc", "NoEMIVx4J78": "3WzamI8QD2s", "NogHM5V-vuk": "dGJfoztZhuQ", "O4irXQhgMqg": "170sceOWWXc", "ODUw79uZm9U": "vwmxUBowYSw", "OHRHKIFBl7Y": "p8vzj51H-9g", "OWNnf5-hhU8": "ecYVH1PvN8A", "OcGe6Hy8qOE": "xTvyyoF_LZY", "OivH_OjBOmk": "9xr7XZtNeoA", "OjYtY1CQXHQ": "KcMwzi2RtSs", "OkV_Sqa9Ya0": "4jJfoi3Iu8o", "OvHl_-47A_I": "pvgjEdnTgXA", "OwYfmZMgHyw": "sJZ1G0e5bWU", "P37HapmwH3Q": "bWWyKpUSDGQ", "PJ0sdXc4CmI": "IlPCW6nLheM", "PSg7Zs5vlBQ": "f7P5Q2IIT4U", "PZh4thnUpRc": "EVdY7LrcZgE", "PoewBAWKix4": "2PVBGZHCS3Y", "Pq00afEHgl0": "VKC_hzJ3jzg", "Pze8Dyqiky8": "sXcyiA38z9I", "QRidtXn0u7k": "7CTJcHjkq0E", "QWwdFVtPxrA": "OZgdVxQmIy0", "Q_A-VchVkI0": "ETFvmkIA6S4", "Q_GXa2s2rAc": "A_g6TNROS0c", "Q_TB_r5-cf4": "Qv7yCgVg3B8", "QczzgBmimWo": "FlylggiFRbA", "QrqkV1onHgw": "EtBrTdKL1tE", "QrsHsgMpIOU": "xZatdZ_bqOc", "R21EU8SKUM0": "sQtnhwU2R9Y", "R2T98ac-cUI": "oNvWDP_GkiY", "R45FH5x_woc": "VpJn5gRR9Hg", "RXM2TkDOK4Y": "wO2TLZ6Pqo4", "RZoIXfAUP7Q": "fAJlqNJYmIs", "R_vmuL0gjU0": "RNfL8JSw-1A", "RbiDEmh_cCs": "GuyvZp_cM0c", "Rdf6FLAQDj0": "8Na0VbDT9BI", "RdmzZ_PgWQc": "XBSarg8SfYs", "RfghzT4HlsM": "7svMLLxcJYE", "Rj8k5oync78": "tscL_I2v7pU", "Rnz39VzD5Nk": "y5Qs1MFhNgE", "RpLmddoexFw": "62EjFgPECgo", "RqIRp4QE-1k": "ubk1skSE9OA", "S7cP8jGMtAE": "-SMbxeH890g", "SLbSsv_2u4A": "9RfVp-GhKfs", "SSPexYpGF3U": "qumO-vBey2Q", "SUsvzhzv44g": "7kBf9x4TeFM", "SbYXkOAoZpI": "lYBUbBu4W08", "Se-pKdx3eWg": "_oNUHlrfMGc", "SsZC__2pyy4": "tXm5QLnDTqE", "StTAbeEJ4ZU": "eYZg-a0UqxE", "T0CjjmCVR_o": "ZCNa_4kIFVU", "T5p4oT0FRNk": "0cuOaeTgHV4", "TF6Z5h_iTlQ": "k7iVAQYpHl4", "TFtx2XdzAEg": "4jjSVjmV23M", "TIHSFLrrx-I": "2TEAh5SHZGs", "TNi16t_KCUs": "QHU39-B2OG4", "TPbzEsmR_tA": "v1DOuk8np60", "TXGbhniTBrU": "6eCIQSHY8UI", "TZlIXGUXct0": "z8kHFVIcl-g", "TaBLlkqx7eU": "r1UkZLT20TI", "TeHhrMvPCG8": "IwgWjOivKbA", "TigBQ-3EncU": "jj-oTtHTwVY", "TxcxUgT52w0": "IPs92lyrptA", "U-wZa6RZgQA": "eD-9OnNPbcs", "UFfSicxjmIY": "Q7cQU86CDB0", "UWov7-qFxKk": "JZZWHnK6piM", "UZiHmBnmCBU": "RvzW5RdK1cs", "U_gRNQWK6rI": "HJZb15TqVjs", "UidpctuhDjE": "kaUxcN-4JLM", "UpIjgUXjCdQ": "i8qpARGgtys", "V-X8inzvorY": "E8HkC5RzK-Q", "V33qYERqWS0": "aBOa6H8yD9E", "V7O5hszdxt4": "rC49e8Bh3jE", "VKQgS3zYQD0": "GJvGf_ifiKw", "VW5en00dLmM": "XGXZOQ8yTU4", "VYtZWDiHi8o": "_zO6lWfvM0g", "VZmhy69tNVw": "jd5rXaCLtYM", "VgdGDR15qgs": "ACNwMzZejQQ", "Vmwt0rQJCzA": "6TUnl0L0mL8", "VswJfgdnUvg": "W2V4C4_MdY4", "W0DM5lcj6mw": "Kx7B-XvmFtE", "W11U5fjgI3w": "jekYYdLU48M", "W6O28FSX4NU": "YVFTFV3IEqk", "W7Nf34HGA3Q": "EbEJq4CGBTU", "W8FUmkw3a4U": "tYvFa2ARD24", "W8MwFtDAGrw": "ABdCljm5q04", "WDEczSyj9O4": "0e0NlE5I-7s", "WQgutjDwGPQ": "lj2gs8DuJXk", "WbDmM_5bIzU": "LSW3Dxu2_1Y", "WduzGfFO8eU": "pNk0AzU9WVQ", "WmPCWdgVe5o": "T0ZmErXkbxE", "Wqbjbwd41MY": "lwftdodkFns", "WybYRuooncs": "Gg_3RhDlEI4", "XMPgVZtADtQ": "fdz_cabS9BU", "XOuH0QLYwXo": "_ydMlTassYc", "X_SsN1NqWrE": "BZXTL3Z7hQw", "XewBNI0c5PE": "OLX5d9l6N4Y", "XlN-jLRyK-8": "H7TNEwsZKhc", "Xm2-uqAGGEk": "j7X-8Eb8fa8", "XoUZszm0Alg": "EP_kVaENf6Q", "XwxLwG2_Sxk": "J7p4bzqLvCw", "XzUh4UNjddE": "Wv0bNGWW424", "Y-pEoGvuWKk": "iPcX6EpJI3o", "Y7FrLagBXng": "za3gK5IqW1w", "YP_sNcZfV4o": "tN__1cr2JIU", "YVlpxFDdGhM": "ZRaOzXS1slI", "Ygkbq_7la-k": "KMViJKmAV4M", "Yi8EjAHoIjM": "4K6cvc27_CE", "YkekEJv4nlU": "9p8Sv3L96S8", "Yvjctl4scYk": "4_xI8-YgjUE", "ZCEnNlv0FdQ": "GhcRIVn66B8", "ZESyq7kvjeE": "BbWY-avjDto", "ZSAcI1AMaZY": "Yg4yWdeW8C4", "ZVMoxovpO_M": "Qu0dIn3_2Zc", "ZeGqQnR8cAo": "xQQxllqJXLc", "ZlW3VFZV1WM": "KdbOYvbru3c", "ZlgVIC_7dvI": "XhHjpfU99Bw", "ZqLM6HyejKA": "r94iz6r50kg", "ZqLOT9ThPmU": "S23IzDZBuBQ", "ZxW2kfXAc28": "PCst0D4RMb0", "ZywElGbDa_A": "8O9ffGmV8vw", "_56jB-2qlnc": "q1tTnqMezbQ", "_C8ng_SgK3I": "rKIODB5688I", "_DRNljTgiyg": "khOFB1Erzdg", "_ETDygQ1vsE": "MYrXK5ek_PQ", "_H5ukJ_dLEc": "kwVj1HbqO5c", "_IXSKwujXdw": "FKxW-buhKMk", "_Kxd8xYXDhQ": "z2qoihbzc3E", "_T3g4G5bqBU": "rHBMGY6EHPM", "_c_zBJHEoBw": "4YNT7uYDVfc", "_lALidi6W8s": "AxkspE9NbX4", "_lof1pYtL9Q": "gS86jipcKzw", "_qDML_BCju8": "S-LO6dctBms", "_u26N91kSAA": "FG97kVc0awA", "a7tOcGVT20E": "Wu4_zVxmufY", "a8ZdxSk1nZY": "aQKXUYXoysc", "aJez0ljzSQw": "1UjLFMg18cY", "aOKhjCM38QQ": "iQEpTa3VqLU", "aRzg4X29RfE": "TBS6gAtj8gE", "aU_bj9SxvdU": "DPXHMBKY39M", "aceQ1Ii7EEg": "i26F1R1sgZk", "ahw6SOuhF4I": "8j_ypNgC4Ug", "ak7RX33lwfA": "_q7enAUFmNg", "anrhMwxkxPQ": "uNj02vztehI", "apvDCSK0SE0": "AKrfT3NcZXQ", "as8QjVjUS4k": "NMJEg98C6zI", "ay0p01hu7Eg": "LAyPdgQHLCI", "bBGlfDAhimw": "m4QZL7whs10", "bG9z-atG7gc": "MmWt_lpYAIs", "bNnFFKv_NyI": "rAn-AWXtHv0", "be12BC5pQLE": "yjo_aXygRDI", "c55O4Xv4jiY": "lxudy0AQzdI", "cMdmO_0lbjs": "4a1-1qlhb5g", "cZid3J36wH8": "NNiTxUEnmKI", "ccJzB-N75W8": "aW_8kbyOKeQ", "d19aPtziMbs": "yGxHDmHoqXc", "d1eWwgGI_84": "Xi6qsYAO5QA", "d49USeHogUs": "5lGqXIiDxFM", "d73t4rLyebA": "_OZ36mkCeIA", "dm0ndgjk9V4": "tVdr_JWmnsA", "dmWhDS2uTXc": "NNX533FFr_w", "e0esAGxzP6Y": "zAxiURf7SDg", "e83DEoKWMKA": "VJ1wZNnajjQ", "e9fX4x9NsE8": "Bfmd5zWvYQs", "efiKw3VzzSg": "n3Yo9okQkSg", "egtD5GfAh58": "mJLDjIWuPXU", "etx-WQfcG-Y": "rrGaYr16-Gg", "ewB1nWV8fEk": "nuF-0-mzAD8", "f0IsrdZaQRY": "NZLK3_p0P24", "fRgjiLiW23A": "Dry7hEBAM3s", "fdrmMfyoqzI": "F4M6haOFtcE", "fhrK0i-2Nes": "X2TYH_qTGv8", "flQDUcCiivA": "fyuc1jlGW5E", "g5_777SwsUM": "lKE5viqKYMI", "gD46ahbN7yo": "fZheUzgIFEk", "gRCqaOE5nQ8": "lsCtPfZ5UbA", "gS2Ztt3sc5k": "TaV1r341wYk", "gbLX4MfR8E0": "rZMpXqZAVDU", "gbTeQcEAcQY": "OLZm5wekIEo", "ggtBkWnDXH4": "Ncf17L8z1EU", "ghrAwk0jFwQ": "bV_fUSYlgDk", "gm3-m2CFVWM": "FXovf5dsRTw", "gmWlNI4Zl2s": "wsHbHR3Os6U", "gps1ex_lOso": "OXawsmu2Gtw", "gtM_JmA_Diw": "Qg6aGhKO1E8", "guL-T_TkqrY": "61McmKvh9PM", "hNjfG4FM3bg": "eLztNgSlE1c", "hQX-7DookWQ": "Ms6gz5hpXBE", "hT_nvWreIhg": "_GWKkqNoyEA", "hVz9ywVLSKQ": "86s4NEmJ6uA", "hcBG0PtdIZo": "zj5XcUpQoa4", "ho56a6fPc5k": "7dYVHXtut80", "hsfDq30EZGQ": "ErFyeO-MppU", "i8gUYDoLbD4": "O1x-hOOrl5E", "iCq2FECDh7s": "6_45LRuhqQQ", "iDVVI9-cRRM": "UscEO2ITyug", "idQ3pvuPNGg": "LWXUdqvVO8Y", "intZNyQtNDU": "TCRUTkCX4Ik", "is6AYSCWwKM": "RUBvqz3ozv8", "iy5jMN_YcNU": "VVqXLXMch9g", "j6yQlTrTxxk": "uzC0k2M8vjg", "jCoC0Oz0nTE": "t8Cg4L6P-eI", "jLR4MgGktsQ": "98B9ZHOlk2E", "jd3Oxh05yM4": "doduWsm0pWE", "k2UXI3rFmlk": "ezVbN7e-L7Y", "k4poZAZPiiE": "jypmbQJ5Dxo", "k6mzGqXxAfs": "l2NyQTKsu8c", "kAJz7c97Cyo": "91Niv2q4gvc", "kPhpHvnnn0Q": "ORrFJ63nlcA", "ka--QM_tJ-s": "1ZCoVWGGNTY", "kk9XD6EB1X4": "Obs_n2CTOfw", "knmBAKUMPaI": "YVI67Kdz3Sg", "kpIf5VQ373k": "Mnc2dGKW4GM", "ks4xy_HVD9I": "thqw3zeTMII", "kvbPnAMnQ4A": "JgCE4IqxeZU", "l47VL-0fu5E": "w7mz91nTF40", "lJy381M5GO4": "T1t9oHMjKto", "lO0iTnxTGvw": "WtqcG_27OjM", "mIHAyQ9wa6o": "qQmTdijhjD4", "mWDpIZ0nsjM": "tf4Y3bG73-0", "mdPvqYskjj0": "TYcGedAkXio", "mlgLI7BYIR8": "s8jtfgvSCJ4", "mmmONLeTSDs": "3d0HAAZAvhU", "n-Xp75yJ6xc": "HzdD8kbDzZA", "n2PzjNZuxg4": "tZmY4L4cfus", "nAQ_1lTDvPQ": "6hCqRb8Dtvo", "nC04l4IvQ2c": "kx__ZL5wPck", "nYSIWoSNgHY": "8fOo2rmowVU", "nbjOAn9si2M": "bOnIMq9bME8", "nc3msCmtdPI": "d32yR-toD-U", "nnbqMKs4QN0": "FRW67d-IZZE", "nrIPxlFzDi0": "eUpb-ALfUzc", "nxTa_xAdOCA": "m2zUrruKjDQ", "o09jIgy8TKQ": "gVFdNDzILQA", "oC-0K2Dm5XQ": "j5Y3u2D8kxg", "oJ4j3OaYM_k": "9ZNtHXN-qLQ", "oL_x1_pu2r0": "EHnjetkqvWM", "oVGRTQDqhs8": "xXD5tltX9Pg", "oWRr03VcA-0": "aVLBF-UKevY", "oY_AD4IVD6U": "ePFIXYop1Vg", "ogKi-58S26Y": "fCV9oqtwyVA", "oodiusykf9U": "lvPvBTSr-mc", "or8NWANveFY": "Z7cuTnbF-2c", "ovG2QwiObhk": "OsfAnsMY21M", "p2cn3Vw6x9w": "7MECc8I5doI", "p79GmLNLMrY": "Siz-xBfIqpg", "pLVyJVHPTOM": "PmZCNWLBDjY", "pMmIzjO0Ofw": "XavPcnd9Imk", "pRNnRmagiuw": "8sPJf8HTi18", "plVuZGAMrpU": "fSeFxzeo5Ts", "pzeGGTT69A4": "GcYF1xnmZTI", "q3UYXcwJhjQ": "yKKE5VzLsH8", "q58yHc-pF30": "WFwqcs52X00", "q7mlB-adMBc": "9qnqYL0eNNI", "qBYnY3l5zTA": "7Z25kW7ewEc", "qJYlqu7VSI0": "4CNET1oPywc", "qK5KhQG06xU": "HmR2IZjuMVc", "qO3b-MyyTZg": "vz0OIwXOOYE", "qPRvD5Fs55Q": "iA9wrUEa-04", "qRoCIu67emw": "Ey8gm1W-e1Y", "qSiD4RZiunU": "h5WA79F4UCs", "qXtX76hoEZw": "cbG7HEEPE1o", "qjlVAsvQLM8": "LwkrXybZ1uo", "qt2GdE2urvQ": "y-U5ADG3TEY", "r7aDBgUUs3A": "54LgyqSPfsQ", "rFzOISbN9x8": "sZTSepCUm9I", "rGWF3ZsZPYs": "-SaUrDhp034", "rHN6W_U4R-w": "5_oPExH5LeQ", "rQYLEjM4bl8": "QjZSF0pOzzE", "rTjpOOpSn5c": "R14lGgHgVJM", "rcrvVuaQtgw": "jdsqht1m1rE", "rh5bHR6liqo": "ZgR7hrupf7Y", "rrim6_9VSeM": "9vWNauaZAgg", "s0Gl-7_6oJk": "J1YrnwuXYOo", "s5-GyuZCLMs": "ESSSFk7k3QY", "s9NQlhId3ow": "gAb6RVkcgzM", "s9U0UB3Knog": "cl8d0MPfcK8", "sAp4LL5WUBE": "fWb5DdBqYnY", "sFFqPopWw-Q": "VCzc5C6Gu5M", "sLPFlmxJUzw": "hNakp3gZtUw", "sOJmj8gUlUY": "Z8oTvIaWH7s", "sS1oJkqiZb0": "561fy1vqIo8", "sSQxCQlDdJo": "0rRlaNqU_jQ", "skwZ5MQ7CfE": "lhg9bYNLvOg", "t6q_5d1EvEQ": "nPf4n4D_mCU", "tBAb43FdTt4": "MaQN8b2FIcM", "t_clTVw4ikc": "mNYlzaoQ7Tg", "tdMs3-OV8ko": "M4tN3s7EOsk", "tl4QxW4HTus": "Y6kzrntWJ9I", "tpzpFxxW4Og": "-KZgvWOqy4A", "tvx_W4UFVDc": "JnRw8bXVbPI", "u3WStojAPP0": "lHjJlSq3BhA", "u3wzE9lUlHM": "4sXksRgF5RM", "u7t6oV6J4R8": "SXoQHp2cQQc", "u9ARYzXyp08": "oG-4Uvhm4lI", "uAlfeAwGsUU": "LoY2fsCm2DU", "u_moNXS5VoY": "kTzhJfpJAgE", "uaVJ7xLz3yw": "9LxPoJ4QoSk", "uhgq2EH-taM": "tKRznjaIIyw", "unss4bqcfQc": "Eoy1Iik9Ens", "usSLLoS1_pk": "ks5kV5ItRrE", "uviy3EXv_3I": "X81wsEur42Y", "v8KKa_Tqp3o": "sLhu070ZwIY", "v8Mw-Kw2ITk": "B2mmDEv0OEk", "vIVafGRu6K4": "db8Mmv8O2JY", "vJao1u2uBqY": "3Yb2-CWjrME", "vPrW3iC1z_A": "dwrWjjfKWCo", "vi7hk8ErWck": "FGqSVEoqrEQ", "vlxGlUvC604": "ZD6rXLXZOEI", "vt1PkRXjKGw": "20OGm_-RebE", "vv61g2ihNn8": "eP8HEml4dgw", "w1G-g3MptSw": "7wBgcalM4c4", "w2t29tlZ758": "SVi0OkMEJjA", "wRz4YbTZ9rk": "I9FbZZHcW1k", "wTXhPCjOQis": "t6wjCcWC2aE", "wVIHGAeTHcY": "9JQU_3Mx6xY", "wXrJVc4oemo": "nZylrg6nuDc", "wghk2Wkt28o": "ljmXz-hrKyU", "wmKX81BiPBc": "iQ5PM_pl3Q0", "x4KEHQvQcfA": "a67inQPV190", "x5Oag4hISgU": "5Z0dxsFmX7c", "x6-kF2yWuMI": "tRx212PUa4g", "x8z6iqeiOIU": "iXQUu5Dti4g", "x9zqPuTM6FA": "kZ2bXzlh2WM", "xHphVu1ZSRc": "h7K3vis6Yn0", "xW78U6Gh76o": "22mYcScS_88", "xYcX534JqG4": "bfy8EJAPmT4", "xaKbb6M-b40": "pa2j0Bh83ms", "xgMb_WDypEg": "Z85lxckrtzg", "xrS2W1LUZD0": "PrRj_FXclKQ", "xuwlkN3HeW0": "9OJa_y3HAQ0", "y1UVNqHlw8o": "bQwNXzBPuhI", "yJ3nmtsg-zg": "R0Z_dZuF4ZA", "yMw3HfnvRP0": "JxQ7Aox_rHU", "yaWRWDikikA": "lrjFppIKy9E", "yrUalaWPRsM": "UQ8cXH7qbVU", "z33lJ67631A": "VKbML7RORWY", "zKX2WUcMIJ4": "8maCJ3FlnJs", "zMbtRY6gAO8": "09BJyzWUesw", "zNg7kIIW2-I": "hGwjNYxYkZQ", "zOmnugGSU8U": "_GX3XwAHOr4", "zhh3iUuCntU": "Z_slTWayFK0"};
 const TCLP_DUREES = {"-IHP9Acxa54": 257, "-KZgvWOqy4A": 194, "-SMbxeH890g": 237, "-SaUrDhp034": 254, "09BJyzWUesw": 232, "0GVwDMOIPAY": 129, "0bcIjILqORM": 335, "0cuOaeTgHV4": 256, "0e0NlE5I-7s": 198, "0rRlaNqU_jQ": 289, "0xyiUxFsLSI": 289, "170sceOWWXc": 202, "1QJI6sPAiOg": 245, "1UjLFMg18cY": 209, "1ZCoVWGGNTY": 241, "1mX2_rXDpHY": 220, "1nFxMuPYeKA": 219, "20OGm_-RebE": 338, "22mYcScS_88": 154, "2PVBGZHCS3Y": 229, "2TEAh5SHZGs": 204, "2divrTr1zbY": 161, "3WzamI8QD2s": 225, "3Yb2-CWjrME": 187, "3aQZKV6wVPQ": 215, "3d0HAAZAvhU": 249, "4AgDYTuZWOw": 219, "4CNET1oPywc": 202, "4D7u5KF7SP8": 370, "4K6cvc27_CE": 335, "4S_vclBlGZo": 276, "4UM55ZuZdNo": 243, "4YNT7uYDVfc": 172, "4_xI8-YgjUE": 235, "4a1-1qlhb5g": 267, "4flCGuzCGOc": 232, "4jJfoi3Iu8o": 179, "4jjSVjmV23M": 207, "4n8Gexyv8s8": 198, "4sXksRgF5RM": 216, "54LgyqSPfsQ": 291, "561fy1vqIo8": 297, "5Z0dxsFmX7c": 352, "5_oPExH5LeQ": 203, "5bIwJ7pe6W8": 220, "5lGqXIiDxFM": 277, "5pvcfbf0PXY": 189, "61McmKvh9PM": 249, "62EjFgPECgo": 177, "69Wqhhun5_o": 300, "6NU-th_NJNs": 254, "6TUnl0L0mL8": 282, "6_45LRuhqQQ": 257, "6eCIQSHY8UI": 122, "6eyCDj1s4NI": 290, "6hCqRb8Dtvo": 232, "6nJuUdc2qNg": 224, "7CTJcHjkq0E": 294, "7MECc8I5doI": 229, "7Z25kW7ewEc": 133, "7ceFOzXwFiU": 162, "7dYVHXtut80": 240, "7fwUH0oRmkQ": 217, "7kBf9x4TeFM": 245, "7lyJPEoVsTI": 211, "7svMLLxcJYE": 231, "7wBgcalM4c4": 241, "86s4NEmJ6uA": 182, "8EL3HeZicFk": 205, "8Na0VbDT9BI": 201, "8Nzmkk1FpUA": 231, "8O9ffGmV8vw": 294, "8Xv_Hg8o1fw": 308, "8fOo2rmowVU": 329, "8j_ypNgC4Ug": 317, "8maCJ3FlnJs": 249, "8sPJf8HTi18": 164, "91Niv2q4gvc": 211, "98B9ZHOlk2E": 244, "9I9c20LHmzY": 219, "9JQU_3Mx6xY": 152, "9LxPoJ4QoSk": 239, "9OJa_y3HAQ0": 290, "9PazM7nBILo": 246, "9RfVp-GhKfs": 239, "9ZNtHXN-qLQ": 200, "9d5_eWVecaM": 172, "9p8Sv3L96S8": 211, "9qnqYL0eNNI": 267, "9vWNauaZAgg": 255, "9xr7XZtNeoA": 218, "9y-8ZiAJiQo": 166, "A74Xsp5RzNc": 251, "ABdCljm5q04": 216, "ABfQuZqq8wg": 152, "ACNwMzZejQQ": 242, "ACfprNhoggY": 140, "AKrfT3NcZXQ": 227, "APeiyYpTEz4": 194, "AShP5LlBfmE": 218, "AWl8sjo318Y": 231, "A_g6TNROS0c": 154, "Ajez9PaCgek": 271, "AnI-Ecf_4Cg": 210, "AxWejrVYcCg": 168, "AxkspE9NbX4": 214, "B2mmDEv0OEk": 217, "BLZWkjBXfN8": 217, "BO_DK5raJiU": 200, "BSTsnWoslP4": 354, "BVYzIY8t_HA": 353, "BZXTL3Z7hQw": 243, "BavRUkWfLrQ": 207, "BbWY-avjDto": 199, "BciS5krYL80": 391, "Bfmd5zWvYQs": 195, "BqXCpmHPss8": 281, "CHIWNDAwTqQ": 332, "ClN7yfTbfGM": 175, "Cvq6lHDatNs": 252, "D6vCMxmkMKI": 257, "DPXHMBKY39M": 216, "DTtb9rt1tnk": 245, "D_QLxj8jCF0": 232, "Dry7hEBAM3s": 201, "DxZJfkaGIoA": 196, "E8HkC5RzK-Q": 244, "EHnjetkqvWM": 256, "EP_kVaENf6Q": 213, "ESSSFk7k3QY": 186, "ETFvmkIA6S4": 232, "EVctSiqceA0": 207, "EVdY7LrcZgE": 253, "EbEJq4CGBTU": 261, "Eoy1Iik9Ens": 325, "ErFyeO-MppU": 237, "EtBrTdKL1tE": 302, "Ey8gm1W-e1Y": 239, "F4M6haOFtcE": 256, "F5RxIkD8mFY": 125, "F6Q0RDXoc1w": 189, "FG97kVc0awA": 238, "FGqSVEoqrEQ": 226, "FKxW-buhKMk": 354, "FMpylbeoVeo": 336, "FRW67d-IZZE": 250, "FXovf5dsRTw": 229, "FfwEDxT0nOw": 192, "FgRvmoqSJcU": 160, "FlylggiFRbA": 172, "FmH6nI-iOf0": 226, "GJvGf_ifiKw": 263, "GcYF1xnmZTI": 204, "Gg_3RhDlEI4": 215, "GhcRIVn66B8": 158, "GmK5_lnQUbE": 204, "GuyvZp_cM0c": 287, "H7TNEwsZKhc": 171, "HJZb15TqVjs": 298, "HmR2IZjuMVc": 239, "HvropLxYb5c": 227, "HzdD8kbDzZA": 225, "HzvDofigTKQ": 230, "I5cv-Z49ydw": 212, "I69YAFSW41Y": 271, "I9FbZZHcW1k": 133, "IPs92lyrptA": 221, "IWwj1Gz96q8": 149, "IlPCW6nLheM": 241, "ItQvCmmnF-A": 193, "IwgWjOivKbA": 209, "J1YrnwuXYOo": 291, "J7p4bzqLvCw": 202, "J8Wi6wr4bGs": 175, "JZZWHnK6piM": 243, "JgCE4IqxeZU": 218, "JjIMGzS7AVM": 282, "JnRw8bXVbPI": 357, "JxQ7Aox_rHU": 262, "JzqGZjFnYnA": 148, "KMViJKmAV4M": 213, "KcMwzi2RtSs": 171, "KdbOYvbru3c": 187, "KhZ9yGu2wog": 246, "Kx7B-XvmFtE": 204, "KxKV_E-wB10": 238, "LAyPdgQHLCI": 404, "LSW3Dxu2_1Y": 240, "LWXUdqvVO8Y": 162, "Ln6uYNwMs1U": 313, "LoY2fsCm2DU": 249, "LwkrXybZ1uo": 213, "M4tN3s7EOsk": 212, "MYrXK5ek_PQ": 414, "MaQN8b2FIcM": 203, "MmWt_lpYAIs": 217, "Mnc2dGKW4GM": 321, "Ms6gz5hpXBE": 324, "Msvv_1cXi5c": 263, "NKbI6dpY-yo": 197, "NMJEg98C6zI": 254, "NNX533FFr_w": 145, "NNiTxUEnmKI": 310, "NZLK3_p0P24": 157, "Ncf17L8z1EU": 166, "Nms1rzQB1P4": 212, "Nw8LyN21OO8": 228, "O1x-hOOrl5E": 126, "OAC4ItP0xWM": 470, "OLX5d9l6N4Y": 227, "OLZm5wekIEo": 233, "ONlMB2oGWwE": 247, "OP1Q1flNbVA": 231, "ORrFJ63nlcA": 263, "OXawsmu2Gtw": 166, "OZgdVxQmIy0": 228, "Obs_n2CTOfw": 239, "OfgtI6GvsDo": 265, "Oncu0bgdcXU": 296, "OsfAnsMY21M": 204, "OwYfmZMgHyw": 154, "P4V0YpOaDBA": 217, "PCst0D4RMb0": 174, "PbpIyn70t8c": 288, "PfZoEhHbnJk": 218, "PmZCNWLBDjY": 220, "PrRj_FXclKQ": 201, "Q7cQU86CDB0": 188, "QAo_Ycocl1E": 296, "QHU39-B2OG4": 204, "QJ1LOC_4n0g": 317, "QcioIe_-5xM": 308, "Qg6aGhKO1E8": 230, "Qi65cXTs4Wo": 128, "QjZSF0pOzzE": 283, "QkB5KGoY5G8": 234, "Qu0dIn3_2Zc": 239, "Qv7yCgVg3B8": 131, "Qvu033SBMYU": 213, "R0Z_dZuF4ZA": 240, "R14lGgHgVJM": 231, "R3GGfc8r_TE": 168, "RAYQTfFh4xk": 328, "RIjTq_OdFvo": 188, "RNfL8JSw-1A": 131, "RUBvqz3ozv8": 220, "RvzW5RdK1cs": 264, "S-LO6dctBms": 244, "S23IzDZBuBQ": 228, "SQrKCytWbj8": 121, "SVi0OkMEJjA": 168, "SXoQHp2cQQc": 208, "SZ_I0KZvezw": 270, "Siz-xBfIqpg": 280, "SmVXa2uw6Rc": 287, "T0ZmErXkbxE": 406, "T1nrtmx_9J0": 235, "T1t9oHMjKto": 234, "T6xbOPSUe8M": 237, "TBS6gAtj8gE": 299, "TCRUTkCX4Ik": 254, "TTXwyOCFTV4": 269, "TYcGedAkXio": 264, "TaV1r341wYk": 246, "U1wIpbWURaY": 197, "UQ8cXH7qbVU": 285, "UeWot3ZGNHs": 289, "UidpctuhDjE": 272, "UscEO2ITyug": 237, "V1T5sewxgYk": 270, "V7O5hszdxt4": 221, "VCzc5C6Gu5M": 181, "VHK5k2ieudc": 275, "VJ1wZNnajjQ": 213, "VKC_hzJ3jzg": 191, "VKbML7RORWY": 292, "VVqXLXMch9g": 272, "V_hlg45-95Y": 192, "VpJn5gRR9Hg": 242, "W2V4C4_MdY4": 204, "WCQuf90qf9U": 199, "WFwqcs52X00": 211, "WRHZoMq3TXc": 164, "WlTlUseVt7E": 258, "WtqcG_27OjM": 130, "Wu4_zVxmufY": 270, "Wv0bNGWW424": 228, "Wv6I6okZgVc": 204, "X1sGmdCnE0k": 223, "X2TYH_qTGv8": 153, "X81wsEur42Y": 192, "XBSarg8SfYs": 286, "XGXZOQ8yTU4": 250, "XavPcnd9Imk": 232, "XhHjpfU99Bw": 173, "Xi6qsYAO5QA": 305, "XsCbFpn7fDo": 223, "Y1whDcCeGdU": 223, "Y5A6bOzQLdE": 299, "Y6Lsr_z4hN0": 211, "Y6kzrntWJ9I": 250, "YBdyc1WDlBQ": 249, "YVFTFV3IEqk": 256, "YVI67Kdz3Sg": 316, "Yg4yWdeW8C4": 233, "YhN4oAS3O4c": 65, "YkLLcIKhJ64": 230, "YujAn8QpOWY": 190, "Z7EsuR5I8SE": 250, "Z7cuTnbF-2c": 216, "Z85lxckrtzg": 358, "Z8oTvIaWH7s": 153, "ZC1Pdsppch4": 504, "ZCNa_4kIFVU": 246, "ZD6rXLXZOEI": 194, "ZRaOzXS1slI": 262, "Z_slTWayFK0": 203, "ZgR7hrupf7Y": 216, "_3E7AnwYFNE": 209, "_GWKkqNoyEA": 257, "_GX3XwAHOr4": 287, "_OZ36mkCeIA": 235, "_TGWXpzZS2w": 333, "_Uaeee_1uG4": 246, "_oNUHlrfMGc": 328, "_q7enAUFmNg": 224, "_w3QbZzkuaE": 267, "_ydMlTassYc": 277, "_zO6lWfvM0g": 342, "a67inQPV190": 180, "aBOa6H8yD9E": 177, "aQKXUYXoysc": 242, "aVLBF-UKevY": 272, "aW_8kbyOKeQ": 288, "aZH97UIeh3Q": 245, "aelJnrqsAVw": 177, "b72gdhV_rXM": 215, "bHfrdQ8h2Pw": 355, "bOnIMq9bME8": 260, "bQwNXzBPuhI": 238, "bV_fUSYlgDk": 232, "bWWyKpUSDGQ": 232, "bYoZHAizvs0": 204, "be8MsF0lfTE": 244, "bfy8EJAPmT4": 145, "byFdFFgTnCc": 266, "bye2rLqQarQ": 229, "c610JhPElxc": 207, "cKE4wJMcAkc": 213, "cZ-9yb7iyRA": 126, "cbG7HEEPE1o": 171, "cl8d0MPfcK8": 125, "cuf5LNp1nbc": 194, "d32yR-toD-U": 201, "dGJfoztZhuQ": 245, "dJqxQzxLbHM": 233, "db8Mmv8O2JY": 210, "dfNr3KNDoRs": 449, "doduWsm0pWE": 202, "dwrWjjfKWCo": 222, "e9fX4x9NsE8": 227, "eD-9OnNPbcs": 180, "eIjL4khJxk4": 271, "eLztNgSlE1c": 204, "eP8HEml4dgw": 269, "ePFIXYop1Vg": 154, "eUpb-ALfUzc": 223, "eYZg-a0UqxE": 372, "e__Pp4FxsjU": 170, "ecYVH1PvN8A": 338, "ectgjkpq6As": 221, "egJFNurgNLg": 141, "ezVbN7e-L7Y": 190, "f3XcNskAxp0": 276, "f7P5Q2IIT4U": 215, "fAJlqNJYmIs": 268, "fCV9oqtwyVA": 125, "fRyhqobl0sk": 241, "fSeFxzeo5Ts": 418, "fTQmZerqKps": 170, "fWb5DdBqYnY": 220, "fZheUzgIFEk": 192, "fdz_cabS9BU": 282, "ftdZ363R9kQ": 266, "fxHjlCBHuzA": 200, "fyuc1jlGW5E": 208, "g-9_ANuFSqM": 197, "gAb6RVkcgzM": 196, "gS86jipcKzw": 182, "gVFdNDzILQA": 235, "gvLMhpzYic0": 239, "gzxBLyT6Fic": 177, "h5WA79F4UCs": 253, "h7K3vis6Yn0": 250, "hGwjNYxYkZQ": 151, "hNakp3gZtUw": 255, "hTWKbfoikeg": 302, "h_JzXqxeoKw": 190, "hpSrLjc5SMs": 259, "htg8v0g_4e4": 184, "hwJrQnMRSG4": 207, "i26F1R1sgZk": 218, "i3n6KH13hXs": 224, "i8qpARGgtys": 455, "iA9wrUEa-04": 319, "iNJLlOM7nX8": 228, "iPcX6EpJI3o": 236, "iQ5PM_pl3Q0": 250, "iQEpTa3VqLU": 209, "iXQUu5Dti4g": 483, "ikFFVfObwss": 208, "j5Y3u2D8kxg": 219, "j7X-8Eb8fa8": 199, "jP0VCyUFjDs": 203, "jd5rXaCLtYM": 206, "jdsqht1m1rE": 217, "jekYYdLU48M": 191, "jj-oTtHTwVY": 182, "jmV9Qi3M9sM": 193, "jtssC13qIsM": 343, "jypmbQJ5Dxo": 276, "k-GqOxZTzLM": 160, "k0uL5VomrKI": 364, "k7iVAQYpHl4": 199, "kMz1_Ik7i4s": 294, "kT9tG3BBU6I": 260, "kTzhJfpJAgE": 291, "kZ2bXzlh2WM": 262, "kaUxcN-4JLM": 292, "khOFB1Erzdg": 287, "ks5kV5ItRrE": 241, "kwVj1HbqO5c": 216, "kxGY3iUGvtQ": 269, "kx__ZL5wPck": 257, "kyzIQKuSqBs": 220, "l2NyQTKsu8c": 207, "lDl7oclJcrw": 234, "lE8zM5dOuT4": 203, "lHjJlSq3BhA": 261, "lIv0BKeGCCI": 253, "lKE5viqKYMI": 208, "lPMOnfLgPf4": 169, "lYBUbBu4W08": 214, "lhg9bYNLvOg": 293, "lj2gs8DuJXk": 270, "ljmXz-hrKyU": 144, "lrjFppIKy9E": 228, "lsCtPfZ5UbA": 207, "lvPvBTSr-mc": 124, "lwftdodkFns": 181, "lxudy0AQzdI": 243, "m2zUrruKjDQ": 223, "m4QZL7whs10": 264, "mIHAyQ9wa6o": 200, "mJLDjIWuPXU": 217, "mNYlzaoQ7Tg": 234, "mQER0A0ej0M": 426, "mWDpIZ0nsjM": 344, "mb54ty4Wo8M": 245, "n3Yo9okQkSg": 219, "nPf4n4D_mCU": 269, "nZylrg6nuDc": 265, "nbwn21TU4ec": 249, "nuF-0-mzAD8": 222, "oMfMUfgjiLg": 356, "oNvWDP_GkiY": 296, "oQT9rT74WYM": 486, "oodiusykf9U": 68, "oolpPmuK2I8": 260, "p8vzj51H-9g": 360, "pDnv5XpmBoM": 266, "pDo0sNaaMjk": 171, "pNk0AzU9WVQ": 200, "pRIZohFFOMo": 182, "pTYIf2pkxzQ": 389, "pa2j0Bh83ms": 293, "pjWnInHbmJQ": 289, "pvgjEdnTgXA": 158, "q1tTnqMezbQ": 164, "qPU8mENUBXk": 187, "qSU560anReg": 224, "qumO-vBey2Q": 210, "r1UkZLT20TI": 212, "r3BWaRkJ58M": 191, "r94iz6r50kg": 158, "rAn-AWXtHv0": 188, "rC49e8Bh3jE": 224, "rHBMGY6EHPM": 90, "rKIODB5688I": 139, "rZMpXqZAVDU": 238, "rgg3R2tEXJI": 233, "rrGaYr16-Gg": 332, "s2J4S3xTaXM": 210, "s8jtfgvSCJ4": 215, "sJT96ccefFA": 281, "sJZ1G0e5bWU": 154, "sLhu070ZwIY": 213, "sQtnhwU2R9Y": 270, "sXcyiA38z9I": 249, "sZTSepCUm9I": 233, "smjSsZ6oBfY": 183, "srgmEYIrnMY": 389, "t6wjCcWC2aE": 142, "t8Cg4L6P-eI": 281, "tKRznjaIIyw": 320, "tN__1cr2JIU": 259, "tRx212PUa4g": 279, "tVXmxaMayDY": 163, "tVdr_JWmnsA": 199, "tXm5QLnDTqE": 294, "tYvFa2ARD24": 270, "tZmY4L4cfus": 117, "teqb8W3Zapk": 201, "tf4Y3bG73-0": 218, "thqw3zeTMII": 230, "tscL_I2v7pU": 173, "u-V3ZxvcMmk": 190, "u1Ux8RYVs-U": 231, "uNj02vztehI": 162, "ubk1skSE9OA": 236, "utOjfcQfjOs": 172, "uzC0k2M8vjg": 214, "uzTS9TS8xsI": 274, "v1DOuk8np60": 189, "vHAhA658hDw": 226, "vabnZ9-ex7o": 219, "vb5a-GYty-o": 188, "vwmxUBowYSw": 265, "vz0OIwXOOYE": 261, "w7mz91nTF40": 183, "wBTI9Si0z7Q": 170, "wO2TLZ6Pqo4": 262, "wV1FrqwZyKw": 261, "wh12s2aAP9I": 181, "wsHbHR3Os6U": 211, "x9Qv47HpEqw": 228, "xQQxllqJXLc": 223, "xTvyyoF_LZY": 234, "xXD5tltX9Pg": 276, "xZatdZ_bqOc": 349, "x_tUYBzB5TI": 223, "xpv1f6IrtlI": 220, "xsl0tqDoCys": 184, "y-U5ADG3TEY": 286, "y5Qs1MFhNgE": 349, "yGxHDmHoqXc": 306, "yHO6POz6Ea0": 247, "yILr8KdTPsU": 300, "yKKE5VzLsH8": 210, "yYfzC8cY4j8": 332, "ygu00ll2A4A": 224, "yjo_aXygRDI": 296, "ypo_lAT3xUg": 143, "yqUy7sqUlJ4": 252, "z19IdSD4E-E": 275, "z2qoihbzc3E": 283, "z8kHFVIcl-g": 153, "zAxiURf7SDg": 250, "zZOZQYIt_GI": 194, "za3gK5IqW1w": 198, "zj5XcUpQoa4": 216};

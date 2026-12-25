@@ -232,3 +232,7 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Niveaux 1, 2, 3, Finale et « Sans niveaux » sur la TV ; indice plafonné ; quiz à 1 mot ; candidat ; rechargement de l'animateur ; +10 en Finale : `docs/test-e2e-niveaux-mots.mjs`.
 - [ ] (LiLoo, vraie chanson avec .lrc) Niveau 1 puis 2 : la chanson s'arrête au début de la ligne, la TV montre le début de la ligne puis les blancs ; le chant ne donne pas la réponse ? Finale : les 2 lignes de blancs tiennent à l'écran ?
 - [ ] (LiLoo) Quiz au niveau 1 : les 4 mots proposés sont-ils crédibles (même longueur) ?
+
+## Session 38
+- [ ] Menu « Charger une liste » : les 14 thèmes et les 2 nouvelles familles (test e2e non lancé, playwright-core absent).
+- [ ] Titres et artistes des thèmes 27 à 40, écrits de mémoire : à confirmer en ajoutant les liens.

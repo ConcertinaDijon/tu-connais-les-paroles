@@ -80,3 +80,6 @@
 - Tests faux-peer avec plusieurs joueurs : même contexte obligatoire (BroadcastChannel), donc même `localStorage` → le 2e joueur reprend le pseudo du 1er. Solution : `addInitScript` qui garde le joueur de l'onglet dans `sessionStorage` (voir `test-e2e-proposeur.mjs`).
 - Le panneau TCLP de l'animateur n'est rendu que si l'onglet Paroles est ouvert (`tab === 'lyrics'`) : dans un test, cliquer `button[data-tab=lyrics]` d'abord.
 - Ne pas lancer plusieurs tests e2e à serveur PeerJS en même temps (port 9000 déjà pris : EADDRINUSE).
+
+## Session 38 — liens YouTube impossibles
+- `tools/cherche_audio.py` : youtubei.googleapis.com refusé (403, réglages réseau du compte). La recherche web ne donne ni la chaîne ni la durée : pas de lien ajouté sans vérification. Solution : session avec ce domaine autorisé, ou clé YouTube dans l'appli.
