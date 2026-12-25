@@ -386,10 +386,20 @@ TCLP.turn = {
   async save(text) {
     const p = this.parse(text);
     if (p.error) throw new Error(p.error);
+    localStorage.setItem('tclp-turn-maj', String(Date.now()));              // pour la synchronisation (le plus récent gagne)
     if (p.url) { const l = await this.fetchUrl(p.url); localStorage.setItem('tclp-turn-url', p.url); localStorage.setItem('tclp-turn', JSON.stringify(l)); return l; }
     localStorage.removeItem('tclp-turn-url');
     if (p.list.length) localStorage.setItem('tclp-turn', JSON.stringify(p.list)); else localStorage.removeItem('tclp-turn');
     return p.list;
+  },
+  // Ce qui part dans le dépôt privé (relais.json) : le lien de l'API, sinon la liste ; et sa date
+  exporter() { const url = localStorage.getItem('tclp-turn-url'); return { maj: Number(localStorage.getItem('tclp-turn-maj')) || 0, url: url || '', list: url ? [] : TCLP.ownTurn() }; },
+  async importer(r) {
+    if (!r || !(r.maj > 0)) return false;
+    localStorage.setItem('tclp-turn-maj', String(r.maj));
+    if (r.url) { localStorage.setItem('tclp-turn-url', r.url); try { localStorage.setItem('tclp-turn', JSON.stringify(await this.fetchUrl(r.url))); } catch (e) {} }
+    else { localStorage.removeItem('tclp-turn-url'); if (Array.isArray(r.list) && r.list.length) localStorage.setItem('tclp-turn', JSON.stringify(r.list)); else localStorage.removeItem('tclp-turn'); }
+    return true;
   },
   async refresh() { const u = localStorage.getItem('tclp-turn-url'); if (!u) return; try { localStorage.setItem('tclp-turn', JSON.stringify(await this.fetchUrl(u))); } catch (e) {} },
   // Essai réel : le navigateur obtient-il une adresse de relais avec ces serveurs ? → nombre d'adresses « relay »
