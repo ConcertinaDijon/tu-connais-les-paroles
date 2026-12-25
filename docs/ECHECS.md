@@ -88,3 +88,6 @@
 - Le micro demandé seulement au toucher de « Rejoindre » ne servait à rien pour un joueur déjà inscrit (reconnexion automatique au chargement) : toujours passer par `connect()`.
 - 25/12 : même l'animateur Firefox ne passe plus, alors qu'il marchait la veille → ne pas chercher seulement côté navigateur : réseau (isolement Wi-Fi, invité) et absence de vrai relais TURN.
 - Le TURN de PeerJS (`eu-0.turn.peerjs.com`) ne sert pas de secours. Relais gratuit sans compte : Open Relay « staticauth » (secret public `openrelayprojectsecret`, identifiants REST calculés côté navigateur) ; relais gratuit avec compte : Metered (20 Go/mois). Non joignables depuis le bac à sable (proxy) : impossible de vérifier qu'ils relaient vraiment, à tester par LiLoo.
+
+## Session 40
+- Test e2e : cliquer « ▶ Démarrer la session » juste après le rechargement de l'animateur échoue parfois (TV pas encore reliée, `needTv()`) ; et une proposition envoyée juste après ce rechargement peut se perdre (« Envoi… » sans réponse). Solution dans le test : recliquer tant que la session n'est pas active, attendre 2 s après le rechargement.

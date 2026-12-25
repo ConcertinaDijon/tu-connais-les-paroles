@@ -247,3 +247,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) ⚙️ Réglages › 🛰 Relais › « Tester les relais » sur le téléphone : le relais gratuit est-il joignable ? (le bac à sable ne peut pas y accéder)
 - [ ] (LiLoo) Avec le réseau du 25/12 : joueur Chrome et animateur se connectent-ils maintenant (au besoin par le relais) ? Le journal dira « Chemin … relais TURN ».
 - [ ] (LiLoo, si le relais gratuit est injoignable) Compte gratuit metered.ca → coller le lien de l'API dans Réglages › Relais.
+
+## Session 40 — thématique des chansons proposées
+- [x] (test auto, `docs/test-e2e-themes-proposees.mjs`) Proposition d'une chanson d'une autre thématique : thématique affichée au joueur, animateur prévenu, rappel dans la carte Session, pas de doublon ; chanson de la session en cours ; refus si déjà proposée ou déjà jouée.
+- [ ] (LiLoo) En vrai : un joueur propose une chanson d'une thématique chargée mais pas lancée ; le message est-il assez visible pour l'animateur ? Le rappel 🙋 de la carte Session suffit-il ?
+- [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?

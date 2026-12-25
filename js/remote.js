@@ -339,10 +339,24 @@
       if (!title) return nak('Il faut au moins un titre.');
       const raw = clip(m.yt, 200), yt = TCLP.ytId(raw);
       if (raw && !yt) return nak('Ce lien YouTube n\'est pas reconnu (laisse vide si tu n\'en as pas).');
-      const key = TCLP.simplify(title + ' ' + artist);
-      if (data[game].some(x => (game !== 'karaoke' || !x.done) && TCLP.simplify((x.title || '') + ' ' + (x.artist || '')) === key)) return nak('Cette chanson est déjà dans la liste.');
+      // Chanson déjà dans la base de ce jeu : on dit au joueur dans quelle thématique elle est, et on prévient l'animateur qu'il faudra la lancer
+      const deja = data[game].find(x => memeTitre(x, title, artist) && !(game === 'karaoke' && x.done));
+      const theme = deja ? themeDe(deja) : '', dansTheme = theme ? ` (thématique « ${theme} »)` : '';
+      if (deja && dejaJouee(game, deja)) return nak('Cette chanson a déjà été jouée' + dansTheme + '.');
+      if (deja && deja.suggestedBy) return nak((deja.suggestedBy === pid ? 'Tu as déjà proposé cette chanson' : (deja.proposePar || 'Un autre joueur') + ' a déjà proposé cette chanson') + dansTheme + '.');
       const mine = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid).length;
       if (mine >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
+      if (deja) {                                // la proposition est rattachée à la chanson existante (règles du proposeur, P10)
+        deja.suggestedBy = pid; deja.proposePar = p.pseudo;
+        if (game === 'karaoke' && !(deja.singer || '').trim()) deja.singer = p.pseudo;
+        save(); render();
+        const aLancer = !!theme && !themeEnCours(game, deja.session);
+        toPlayer(pid, { t: 'ackSuggest', ok: true, jeu: SGAMES[game], theme, aLancer });
+        notice(aLancer ? `🙋 ${p.pseudo} propose « ${deja.title} » (${SGAMES[game]}) : elle est déjà dans la thématique « ${theme} ». Pensez à lancer cette thématique !`
+          : `🙋 ${p.pseudo} propose « ${deja.title} » (${SGAMES[game]}) : elle est déjà dans la liste en cours${dansTheme}.`);
+        if (incomplete(game, deja)) aCompleter(game, deja.id, pid);
+        return;
+      }
       const ses = sessions()[game];
       const s = { id: TCLP.uid(), yt: yt || '', title, artist, start: 0, singer: game === 'karaoke' ? p.pseudo : '', suggestedBy: pid, proposePar: p.pseudo,
         duration: 0, lrc: '', session: ses && ses.active && ses.name ? ses.name : PROPOSITIONS };
@@ -402,6 +416,24 @@
     if (pid) toPlayer(pid, { t: 'sgInfo', msg: manque ? `« ${s.title} » est ajoutée ; l'animateur doit encore trouver ${manque}.` : `✓ « ${s.title} » est prête !` });
   }
   const MAX_PENDING = 3;
+  // Même chanson : titre identique (sans accents ni ponctuation) et artiste compatible (le joueur peut ne pas le donner)
+  const memeTitre = (x, titre, artiste) => TCLP.simplify(x.title || '') === TCLP.simplify(titre) && (!artiste || !x.artist || TCLP.fuzzy(artiste, x.artist, true) || TCLP.fuzzy(x.artist, artiste, true));
+  const themeDe = s => (s.session && s.session !== PROPOSITIONS ? s.session : '');
+  // Déjà jouée : passée (karaoké, blind test), marquée jouée, ou comptée dans la session de son jeu
+  const dejaJouee = (game, s) => !!s.joue || (game !== 'lyrics' && !!s.done) || ((sessions()[game] || {}).played || []).includes(s.id);
+  // La thématique est-elle celle de la session en cours (ou la session en cours prend-elle toutes les chansons) ?
+  const themeEnCours = (game, nom) => { const c = sessions()[game]; return !!(c && c.active && (!c.name || c.name === nom)); };
+  // Thématiques à lancer : elles contiennent une chanson proposée par un joueur, pas encore jouée, hors session en cours
+  function themesALancer(game) {
+    const m = new Map();
+    for (const s of data[game]) {
+      const t = themeDe(s);
+      if (!t || !s.suggestedBy || dejaJouee(game, s) || themeEnCours(game, t)) continue;
+      if (!m.has(t)) m.set(t, []);
+      m.get(t).push(s);
+    }
+    return m;
+  }
   /* Vote du karaoké (pour le fun) : les autres joueurs notent le chanteur de 1 à 5 étoiles ; moyenne × 2 = points de karaoké (indépendants des autres jeux). */
   let KV = null;                     // {key, singer, open, votes{pid:n}, result}
   const eligibleVoters = () => playersArr().filter(p => p.online && p.pseudo && KV && p.id !== KV.singer);
@@ -1070,7 +1102,7 @@
       if ($('sess-' + g)) continue;
       $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Session</b><select id="sess-sel-${g}" style="flex:1"></select></div>
         <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button></div>
-        <div class="muted" id="sess-st-${g}"></div></div>`);
+        <div class="muted" id="sess-st-${g}"></div><div class="alert hidden" id="sess-ask-${g}" style="margin:8px 0 0"></div></div>`);
       $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
       $('sess-pause-' + g).onclick = () => showPause(g);
       $('sess-end-' + g).onclick = () => { if (confirm('Terminer la session et afficher le récapitulatif des scores ?')) endSession(g); };
@@ -1081,7 +1113,13 @@
     for (const g of Object.keys(SGAMES)) {
       const sel = $('sess-sel-' + g), names = sessionNames(g), c = sessions()[g];
       const keep = sel.value || (c && c.name) || names.filter(n => n !== PROPOSITIONS).pop() || '';
-      sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)} (${data[g].filter(s => s.session === n).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
+      const aLancer = themesALancer(g);
+      sel.innerHTML = names.map(n => `<option value="${esc(n)}">${aLancer.has(n) ? '🙋 ' : ''}${esc(n)} (${data[g].filter(s => s.session === n).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
+      const ask = $('sess-ask-' + g);
+      ask.classList.toggle('hidden', !aLancer.size);
+      ask.innerHTML = aLancer.size ? '🙋 <b>Thématique' + (aLancer.size > 1 ? 's' : '') + ' à lancer</b> (chansons proposées par les joueurs) :<br>' + [...aLancer].map(([t, l]) =>
+        `<button class="btn" data-lancer="${esc(t)}" title="Choisir cette session, puis ▶ Démarrer la session">🎯 ${esc(t)}</button> ` + l.map(s => `« ${esc(s.title)} » (${esc(s.proposePar || '?')})`).join(', ')).join('<br>') : '';
+      ask.querySelectorAll('[data-lancer]').forEach(b => b.onclick = () => { sel.value = b.dataset.lancer; $('sess-go-' + g).focus(); });
       sel.value = names.includes(keep) || keep === '' ? keep : '';
       $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
       $('sess-end-' + g).disabled = !(c && c.active);
@@ -1141,6 +1179,8 @@
     cue('good');
     $('now-label').textContent = 'Fin de session : ' + (c.name || SGAMES[game]);
     render();
+    const aLancer = [...themesALancer(game).keys()];
+    if (aLancer.length) notice('🙋 Des joueurs attendent leurs chansons : lancez ' + aLancer.map(t => '« ' + t + ' »').join(', ') + ' (' + SGAMES[game] + ').');
   }
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */

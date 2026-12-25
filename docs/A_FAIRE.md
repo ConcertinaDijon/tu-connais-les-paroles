@@ -22,6 +22,9 @@
 3. Corriger ce qui casse pendant ces tests (noter dans `ECHECS.md`).
 4. Aider LiLoo à préparer ses listes (blind test, karaoké, `.lrc` pour TCLP) et à faire un export JSON de sauvegarde.
 
+## Propositions (session 40)
+- Option : signaler aussi une chanson proposée qui n'est que dans un thème fourni non chargé (« ＋ Charger une liste ») ou dans la liste d'un autre jeu.
+
 ## Petites idées (session 5)
 - Avec beaucoup de joueurs, l'onglet Blind test de l'animateur devient long (un bouton « +1 » par joueur avant la liste) : replier ces boutons.
 - Message sur la TV si YouTube ne se charge pas (bloqueur de pubs).
