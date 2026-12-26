@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/theme.css">
 <style>
 /* Base de chansons (Réglages) : les boutons passent sous le titre */
-#b-list li.base { flex-wrap: wrap; }
+#b-list li.base, #b-sup-list li.base { flex-wrap: wrap; }
 #b-list li.base .t { flex: 1 1 100%; }
 #b-list li.base .actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; justify-content: flex-end; }
 #b-list li.base .tag { display: inline-block; margin: 2px 4px 0 0; }
@@ -237,6 +237,10 @@
     <p class="muted" id="b-count"></p>
     <ul class="list" id="b-list"></ul>
     <div class="row" style="margin-top:8px"><button class="btn" id="b-all">↩ Tout reprendre</button><button class="btn ko" id="b-none">🗑 Tout supprimer</button></div>
+    <details id="b-sup" class="hidden"><summary>🗑 Chansons supprimées (<span id="b-sup-nb">0</span>)</summary>
+      <p class="muted">Charger une liste ne les ramène pas. « ♻ » permet de les recharger à nouveau avec une liste.</p>
+      <ul class="list" id="b-sup-list"></ul>
+    </details>
     <h3>🔄 Liens YouTube des listes</h3>
     <p class="muted">Les listes fournies utilisent maintenant l'audio officiel (plus de vidéos avec paroles). Ce bouton met à jour le lien des chansons déjà enregistrées, sans toucher aux paroles, décalages ni scores. Les chansons marquées « ⏱ » ont des paroles, un début ou un refrain à re-régler.</p>
     <button class="btn g" id="m-liens">🔄 Mettre à jour les liens depuis les listes</button>

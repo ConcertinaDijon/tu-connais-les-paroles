@@ -378,7 +378,7 @@
       const ses = sessions()[game];
       const s = { id: TCLP.uid(), yt: yt || '', title, artist, start: 0, singer: game === 'karaoke' ? p.pseudo : '', suggestedBy: pid, proposePar: p.pseudo,
         duration: 0, lrc: '', session: ses && ses.active && ses.name ? ses.name : PROPOSITIONS };
-      data[game].push(s);
+      data[game].push(s); synchro.autoriser(synchro.nom(s));
       save(); render();
       const pos = data[game].filter(x => x.suggestedBy && !x.done && !x.joue).length;
       toPlayer(pid, { t: 'ackSuggest', ok: true, pos, jeu: SGAMES[game] });
@@ -1056,7 +1056,7 @@
     if (prev.yt !== yt || prev.start !== s.start || prev.chorus !== s.chorus) delete s.aRegler;   // revu à la main
     if (prev.lrc !== s.lrc) delete s.hideIndex;
     if (horsListe) majReserve(game, s);
-    else if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
+    else if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); synchro.autoriser(synchro.nom(s)); } else data[game][i] = s;
     if (i != null || horsListe) {
       propager(s, avant);
       const regle = game !== 'blind' && (s.offset || 0) !== (avant.offset || 0) && !!s.offset;
@@ -1082,13 +1082,17 @@
   const familyLines = (f, g) => dedup(f.ids.flatMap(id => TCLP_LISTES.find(t => t.id === id)[g]));
   // Karaoké et TCLP : option « tous les titres » (sélection du jeu + titres du blind test, sans début ni refrain propres au blind test)
   const allTitles = (t, g) => dedup(t[g].concat(t.blind.map(l => { const p = l.split('|').map(x => x.trim()); return p.slice(0, /^https?:/.test(p[0]) ? 3 : 2).join(' | '); })));
+  // Les chansons supprimées de la base ne reviennent pas avec une liste
+  const champsLigne = l => { const p = l.split('|').map(x => x.trim()), d = TCLP.ytId(p[0]) || /^https?:/i.test(p[0]) ? 1 : 0; return { title: p[d] || '', artist: p[d + 1] || '' }; };
+  const supprimee = l => { const c = champsLigne(l); return !!c.title && synchro.estBannie(c); };
+  const permises = lines => lines.filter(l => !supprimee(l));
   function fillThemes() {
     const sel = $('bulk-theme'), g = themeKey(), cible = TCLP_CIBLES[g];
     const lab = (n, nb) => `${n} (${nb}${nb < cible ? ' ⚠ court' : ''})`;
     sel.innerHTML = '<option value="">— choisir un thème ou une famille —</option>' + TCLP_FAMILLES.map((f, fi) =>
-      `<optgroup label="${f.nom}"><option value="f${fi}">★ Toute la famille — ${lab(f.nom, familyLines(f, g).length)}</option>` +
-      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return `<option value="t${id}">${lab(t.nom, t[g].length)}</option>` + (g !== 'blind' ? `<option value="a${id}">↳ ${t.nom} : tous les titres (${allTitles(t, g).length})</option>` : ''); }).join('') + '</optgroup>').join('') +
-      `<option value="all">Tous les thèmes (${dedup(TCLP_LISTES.flatMap(t => t[g])).length})</option>`;
+      `<optgroup label="${f.nom}"><option value="f${fi}">★ Toute la famille — ${lab(f.nom, permises(familyLines(f, g)).length)}</option>` +
+      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return `<option value="t${id}">${lab(t.nom, permises(t[g]).length)}</option>` + (g !== 'blind' ? `<option value="a${id}">↳ ${t.nom} : tous les titres (${permises(allTitles(t, g)).length})</option>` : ''); }).join('') + '</optgroup>').join('') +
+      `<option value="all">Tous les thèmes (${permises(dedup(TCLP_LISTES.flatMap(t => t[g]))).length})</option>`;
     $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min. « Tous les titres » charge le thème en entier.`;
   }
   $('bulk-theme').onchange = e => {
@@ -1099,11 +1103,11 @@
     else if (v[0] === 'f') { const f = TCLP_FAMILLES[+v.slice(1)]; nom = f.nom; lines = familyLines(f, g); }
     else { const t = TCLP_LISTES.find(x => x.id === v.slice(1)); nom = t.nom; lines = v[0] === 'a' ? allTitles(t, g) : t[g]; }
     bulkSession = nom;
-    $('bulk-text').value = lines.join('\n');
+    $('bulk-text').value = permises(lines).join('\n');
   };
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
-    let n = 0, bad = 0, dups = 0;
+    let n = 0, bad = 0, dups = 0; const ecartees = [];
     const prevUndo = snapshot(bulkGame, 'chargement de la liste');
     let sname = bulkSession;
     if (!sname) {                                        // chaque liste collée a sa propre session
@@ -1118,6 +1122,7 @@
       if (yt) [, title, artist, start, chorus] = parts;          // lien | titre | artiste | début | refrain
       else if (parts.length >= 2 && !/^https?:/i.test(parts[0])) [title, artist, chorus] = parts;   // titre | artiste | refrain (vidéo à trouver ensuite)
       else { bad++; continue; }
+      if (title && synchro.estBannie({ title, artist })) { ecartees.push(title); continue; }
       const dup = data[bulkGame].find(x => (x.title || '').toLowerCase() === (title || '').toLowerCase() && (x.artist || '').toLowerCase() === (artist || '').toLowerCase());
       if (dup) { if (!dup.yt && yt) { dup.yt = yt; dup.start = dup.start || TCLP.parseTime(start); } dups++; continue; }   // pas de doublon ; complète le lien manquant
       data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '', session: sname });
@@ -1126,7 +1131,8 @@
     if (!n) { if (prevUndo) undo[bulkGame] = prevUndo; else delete undo[bulkGame]; }   // rien d'ajouté : rien à annuler
     else undo[bulkGame].label = 'chargement de « ' + sname + ' » (' + n + ')';
     save(); render();
-    alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.');
+    alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.'
+      + (ecartees.length ? '\n🗑 Supprimée(s) de la base, non rechargée(s) : ' + ecartees.join(', ') + '. Pour les reprendre : ⚙️ Réglages › Chansons supprimées.' : ''));
     if (bulkGame === 'lyrics' || bulkGame === 'karaoke') fetchMissingLrc(bulkGame);
   });
 
@@ -1824,6 +1830,11 @@
       valider(s, de.get(s), true); save(); render();
     });
     $('b-auto').disabled = occupe || !tout.some(s => ['lien', 'duree', 'paroles'].some(k => PROBLEMES[k](s, de.get(s))));
+    const sup = synchro.supprimees().sort((a, b) => songLine(a).localeCompare(songLine(b), 'fr'));
+    $('b-sup').classList.toggle('hidden', !sup.length);
+    $('b-sup-nb').textContent = sup.length;
+    $('b-sup-list').innerHTML = sup.map((s, k) => `<li class="base"><div class="t"><b>${esc(songLine(s))}</b></div><div class="actions"><button class="btn s" data-oui="${k}">♻ Autoriser à nouveau</button></div></li>`).join('');
+    $('b-sup-list').querySelectorAll('[data-oui]').forEach(b => b.onclick = () => { synchro.autoriser(sup[b.dataset.oui].k); save(); render(); });
     $('b-all').disabled = !reprises.length; $('b-none').disabled = !vues.length;
     const reprendre = liste => { liste.forEach(s => synchro.reprendre(de.get(s), s.id)); save(); render(); };
     const supprimer = chansons => {

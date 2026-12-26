@@ -126,3 +126,6 @@
 
 ## Session 48 — 26/12/2026 (l’écart de durée validé ne revient plus)
 - Tout nouveau champ de chanson à partager doit être ajouté à `CHAMPS` (js/synchro.js), sinon la synchro l’efface.
+
+## Session 49 — 26/12/2026 (une chanson supprimée ne revient plus avec une liste)
+- Les suppressions faites avant cette session ne sont pas retenues : supprimer de nouveau.
