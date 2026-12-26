@@ -205,6 +205,10 @@ Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chr
 - `song.hideManual` : ligne choisie à la main, prioritaire sur le tirage par niveau.
 - Quiz : points du niveau, +moitié (au moins 1) pour le plus rapide ; disponible au niveau 1 seulement.
 
+## Fiche unique par chanson (session 50)
+- Une chanson = `synchro.nom` (titre + artiste ; fichiers locaux à part). `aligner` (remote.js) recopie lien, paroles, décalage et vérification entre les copies (jeux, listes, réserve). Rang d'une version : vérifiée (`verif`, ou `dureeOk` « vu: ») > sans problème > à vérifier > lien bloqué. À rang égal et contenu différent : conflit, l'animateur choisit (sauf dates `verif` différentes).
+- Propres à une copie : `start` / `chorus` (blind test) ; vidéo karaoké à paroles incrustées (`videoKaraoke` : karaoké, sans paroles, lien absent de `TCLP_DUREES`).
+
 ## Modes et étape suivante (session 17)
 - `section[data-mode=anim|prep]` : les classes `.anim-only` / `.prep-only` choisissent ce qui s'affiche. Mode initial : « Préparer » si la liste est vide, sinon « Animer » ; lancer une chanson depuis la liste repasse en « Animer ».
 - `renderStep()` (remote.js) calcule l'action du gros bouton (`karaokeStep`, `blindStep`, `lyricsStep`) ; il déclenche le bouton existant, masqué par `.is-big` tant qu'il est doublé. La barre « Sur la TV » cache « Chanson suivante » quand le gros bouton fait déjà la même chose.

@@ -229,9 +229,11 @@
     <p class="muted">« 🪄 » cherche un lien pour les chansons sans lien ou bloquées, des paroles pour celles qui n'en ont pas, et des paroles de la bonne durée quand l'écart dépasse 3 s. Le reste se corrige avec ✎.</p>
     <button class="btn" id="b-auto">🪄 Corriger automatiquement</button>
     <p class="muted" id="b-auto-status" aria-live="polite"></p>
+    <button class="btn g" id="b-revoir">👀 Vérifier une par une</button>
+    <div id="b-revue" class="hidden" style="border:1px solid currentColor;border-radius:12px;padding:10px;margin-top:8px"></div>
     <h3>🎵 Chansons</h3>
     <select id="b-game" aria-label="Jeu"><option value="">Tous les jeux</option><option value="karaoke">Karaoké</option><option value="blind">Blind test</option><option value="lyrics">Tu connais les paroles ?</option></select>
-    <select id="b-filtre" aria-label="Filtrer" style="margin-top:8px"><option value="">Toutes les chansons</option><option value="pb">⚠ Tous les problèmes</option><option value="lien">🔗 Sans lien ou lien bloqué</option><option value="duree">⏱ Durées incohérentes</option><option value="paroles">✗ Sans paroles</option><option value="regler">👂 Nouveau lien à vérifier</option></select>
+    <select id="b-filtre" aria-label="Filtrer" style="margin-top:8px"><option value="">Toutes les chansons</option><option value="pb">⚠ Tous les problèmes</option><option value="lien">🔗 Sans lien ou lien bloqué</option><option value="duree">⏱ Durées incohérentes</option><option value="paroles">✗ Sans paroles</option><option value="regler">👂 Nouveau lien à vérifier</option><option value="conflit">⚖ Versions à départager</option></select>
     <input id="b-search" placeholder="Chercher un titre ou un artiste" style="margin-top:8px">
     <select id="b-groupe" aria-label="Regrouper" style="margin-top:8px"><option value="session">Regrouper par liste</option><option value="artiste">Regrouper par artiste</option><option value="lettre">Regrouper par initiale</option></select>
     <p class="muted" id="b-count"></p>

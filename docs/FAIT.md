@@ -450,3 +450,9 @@
 - `data.bannies` (titre + artiste, `on`, `maj`), synchronisé dans `listes.json` : thèmes et listes collées écartent ces chansons ; suppression appliquée aux autres appareils.
 - Réglages › « 🗑 Chansons supprimées » : « ♻ Autoriser à nouveau ». Un ajout par ✎ ou une proposition de joueur l’autorise aussi.
 - Test `docs/test-e2e-suppression.mjs`. Branche `suppression-definitive-listes` (contient aussi `ecart-valide-reste`).
+
+## Session 50 — 27/12/2026 (une fiche unique par chanson, vérification une par une)
+- LiLoo : système de corrections peu clair, beaucoup de chansons à vérifier, parfois en double ; les mutualiser.
+- Fiche unique (titre + artiste) : `harmoniser` / `aligner` (remote.js) alignent les copies sur la version vérifiée (nouveau champ synchronisé `verif`), au démarrage, après un chargement de liste, une synchro, 🪄 et chaque validation. Deux versions non vérifiées différentes : rien n'est écrasé, « ⚖ Choisir ».
+- Base : une ligne par chanson, compteurs par chanson, bouton « 👀 Vérifier une par une ».
+- Publié sur `main`. Test : `docs/test-e2e-fiche-unique.mjs`.

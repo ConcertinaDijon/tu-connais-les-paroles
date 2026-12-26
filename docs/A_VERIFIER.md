@@ -301,3 +301,9 @@ Testé avec un GitHub simulé seulement.
 ## Session 49 — 26/12/2026 (une chanson supprimée ne revient plus avec une liste)
 - [x] (test auto) supprimée, thème rechargé et liste collée : ne revient pas ; ♻ la rend.
 - [ ] (LiLoo, après mise en ligne) Vérifier la suppression entre deux appareils synchronisés.
+
+## Session 50 — 27/12/2026
+- [ ] (LiLoo) Exporter avant d'ouvrir la nouvelle version, puis vérifier dans Réglages › Base que les chansons déjà corrigées ont gardé leur bon lien et leurs bonnes paroles.
+- [ ] (LiLoo) « 👀 Vérifier une par une » sur le téléphone, avec écoute réelle YouTube.
+- [x] (test auto) fiche unique, propositions, contrôle de la base, suppression, thèmes proposés, paroles, listes, vider.
+- [ ] Non lancés faute du paquet `peer` : liens, decalage (et les autres tests avec serveur PeerJS local). synchro et reprise échouent dans ce bac à sable de la même façon avant et après le changement.

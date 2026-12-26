@@ -129,3 +129,6 @@
 
 ## Session 49 — 26/12/2026 (une chanson supprimée ne revient plus avec une liste)
 - Les suppressions faites avant cette session ne sont pas retenues : supprimer de nouveau.
+
+## Session 50 — 27/12/2026
+- Aligner les paroles sur une copie karaoké sans paroles écrasait le cas « vidéo karaoké à paroles incrustées » : `videoKaraoke` l'exclut des deux étapes.

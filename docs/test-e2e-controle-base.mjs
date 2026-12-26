@@ -34,7 +34,7 @@ let d = await data();
 ok(d.karaoke[0].check === 'ok' && d.karaoke[1].check === 'ko' && d.blind[0].check === 'ko', 'lien bloqué repéré dans les deux jeux');
 ok(d.karaoke[0].ytDuree === 200, 'durée de la vidéo relevée');
 await p.selectOption('#b-filtre', 'lien');
-ok(await p.locator('#b-list li.base').count() === 2, 'filtre des liens');
+ok(await p.locator('#b-list li.base').count() === 1, 'filtre des liens : une seule ligne pour les deux jeux');
 await p.selectOption('#b-filtre', 'duree');
 ok(/4:30/.test(await p.textContent('#b-list')), 'écart de durée affiché');
 await p.screenshot({ path: process.env.CAPTURE || '/dev/null', type: 'png' }).catch(() => {});
