@@ -284,3 +284,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Recharger TV, animateur et joueurs. Ouvrir le même joueur sur 2 onglets : le 1er affiche « Ta partie est ouverte ailleurs ».
 - [ ] (LiLoo) Journal › « Copier » : le collage contient bien les dernières lignes ?
 - [ ] (LiLoo) Signalisation PeerJS perdue en boucle le 26/12 de 00h05 à 00h24 (TV et animateur) : panne de 0.peerjs.com ou du réseau ? À revoir si ça se reproduit.
+
+## Session 46 — 26/12/2026 (contrôles et corrections de la base depuis les Réglages)
+- [x] (test auto, faux lecteur YouTube) Liens vérifiés, lien bloqué repéré, filtres, ✓ Garder, ✎ lien et décalage, 🪄 paroles.
+- [ ] (LiLoo, téléphone, après mise en ligne) « 🔗 Vérifier les liens » sur la vraie base : vidéos bloquées bien repérées, durées justes (une publicité pourrait fausser la mesure).
+- [ ] (LiLoo) 🪄 avec la clé YouTube : les liens proposés sont les bons (quota gratuit : environ 100 recherches par jour).
