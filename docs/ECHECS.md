@@ -120,3 +120,6 @@
 - `test-e2e-liens.mjs` (bandeau « nouveau lien ») et `test-e2e-synchro.mjs` (« base remplie », « appareil neuf : reçoit la base ») échouent déjà sur `main` avant cette session : à réparer (P12).
 - Bac à sable sans le paquet `peer` : ces deux tests ont été lancés avec une doublure locale.
 - Poussée directe sur `main` refusée par le contrôle de sécurité de la session : travail poussé sur une branche.
+
+## Session 47 — 26/12/2026 (une chanson corrigée sort des problèmes)
+- Rien de nouveau.

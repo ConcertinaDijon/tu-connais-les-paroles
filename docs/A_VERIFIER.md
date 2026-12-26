@@ -289,3 +289,7 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto, faux lecteur YouTube) Liens vérifiés, lien bloqué repéré, filtres, ✓ Garder, ✎ lien et décalage, 🪄 paroles.
 - [ ] (LiLoo, téléphone, après mise en ligne) « 🔗 Vérifier les liens » sur la vraie base : vidéos bloquées bien repérées, durées justes (une publicité pourrait fausser la mesure).
 - [ ] (LiLoo) 🪄 avec la clé YouTube : les liens proposés sont les bons (quota gratuit : environ 100 recherches par jour).
+
+## Session 47 — 26/12/2026 (une chanson corrigée sort des problèmes)
+- [x] (test auto, `docs/test-e2e-controle-base.mjs`) ✎ et décalage font sortir la chanson des problèmes.
+- [ ] (LiLoo, après mise en ligne) Vérifier sur la vraie base.

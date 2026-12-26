@@ -1052,7 +1052,12 @@
     if (prev.lrc !== s.lrc) delete s.hideIndex;
     if (horsListe) majReserve(game, s);
     else if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); } else data[game][i] = s;
-    if (i != null || horsListe) propager(s, avant);
+    if (i != null || horsListe) {
+      propager(s, avant);
+      const regle = game !== 'blind' && (s.offset || 0) !== (avant.offset || 0) && !!s.offset;
+      // « Enregistrer » dans la fenêtre complète = chanson vérifiée
+      if (regle || !$('dlg').classList.contains('paroles-seules')) valider(s, game, regle);
+    }
     const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
     save(); render();
     if (newFile) M.put(s.media.id, newFile).then(() => { localHas.add(s.media.id); render(); syncMedia(s.media.id); })
@@ -1323,7 +1328,7 @@
   document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
     const s = data.karaoke[data.cur.karaoke]; if (!s) { alert('Lancez d\'abord une chanson.'); return; }
     const d = Number(b.dataset.koff);                    // 0 = remise à zéro
-    s.offset = d === 0 ? 0 : Math.round(((s.offset || 0) + d) * 100) / 100; delete s.aRegler; save();
+    const ancien = s.offset || 0; s.offset = d === 0 ? 0 : Math.round((ancien + d) * 100) / 100; decalageRegle(s, 'karaoke', ancien); save();
     if (scene.mode === 'karaoke') { Object.assign(scene, karaokeScene(s)); sendScene(); }
     renderKOffset();
   });
@@ -1601,7 +1606,7 @@
     // offset > 0 : les paroles s'affichent plus tard (TV : ligne de t − offset) ; l'arrêt automatique (ligne.t + offset) suit
     const d = Number(b.dataset.off);
     L.offset = d === 0 ? 0 : Math.round((L.offset + d) * 100) / 100;
-    data.lyrics[data.cur.lyrics].offset = L.offset; delete data.lyrics[data.cur.lyrics].aRegler; save(); pushLyrics();
+    const s = data.lyrics[data.cur.lyrics], ancien = s.offset || 0; s.offset = L.offset; decalageRegle(s, 'lyrics', ancien); save(); pushLyrics();
   });
   $('l-prevline').onclick = () => { if (!needSong()) return; L.manualIndex = Math.max(0, L.manualIndex - 1); pushLyrics(); };
   $('l-nextline').onclick = () => {
@@ -1742,6 +1747,19 @@
   }
   // Chanson modifiée en dehors de la fenêtre d'édition : sa copie hors liste est datée pour la synchro
   const marquer = s => Object.keys(SGAMES).forEach(g => { if (synchro.retirees(g).includes(s)) majReserve(g, s); });
+  // La chanson a été vérifiée : plus de « à vérifier », et si accepterEcart l'écart de durée n'est plus signalé.
+  // Vaut pour les copies réglées pareil (le blind test a ses propres début et refrain).
+  function valider(s, game, accepterEcart) {
+    const ec = accepterEcart && game !== 'blind' && ecartBrut(s), de = jeuDe();
+    const pareil = x => x === s || (synchro.nom(x) === synchro.nom(s) && x.yt === s.yt && (de.get(x) === 'blind') === (game === 'blind')
+      && (game === 'blind' ? (x.start || 0) === (s.start || 0) && (x.chorus || 0) === (s.chorus || 0) : x.lrc === s.lrc && (x.offset || 0) === (s.offset || 0)));
+    [s, ...de.keys()].filter(pareil).forEach(x => { delete x.aRegler; if (ec) x.dureeOk = cleEcart(ec); marquer(x); });
+  }
+  // Décalage réglé à l'oreille pendant la chanson : recopié, et la chanson sort des problèmes
+  function decalageRegle(s, game, ancien) {
+    propager(s, { yt: s.yt, lrc: s.lrc, offset: ancien });
+    valider(s, game, !!s.offset);
+  }
   /* ---------- Contrôles de la base ---------- */
   const lienKo = s => !s.media && (!s.yt || s.check === 'ko');
   const jeuDe = () => new Map(Object.keys(SGAMES).flatMap(g => synchro.toutes(g).map(s => [s, g])));
@@ -1771,11 +1789,11 @@
       const g = de.get(s), k = vues.indexOf(s), ec = g !== 'blind' && ecartDuree(s);
       const etats = (s.media ? tag('', 'fichier') : !s.yt ? tag('ko', '🔗 sans lien') : s.check === 'ko' ? tag('ko', '🔗 lien bloqué ou supprimé') : s.check === 'ok' ? tag('ok', '🔗 lien OK') : tag('', '🔗 pas encore vérifié'))
         + (ec ? tag('ko', '⏱ ' + esc(ec.txt)) : '') + (sansParoles(s, g) ? tag('ko', '✗ sans paroles') : '')
-        + (s.aRegler ? tag('ko', '🔧 à re-régler') : '');
+        + (s.aRegler ? tag('ko', '👂 nouveau lien : à vérifier') : '');
       const voir = s.media ? '' : s.yt ? `<a class="btn s" target="_blank" rel="noopener" href="https://youtu.be/${esc(s.yt)}" title="Écouter sur YouTube">▶</a>` : '';
       const chercher = lienKo(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : '';
       return `<li class="base" data-id="${esc(s.id)}"><div class="t"><b>${esc(songLine(s))}</b><small>${esc(SGAMES[g] + (dehors.has(s) ? ' (retirée de la liste)' : ''))}</small>${etats}</div>
-      <div class="actions">${voir}${chercher}${ec ? `<button class="btn s" data-ok="${k}" title="Vérifié à l'oreille : ne plus signaler cet écart">✓ Garder</button>` : ''}
+      <div class="actions">${voir}${chercher}${ec || s.aRegler ? `<button class="btn s" data-ok="${k}" title="Vérifié à l'oreille : ne plus signaler cette chanson">✓ C'est bon</button>` : ''}
       ${dehors.has(s) ? `<button class="btn s g" data-back="${k}" title="Reprendre dans la liste">↩</button>` : ''}<button class="btn s g" data-fix="${k}" title="Corriger">✎ Corriger</button><button class="btn s ko" data-forget="${k}" title="Supprimer de la base">🗑</button></div></li>`;
     };
     const groupes = new Map();
@@ -1795,9 +1813,8 @@
       openSong(g, i < 0 ? null : i, false, i < 0 ? s : null);
     });
     $('b-list').querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
-      const s = vues[b.dataset.ok], cle = cleEcart(ecartBrut(s));
-      [...de.keys()].filter(x => synchro.nom(x) === synchro.nom(s) && x.yt === s.yt && x.lrc === s.lrc).forEach(x => { x.dureeOk = cle; marquer(x); });
-      save(); render();
+      const s = vues[b.dataset.ok];
+      valider(s, de.get(s), true); save(); render();
     });
     $('b-auto').disabled = occupe || !tout.some(s => ['lien', 'duree', 'paroles'].some(k => PROBLEMES[k](s, de.get(s))));
     $('b-all').disabled = !reprises.length; $('b-none').disabled = !vues.length;

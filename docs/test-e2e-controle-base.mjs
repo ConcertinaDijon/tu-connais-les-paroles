@@ -39,7 +39,7 @@ await p.selectOption('#b-filtre', 'duree');
 ok(/4:30/.test(await p.textContent('#b-list')), 'écart de durée affiché');
 await p.screenshot({ path: process.env.CAPTURE || '/dev/null', type: 'png' }).catch(() => {});
 await p.click('#b-list [data-id=long] [data-ok]');
-ok(await p.locator('#b-list li.base').count() === 0, '✓ Garder : écart validé');
+ok(await p.locator('#b-list li.base').count() === 0, '✓ C\'est bon : écart validé');
 // ✎ : nouveau lien et décalage, recopiés dans l'autre jeu
 await p.selectOption('#b-filtre', 'lien'); await p.selectOption('#b-game', 'karaoke');
 await p.click('#b-list [data-id=mort] [data-fix]');
@@ -47,6 +47,17 @@ await p.fill('#dlg input[name=yt]', 'https://youtu.be/ccccccccccc'); await p.fil
 await until(async () => (await data()).blind[0].yt === 'ccccccccccc');
 d = await data();
 ok(d.karaoke[1].yt === 'ccccccccccc' && d.karaoke[1].offset === -1.5 && d.blind[0].yt === 'ccccccccccc' && !d.blind[0].check, '✎ : lien et décalage corrigés partout');
+// une chanson corrigée sort de la liste des problèmes
+await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1'));
+  d.karaoke[0].aRegler = true; d.karaoke[2].lrc = '[length: 5:00]\n[00:10.00]autre'; delete d.karaoke[2].dureeOk; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
+await p.reload(); await p.click('header [data-tab=data]'); await p.$eval('#r-base', e => { e.open = true; });
+await p.selectOption('#b-game', 'karaoke'); await p.selectOption('#b-filtre', 'regler');
+await p.click('#b-list [data-id=bon] [data-fix]'); await p.click('#dlg-ok');
+ok(await until(async () => await p.locator('#b-list [data-id=bon]').count() === 0), '✎ Enregistrer sans rien changer : « à vérifier » disparaît');
+await p.selectOption('#b-filtre', 'duree');
+await p.click('#b-list [data-id=long] [data-fix]'); await p.fill('#dlg input[name=offset]', '2'); await p.click('#dlg-ok');
+ok(await until(async () => await p.locator('#b-list [data-id=long]').count() === 0), 'décalage réglé : sort des durées incohérentes');
+await p.selectOption('#b-game', '');
 // automatique : paroles manquantes
 await p.selectOption('#b-filtre', ''); await p.click('#b-auto');
 ok(await until(async () => /un deux/.test((await data()).karaoke[1].lrc)), '🪄 ajoute les paroles manquantes', await p.textContent('#b-auto-status'));

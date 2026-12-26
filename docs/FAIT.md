@@ -431,3 +431,9 @@
 - Corrections : 🪄 remplace les liens absents ou bloqués (listes fournies puis audio officiel avec la clé, gardé seulement s'il se lit) et ajoute / remplace les paroles ; « ✓ Garder » (`s.dureeOk`) ; champ « Décalage paroles » dans ✎. `propager` recopie séparément lien et paroles/décalage.
 - Correctif : un lien changé efface l'ancienne durée mesurée (`ytDuree`).
 - Test : `docs/test-e2e-controle-base.mjs`.
+
+## Session 47 — 26/12/2026 (une chanson corrigée sort des problèmes)
+- Demande de LiLoo : une fois corrigée, la chanson doit disparaître de la liste des problèmes.
+- ✎ « Enregistrer » vaut vérification (`aRegler` effacé) ; un décalage réglé (✎ ou pendant la chanson) valide l’écart de durée ; « ✓ C’est bon » aussi pour les nouveaux liens. Vaut pour les copies réglées pareil.
+- « à re-régler » renommé « 👂 nouveau lien : à vérifier » dans la base.
+- Branche `corrections-sortent-des-problemes`, à fusionner dans `main`.
