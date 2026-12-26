@@ -64,8 +64,8 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 **🩺 Contrôler et corriger la base** (⚙️ Réglages › 📚 Base de chansons) :
 - **🔗 Vérifier les liens** : lance en muet chaque vidéo de la base sur le téléphone, repère les liens bloqués ou supprimés et mesure les durées (jusqu'à 12 s par lien ; « ✋ Arrêter » à tout moment). Gardez la page affichée.
 - **⏱ Vérifier les durées** : compare la durée de chaque vidéo à celle de ses paroles (écart de plus de 3 s signalé).
-- **Filtres** : tous les problèmes, sans lien ou bloqué, durées incohérentes, sans paroles, à re-régler.
-- **Corrections** : 🪄 automatique (liens et paroles) ; ✎ Corriger (lien, titre, artiste, paroles, décalage, début, refrain) ; ✓ Garder (écart de durée vérifié à l'oreille) ; ▶ écouter, 🔎 chercher. Une correction vaut aussi pour la même chanson dans les autres jeux.
+- **Filtres** : tous les problèmes, sans lien ou bloqué, durées incohérentes, sans paroles, nouveau lien à vérifier (le lien a changé : le décalage, le début ou le refrain réglés sur l’ancienne vidéo sont peut-être faux). Une chanson corrigée ou validée sort de la liste.
+- **Corrections** : 🪄 automatique (liens et paroles) ; ✎ Corriger (lien, titre, artiste, paroles, décalage, début, refrain) ; ✓ C’est bon (chanson vérifiée à l’oreille) ; ▶ écouter, 🔎 chercher. Une correction vaut aussi pour la même chanson dans les autres jeux.
 
 **📚 Base de chansons** (⚙️ Réglages) : « Vider la liste » (jeu affiché seulement) et 🗑 retirent les chansons de la liste sans les perdre. La base montre toutes les chansons : on y reprend les retirées, ou on supprime définitivement une chanson (avec ses paroles), ce qui la retire aussi des listes des trois jeux (même titre et même artiste). La base est synchronisée.
 
