@@ -63,6 +63,25 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   // Toute la base d'un jeu : les chansons de sa liste et celles qui en ont été retirées (sans la démo)
   const toutes = g => data()[g].filter(s => !skip.has(s.id)).concat(retirees(g));
   const jeuxDe = s => JEUX.filter(g => data()[g].some(x => nom(x) === nom(s)));
+  /* Chansons supprimées : retenues (titre + artiste) pour que le chargement d'une liste ne les ramène pas.
+     { nom: {title, artist, on, maj} } ; on = false quand l'animateur l'a de nouveau autorisée. */
+  const bannies = () => data().bannies || (data().bannies = {});
+  const estBannie = s => !!(bannies()[nom(s)] || {}).on;
+  const supprimees = () => Object.entries(bannies()).filter(([, b]) => b.on).map(([k, b]) => Object.assign({ k }, b));
+  function autoriser(k) {
+    const b = bannies()[k];
+    if (b && b.on) { bannies()[k] = Object.assign({}, b, { on: false, maj: Date.now() }); programmer(); }
+  }
+  // La version la plus récente gagne ; nouvelles = suppressions faites sur un autre appareil
+  function fusionBannies(distantes) {
+    const ici = bannies(), nouvelles = []; let envoi = false;
+    for (const k of new Set(Object.keys(ici).concat(Object.keys(distantes)))) {
+      const a = ici[k], b = distantes[k];
+      if (a && (!b || a.maj > b.maj)) { distantes[k] = a; envoi = true; }
+      else if (b && (!a || b.maj > a.maj)) { ici[k] = b; if (b.on) nouvelles.push(k); }
+    }
+    return { envoi, nouvelles };
+  }
   // Suppression définitive : de la base et de toutes les listes où la chanson se trouve, paroles comprises
   function supprimer(noms) {
     const vises = new Set(noms), d = data(), parties = [], jeux = [];
@@ -82,6 +101,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
         reserve(g)[id] = { maj: Date.now(), suppr: true, def: true };     // def : à retirer aussi d'une liste en ligne
       }
     }
+    for (const s of parties) if (key(s) && !estBannie(s)) bannies()[key(s)] = { title: s.title, artist: s.artist || '', on: true, maj: Date.now() };
     const restent = new Set(songs().concat(rangees()).map(key));
     for (const s of parties) {
       const k = key(s);
@@ -247,17 +267,19 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     for (let essai = 0; essai < 3; essai++) {
       const paroles = await lire(FILE, 'songs'), listes = await lire(LISTES, 'listes');
       const lib = paroles.contenu, base = (listes.tout && listes.tout.base) || {};
+      const bl = (listes.tout && listes.tout.bannies) || {}, ban = fusionBannies(bl);
+      if (ban.nouvelles.length) { supprimer(ban.nouvelles); note(); }
       const b = fusionBase(base);
       const p1 = fusion(lib);                               // d'abord mettre à l'abri les paroles d'ici
       const l = fusionListes(listes.contenu);
       const p2 = fusion(lib);                               // puis remplir les chansons arrivées
       const oubli = appliquerOublis(lib);
       const recu = p1.recu + p2.recu;
-      persist(); if (recu || l.recu || b.recu) changed();
+      persist(); if (recu || l.recu || b.recu || ban.nouvelles.length) changed();
       if ((p1.envoi || p2.envoi || oubli) && !await ecrire(FILE, paroles.sha, { version: 1, songs: lib })) continue;
       delete data().oublis; persist();
-      if (l.envois.length || b.envoi) {
-        if (!await ecrire(LISTES, listes.sha, { version: 1, listes: listes.contenu, base })) continue;
+      if (l.envois.length || b.envoi || ban.envoi) {
+        if (!await ecrire(LISTES, listes.sha, { version: 1, listes: listes.contenu, base, bannies: bl })) continue;
         const d = data();
         l.envois.forEach(g => { d.listBase[g] = d.listMaj[g] = listes.contenu[g].maj; });
         persist();
@@ -332,5 +354,5 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     if (appliquer && faits.length) programmer();
     return faits;
   }
-  return { majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, DEPOT };
+  return { majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, estBannie, supprimees, autoriser, DEPOT };
 };

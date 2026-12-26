@@ -297,3 +297,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 48 — 26/12/2026 (l’écart de durée validé ne revient plus)
 - [x] (test auto) ✎ Enregistrer sort la chanson des durées, validation gardée après rechargement.
 - [ ] (LiLoo, après mise en ligne) Recharger la page sur chaque appareil puis vérifier avec la synchronisation.
+
+## Session 49 — 26/12/2026 (une chanson supprimée ne revient plus avec une liste)
+- [x] (test auto) supprimée, thème rechargé et liste collée : ne revient pas ; ♻ la rend.
+- [ ] (LiLoo, après mise en ligne) Vérifier la suppression entre deux appareils synchronisés.

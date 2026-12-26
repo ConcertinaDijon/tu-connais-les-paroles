@@ -444,3 +444,9 @@
 - `dureeOk` et `ytDuree` sont synchronisés (ils étaient perdus) ; une vérification faite ailleurs efface bien `aRegler`.
 - Des paroles corrigées remplacent aussi les paroles absentes ou incohérentes des copies sur la même vidéo.
 - Branche `ecart-valide-reste`, à fusionner dans `main`.
+
+## Session 49 — 26/12/2026 (une chanson supprimée ne revient plus avec une liste)
+- LiLoo : une chanson supprimée de la base revenait en chargeant une liste qui la contient.
+- `data.bannies` (titre + artiste, `on`, `maj`), synchronisé dans `listes.json` : thèmes et listes collées écartent ces chansons ; suppression appliquée aux autres appareils.
+- Réglages › « 🗑 Chansons supprimées » : « ♻ Autoriser à nouveau ». Un ajout par ✎ ou une proposition de joueur l’autorise aussi.
+- Test `docs/test-e2e-suppression.mjs`. Branche `suppression-definitive-listes` (contient aussi `ecart-valide-reste`).
