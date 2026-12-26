@@ -14,7 +14,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
   const songs = () => JEUX.flatMap(g => data()[g]).filter(s => !skip.has(s.id));
   // Ce d'une chanson qui est partagé (les paroles voyagent à part, « done » reste sur l'appareil)
-  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'media', 'aRegler'];
+  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'media', 'aRegler', 'dureeOk', 'ytDuree'];
   const partage = s => {
     const o = {};
     CHAMPS.forEach(c => { if (s[c]) o[c] = s[c]; });
@@ -107,7 +107,9 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       for (const id of new Set(Object.keys(l).concat(Object.keys(r)))) {
         const a = l[id], b = r[id];
         if (a && (!b || a.maj > b.maj)) { r[id] = a.suppr ? Object.assign({}, a) : { maj: a.maj, s: partage(a.s) }; envoi = true; }
-        else if (b && (!a || b.maj > a.maj)) { l[id] = b.suppr ? Object.assign({}, b) : { maj: b.maj, s: Object.assign({}, a && a.s, b.s) }; recu = true; }
+        else if (b && (!a || b.maj > a.maj)) { l[id] = b.suppr ? Object.assign({}, b) : { maj: b.maj, s: Object.assign({}, a && a.s, b.s) };
+          if (l[id].s && !b.s.aRegler) delete l[id].s.aRegler;   // vérifiée sur l'autre appareil
+          recu = true; }
       }
     }
     return { envoi, recu };
@@ -195,6 +197,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       const s = Object.assign({ yt: '', title: '', artist: '', start: 0, singer: '', duration: 0, lrc: '' }, r);
       ['lrc', 'lrcMaj', 'offset', 'done'].forEach(c => { if (l[c] !== undefined) s[c] = l[c]; });
       if (l.yt === s.yt && l.check) s.check = l.check;
+      if (l.yt === s.yt) ['dureeOk', 'ytDuree'].forEach(c => { if (l[c] && !s[c]) s[c] = l[c]; });
       if (!r.hideManual && l.lrc && l.hideIndex !== undefined) s.hideIndex = l.hideIndex;
       vu.set(s.id, sig(s));
       return s;

@@ -757,7 +757,12 @@
   function dureeAudio(s) { return (s.yt && typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[s.yt]) || s.ytDuree || 0; }
   function ecartDuree(s) {                // null aussi quand l'animateur a validé cet écart (s.dureeOk)
     const e = ecartBrut(s);
-    return e && s.dureeOk !== cleEcart(e) ? e : null;
+    return e && s.dureeOk !== cleEcart(e) && s.dureeOk !== cleVue(s) ? e : null;
+  }
+  // « Vue et acceptée » : tient tant que la vidéo et les paroles restent les mêmes (même si la durée est mesurée plus tard)
+  function cleVue(s) {
+    const p = TCLP.parseLrc(s.lrc || ''), l = p.lines;
+    return 'vu:' + (s.yt || '') + '|' + (TCLP_PAROLES.dureeLrc(s.lrc || '') || (l.length ? l[l.length - 1].t : 0));
   }
   const cleEcart = e => e.audio + '/' + (e.lrc || e.fin);
   function ecartBrut(s) {
@@ -1055,8 +1060,9 @@
     if (i != null || horsListe) {
       propager(s, avant);
       const regle = game !== 'blind' && (s.offset || 0) !== (avant.offset || 0) && !!s.offset;
-      // « Enregistrer » dans la fenêtre complète = chanson vérifiée
-      if (regle || !$('dlg').classList.contains('paroles-seules')) valider(s, game, regle);
+      // « Enregistrer » dans la fenêtre complète = chanson vérifiée, écart de durée compris
+      const complete = !$('dlg').classList.contains('paroles-seules');
+      if (regle || complete) valider(s, game, true);
     }
     const newFile = mediaDraft && mediaDraft.file; mediaDraft = null;
     save(); render();
@@ -1725,7 +1731,7 @@
     const lien = avant.yt !== s.yt, paroles = avant.lrc !== s.lrc, decalage = (avant.offset || 0) !== (s.offset || 0);
     if (!lien && !paroles && !decalage) return;
     const copie = x => x !== s && synchro.nom(x) === synchro.nom(s) && !x.media;
-    const corriger = x => {
+    const corriger = (x, g) => {
       let fait = false;
       if (lien && x.yt === avant.yt) {
         x.yt = s.yt; delete x.check; delete x.ytDuree; delete x.dureeOk;
@@ -1734,15 +1740,16 @@
         if (s.aRegler) x.aRegler = true;
         fait = true;
       }
-      if ((paroles || decalage) && x.lrc === avant.lrc && (x.yt === s.yt || x.yt === avant.yt)) {
+      const aussi = paroles && x.yt === s.yt && g !== 'blind' && (!(x.lrc || '').trim() || !!ecartDuree(x));
+      if ((paroles || decalage) && (aussi || (x.lrc === avant.lrc && (x.yt === s.yt || x.yt === avant.yt)))) {
         x.lrc = s.lrc; x.offset = s.offset || 0; if (paroles) delete x.hideIndex;
         fait = true;
       }
       return fait;
     };
     for (const g of Object.keys(SGAMES)) {
-      data[g].filter(copie).forEach(corriger);
-      Object.values((data.reserve && data.reserve[g]) || {}).forEach(e => { if (e.s && copie(e.s) && corriger(e.s)) e.maj = Date.now(); });
+      data[g].filter(copie).forEach(x => corriger(x, g));
+      Object.values((data.reserve && data.reserve[g]) || {}).forEach(e => { if (e.s && copie(e.s) && corriger(e.s, g)) e.maj = Date.now(); });
     }
   }
   // Chanson modifiée en dehors de la fenêtre d'édition : sa copie hors liste est datée pour la synchro
@@ -1750,10 +1757,10 @@
   // La chanson a été vérifiée : plus de « à vérifier », et si accepterEcart l'écart de durée n'est plus signalé.
   // Vaut pour les copies réglées pareil (le blind test a ses propres début et refrain).
   function valider(s, game, accepterEcart) {
-    const ec = accepterEcart && game !== 'blind' && ecartBrut(s), de = jeuDe();
+    const ec = accepterEcart && game !== 'blind' && !!(s.lrc || '').trim(), de = jeuDe();
     const pareil = x => x === s || (synchro.nom(x) === synchro.nom(s) && x.yt === s.yt && (de.get(x) === 'blind') === (game === 'blind')
       && (game === 'blind' ? (x.start || 0) === (s.start || 0) && (x.chorus || 0) === (s.chorus || 0) : x.lrc === s.lrc && (x.offset || 0) === (s.offset || 0)));
-    [s, ...de.keys()].filter(pareil).forEach(x => { delete x.aRegler; if (ec) x.dureeOk = cleEcart(ec); marquer(x); });
+    [s, ...de.keys()].filter(pareil).forEach(x => { delete x.aRegler; if (ec) x.dureeOk = cleVue(x); marquer(x); });
   }
   // Décalage réglé à l'oreille pendant la chanson : recopié, et la chanson sort des problèmes
   function decalageRegle(s, game, ancien) {
@@ -1788,7 +1795,7 @@
     const ligne = s => {
       const g = de.get(s), k = vues.indexOf(s), ec = g !== 'blind' && ecartDuree(s);
       const etats = (s.media ? tag('', 'fichier') : !s.yt ? tag('ko', '🔗 sans lien') : s.check === 'ko' ? tag('ko', '🔗 lien bloqué ou supprimé') : s.check === 'ok' ? tag('ok', '🔗 lien OK') : tag('', '🔗 pas encore vérifié'))
-        + (ec ? tag('ko', '⏱ ' + esc(ec.txt)) : '') + (sansParoles(s, g) ? tag('ko', '✗ sans paroles') : '')
+        + (ec ? tag('ko', '⏱ ' + esc(ec.txt)) : g !== 'blind' && ecartBrut(s) ? tag('', '⏱ écart accepté') : '') + (sansParoles(s, g) ? tag('ko', '✗ sans paroles') : '')
         + (s.aRegler ? tag('ko', '👂 nouveau lien : à vérifier') : '');
       const voir = s.media ? '' : s.yt ? `<a class="btn s" target="_blank" rel="noopener" href="https://youtu.be/${esc(s.yt)}" title="Écouter sur YouTube">▶</a>` : '';
       const chercher = lienKo(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : '';

@@ -61,6 +61,11 @@ ok(await host.isVisible('#dlg'), '✎ ouvre une chanson retirée des listes');
 await host.fill('#dlg input[name=start]', '0:05'); await host.click('#dlg-ok'); await until(async () => (await data()).reserve.lyrics.vx.s.start === 5);
 let d = await data();
 ok(d.reserve.lyrics.vx.s.start === 5 && !d.lyrics.some(x => x.id === 'vx'), 'modification gardée dans la base, sans la remettre dans la liste');
+ok(!/Zorglub — Zorg/.test(await host.textContent('#b-list')), '✎ Enregistrer : sort des durées incohérentes');
+// on retire la validation pour tester la correction automatique
+await host.evaluate(() => { const x = JSON.parse(localStorage.getItem('tclp-data-v1')); delete x.reserve.lyrics.vx.s.dureeOk; localStorage.setItem('tclp-data-v1', JSON.stringify(x)); });
+await host.reload(); await host.click('header [data-tab=data]'); await host.$eval('#r-base', e => { e.open = true; });
+await host.selectOption('#b-game', 'lyrics'); await host.selectOption('#b-filtre', 'duree');
 await host.click('#b-auto');
 ok(await until(async () => /un deux/.test((await data()).reserve.lyrics.vx.s.lrc)), 'correction automatique', await host.textContent('#b-auto-status'));
 await host.selectOption('#b-filtre', '');
