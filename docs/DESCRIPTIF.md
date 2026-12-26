@@ -47,6 +47,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `exemples/` | Exemples de fichiers : `.lrc`, liste à coller |
 
 ## Architecture
+- Contrôles de la base (Réglages) : `song.check` (`ok`/`ko`, propre à l'appareil), `song.ytDuree` (durée mesurée), `song.dureeOk` (écart de durée validé par l'animateur).
 - La **TV est « bête »** : elle reçoit des *scènes* et des commandes de lecture. Elle ne garde que ce qui dépend du temps de lecture :
   arrêt automatique sur la ligne cachée (TCLP), fin d'extrait (blind test), animation de vérification mot à mot.
 - La **télécommande** détient les données et la logique. Plusieurs télécommandes peuvent se connecter à la même TV.

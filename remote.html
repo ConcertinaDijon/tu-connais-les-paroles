@@ -8,6 +8,13 @@
 <title>Télécommande · Tu connais les paroles ?</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css">
+<style>
+/* Base de chansons (Réglages) : les boutons passent sous le titre */
+#b-list li.base { flex-wrap: wrap; }
+#b-list li.base .t { flex: 1 1 100%; }
+#b-list li.base .actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; justify-content: flex-end; }
+#b-list li.base .tag { display: inline-block; margin: 2px 4px 0 0; }
+</style>
 </head>
 <body class="remote" data-zone="karaoke">
 <header>
@@ -213,12 +220,20 @@
     <p class="muted" id="y-status" aria-live="polite"></p>
   </div>
   <details class="card" id="r-base">
-    <summary>📚 Base de chansons</summary>
+    <summary>📚 Base de chansons : contrôles et corrections</summary>
     <p class="muted">Toutes vos chansons, y compris celles retirées des listes. Ici, 🗑 supprime définitivement : la chanson disparaît aussi des listes des trois jeux.</p>
-    <select id="b-game"><option value="karaoke">Karaoké</option><option value="blind">Blind test</option><option value="lyrics">Tu connais les paroles ?</option></select>
+    <h3>🩺 Contrôles</h3>
+    <div class="row"><button class="btn g" id="b-verif">🔗 Vérifier les liens</button><button class="btn" id="m-durees">⏱ Vérifier les durées</button></div>
+    <p class="muted" id="b-verif-status" aria-live="polite"></p>
+    <p class="muted" id="m-durees-status" aria-live="polite"></p>
+    <p class="muted">« 🪄 » cherche un lien pour les chansons sans lien ou bloquées, des paroles pour celles qui n'en ont pas, et des paroles de la bonne durée quand l'écart dépasse 3 s. Le reste se corrige avec ✎.</p>
+    <button class="btn" id="b-auto">🪄 Corriger automatiquement</button>
+    <p class="muted" id="b-auto-status" aria-live="polite"></p>
+    <h3>🎵 Chansons</h3>
+    <select id="b-game" aria-label="Jeu"><option value="">Tous les jeux</option><option value="karaoke">Karaoké</option><option value="blind">Blind test</option><option value="lyrics">Tu connais les paroles ?</option></select>
+    <select id="b-filtre" aria-label="Filtrer" style="margin-top:8px"><option value="">Toutes les chansons</option><option value="pb">⚠ Tous les problèmes</option><option value="lien">🔗 Sans lien ou lien bloqué</option><option value="duree">⏱ Durées incohérentes</option><option value="paroles">✗ Sans paroles</option><option value="regler">🔧 Nouveau lien à re-régler</option></select>
     <input id="b-search" placeholder="Chercher un titre ou un artiste" style="margin-top:8px">
     <select id="b-groupe" aria-label="Regrouper" style="margin-top:8px"><option value="session">Regrouper par liste</option><option value="artiste">Regrouper par artiste</option><option value="lettre">Regrouper par initiale</option></select>
-    <label class="inline"><input type="checkbox" id="b-ecarts"> ⏱ Seulement les durées incohérentes</label>
     <p class="muted" id="b-count"></p>
     <ul class="list" id="b-list"></ul>
     <div class="row" style="margin-top:8px"><button class="btn" id="b-all">↩ Tout reprendre</button><button class="btn ko" id="b-none">🗑 Tout supprimer</button></div>
@@ -226,13 +241,6 @@
     <p class="muted">Les listes fournies utilisent maintenant l'audio officiel (plus de vidéos avec paroles). Ce bouton met à jour le lien des chansons déjà enregistrées, sans toucher aux paroles, décalages ni scores. Les chansons marquées « ⏱ » ont des paroles, un début ou un refrain à re-régler.</p>
     <button class="btn g" id="m-liens">🔄 Mettre à jour les liens depuis les listes</button>
     <p class="muted" id="m-liens-status" aria-live="polite"></p>
-    <h3>⏱ Durées audio / paroles</h3>
-    <p class="muted">Compare la durée de chaque audio YouTube à celle de ses paroles .lrc (Karaoké et Paroles). Un écart de plus de 3 s veut souvent dire que le .lrc a été fait pour une autre version : paroles décalées. Le bouton retrouve aussi sur LRCLIB la durée des paroles déjà enregistrées.</p>
-    <button class="btn" id="m-durees">⏱ Vérifier les durées</button>
-    <p class="muted" id="m-durees-status" aria-live="polite"></p>
-    <p class="muted">Pour corriger : « 🪄 » cherche d'autres paroles de la bonne durée ; sinon ✎ à côté de la chanson (autres paroles ou autre lien).</p>
-    <button class="btn" id="b-auto">🪄 Corriger automatiquement</button>
-    <p class="muted" id="b-auto-status" aria-live="polite"></p>
   </details>
   <details class="card" id="r-journal">
     <summary>🩺 Journal des problèmes</summary>
@@ -288,6 +296,7 @@
     <div class="row"><div style="flex:1"><label>Titre</label><input name="title"></div><div style="flex:1"><label>Artiste</label><input name="artist"></div></div>
     <div class="row">
       <div style="flex:1"><label>Début (m:ss)</label><input name="start" placeholder="0:00"></div>
+      <div style="flex:1" data-only="karaoke lyrics"><label>Décalage paroles (s)</label><input name="offset" placeholder="0"></div>
       <div style="flex:1" data-only="karaoke"><label>Chanteur / équipe</label><input name="singer"></div>
       <div style="flex:1" data-only="blind"><label>Refrain à (m:ss)</label><input name="chorus" placeholder="1:05"></div>
       <div style="flex:1" data-only="blind"><label>Durée extrait (s, vide = défaut)</label><input name="duration" type="number"></div>

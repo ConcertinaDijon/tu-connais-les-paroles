@@ -115,3 +115,8 @@
   Il faut que la TV dise à l'ancienne liaison pourquoi elle est fermée (`replaced`), mais seulement si elle vient d'un autre onglet (`tab`), sinon une simple reconnexion arrêterait le joueur.
 - « Copier » le journal entier (500 lignes) : le collage sur téléphone coupe la fin, donc les lignes les plus récentes. Copier moins, les plus récentes.
 - 26/12 00h23 : l'animateur était dans la salle « SQPM » alors que la TV était « SPQM » (code mal recopié), en plus de la panne de signalisation.
+
+## Session 46 — 26/12/2026 (contrôles et corrections de la base depuis les Réglages)
+- `test-e2e-liens.mjs` (bandeau « nouveau lien ») et `test-e2e-synchro.mjs` (« base remplie », « appareil neuf : reçoit la base ») échouent déjà sur `main` avant cette session : à réparer (P12).
+- Bac à sable sans le paquet `peer` : ces deux tests ont été lancés avec une doublure locale.
+- Poussée directe sur `main` refusée par le contrôle de sécurité de la session : travail poussé sur une branche.

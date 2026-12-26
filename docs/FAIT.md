@@ -423,3 +423,11 @@
 - DESCRIPTIF : ligne « Relais WebRTC » périmée remplacée ; `join.tab` / `{t:'replaced'}`, `status.version`, `tvRelay`, `turn`, `sfx` ajoutés au protocole.
 - A_VERIFIER : relais Metered et « Tester les relais » cochés (journal du 25/12 soir), test du journal coché. A_FAIRE / A_FAIRE_LILOO : clé YouTube, P10, TURN et numéro de version marqués faits ; relais et rechargement de la TV ajoutés. PROMPTS : nouveau **P12** (réparer les tests e2e). CLAUDE.md : règle de numérotation des sessions entre fils parallèles, README à tenir à jour.
 
+
+## Session 46 — 26/12/2026 (contrôles et corrections de la base depuis les Réglages)
+- Demande de LiLoo : voir la base, contrôler l'existence des liens et la cohérence des durées vidéo / paroles, et tout corriger depuis les Réglages.
+- Branche `reglages-controle-base`, **pas encore fusionnée dans `main`** (donc pas en ligne).
+- Carte « 📚 Base de chansons » : « 🔗 Vérifier les liens » (lecteur caché, toute la base, note la durée des vidéos), « ⏱ Vérifier les durées » (étendu aux chansons retirées), vue « Tous les jeux », filtres de problèmes, état du lien sur chaque chanson.
+- Corrections : 🪄 remplace les liens absents ou bloqués (listes fournies puis audio officiel avec la clé, gardé seulement s'il se lit) et ajoute / remplace les paroles ; « ✓ Garder » (`s.dureeOk`) ; champ « Décalage paroles » dans ✎. `propager` recopie séparément lien et paroles/décalage.
+- Correctif : un lien changé efface l'ancienne durée mesurée (`ytDuree`).
+- Test : `docs/test-e2e-controle-base.mjs`.
