@@ -437,3 +437,10 @@
 - ✎ « Enregistrer » vaut vérification (`aRegler` effacé) ; un décalage réglé (✎ ou pendant la chanson) valide l’écart de durée ; « ✓ C’est bon » aussi pour les nouveaux liens. Vaut pour les copies réglées pareil.
 - « à re-régler » renommé « 👂 nouveau lien : à vérifier » dans la base.
 - Branche `corrections-sortent-des-problemes`, à fusionner dans `main`.
+
+## Session 48 — 26/12/2026 (l’écart de durée validé ne revient plus)
+- LiLoo : une chanson corrigée restait dans les durées incohérentes.
+- « Enregistrer » dans ✎ vaut validation de l’écart (`dureeOk` = « vu:lien|durée des paroles ») ; la base affiche « ⏱ écart accepté ».
+- `dureeOk` et `ytDuree` sont synchronisés (ils étaient perdus) ; une vérification faite ailleurs efface bien `aRegler`.
+- Des paroles corrigées remplacent aussi les paroles absentes ou incohérentes des copies sur la même vidéo.
+- Branche `ecart-valide-reste`, à fusionner dans `main`.

@@ -123,3 +123,6 @@
 
 ## Session 47 — 26/12/2026 (une chanson corrigée sort des problèmes)
 - Rien de nouveau.
+
+## Session 48 — 26/12/2026 (l’écart de durée validé ne revient plus)
+- Tout nouveau champ de chanson à partager doit être ajouté à `CHAMPS` (js/synchro.js), sinon la synchro l’efface.

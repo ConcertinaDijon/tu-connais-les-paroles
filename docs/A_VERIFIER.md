@@ -293,3 +293,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 47 — 26/12/2026 (une chanson corrigée sort des problèmes)
 - [x] (test auto, `docs/test-e2e-controle-base.mjs`) ✎ et décalage font sortir la chanson des problèmes.
 - [ ] (LiLoo, après mise en ligne) Vérifier sur la vraie base.
+
+## Session 48 — 26/12/2026 (l’écart de durée validé ne revient plus)
+- [x] (test auto) ✎ Enregistrer sort la chanson des durées, validation gardée après rechargement.
+- [ ] (LiLoo, après mise en ligne) Recharger la page sur chaque appareil puis vérifier avec la synchronisation.
