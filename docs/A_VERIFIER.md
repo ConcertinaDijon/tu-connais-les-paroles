@@ -330,3 +330,7 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 56 — 27/12/2026 (prompts P13 à P18)
 - Rien à tester : documentation seulement.
+
+## Session 57 — 27/12/2026 (P13 : mode soirée de la télécommande)
+- [x] Mode soirée : masquage, rechargement, sortie, données intactes (test auto).
+- [ ] LiLoo : essayer « 🎉 Soirée » sur son téléphone pendant la répétition, et dire s'il manque un bouton utile en direct.

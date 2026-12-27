@@ -481,3 +481,8 @@
 
 ## Session 56 — 27/12/2026 (prompts P13 à P18)
 - Ajout dans `docs/PROMPTS.md` des prompts P13 (mode soirée), P14 (minuteur TCLP), P15 (IndexedDB), P16 (découpage de remote.js), P17 (buzzer), P18 (vote karaoké). Aucun code modifié.
+
+## Session 57 — 27/12/2026 (P13 : mode soirée de la télécommande)
+- Bouton « 🎉 Soirée » en haut de la télécommande : masque Préparer, la base, le journal et les réglages avancés ; garde jeux, scores, « Sur la TV », effets, connexion/QR/relais (état et test), décalage et correction des points, alertes. Gardé au rechargement (`tclp-soiree`), sortie avec confirmation, aucune donnée touchée.
+- En-tête : sur téléphone, « Réglages » devient ⚙️ seul pour laisser la place.
+- Test : `docs/test-e2e-soiree.mjs`. Captures : dossier du projet `tclp/captures/soiree/`.

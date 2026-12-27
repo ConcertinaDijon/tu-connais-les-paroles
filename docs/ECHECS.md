@@ -148,3 +148,6 @@
 
 ## Session 56 — 27/12/2026 (prompts P13 à P18)
 - Rien de nouveau.
+
+## Session 57 — 27/12/2026 (P13 : mode soirée de la télécommande)
+- Trois boutons dans l'en-tête débordaient sur un téléphone de 390 px (« Réglages » coupé) : libellé « Réglages » masqué sous 480 px (⚙️ seul).

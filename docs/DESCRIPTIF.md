@@ -209,6 +209,9 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Une chanson = `synchro.nom` (titre + artiste ; fichiers locaux à part). `aligner` (remote.js) recopie lien, paroles, décalage et vérification entre les copies (jeux, listes, réserve). Rang d'une version : vérifiée (`verif`, ou `dureeOk` « vu: ») > sans problème > à vérifier > lien bloqué. À rang égal et contenu différent : conflit, l'animateur choisit (sauf dates `verif` différentes).
 - Propres à une copie : `start` / `chorus` (blind test) ; vidéo karaoké à paroles incrustées (`videoKaraoke` : karaoké, sans paroles, lien absent de `TCLP_DUREES`).
 
+## Mode soirée (session 57, P13)
+- `localStorage['tclp-soiree'] = '1'` (téléphone animateur seulement, hors `tclp-data-v1` et hors export). `body.soiree` masque en CSS (`remote.html`) `.avance`, `.modes` et `.prep-only` ; `setMode` force « anim ». Sortie par `confirm`. Rien n'est supprimé du DOM ni des données.
+
 ## Stockage local (session 53)
 - `tclp-data-v1` : au-delà de 1,5 M caractères, les paroles sont dans `textes[]` et `lrc` vaut « \u0001 + index » (`lireStock` / `ecrireStock`). En mémoire et dans l'export JSON, `lrc` reste le texte complet.
 

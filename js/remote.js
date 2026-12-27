@@ -684,12 +684,30 @@
   /* ---------- Modes « Animer / Préparer » et gros bouton de l'étape suivante ---------- */
   const modeSel = {};
   function setMode(g, m) {
-    modeSel[g] = m || modeSel[g] || (data[g].length ? 'anim' : 'prep');
+    modeSel[g] = soiree() ? 'anim' : m || modeSel[g] || (data[g].length ? 'anim' : 'prep');
     const sec = $('tab-' + g); sec.dataset.mode = modeSel[g];
     sec.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === modeSel[g]; b.classList.toggle('act', on); b.setAttribute('aria-pressed', on); });
     renderStep();
   }
   document.querySelectorAll('button[data-mode]').forEach(b => b.onclick = () => setMode(b.closest('section').id.slice(4), b.dataset.mode));
+
+  /* ---------- Mode soirée (P13) : masque Préparer, la base, le journal et les réglages avancés.
+     Gardé sur ce téléphone seulement (clé tclp-soiree), hors données et export : rien n'est modifié ni supprimé. */
+  function soiree() { return localStorage.getItem('tclp-soiree') === '1'; }
+  function appliquerSoiree() {
+    const on = soiree();
+    document.body.classList.toggle('soiree', on);
+    $('btn-soiree').setAttribute('aria-pressed', on);
+    $('btn-soiree').title = on ? 'Mode soirée activé : touchez pour en sortir' : 'Mode soirée : écran simplifié pour animer';
+    if (on) ['karaoke', 'blind', 'lyrics'].forEach(g => setMode(g, 'anim'));
+  }
+  $('btn-soiree').onclick = () => {
+    if (!soiree()) localStorage.setItem('tclp-soiree', '1');
+    else if (confirm('Quitter le mode soirée ? Le mode Préparer, la base de chansons et tous les réglages réapparaissent.')) localStorage.removeItem('tclp-soiree');
+    else return;
+    J.log('info', soiree() ? 'mode soirée activé' : 'mode soirée quitté');
+    appliquerSoiree();
+  };
 
   const click = id => () => $(id).click();
   const empty = g => ({ label: '🛠 Ajouter des chansons', run: () => setMode(g, 'prep') });
@@ -2374,6 +2392,7 @@
   render();
   if (!synchro.config().pause) reessayer();
   setMode('karaoke');
+  appliquerSoiree();
   connect();
   TCLP.keepAwake();
 })();
