@@ -190,7 +190,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -522,6 +522,7 @@
     renderQuiz();
     renderChrono();
     renderScores();
+    renderBuzz();
     renderLyrics();
   }
 
@@ -561,6 +562,28 @@
     d.innerHTML = (r ? `<img src="${srcOf(r.avatar, r.id)}" alt="">` : '') + `<span>${TCLP.esc(String(m.emo || '').slice(0, 4))}</span>` + (r ? `<b>${TCLP.esc(r.pseudo)}</b>` : '');
     box.appendChild(d); setTimeout(() => d.remove(), 3200);
     while (box.children.length > 4) box.firstChild.remove();
+  }
+
+  /* Buzzer du blind test (P17) : scene.blind.buzz = {cur, ok, ko, locked} décidé par l'animateur. Grand avatar au centre :
+     or (a buzzé, en attente du jugement), vert (juste), rouge (faux, 2,5 s). Rien après la révélation.
+     Candidat TCLP : scene.cand = {id, v} → avatar en haut à gauche, vert / rouge selon le verdict. */
+  function renderBuzz() {
+    const b = scene.mode === 'blind' && scene.blind, z = b && !b.revealed && b.buzz, el = $('buzz');
+    const id = z && (z.cur || z.ok || z.ko), st = !z ? '' : z.cur ? 'wait' : z.ok ? 'ok' : 'ko';
+    const who = x => roster.get(x) || (scene.players || []).find(q => q.id === x);   // TV rechargée : joueurs pas encore revenus
+    const p = id && who(id);
+    if (!p) { el.className = 'hidden'; el.dataset.sig = ''; }
+    else {
+      const sig = id + ':' + st;
+      if (el.dataset.sig !== sig) {
+        el.dataset.sig = sig; el.className = st;
+        el.innerHTML = `<img src="${srcOf(p.avatar, id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${st === 'wait' ? '🔔 a buzzé !' : st === 'ok' ? '✔ Bonne réponse !' : '✘ Mauvaise réponse'}</span>`;
+      }
+    }
+    const c = scene.mode === 'lyrics' && scene.cand, ce = $('cand'), cp = c && who(c.id);
+    if (!cp) { ce.className = 'hidden'; return; }
+    ce.className = c.v === 'good' ? 'ok' : c.v === 'bad' ? 'ko' : '';
+    ce.innerHTML = `<img src="${srcOf(cp.avatar, c.id)}" alt=""><span><b>${TCLP.esc(cp.pseudo)}</b><small>${c.v === 'good' ? '✔ Bonne réponse !' : c.v === 'bad' ? '✘ Mauvaise réponse' : '🎤 Candidat'}</small></span>`;
   }
 
   /* Minuteur du candidat TCLP (P14) : l'animateur envoie le temps restant (scene.lyrics.chrono), la TV le décompte avec sa propre

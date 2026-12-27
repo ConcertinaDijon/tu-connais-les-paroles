@@ -1,5 +1,5 @@
 /* Sons de la TV.
-   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | applause | rires | huees | tambour | suspense | fanfare | ohnon | aww | trombone.
+   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | applause | rires | huees | tambour | suspense | fanfare | ohnon | aww | trombone.
    Les sons listés dans FICHIERS sont de vrais enregistrements libres de droits (CC0, sources dans sons/SOURCES.md), choisis par LiLoo ;
    les autres sont synthétisés en WebAudio. Si un fichier ne se charge pas (hors ligne, navigateur ancien), la synthèse prend le relais.
    TCLP.sons.preload(ctx) charge les fichiers (appelé au premier son ; docs/sons-wav.mjs l'attend avant de rendre).
@@ -163,6 +163,14 @@
         const o = c.createOscillator(), g = c.createGain(), s0 = t + d; o.type = 'sawtooth'; o.frequency.value = f * r;
         g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(.16, s0 + .025); g.gain.setValueAtTime(.13, s0 + len - .03); g.gain.linearRampToValueAtTime(0.0001, s0 + len + .06);
         o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .1);
+      }));
+    },
+    buzzer: (c, t) => {                                     // buzz d'un joueur (P17) : « ding-ding » vif de jeu télévisé
+      const out = c.createGain(); out.gain.value = .55; out.connect(c.destination);
+      [[0, 1318.5], [.16, 1760]].forEach(([d, f]) => [1, 2.01].forEach((r, k) => {
+        const o = c.createOscillator(), g = c.createGain(), s0 = t + d; o.type = k ? 'sine' : 'triangle'; o.frequency.value = f * r;
+        g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(k ? .12 : .5, s0 + .008); g.gain.exponentialRampToValueAtTime(0.001, s0 + .6);
+        o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + .65);
       }));
     },
     temps: (c, t) => {                                      // temps écoulé (P14) : bip, bip, bip, biiiip
