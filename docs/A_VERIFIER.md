@@ -327,3 +327,6 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 55 — 27/12/2026 (P12 : tests e2e réparés, lanceur commun)
 - [x] Tests e2e : 40/40 réussis en local (test auto, 27/12/2026).
+
+## Session 56 — 27/12/2026 (prompts P13 à P18)
+- Rien à tester : documentation seulement.

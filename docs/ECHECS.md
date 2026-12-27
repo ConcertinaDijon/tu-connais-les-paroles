@@ -145,3 +145,6 @@
 - `-synchro` : la base est rangée en groupes repliés depuis la session 50 → déplier les `[data-bgrp]` avant de lire `#b-list li.base b`.
 - `-liens` : avec la fiche unique (session 50), la copie Paroles reçoit les paroles de la copie Karaoké et est donc marquée « à re-régler » aussi : attendu corrigé.
 - Une commande Bash est limitée à 10 min : la série complète (~15 min) doit passer en deux fois (filtres de `test-tout.mjs`).
+
+## Session 56 — 27/12/2026 (prompts P13 à P18)
+- Rien de nouveau.

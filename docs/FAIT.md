@@ -478,3 +478,6 @@
 - Tous les tests e2e lancés un par un : 36 réussis, 4 en échec (`-connexion`, `-liens`, `-reprise`, `-synchro`), tous à cause des tests, pas de l'appli. Réparés, 40/40 réussis (hors `-chrome-micro`, vrai micro).
 - Nouveau lanceur `docs/test-tout.mjs` (filtres par nom, serveurs démarrés seuls, photo factice pour `-joueurs`).
 - Les tests `-joueurs`, `-media`, `-quiz` et `test-e2e` cités comme cassés passaient déjà.
+
+## Session 56 — 27/12/2026 (prompts P13 à P18)
+- Ajout dans `docs/PROMPTS.md` des prompts P13 (mode soirée), P14 (minuteur TCLP), P15 (IndexedDB), P16 (découpage de remote.js), P17 (buzzer), P18 (vote karaoké). Aucun code modifié.
