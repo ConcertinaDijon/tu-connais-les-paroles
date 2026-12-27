@@ -1317,7 +1317,6 @@ const TCLP_LISTES = [
    "https://youtu.be/hhQ6Ne6EChI | Un point c'est toi | Zazie",
    "https://youtu.be/fIAQd-J3biE | Adam et Yves | Zazie",
    "https://youtu.be/Bl6PL_6qIfA | Excuse-moi | Zazie",
-   "Être et avoir | Zazie",
    "https://youtu.be/3v5Rqm6t5RU | Chanson d'ami | Zazie",
    "https://youtu.be/3ZcqkM8krEk | Des rails | Zazie",
    "https://youtu.be/Je1UHpHVcUw | À ma place | Zazie et Axel Bauer"
@@ -1348,10 +1347,8 @@ const TCLP_LISTES = [
    "https://youtu.be/JqSqaXAojHI | Assassine | Pascal Obispo",
    "https://youtu.be/gG9f7yFHCwU | Soledad | Pascal Obispo",
    "https://youtu.be/gIRC5tVRrN4 | Tu vas me manquer | Pascal Obispo",
-   "Ça se fait | Pascal Obispo",
    "https://youtu.be/MhlUA1awtQA | Où et avec qui tu m'aimes | Pascal Obispo",
    "https://youtu.be/YCiW6Mlrdgo | Plus que tout au monde | Pascal Obispo",
-   "Juste un peu d'amour | Pascal Obispo",
    "https://youtu.be/ANmNxEn1HJ0 | Rosa | Pascal Obispo",
    "https://youtu.be/jdz-V1MnXYA | 1980 | Pascal Obispo",
    "https://youtu.be/5f1mCn3Yv5Q | Mourir demain | Pascal Obispo et Natasha St-Pier",
@@ -1389,7 +1386,6 @@ const TCLP_LISTES = [
    "https://youtu.be/AXH55UBPl8Q | Vieillir avec toi | Florent Pagny",
    "https://youtu.be/vZZT_8Bmm-Y | Le Soldat | Florent Pagny",
    "https://youtu.be/YAuqm2D8Ntw | Guérir | Florent Pagny",
-   "Laissez-nous respirer | Florent Pagny",
    "https://youtu.be/mdqRM8hsU1Q | Tue-moi | Florent Pagny"
   ],
   "tclp": [
@@ -1459,7 +1455,6 @@ const TCLP_LISTES = [
    "https://youtu.be/VIHFZEYGA3g | Count on Me | Bruno Mars",
    "https://youtu.be/sVwiRW_gDHg | Runaway Baby | Bruno Mars",
    "https://youtu.be/3JbmE3jjCSk | Versace on the Floor | Bruno Mars",
-   "Finesse | Bruno Mars",
    "https://youtu.be/RVDCeVG90Rg | Die with a Smile | Lady Gaga et Bruno Mars"
   ],
   "tclp": [

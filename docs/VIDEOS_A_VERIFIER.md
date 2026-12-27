@@ -2,7 +2,7 @@
 
 Depuis le 23/12/2026, les listes `docs/listes/*.md` pointent vers l'**audio officiel** (Art Track « - Topic » de YouTube Music, ou audio de la chaîne de l'artiste), plus vers des vidéos avec paroles. Les anciennes vérifications « les paroles s'affichent-elles ? » ne servent plus.
 
-**27/12/2026 (P9) : LiLoo a tout écouté et validé** les choix cochés ci-dessous. Seuls les 5 titres sans lien (thèmes 32 à 36, en bas) restent à régler.
+**27/12/2026 (P9) : LiLoo a tout écouté et validé** les choix cochés ci-dessous. Les 5 titres sans lien (thèmes 32 à 36, en bas) ont été retirés des listes.
 
 Avant la soirée : dans l'appli, « 🔍 Tester les vidéos » sur chaque liste chargée (certaines chaînes refusent l'intégration).
 
@@ -71,9 +71,9 @@ Titres qui n'existaient pas, remplacés ou retirés :
 - [x] Merci – Florent Pagny (34) : « Merci (normal) », compilation *Master Serie*.
 - [x] Titres de Michel Berger et France Gall : versions « Remasterisé en 2002 / 2004 » (mêmes enregistrements).
 
-Introuvables (titres de blind test laissés sans lien : bouton 🔎 puis ✎ dans l'appli, ou remplacer le titre) :
-- [ ] Être et avoir – Zazie (32) : la chanson existe (album *Za7ie*, 2010) mais aucun audio officiel trouvé.
-- [ ] Ça se fait – Pascal Obispo (33) : aucune chanson d'Obispo de ce nom trouvée ; probablement une erreur de la liste (session 38, écrite de mémoire) : à remplacer.
-- [ ] Juste un peu d'amour – Pascal Obispo (33) : chanson collective de 2024 (Obispo, Le Forestier, Jonasz, Sanson, Féfé), pas un titre d'Obispo seul ; à remplacer ou à corriger en artiste.
-- [ ] Laissez-nous respirer – Florent Pagny (34) : single de 1988 absent des plateformes (seulement des reprises et une archive télé).
-- [ ] Finesse – Bruno Mars (36) : seuls le remix avec Cardi B et des reprises apparaissent ; la version de l'album *24K Magic* n'a pas été trouvée.
+Introuvables : **retirés des listes le 27/12/2026** à la demande de LiLoo (session 54) :
+- [x] (retiré) Être et avoir – Zazie (32) : la chanson existe (album *Za7ie*, 2010) mais aucun audio officiel trouvé.
+- [x] (retiré) Ça se fait – Pascal Obispo (33) : aucune chanson d'Obispo de ce nom trouvée ; probablement une erreur de la liste (session 38, écrite de mémoire) : à remplacer.
+- [x] (retiré) Juste un peu d'amour – Pascal Obispo (33) : chanson collective de 2024 (Obispo, Le Forestier, Jonasz, Sanson, Féfé), pas un titre d'Obispo seul ; à remplacer ou à corriger en artiste.
+- [x] (retiré) Laissez-nous respirer – Florent Pagny (34) : single de 1988 absent des plateformes (seulement des reprises et une archive télé).
+- [x] (retiré) Finesse – Bruno Mars (36) : seuls le remix avec Cardi B et des reprises apparaissent ; la version de l'album *24K Magic* n'a pas été trouvée.

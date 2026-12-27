@@ -3,7 +3,7 @@
 ## Avant la soirée (priorité haute)
 - [x] (23/12) Retours de test : prompts P1 à P7 de `docs/PROMPTS.md` faits (sessions 29 et 30).
 - [x] (24/12, session 32) Les 19 titres introuvables ont un lien ou sont remplacés/retirés : écoutés et validés par LiLoo le 27/12 (P9, session 54).
-- [ ] (27/12) 5 titres des thèmes 32 à 36 toujours sans lien (Être et avoir, Ça se fait, Juste un peu d'amour, Laissez-nous respirer, Finesse) : trouver un lien ou remplacer le titre (`docs/VIDEOS_A_VERIFIER.md`).
+- [x] (27/12, retirés des listes à la demande de LiLoo) 5 titres des thèmes 32 à 36 sans lien (Être et avoir, Ça se fait, Juste un peu d'amour, Laissez-nous respirer, Finesse) : trouver un lien ou remplacer le titre (`docs/VIDEOS_A_VERIFIER.md`).
 - [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, sessions 29, 43, 44). Relais Metered personnel en place depuis le 25/12 (⚙️ Réglages › 🛰 Relais) ; reste à voir un joueur en 4G/5G passer par le relais de la TV.
 - [ ] (26/12) Recharger la page de la TV après chaque fusion (alerte « rechargez la page de la TV » sur l'animateur) puis faire les tests LiLoo des sessions 41 bis et 44 (jingle, joueur ouvert deux fois, « Copier »).
 - [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).

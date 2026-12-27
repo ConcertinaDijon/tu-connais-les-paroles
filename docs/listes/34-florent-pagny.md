@@ -1,8 +1,8 @@
 # Spécial Florent Pagny
 
-Liens YouTube : audio officiel (Art Track « - Topic » de YouTube Music), ajoutés le 25/12/2026, sauf « Laissez-nous respirer » (introuvable, voir docs/VIDEOS_A_VERIFIER.md).
+Liens YouTube : audio officiel (Art Track « - Topic » de YouTube Music), ajoutés le 25/12/2026 (titres sans audio officiel retirés le 27/12/2026).
 
-## Blind test (15 titres)
+## Blind test (14 titres)
 ```
 https://youtu.be/f30s93UrwNg | Chanter | Florent Pagny
 https://youtu.be/944pzRHiCW0 | N'importe quoi | Florent Pagny
@@ -17,7 +17,6 @@ https://youtu.be/oeuxXMRTAUQ | Les Murs porteurs | Florent Pagny
 https://youtu.be/AXH55UBPl8Q | Vieillir avec toi | Florent Pagny
 https://youtu.be/vZZT_8Bmm-Y | Le Soldat | Florent Pagny
 https://youtu.be/YAuqm2D8Ntw | Guérir | Florent Pagny
-Laissez-nous respirer | Florent Pagny
 https://youtu.be/mdqRM8hsU1Q | Tue-moi | Florent Pagny
 ```
 

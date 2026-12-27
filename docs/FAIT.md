@@ -472,4 +472,4 @@
 
 ## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
 - LiLoo a écouté tous les choix de `docs/VIDEOS_A_VERIFIER.md` et les a validés : 43 cases cochées, aucun lien changé (donc rien dans `anciens-liens.tsv` ni `durees.tsv`, `make_listes.py` inutile).
-- Restent 5 titres de blind test sans lien (thèmes 32 à 36), non concernés par l'écoute.
+- À la demande de LiLoo, les 5 titres de blind test sans lien sont retirés des listes (Être et avoir, Ça se fait, Juste un peu d'amour, Laissez-nous respirer, Finesse ; thèmes 32 à 36), puis `make_listes.py` relancé.

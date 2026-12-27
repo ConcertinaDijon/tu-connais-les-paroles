@@ -1,8 +1,8 @@
 # Spécial Bruno Mars
 
-Liens YouTube : audio officiel (Art Track « - Topic » de YouTube Music), ajoutés le 25/12/2026, sauf « Finesse » (introuvable, voir docs/VIDEOS_A_VERIFIER.md).
+Liens YouTube : audio officiel (Art Track « - Topic » de YouTube Music), ajoutés le 25/12/2026 (titres sans audio officiel retirés le 27/12/2026).
 
-## Blind test (15 titres)
+## Blind test (14 titres)
 ```
 https://youtu.be/GnUW4AF1LZo | Just the Way You Are | Bruno Mars
 https://youtu.be/h8slzEkObi8 | Grenade | Bruno Mars
@@ -17,7 +17,6 @@ https://youtu.be/lIaDtfplmyQ | Talking to the Moon | Bruno Mars
 https://youtu.be/VIHFZEYGA3g | Count on Me | Bruno Mars
 https://youtu.be/sVwiRW_gDHg | Runaway Baby | Bruno Mars
 https://youtu.be/3JbmE3jjCSk | Versace on the Floor | Bruno Mars
-Finesse | Bruno Mars
 https://youtu.be/RVDCeVG90Rg | Die with a Smile | Lady Gaga et Bruno Mars
 ```
 
