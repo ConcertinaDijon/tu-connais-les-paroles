@@ -1,5 +1,5 @@
-// Test : jingle de lancement de session. « Démarrer la session » puis 1er morceau : la TV joue sons/jingle.mp3, prépare la vidéo
-// sans la lancer, puis la démarre ~3,2 s plus tard. Le morceau suivant part directement, sans jingle.
+// Test : annonce de session. « Démarrer la session » : la TV joue sons/jingle.mp3 et annonce le jeu puis le thème (session 59).
+// Le 1er morceau part ensuite directement. Une session enregistrée avec l'ancien c.jingle garde le jingle avant le 1er morceau.
 // Prérequis : npm i peer playwright-core ; python3 -m http.server 8080 à la racine ; Chrome dans /usr/bin/google-chrome (ou CHROME=...).
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
@@ -36,28 +36,32 @@ await rc('[data-bulk=karaoke]');
 await rm.fill('#bulk-text', 'https://youtu.be/aaaaaaaaaaa | Chanson Un | Artiste\nhttps://youtu.be/bbbbbbbbbbb | Chanson Deux | Artiste');
 await rc('#dlg-bulk button[value=ok]');
 await rm.evaluate(() => document.querySelector('[data-mode=anim]') && document.querySelector('[data-mode=anim]').click());
-await rc('#sess-go-karaoke'); await tv.waitForTimeout(400);
 await tv.evaluate(() => { window.__yt = []; window.__sons = []; });
-const t0 = await tv.evaluate(() => performance.now());
-await rc('#k-next');
+await rc('#sess-go-karaoke');
 await tv.waitForTimeout(300); await tv.screenshot({ path: '/tmp/jingle-1.png' });
-await tv.waitForTimeout(500);
 let s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
-check('1er morceau : jingle joué par la TV', s.sons.some(x => x.k === 'jingle'), JSON.stringify(s.sons.map(x => x.k)));
-check('1er morceau : vidéo préparée sans être lancée', s.yt.some(x => x.k === 'cue' && x.id === 'aaaaaaaaaaa') && !s.yt.some(x => x.k === 'play' || x.k === 'load'), JSON.stringify(s.yt.map(x => x.k)));
-await tv.waitForTimeout(700); await tv.screenshot({ path: '/tmp/jingle-2.png' });
-const jt = await tv.evaluate(() => { const e = document.getElementById('jingle'); return { vis: !e.classList.contains('hidden'), txt: e.textContent }; });
-check('animation affichée avec le nom de la session', jt.vis && /Liste collée/.test(jt.txt) && /Karaoké/.test(jt.txt), JSON.stringify(jt));
+check('« Démarrer la session » : jingle joué tout de suite par la TV', s.sons.some(x => x.k === 'jingle'), JSON.stringify(s.sons.map(x => x.k)));
+check('« Démarrer la session » : aucune vidéo lancée', !s.yt.some(x => x.k === 'play' || x.k === 'load'), JSON.stringify(s.yt.map(x => x.k)));
+await tv.waitForTimeout(1200); await tv.screenshot({ path: '/tmp/jingle-2.png' });
+const jt = await tv.evaluate(() => { const e = document.getElementById('jingle'); const q = c => (e.querySelector(c) || {}).textContent || '';
+  return { vis: !e.classList.contains('hidden'), zone: e.dataset.zone, game: q('.jg-game'), lbl: q('.jg-theme-lbl'), theme: q('.jg-title'), n: q('.jg-sub') }; });
+check('annonce : le jeu, le thème et le nombre de chansons, aux couleurs du jeu', jt.vis && jt.zone === 'karaoke' && /Karaoké/.test(jt.game) && jt.lbl === 'Thème' && /Liste collée/.test(jt.theme) && jt.n === '2 chansons', JSON.stringify(jt));
 await tv.waitForTimeout(500); await tv.screenshot({ path: '/tmp/jingle-3.png' });
-await tv.waitForTimeout(2000);
-check('animation retirée quand la chanson démarre', await tv.evaluate(() => document.getElementById('jingle').classList.contains('hidden')));
-s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
-const pl = s.yt.find(x => x.k === 'play'), j = s.sons.find(x => x.k === 'jingle');
-check('1er morceau : la vidéo démarre après le jingle (~3,2 s)', pl && j && pl.at - j.at > 3000 && pl.at - j.at < 3800, pl && j ? Math.round(pl.at - j.at) + ' ms' : '');
+await tv.waitForTimeout(1800);
+check('annonce retirée après le jingle', await tv.evaluate(() => document.getElementById('jingle').classList.contains('hidden')));
 await tv.evaluate(() => { window.__yt = []; window.__sons = []; });
 await rc('#k-next'); await tv.waitForTimeout(800);
 s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
-check('2e morceau : pas de jingle, lancement direct', !s.sons.some(x => x.k === 'jingle') && s.yt.some(x => x.k === 'load' && x.id === 'bbbbbbbbbbb'), JSON.stringify({ yt: s.yt.map(x => x.k), sons: s.sons.map(x => x.k) }));
+check('1er morceau : pas de 2e jingle, lancement direct', !s.sons.some(x => x.k === 'jingle') && s.yt.some(x => x.k === 'load' && x.id === 'aaaaaaaaaaa'), JSON.stringify({ yt: s.yt.map(x => x.k), sons: s.sons.map(x => x.k) }));
+// Ancien fonctionnement (session démarrée avant la mise à jour : c.jingle enregistré) : jingle puis vidéo ~3,2 s plus tard
+await rm.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); d.sessions.karaoke.jingle = true; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
+await rm.reload(); await rm.waitForSelector('#dot.on', { timeout: 15000 }); await rm.waitForTimeout(500);
+await rc('nav [data-tab=karaoke]');
+await tv.evaluate(() => { window.__yt = []; window.__sons = []; });
+await rc('#k-next'); await tv.waitForTimeout(4000);
+s = await tv.evaluate(() => ({ yt: window.__yt, sons: window.__sons }));
+const pl = s.yt.find(x => x.k === 'play'), j = s.sons.find(x => x.k === 'jingle');
+check('ancienne session : vidéo préparée puis lancée après le jingle (~3,2 s)', s.yt.some(x => x.k === 'cue' && x.id === 'bbbbbbbbbbb') && pl && j && pl.at - j.at > 3000 && pl.at - j.at < 3800, pl && j ? Math.round(pl.at - j.at) + ' ms' : JSON.stringify(s));
 // Bouton « 🎺 Jingle » : son + animation à la demande
 await tv.evaluate(() => { window.__sons = []; });
 await rc('#sfx-jingle'); await tv.waitForTimeout(600);
