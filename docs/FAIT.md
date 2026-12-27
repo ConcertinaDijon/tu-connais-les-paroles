@@ -469,3 +469,7 @@
 - LiLoo : « ♻ Restaurer les listes » ne faisait qu'exporter. Cause : quota `localStorage` dépassé (3,1 M caractères avant restauration, sans message).
 - Au-delà de 1,5 M caractères, `tclp-data-v1` n'écrit chaque texte de paroles qu'une fois (`textes` + renvois « \u0001n ») ; l'export reste inchangé. Mémoire pleine désormais signalée par une alerte.
 - Vérifié sur l'export réel de LiLoo : 575 chansons, 0 hors liste, 1,9 M caractères.
+
+## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
+- LiLoo a écouté tous les choix de `docs/VIDEOS_A_VERIFIER.md` et les a validés : 43 cases cochées, aucun lien changé (donc rien dans `anciens-liens.tsv` ni `durees.tsv`, `make_listes.py` inutile).
+- Restent 5 titres de blind test sans lien (thèmes 32 à 36), non concernés par l'écoute.

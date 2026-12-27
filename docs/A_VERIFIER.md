@@ -320,3 +320,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 53 — 27/12/2026
 - [ ] (LiLoo) Recharger, relancer « ♻ … restaurer les listes » : 575 chansons, 0 hors liste.
 - [x] (test auto + export réel) `docs/test-e2e-restaurer.mjs`.
+
+## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
+- [x] Liens audio des anciens introuvables, artistes corrigés, choix particuliers et thèmes 27 à 40 : validés à l'écoute par LiLoo.
+- [ ] 5 titres sans lien (thèmes 32 à 36) : voir `docs/VIDEOS_A_VERIFIER.md`.
