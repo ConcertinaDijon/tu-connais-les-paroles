@@ -29,15 +29,17 @@ await rm.click('#t-show');
 await rm.click('nav [data-tab=blind]'); await rm.click('[data-add=blind]');
 await rm.fill('#dlg-form [name=yt]', 'https://youtu.be/abcdefghijk'); await rm.fill('#dlg-form [name=title]', 'Thriller'); await rm.fill('#dlg-form [name=artist]', 'Michael Jackson'); await rm.click('#dlg-ok');
 await rm.locator('#list-blind [data-play="0"]').dispatchEvent('click'); await players[0].waitForSelector('#blind-box:not(.hidden)');
-await players[0].fill('#a-title', 'Thriller'); await players[0].click('#a-send'); await rm.waitForTimeout(600);
+const ecrire = p => p.evaluate(() => { document.getElementById('a-manual').open = true; });
+await ecrire(players[0]); await players[0].fill('#a-title', 'Thriller'); await players[0].click('#a-send'); await rm.waitForTimeout(600);
 await rm.reload(); await rm.waitForSelector('#dot.on'); await rm.click('nav [data-tab=blind]'); await rm.waitForTimeout(800);
 await tv.screenshot({ path: '/tmp/p3-blind-apres-rechargement.png' });
 ok(!(await tv.$eval('#mask', e => e.classList.contains('gone'))), 'blind : la TV garde le masque après rechargement');
 ok((await rm.textContent('#b-answers')).includes('1 réponse(s)'), 'blind : la réponse reçue est conservée');
-await players[1].fill('#a-artist', 'Jackson'); await players[1].click('#a-send'); await rm.waitForTimeout(600);
+await ecrire(players[1]); await players[1].fill('#a-artist', 'Jackson'); await players[1].click('#a-send'); await rm.waitForTimeout(600);
 ok((await rm.textContent('#b-answers')).includes('2 réponse(s)'), 'blind : la manche accepte encore des réponses');
-await rm.click('#b-reveal'); await tv.waitForTimeout(1000); await tv.screenshot({ path: '/tmp/p4-blind-revele.png' });
-ok((await tv.textContent('#scorebar')).includes('+1'), 'blind : points attribués après rechargement');
+await rm.$eval('#b-reveal', e => e.click()); await tv.waitForTimeout(1000); await tv.screenshot({ path: '/tmp/p4-blind-revele.png' });
+// Depuis P3 : 1 point par élément juste + bonus de rapidité (+3 au 1er, +2 au 2e)
+ok(/Maman4\+4/.test(await tv.textContent('#scorebar')) && /Papa3\+3/.test(await tv.textContent('#scorebar')), 'blind : points attribués après rechargement');
 
 // Paroles : rechargement pendant la vérification
 await rm.click('nav [data-tab=lyrics]'); await rm.locator('#list-lyrics [data-play="0"]').dispatchEvent('click'); await rm.waitForTimeout(500);

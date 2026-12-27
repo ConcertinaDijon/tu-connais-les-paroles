@@ -324,3 +324,6 @@ Testé avec un GitHub simulé seulement.
 ## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
 - [x] Liens audio des anciens introuvables, artistes corrigés, choix particuliers et thèmes 27 à 40 : validés à l'écoute par LiLoo.
 - [ ] 5 titres sans lien retirés des listes (thèmes 32 à 36) : s'ils étaient déjà dans la base du téléphone de l'animateur, ils y restent (à supprimer à la main si besoin).
+
+## Session 55 — 27/12/2026 (P12 : tests e2e réparés, lanceur commun)
+- [x] Tests e2e : 40/40 réussis en local (test auto, 27/12/2026).

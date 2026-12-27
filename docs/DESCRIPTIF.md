@@ -193,7 +193,7 @@ song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration 
 `python3 -m http.server 8080` dans le dossier, ouvrir `http://localhost:8080/tv.html` puis `remote.html?room=CODE` dans un autre onglet.
 Sans accès à 0.peerjs.com (bac à sable Claude) : lancer un serveur PeerJS local (`npm i peer`, `PeerServer({port:9000,path:'/',host:'127.0.0.1'})`)
 et définir `localStorage['tclp-peer'] = '{"host":"127.0.0.1","port":9000,"path":"/","secure":false}'` sur les deux pages.
-Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chrome).
+Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun : `node docs/test-tout.mjs [filtres]` (depuis la racine, après `npm i playwright-core peer`) : serveur web 8080 et PeerJS 9000 démarrés pour chaque test qui ne le fait pas lui-même, un test à la fois, 6 min maximum chacun, résumé ✓/✗ à la fin. `test-e2e-chrome-micro` (vrai micro) est ignoré.
 
 ## Niveaux « Tu connais les paroles ? » (session 16)
 - `LEVELS` (remote.js) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points inchangés (1, 2, 5, 10).

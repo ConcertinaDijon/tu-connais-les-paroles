@@ -37,6 +37,6 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 
 ## Tester
 - Serveur local : `python3 -m http.server 8080` à la racine, puis `http://localhost:8080/tv.html` et `remote.html?room=CODE`.
-- Bac à sable Claude sans accès à YouTube ni à `0.peerjs.com` : utiliser `docs/peer-local.mjs` et `docs/test-e2e.mjs` (Playwright + Chrome), voir `docs/DESCRIPTIF.md` § « Tester en local ».
+- Bac à sable Claude sans accès à YouTube ni à `0.peerjs.com` : `npm i playwright-core peer` à la racine, puis `node docs/test-tout.mjs` (tous les tests e2e, un par un, serveurs lancés tout seuls ; `node docs/test-tout.mjs quiz media` pour quelques-uns). Tout dure environ 15 min : en plusieurs fois si la commande est limitée à 10 min. Voir `docs/DESCRIPTIF.md` § « Tester en local ».
 - Vérifier la syntaxe : `node -e "new Function(require('fs').readFileSync('js/remote.js','utf8'))"` (idem pour chaque fichier JS).
 - Ce qui dépend de YouTube, de PeerJS public ou de la Freebox doit être testé par LiLoo : l'écrire dans `docs/A_VERIFIER.md`.

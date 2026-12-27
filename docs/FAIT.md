@@ -473,3 +473,8 @@
 ## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
 - LiLoo a écouté tous les choix de `docs/VIDEOS_A_VERIFIER.md` et les a validés : 43 cases cochées, aucun lien changé (donc rien dans `anciens-liens.tsv` ni `durees.tsv`, `make_listes.py` inutile).
 - À la demande de LiLoo, les 5 titres de blind test sans lien sont retirés des listes (Être et avoir, Ça se fait, Juste un peu d'amour, Laissez-nous respirer, Finesse ; thèmes 32 à 36), puis `make_listes.py` relancé.
+
+## Session 55 — 27/12/2026 (P12 : tests e2e réparés, lanceur commun)
+- Tous les tests e2e lancés un par un : 36 réussis, 4 en échec (`-connexion`, `-liens`, `-reprise`, `-synchro`), tous à cause des tests, pas de l'appli. Réparés, 40/40 réussis (hors `-chrome-micro`, vrai micro).
+- Nouveau lanceur `docs/test-tout.mjs` (filtres par nom, serveurs démarrés seuls, photo factice pour `-joueurs`).
+- Les tests `-joueurs`, `-media`, `-quiz` et `test-e2e` cités comme cassés passaient déjà.
