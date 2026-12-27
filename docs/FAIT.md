@@ -460,3 +460,7 @@
 ## Session 51 — 27/12/2026 (écouter directement le début d'un extrait)
 - Demande de LiLoo : vérifier plus vite le début des extraits du blind test.
 - Base et « une par une » : boutons « ▶ Extrait m:ss » et « ▶ Refrain m:ss » (lien YouTube avec `?t=`).
+
+## Session 52 — 27/12/2026 (fusion des doublons et restauration des listes)
+- LiLoo : 511 chansons sur 575 « hors liste » ; « Vider la liste » sert à y voir clair, pas à sortir des chansons du jeu.
+- Bouton « ♻ Fusionner les doublons et restaurer les listes » (`fusionnerDoublons`, `restaurerListes` dans remote.js) : export automatique, une copie par chanson et par jeu, chansons retirées remises dans leur jeu.

@@ -311,3 +311,8 @@ Testé avec un GitHub simulé seulement.
 ## Session 51 — 27/12/2026
 - [ ] (LiLoo) « ▶ Extrait » ouvre bien YouTube au bon moment sur le téléphone (l'application YouTube peut reprendre une lecture précédente).
 - [x] (test auto) lien avec `?t=` (`docs/test-e2e-fiche-unique.mjs`).
+
+## Session 52 — 27/12/2026
+- [ ] (LiLoo) Toucher « ♻ … restaurer les listes » sur le téléphone, puis noter le bilan affiché (doublons restants éventuels).
+- [x] (test auto) `docs/test-e2e-restaurer.mjs`.
+- Les vraies données (dépôt privé `tclp-paroles`) n’étaient pas accessibles depuis la session.

@@ -1862,6 +1862,88 @@
     propager(s, { yt: s.yt, lrc: s.lrc, offset: ancien });
     valider(s, game, !!s.offset);
   }
+  /* ---------- Fusion des doublons et restauration des listes ---------- */
+  // Même chanson écrite différemment : même titre (sans parenthèses ni articles) et même artiste, ou nom abrégé
+  // (« Goldman » / « Jean-Jacques Goldman »). Un duo n'est pas fondu avec un solo, sauf si c'est la même vidéo.
+  function memeOeuvre(a, b) {
+    const ta = TCLP.simplify(a.title), tb = TCLP.simplify(b.title), aa = TCLP.simplify(a.artist), ab = TCLP.simplify(b.artist);
+    const video = !!a.yt && a.yt === b.yt, mots = t => t.split(' ').filter(Boolean);
+    const inclus = (x, y) => mots(x).every(m => mots(y).includes(m));
+    if (!ta || !tb) return false;
+    if (ta !== tb) return video && !!aa && aa === ab && (inclus(ta, tb) || inclus(tb, ta));
+    if (aa === ab || !aa || !ab || video) return true;
+    const [court, long] = mots(aa).length <= mots(ab).length ? [aa, ab] : [ab, aa];
+    return inclus(court, long) && !mots(long).includes('et');
+  }
+  function fusionnerDoublons() {
+    const entrees = [];                    // toutes les copies : listes, puis base (même masquées)
+    for (const g of Object.keys(SGAMES)) {
+      const ids = new Set(data[g].map(s => s.id));
+      synchro.toutes(g).filter(s => ids.has(s.id)).forEach(s => entrees.push({ g, s, liste: true }));
+      Object.values((data.reserve && data.reserve[g]) || {}).forEach(e => { if (e.s && !ids.has(e.s.id)) entrees.push({ g, s: e.s, liste: false }); });
+    }
+    const groupes = new Map();             // par titre, puis comparaison à l'intérieur
+    for (const e of entrees) {
+      if (e.s.media) continue;
+      const k = TCLP.simplify(e.s.title); if (!k) continue;
+      const l = groupes.get(k) || groupes.set(k, []).get(k);
+      const gr = l.find(x => x.some(y => memeOeuvre(y.s, e.s)));
+      if (gr) gr.push(e); else l.push([e]);
+    }
+    const fournis = new Set([...tableListes().keys()]);
+    const officiel = s => fournis.has(TCLP.simplify(s.title) + '|' + TCLP.simplify(s.artist)) ? 1 : 0;
+    const valeur = e => (verifiee(e.s) ? 16 : 0) + ((e.s.lrc || '').trim() ? 8 : 0) + (e.s.yt && e.s.check !== 'ko' ? 4 : 0) + (e.liste ? 2 : 0) + (!e.s.aRegler ? 1 : 0);
+    const noms = []; let retirees = 0;
+    for (const l of groupes.values()) for (const gr of l) {
+      if (gr.length < 2) continue;
+      // 1. la même écriture partout : celle des listes fournies, sinon la plus complète
+      const ref = [...gr].sort((a, b) => officiel(b.s) - officiel(a.s) || (b.s.artist || '').length - (a.s.artist || '').length || valeur(b) - valeur(a))[0].s;
+      const titre = ref.title, artiste = ref.artist || '';
+      let change = false;
+      gr.forEach(e => { if (e.s.title !== titre || (e.s.artist || '') !== artiste) { if (synchro.nom(e.s) !== synchro.nom(ref)) change = true; e.s.title = titre; e.s.artist = artiste; if (!e.liste) majReserve(e.g, e.s); } });
+      // 2. une seule copie par jeu
+      for (const g of Object.keys(SGAMES)) {
+        const c = gr.filter(e => e.g === g).sort((a, b) => valeur(b) - valeur(a));
+        if (c.length < 2) continue;
+        const garde = c[0].s;
+        for (const { s } of c.slice(1)) {
+          ['yt', 'lrc', 'start', 'chorus', 'offset', 'singer', 'session'].forEach(ch => { if (!garde[ch] && s[ch]) garde[ch] = s[ch]; });
+        }
+        const enListe = c.find(e => e.liste);
+        for (const e of c.slice(1)) {
+          if (e.liste) {
+            const i = data[g].indexOf(e.s), cur = data.cur[g] != null ? data[g][data.cur[g]] : null;
+            if (e === enListe && !c[0].liste) data[g].splice(i, 1, garde); else data[g].splice(i, 1);
+            const j = data[g].indexOf(cur); data.cur[g] = j < 0 ? null : j;
+          }
+          if (e.s.id !== garde.id && data.reserve && data.reserve[g] && data.reserve[g][e.s.id]) data.reserve[g][e.s.id] = { maj: Date.now(), suppr: true };
+          retirees++;
+        }
+        marquer(garde); change = true;
+      }
+      if (change) noms.push(songLine(ref));
+    }
+    return { noms, retirees };
+  }
+  function restaurerListes() {
+    const f = fusionnerDoublons();
+    let n = 0;
+    for (const g of Object.keys(SGAMES)) synchro.retirees(g).forEach(s => { synchro.reprendre(g, s.id); n++; });
+    harmoniser();
+    delete undo.karaoke; delete undo.blind; delete undo.lyrics;
+    save(); render();
+    return { n, noms: f.noms, retirees: f.retirees };
+  }
+  $('b-restaurer').onclick = () => {
+    const st = $('b-restaurer-status');
+    if (!confirm('Fusionner les doublons et remettre toutes les chansons de la base dans la liste de leur jeu ? Une sauvegarde est d\'abord téléchargée.')) return;
+    $('d-export').onclick();
+    const r = restaurerListes();
+    const total = toutesLesFiches().liste.length;
+    st.innerHTML = '✓ ' + r.n + ' remise(s) dans les listes · ' + r.retirees + ' copie(s) en double retirée(s) · ' + total + ' chanson(s) différentes dans la base.'
+      + (r.noms.length ? '<br>Fusionnées : ' + r.noms.map(esc).join(' · ') : '');
+  };
+
   /* ---------- Contrôles de la base ---------- */
   const lienKo = s => !s.media && (!s.yt || s.check === 'ko');
   const jeuDe = () => new Map(Object.keys(SGAMES).flatMap(g => synchro.toutes(g).map(s => [s, g])));

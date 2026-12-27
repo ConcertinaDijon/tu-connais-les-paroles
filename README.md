@@ -69,6 +69,8 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 - **Filtres** : tous les problèmes, sans lien ou bloqué, durées incohérentes, sans paroles, nouveau lien à vérifier (le lien a changé : le décalage, le début ou le refrain réglés sur l’ancienne vidéo sont peut-être faux). Une chanson corrigée ou validée (« Enregistrer » dans ✎ ou « ✓ C’est bon ») sort de la liste, écart de durée compris.
 - **Corrections** : 🪄 automatique (liens et paroles) ; ✎ Corriger (lien, titre, artiste, paroles, décalage, début, refrain) ; ✓ C’est bon (chanson vérifiée à l’oreille) ; ▶ écouter, 🔎 chercher. Une correction vaut pour toutes les copies de la chanson.
 
+**♻ Fusionner les doublons et restaurer les listes** (Base de chansons) : réunit les copies d’une même chanson (nom d’artiste abrégé, « Remaster »…) et remet toutes les chansons dans la liste de leur jeu. Une sauvegarde est téléchargée avant.
+
 **📚 Base de chansons** (⚙️ Réglages) : « Vider la liste » (jeu affiché seulement) et 🗑 retirent les chansons de la liste sans les perdre. La base montre toutes les chansons : on y reprend les retirées, ou on supprime définitivement une chanson (avec ses paroles), ce qui la retire aussi des listes des trois jeux (même titre et même artiste). Charger une liste ne la ramène pas ; « 🗑 Chansons supprimées » › ♻ pour l’autoriser à nouveau. La base est synchronisée.
 
 **☁️ Synchronisation** (⚙️ Réglages) : les listes (chansons, sessions, liens, ordre) et les paroles sont gardées dans un dépôt GitHub **privé** et retrouvées sur vos autres appareils et aux soirées suivantes (rapprochement par titre + artiste).
