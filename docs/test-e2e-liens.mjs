@@ -36,7 +36,8 @@ ok(d.karaoke[0].yt === NEW && d.blind[0].yt === NEW, 'liens remplacés (Karaoké
 ok(d.lyrics[0].yt === NEW, 'lien manquant complété (Paroles)');
 ok(d.karaoke[1].yt === 'dQw4w9WgXcQ', 'lien personnel non touché');
 ok(d.karaoke[0].lrc.includes('ligne') && d.karaoke[0].offset === 1.5 && d.players.p1.score === 7, 'paroles, décalage et scores gardés');
-ok(d.karaoke[0].aRegler && d.blind[0].aRegler && !d.lyrics[0].aRegler, 'décalage/début à re-régler marqués (pas pour une chanson sans réglage)');
+// Depuis la fiche unique (session 50), la copie Paroles reçoit les paroles et le décalage de la copie Karaoké : elle est donc à re-régler aussi.
+ok(d.karaoke[0].aRegler && d.blind[0].aRegler && d.lyrics[0].aRegler && !d.karaoke[1].aRegler, 'décalage/début à re-régler marqués (pas pour une chanson sans réglage)');
 ok(/Décalage, début ou refrain à re-régler/.test(await rm.textContent('#m-liens-status')), 'liste des chansons à re-régler affichée', await rm.textContent('#m-liens-status'));
 ok(/décalage à re-régler/.test(await rm.textContent('#list-karaoke')) && /début à revérifier/.test(await rm.textContent('#list-blind')), 'pastilles ⏱ dans les listes');
 ok(!/nouveau lien \(audio/.test(await rm.textContent('#list-karaoke')), 'bandeau disparu après mise à jour');

@@ -104,7 +104,7 @@ ok(await until(() => pj.$eval('#s-game', e => !e.classList.contains('hidden')), 
 console.log('F. TV introuvable : message clair et bouton Réessayer');
 const px = await mk(mob, 'PX'); await px.goto(BASE + 'player.html?room=ZZZZ');
 await px.fill('#pseudo', 'Perdu'); await px.click('.av-btn[data-id=mj]'); await px.click('#join-btn');
-ok(await until(() => px.$eval('#join-msg', e => !e.classList.contains('hidden') && e.textContent.length > 10), 30000), 'message affiché');
+ok(await until(() => px.$eval('#join-msg', e => !e.classList.contains('hidden') && e.textContent.length > 10 && !/^Autorise le micro/.test(e.textContent)), 30000), 'message affiché');
 ok(await px.$eval('#join-btn', e => !e.disabled), 'bouton réactivé (Réessayer)');
 
 console.log(logs.slice(0, 10).join('\n'));

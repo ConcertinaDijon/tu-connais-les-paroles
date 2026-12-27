@@ -138,3 +138,10 @@
 
 ## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
 - Aucune impasse.
+
+## Session 55 — 27/12/2026 (P12 : tests e2e réparés, lanceur commun)
+- `-connexion` F : comme J, attendre un message qui ne commence pas par « Autorise le micro » (sinon le bouton est lu avant la panne).
+- `-reprise` : saisie écrite dans `<details id="a-manual">` replié (l'ouvrir) ; `#b-reveal` caché sous la barre → `$eval(e => e.click())` ; points P3 = 1 + bonus de rapidité (Maman +4, Papa +3), plus « +1 ».
+- `-synchro` : la base est rangée en groupes repliés depuis la session 50 → déplier les `[data-bgrp]` avant de lire `#b-list li.base b`.
+- `-liens` : avec la fiche unique (session 50), la copie Paroles reçoit les paroles de la copie Karaoké et est donc marquée « à re-régler » aussi : attendu corrigé.
+- Une commande Bash est limitée à 10 min : la série complète (~15 min) doit passer en deux fois (filtres de `test-tout.mjs`).

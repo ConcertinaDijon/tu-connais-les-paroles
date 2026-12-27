@@ -74,7 +74,10 @@ check('appareil neuf : reçoit les listes', await titres(n) === await titres(a),
 await ajoute(n, 'Nouvelle', '[00:01.00]n'); await statut(n, '#s-sync'); await statut(a, '#s-sync');
 check('ajout propagé avec ses paroles', (await titres(a)).includes('Nouvelle') && (await chanson(a, 'Nouvelle')).lrc === '[00:01.00]n');
 // base de chansons
-const base = async (p, jeu = 'karaoke') => { await clic(p, '[data-tab=data]'); await p.$eval('#r-base', d => { d.open = true; }); await p.selectOption('#b-game', jeu); return p.$$eval('#b-list li b', l => l.map(e => e.textContent)); };
+const base = async (p, jeu = 'karaoke') => { await clic(p, '[data-tab=data]'); await p.$eval('#r-base', d => { d.open = true; }); await p.selectOption('#b-game', jeu);
+  // depuis la session 50, la base est rangée en groupes repliés : tout déplier avant de lire les titres
+  await p.evaluate(() => { let b; while ((b = document.querySelector('#b-list [data-bgrp][aria-expanded=false]'))) b.click(); });
+  return p.$$eval('#b-list li.base b', l => l.map(e => e.textContent)); };
 await statut(c, '#s-sync');
 const avant = (await titres(a)).split(',').length;
 await clic(a, '[data-clear=karaoke]'); await a.waitForTimeout(300); await statut(a, '#s-sync'); await statut(c, '#s-sync');
