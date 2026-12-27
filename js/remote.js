@@ -8,7 +8,7 @@
   /* ---------- Données ---------- */
   function blank() {
     return { karaoke: [], blind: [], lyrics: [], reserve: { karaoke: {}, blind: {}, lyrics: {} }, teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
-      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10, blindScore: { t: 1, a: 1, b: [3, 2, 1] } }, cur: { karaoke: null, blind: null, lyrics: null } };
+      settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10, blindScore: { t: 1, a: 1, b: [3, 2, 1] }, hostPlays: false, hostPseudo: 'Animateur', hostAvatar: 'boule-disco', autoNext: 10 }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
   /* Stockage : le navigateur limite à environ 5 millions de caractères. Les mêmes paroles existent en plusieurs copies (jeux, base) :
      au-delà de SEUIL, chaque texte n'est écrit qu'une fois dans « textes », et les chansons y renvoient par « \u0001numéro ». */
@@ -236,7 +236,7 @@
     if (m.t === 'stopped') { if (L) { const deja = L.stopped; L.started = L.stopped = true; laterStep(); if (!deja) chronoStart(); } markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
     if (m.t === 'blindEnd') {
       $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100);
-      if (B && B.open && scene.mode === 'blind' && Object.keys(B.answers).length) revealBlind(true);     // fin de l'extrait : révélation automatique
+      if (B && B.open && scene.mode === 'blind' && (Object.keys(B.answers).length || hostOn())) revealBlind(true);     // fin de l'extrait : révélation automatique
     }
   }
 
@@ -279,7 +279,7 @@
   let B = null;                      // manche de blind test en cours : {key, n, t0, open, answers{pid:{title,artist,ms,voice,vt,va}}, grade{pid:{t,a}}, fix{pid:{t?,a?}}, applied{pid:pts}}
   let pushT = null;
   const pSrc = p => avatarSrc(p.avatar, p.photo);
-  const toPlayer = (pid, msg) => send({ t: 'toPlayer', pid, msg });
+  const toPlayer = (pid, msg) => pid === HOST ? onHostMsg(msg) : send({ t: 'toPlayer', pid, msg });
   // Recherche de l'audio officiel (chaîne de l'artiste ou « - Topic ») : ni clip, ni vidéo à paroles, ni reprise, ni karaoké, ni live (demande de LiLoo, 23/12/2026)
   const searchUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.artist, s.title, 'audio officiel'].filter(Boolean).join(' '));
   const isPending = s => !s.yt && !s.media && (!s.lrc || !!s.suggestedBy);   // proposition d'un joueur sans vidéo : à trouver sur YouTube
@@ -292,7 +292,7 @@
       p.pseudo = r.pseudo; p.avatar = r.avatar; p.online = r.online;
       if (r.avatar === 'photo' && r.photo) p.photo = r.photo; else delete p.photo;
     }
-    for (const p of playersArr()) if (!seen.has(p.id)) p.online = false;
+    for (const p of playersArr()) if (!seen.has(p.id) && p.id !== HOST) p.online = false;     // l'animateur joueur n'est pas dans la liste de la TV
     save(); render(); sendScene();
   }
 
@@ -492,7 +492,7 @@
   }
   /* Vote du karaoké (pour le fun) : les autres joueurs notent le chanteur de 1 à 5 étoiles ; moyenne × 2 = points de karaoké (indépendants des autres jeux). */
   let KV = null;                     // {key, singer, open, votes{pid:n}, result}
-  const eligibleVoters = () => playersArr().filter(p => p.online && p.pseudo && KV && p.id !== KV.singer);
+  const eligibleVoters = () => playersArr().filter(p => p.online && p.pseudo && KV && p.id !== KV.singer && p.id !== HOST);
   function openKVote(s) {
     closeKVote(true);
     const sp = singerPid(s);
@@ -589,9 +589,11 @@
     const av = pid => { const p = data.players[pid] || { pseudo: '?', avatar: 'patate' }; return `<img class="av" src="${pSrc(p)}" alt=""><b>${esc(p.pseudo)}</b>`; };
     let h = ownP ? `<div class="alert">🙈 Chanson proposée par <b>${esc(ownP.pseudo)}</b> : pas de points pour lui ou elle sur ce titre (les bonus vont aux autres).</div>` : '';
     h += `<div class="muted">📱 ${list.filter(r => !r.pend).length} réponse(s) · ${online.length} joueur(s) connecté(s). Corrigées automatiquement : touchez 🎵 ou 🎤 pour corriger, les points suivent${B.open ? '' : ' (même après la révélation)'}.</div>`;
+    const cache = hostOn() && B.open;             // animateur joueur : pas de texte des réponses avant la révélation
     h += list.map(r => {
       const a = B.answers[r.id];
       const pts = r.pts ? `<b class="pts">+${r.pts}</b>${r.bonus ? `<small> (dont ${r.bonus} rapidité)</small>` : ''}` : '<b class="pts ko">0</b>';
+      if (cache && r.id !== HOST) return `<div class="ans ${r.t || r.a ? 'good' : 'bad'}"><div class="who">${r.rank ? `<span class="rk">${r.rank}</span>` : ''}${av(r.id)}<span class="muted">${(r.ms / 1000).toFixed(1)} s</span>${pts}</div><div class="muted">${r.t ? '🎵 ✔' : '🎵 ✘'} · ${r.a ? '🎤 ✔' : '🎤 ✘'} · 🙈 réponse cachée jusqu'à la révélation</div></div>`;
       return `<div class="ans ${r.t || r.a ? 'good' : 'bad'}"><div class="who">${r.rank ? `<span class="rk">${r.rank}</span>` : ''}${av(r.id)}<span class="muted">${(r.ms / 1000).toFixed(1)} s${r.pend ? ' · 🎙 en cours' : a.voice ? ' · 🎙' : ''}</span>${pts}</div><div class="two">
         <button class="chk ${r.t ? 'on' : ''}" data-pid="${r.id}" data-k="t">🎵 ${esc(a.title) || '—'}</button>
         <button class="chk ${r.a ? 'on' : ''}" data-pid="${r.id}" data-k="a">🎤 ${a.voice ? (r.a ? 'artiste trouvé' : 'artiste ?') : esc(a.artist) || '—'}</button></div></div>`;
@@ -673,14 +675,14 @@
     if (!Number.isInteger(c) || c < 0 || c >= Q.choices.length) return;
     Q.answers[p.id] = { c, ms: Date.now() - Q.t0 };
     toPlayer(p.id, { t: 'ackQuiz', ok: true, key: Q.key, c });
-    const online = playersArr().filter(x => x.online);
+    const online = playersArr().filter(x => x.online && x.id !== HOST);
     if (online.length && online.every(x => Q.answers[x.id])) closeQuiz(); else { sendScene(); renderQuizPanel(); }
   }
   function renderQuizPanel() {
     $('q-auto').textContent = data.settings.quiz ? '📱 Quiz à l\'arrêt : activé' : '📱 Quiz à l\'arrêt : désactivé';
     $('q-auto').classList.toggle('ok', !!data.settings.quiz);
     $('q-go').textContent = Q && Q.open ? '⏹ Clore et révéler' : '🅰 Lancer le quiz';
-    const online = playersArr().filter(p => p.online).length;
+    const online = playersArr().filter(p => p.online && p.id !== HOST).length;
     $('q-state').textContent = !Q ? '' : Q.open ? `${Object.keys(Q.answers).length} réponse(s) sur ${online} joueur(s)`
       : `Bonne réponse : ${'ABCD'[Q.answer]} · ${(Q.resultsArr || []).filter(r => r.pts).length} joueur(s) ont trouvé`;
   }
@@ -873,7 +875,7 @@
     const ligne = (s, i) => `
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + (s.session || '')) ? 'replie' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
-        <div class="t"><b>${i + 1}. ${esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
+        <div class="t"><b>${i + 1}. ${game === 'blind' && hostHides(s) ? '🙈 Titre caché (vous jouez aussi)' : esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
         ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
@@ -1519,9 +1521,88 @@
   }
   $('b-buzzer').onchange = e => { data.settings.buzzer = e.target.checked; save(); renderBuzz(); renderBlindPanel(); sendScene(); render(); };
 
+  /* ---------- Animateur joueur (blind test, demande de LiLoo, 28/12/2026) ----------
+     data.settings.hostPlays : l'animateur joue aussi, sous le pseudo data.settings.hostPseudo (joueur HOST dans data.players, toujours
+     « en ligne » tant que le mode est actif, absent de la liste des joueurs de la TV). Sur cette télécommande, titres (liste, « Réponse : »)
+     et réponses des autres sont cachés jusqu'à la révélation ; il répond dans la carte 🙋 comme un joueur (même chemin que {t:'answer'} :
+     points, rang, bulles sur la TV). Après la révélation, l'extrait suivant part seul data.settings.autoNext secondes plus tard (0 = non).
+     Pas de vote karaoké, de quiz ni de candidat TCLP pour HOST (il n'a pas de téléphone de joueur). */
+  const HOST = 'animateur';
+  const hostOn = () => !!data.settings.hostPlays;
+  const hostHides = s => hostOn() && s && !s.done;
+  let hostAck = '', autoNextT = null, autoNextAt = 0;
+  function syncHostPlayer() {
+    const p = data.players[HOST];
+    if (!hostOn()) { if (p) p.online = false; return; }
+    const q = p || (data.players[HOST] = { id: HOST, score: 0 });
+    q.pseudo = (data.settings.hostPseudo || 'Animateur').slice(0, 20); q.avatar = data.settings.hostAvatar || 'boule-disco'; q.online = true; q.host = true;
+  }
+  function onHostMsg(m) {
+    if (m.t === 'ackAnswer') hostAck = m.ok ? (m.good ? '✔ ' + [m.vt && 'titre', m.va && 'artiste'].filter(Boolean).join(' et ') + ' trouvé' + (m.vt && m.va ? 's' : '') + ' !' : '✘ Raté… vous pouvez retenter.') : '⚠ ' + (m.reason || 'Réponse refusée.');
+    renderHost();
+  }
+  function cancelAutoNext() { clearTimeout(autoNextT); autoNextT = null; autoNextAt = 0; }
+  function armAutoNext() {
+    cancelAutoNext();
+    const sec = Number(data.settings.autoNext) || 0;
+    if (!hostOn() || sec <= 0 || buzzOn()) { renderHost(); return; }
+    autoNextAt = Date.now() + sec * 1000;
+    const tick = () => {
+      if (!autoNextAt) return;
+      if (scene.mode !== 'blind' || !scene.blind || !scene.blind.revealed) { cancelAutoNext(); renderHost(); return; }
+      if (Date.now() >= autoNextAt) { autoNextAt = 0; nextBlind(true); render(); return; }
+      renderHost(); autoNextT = setTimeout(tick, 500);
+    };
+    tick();
+  }
+  function renderHost() {
+    if (!$('b-host')) return;
+    const on = hostOn();
+    $('b-hostplay').checked = on;
+    $('b-host-cfg').classList.toggle('hidden', !on);
+    const ouvert = on && B && B.open && scene.mode === 'blind' && !buzzOn();
+    $('b-host-play').classList.toggle('hidden', !ouvert);
+    $('b-host-go').disabled = !ouvert;
+    let h = '';
+    if (on && buzzOn()) h = '🔔 Mode buzzer : vous jugez les buzz, vous ne pouvez pas buzzer vous-même.';
+    else if (ouvert) h = hostAck || 'Tapez votre réponse : elle est corrigée et comptée comme celle des autres joueurs.';
+    else if (on && autoNextAt) h = `⏭ Extrait suivant dans ${Math.max(0, Math.ceil((autoNextAt - Date.now()) / 1000))} s · <button class="btn s" id="b-host-stop">⏸ Rester sur ce titre</button>`;
+    else if (on) h = 'Lancez l\'extrait : vous répondrez ici.';
+    $('b-host-etat').innerHTML = h;
+    const st = $('b-host-stop'); if (st) st.onclick = () => { cancelAutoNext(); renderHost(); };
+  }
+  (function initHost() {
+    $('b-host-av').innerHTML = TCLP_AVATARS.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    $('b-host-av').value = data.settings.hostAvatar || 'boule-disco';
+    $('b-host-pseudo').value = data.settings.hostPseudo || 'Animateur';
+    $('b-autonext').value = data.settings.autoNext ?? 10;
+    $('b-hostplay').onchange = e => {
+      data.settings.hostPlays = e.target.checked; if (!e.target.checked) cancelAutoNext();
+      syncHostPlayer(); save(); J.log('info', 'animateur joueur : ' + (e.target.checked ? 'oui' : 'non'));
+      renderBlindPanel(); sendScene(); render();
+    };
+    const cfg = () => {
+      data.settings.hostPseudo = $('b-host-pseudo').value.trim().slice(0, 20) || 'Animateur';
+      data.settings.hostAvatar = $('b-host-av').value; data.settings.autoNext = Math.max(0, Math.min(60, Number($('b-autonext').value) || 0));
+      syncHostPlayer(); save(); sendScene(); render();
+    };
+    $('b-host-pseudo').onchange = cfg; $('b-host-av').onchange = cfg; $('b-autonext').onchange = cfg;
+    const go = () => {
+      if (!B || !B.open) return;
+      const title = $('b-host-t').value.trim(), artist = $('b-host-a').value.trim();
+      if (!title && !artist) { $('b-host-t').focus(); return; }
+      syncHostPlayer();
+      onPlayer(HOST, { t: 'answer', key: B.key, title, artist });
+    };
+    $('b-host-go').onclick = go;
+    ['b-host-t', 'b-host-a'].forEach(id => $(id).onkeydown = e => { if (e.key === 'Enter') go(); });
+    syncHostPlayer();
+  })();
+
   /* ---------- BLIND TEST ---------- */
   function blindLabel() {
     const s = data.blind[data.cur.blind];
+    if (s && hostHides(s)) return '🙈 Réponse cachée : vous jouez aussi.';
     return s ? `Réponse : <b>${esc(songLine(s))}</b>` : '';
   }
   function playBlind(i) {
@@ -1532,7 +1613,7 @@
     const duration = s.duration || data.settings.blindDuration || 20;
     if (B) clearTimeout(B.revealTimer);
     B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, fix: {}, applied: {}, doneIds: [], bz: { cur: null, ms: 0, ok: null, locked: [], ko: null } };
-    clearTimeout(bzKoTimer);
+    clearTimeout(bzKoTimer); cancelAutoNext(); hostAck = ''; if ($('b-host-t')) $('b-host-t').value = $('b-host-a').value = '';
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
     renderBlindPanel(); renderBuzz();
     const vb = withJingle('blind', videoOf(s, true)); if (vb.jingle) B.t0 += JINGLE_MS;
@@ -1557,19 +1638,24 @@
     scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
     if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain
     s.done = true; save(); renderList('blind'); renderBlindPanel(); renderBuzz();
+    $('b-now').innerHTML = '👁 Extrait ' + (data.cur.blind + 1) + '/' + data.blind.length + ' révélé. ' + blindLabel();
+    armAutoNext();
   }
   $('b-reveal').onclick = () => revealBlind(false);
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
-  $('b-next').onclick = () => {
+  function nextBlind(auto) {
+    cancelAutoNext();
     const c = data.cur.blind ?? -1;
     const n = data.blind.findIndex((x, j) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x)));
     if (n < 0) {
+      if (auto) { notice('🏁 Dernière chanson jouée : touchez ⏭ Suivant pour terminer.'); return; }
       if (sessions().blind && sessions().blind.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('blind'); return; }
       alert('Fin du blind test ! Affichez les scores 🏆'); return;
     }
     if (autoPause('blind')) return;
     playBlind(n);
-  };
+  }
+  $('b-next').onclick = () => nextBlind(false);
   $('b-shuffle').onclick = () => {
     const l = data.blind; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
     l.forEach(s => s.done = false); data.cur.blind = null; save(); render();
@@ -1760,7 +1846,7 @@
     $('l-award-undo').onclick = () => { if (!L || !L.award) return; addPts(L.award.pid, 'lyrics', -L.award.pts); L.award = null; L.awardUndone = true; save(); sendScene(); render(); renderAward(); };
   }
   function renderCand() {
-    const sel = $('l-cand'), pl = playersArr().filter(p => p.pseudo && (p.online || p.id === data.lcand));
+    const sel = $('l-cand'), pl = playersArr().filter(p => p.pseudo && p.id !== HOST && (p.online || p.id === data.lcand));
     const html = '<option value="">— Aucun (points avec les boutons verts) —</option>' + pl.map(p => `<option value="${p.id}">${esc(p.pseudo)}${p.online ? '' : ' (hors ligne)'}</option>`).join('');
     if (sel.innerHTML !== html) sel.innerHTML = html;
     sel.value = data.lcand || '';
@@ -2513,7 +2599,7 @@
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));
-    renderTeams(); renderPlayers(); renderBlindPanel(); renderBuzz();
+    renderTeams(); renderPlayers(); renderBlindPanel(); renderBuzz(); renderHost();
     if (tab === 'lyrics') renderLyricsPanel();
     renderLevels();
     laterStep();

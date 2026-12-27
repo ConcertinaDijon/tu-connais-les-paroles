@@ -346,6 +346,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] LiLoo : place de l'avatar du candidat en haut à gauche de la TV (ne cache rien d'important ?).
 - [ ] `test-e2e-quiz.mjs` échoue (attend `#quiz-box` chez le joueur), avec et sans ce changement : à regarder.
 
-## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV)
+## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV, animateur joueur au blind test)
 - [ ] (LiLoo) Sur la Freebox, après rechargement de la TV : « ▶ Démarrer la session » joue le jingle et l'annonce (jeu, thème, nombre de chansons) est lisible, y compris avec un nom de thème long.
 - [ ] (LiLoo) Si le 1er morceau est lancé pendant l'annonce (moins de 3 s), l'annonce est coupée et le morceau démarre : est-ce gênant ? (sinon attendre la fin de l'animation)
+- [ ] (LiLoo) Blind test avec « 🙋 Je joue aussi » en vrai : rien ne trahit la réponse sur la télécommande avant la révélation (liste, barre « Sur la TV », notifications) ; l'enchaînement automatique laisse assez de temps (10 s).

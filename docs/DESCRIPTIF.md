@@ -90,6 +90,12 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
+## Animateur joueur au blind test (session 60)
+- `data.settings.hostPlays` (+ `hostPseudo`, `hostAvatar`, `autoNext` en s, 10 par défaut) : carte `#b-host` de l'onglet Blind test (mode Animer).
+- L'animateur est le joueur `HOST` = `'animateur'` dans `data.players` (`host: true`, `online` = mode actif ; ignoré par `applyRoster`, exclu du vote karaoké, du quiz et du choix du candidat TCLP). Sa réponse passe par `onPlayer(HOST, {t:'answer'})` comme celle d'un téléphone ; `toPlayer(HOST, …)` est intercepté (`onHostMsg`) au lieu de partir vers la TV.
+- Tant que la chanson n'est pas révélée (`hostHides(s)` = mode actif et `!s.done`) : titres masqués dans la liste et dans `blindLabel()`, réponses des autres affichées sans texte dans `renderBlindPanel`. Fin d'extrait : révélation même sans réponse.
+- `revealBlind` → `armAutoNext()` : `nextBlind(true)` après `autoNext` s (annulé par « Rester sur ce titre », un autre extrait, le mode buzzer ou si la révélation est cachée) ; en fin de liste, simple message (pas de `confirm`).
+
 ## Jingle de lancement de session (session 41) et annonce de session (session 60)
 - Depuis la session 60 : `startSession` (remote.js) appelle `announce(jeu, thème, n)` → `{t:'sfx', kind:'jingle', jingle:{game, theme, n, title, sub}}` envoyé tout de suite ; la TV (`showJingle` de tv.js) affiche « jeu → Thème → nom du thème → n chansons » sur `#jingle.annonce`, avec `data-zone` = jeu (couleurs). `title`/`sub` servent de repli pour une TV pas rechargée (ancienne animation). Le 1er morceau n'a plus de jingle ; le mécanisme ci-dessous ne sert plus que pour une session démarrée avant la mise à jour (`c.jingle` enregistré).
 - `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (remote.js) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.
