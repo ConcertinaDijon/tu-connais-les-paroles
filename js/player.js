@@ -139,6 +139,10 @@
       if (m.ok) answeredKey = m.key;
       if (m.ok && !m.good) navigator.vibrate && navigator.vibrate([60, 60, 60]);
     }
+    if (m.t === 'ackBuzz') {
+      if (!m.ok) $('bz-status').textContent = '⚠ ' + (m.reason || 'Buzz refusé.');
+      else navigator.vibrate && navigator.vibrate([120, 60, 120]);
+    }
     if (m.t === 'voiceAck') {
       usedVoice = true;
       $('a-heard').textContent = '🗣 « ' + m.text + ' »';
@@ -378,10 +382,14 @@
       if (!b.open) { micWanted = false; stopMic(); }
       const mine = b.results && b.results[me.id], green = !!(mine && (mine.t || mine.a)), own = b.own === me.id;
       if (own) { micWanted = false; stopMic(); }
-      const form = !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
+      const bzShow = !!b.buzz && !own && b.open;                 // mode buzzer (P17) : un gros bouton à la place des réponses
+      if (b.buzz) { micWanted = false; stopMic(); }
+      const form = !b.buzz && !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
       $('blind-form').classList.toggle('hidden', !form);
-      $('blind-closed').classList.toggle('hidden', form);
-      if (!form) {
+      $('blind-buzz').classList.toggle('hidden', !bzShow);
+      $('blind-closed').classList.toggle('hidden', form || bzShow);
+      if (bzShow) renderBuzz(b);
+      else if (!form) {
         let h = '';
         if (b.revealed) {
           h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
@@ -405,6 +413,26 @@
     $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
       : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';
   }
+
+  /* ---------- Buzzer du blind test (P17) : l'animateur décide de l'ordre (heure de réception) ---------- */
+  function renderBuzz(b) {
+    const z = b.buzz, nom = id => ((state.board || []).find(p => p.id === id) || {}).pseudo || 'Quelqu\'un';
+    let txt = 'Touche le buzzer dès que tu reconnais la chanson, puis réponds à voix haute.', libre = false;
+    if (z.cur === me.id) txt = '🔔 Tu as la main ! Donne ta réponse à voix haute.';
+    else if (z.ok === me.id) txt = '✔ Bonne réponse ! Attends la révélation sur l\'écran.';
+    else if (z.locked.includes(me.id)) txt = '✘ Raté… Tu pourras rebuzzer à la chanson suivante.';
+    else if (z.ok) txt = '✔ ' + nom(z.ok) + ' a trouvé.';
+    else if (z.cur) txt = '🔔 ' + nom(z.cur) + ' a buzzé… Attends le verdict.';
+    else libre = true;
+    $('a-buzz').disabled = !libre;
+    $('a-buzz').classList.toggle('on', z.cur === me.id);
+    $('bz-status').textContent = txt;
+  }
+  $('a-buzz').onclick = () => {
+    const b = state && state.blind; if (!b || !b.open || !b.buzz) return;
+    navigator.vibrate && navigator.vibrate(40);
+    $('bz-status').textContent = send({ t: 'buzz', key: b.key }) ? '🔔 Buzz envoyé…' : '⚠ Pas de connexion, réessaie dans un instant.';
+  };
 
   /* ---------- Démarrage ---------- */
   if (me && room) { wantJoin = true; selAvatar = me.avatar; $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo; connect(); }

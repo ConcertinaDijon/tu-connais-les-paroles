@@ -43,7 +43,7 @@
 - ✅ Import de fichiers audio/vidéo locaux avec `.lrc` (session 3). Reste : mode hors ligne PWA, lecture des `.kar`/`.mid`.
 - (fait, session 35, pour les propositions) Recherche YouTube avec clé API. Reste possible : même bouton dans « ＋ Ajouter ».
 - ✅ (sessions 36 et 39) Points du proposeur sur sa propre chanson (P10).
-- Mode « buzzer » : les joueurs buzzent depuis leur téléphone (même système PeerJS).
+- ~~Mode « buzzer »~~ : fait (session 59, P17). Reste à voir : `test-e2e-quiz.mjs` en échec.
 - Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).
 - ✅ (sessions 39 bis, 42 bis, 43) Relais TURN : Open Relay par défaut, relais Metered personnel synchronisé et envoyé à la TV.
 - Mode hors ligne (PWA) pour les fichiers importés.
