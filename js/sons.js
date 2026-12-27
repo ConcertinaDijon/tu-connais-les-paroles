@@ -165,6 +165,14 @@
         o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .1);
       }));
     },
+    temps: (c, t) => {                                      // temps écoulé (P14) : bip, bip, bip, biiiip
+      const out = c.createGain(); out.gain.value = .5; out.connect(c.destination);
+      [[0, .12], [.3, .12], [.6, .12], [.9, .7]].forEach(([d, len], i) => {
+        const o = c.createOscillator(), g = c.createGain(), s0 = t + d; o.type = 'square'; o.frequency.value = i < 3 ? 880 : 660;
+        g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(.35, s0 + .01); g.gain.setValueAtTime(.3, s0 + len - .02); g.gain.linearRampToValueAtTime(0.0001, s0 + len);
+        o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .02);
+      });
+    },
     trombone: (c, t) => {                                   // trombone triste : wah wah wah waaah
       const out = c.createGain(); out.gain.value = .95; out.connect(c.destination);
       [[0, .45, 233.08], [.5, .45, 220], [1, .45, 207.65], [1.5, 1.1, 196]].forEach(([d, len, f], i) => {

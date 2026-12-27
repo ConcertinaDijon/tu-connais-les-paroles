@@ -334,3 +334,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 57 — 27/12/2026 (P13 : mode soirée de la télécommande)
 - [x] Mode soirée : masquage, rechargement, sortie, données intactes (test auto).
 - [ ] LiLoo : essayer « 🎉 Soirée » sur son téléphone pendant la répétition, et dire s'il manque un bouton utile en direct.
+
+## Session 58 — 27/12/2026 (P14 : minuteur du candidat TCLP)
+- [x] Minuteur : lancement à l'arrêt, zéro, son, pause, +15 s, rechargement de l'animateur, Vérifier, réglage 0 (test auto).
+- [ ] LiLoo : minuteur sur la vraie TV (lisibilité de loin, volume du son « temps ») et avec une vraie chanson YouTube ; recharger la page de la TV (nouvelle version).

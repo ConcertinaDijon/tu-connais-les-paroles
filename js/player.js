@@ -283,13 +283,24 @@
   $('lc-clear').onclick = () => { lcStop(); lcBase = ''; $('lc-text').value = ''; lcSend(''); };
   $('lc-send').onclick = () => { const t = $('lc-text').value.trim(); if (!t) return; lcBase = t; lcSend(t); };
   $('lc-text').addEventListener('keydown', e => { if (e.key === 'Enter') $('lc-send').click(); });
+  /* Minuteur du candidat (P14) : temps restant envoyé par l'animateur, décompté ici avec l'horloge du téléphone */
+  let lcSig = '', lcFin = 0, lcT = null, lcC = null;
+  function lcChrono(c) {
+    lcC = c || null; clearInterval(lcT);
+    if (!lcC) { $('lc-chrono').classList.add('hidden'); lcSig = ''; return; }
+    const sig = c.key + ':' + c.rev; if (sig !== lcSig) { lcSig = sig; lcFin = Date.now() + (c.left || 0) * 1000; }
+    const maj = () => { const r = lcC.done ? 0 : Math.ceil(lcC.running ? Math.max(0, lcFin - Date.now()) / 1000 : lcC.left);
+      $('lc-chrono').textContent = lcC.done ? '⏰ Temps écoulé !' : (lcC.running ? '⏱ ' : '⏸ ') + 'Il te reste ' + r + ' s'; };
+    $('lc-chrono').classList.remove('hidden'); maj(); if (lcC.running && !lcC.done) lcT = setInterval(maj, 250);
+  }
   function renderCand() {
     const lc = state && state.lcand, mine = !!(lc && lc.pid === me.id && lc.open);
     $('lc-box').classList.toggle('hidden', !mine);
-    if (!mine) { lcStop(); return false; }
+    if (!mine) { lcStop(); lcChrono(null); return false; }
     // P11 : combien de mots chercher (jamais les mots eux-mêmes)
     const n = lc.mots || 0, pl = n > 1 ? 's' : '';
     $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
+    lcChrono(lc.chrono);
     if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; $('lc-heard').textContent = ''; $('lc-text').value = ''; $('lc-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
     return true;
   }

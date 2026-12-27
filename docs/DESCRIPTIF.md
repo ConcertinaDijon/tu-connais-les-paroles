@@ -195,6 +195,10 @@ Sans accès à 0.peerjs.com (bac à sable Claude) : lancer un serveur PeerJS loc
 et définir `localStorage['tclp-peer'] = '{"host":"127.0.0.1","port":9000,"path":"/","secure":false}'` sur les deux pages.
 Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun : `node docs/test-tout.mjs [filtres]` (depuis la racine, après `npm i playwright-core peer`) : serveur web 8080 et PeerJS 9000 démarrés pour chaque test qui ne le fait pas lui-même, un test à la fois, 6 min maximum chacun, résumé ✓/✗ à la fin. `test-e2e-chrome-micro` (vrai micro) est ignoré.
 
+## Minuteur du candidat TCLP (session 58, P14)
+- `L.chrono = {key, rev, dur, fin, reste, done}` chez l'animateur (gardé avec `L` dans `tclp-session-v1`) : `fin` = heure de fin sur le téléphone de l'animateur quand il tourne, `reste` = secondes en pause. Lancé à l'arrêt sur la ligne (`stopped`, ou ligne manuelle), arrêté par Vérifier, Suite, le choix d'une autre ligne et `newRound`. Durée : `settings.lChrono` (30 par défaut, 0 = aucun).
+- Envoyé sans heure absolue : `scene.lyrics.chrono` et `pstate.lcand.chrono` = `{key, rev, dur, left, running, done}` (`chronoVue`). TV et téléphone recalent leur décompte local à chaque `key:rev` nouveau. À `done`, la TV joue `TCLP.sons` « temps » (synthétisé, js/sons.js) une fois par `key:rev`.
+
 ## Niveaux « Tu connais les paroles ? » (session 16)
 - `LEVELS` (remote.js) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points inchangés (1, 2, 5, 10).
 - `TCLP.cut(lines, i, cache, lignes)` (common.js) → `{pre, parts, truth, n, lines}` : texte visible, texte caché par ligne, tout le texte caché (comparé par `TCLP.compare`), nombre de cases (`TCLP.tokens`). Ligne plus courte que prévu = cachée entière. Utilisé par la TV (blancs, remplissage, correction ; en Finale les cases débordent sur la 2e ligne), l'animateur (paroles attendues, vérification, quiz, indice) et rien d'autre.

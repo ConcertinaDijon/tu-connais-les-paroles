@@ -361,3 +361,9 @@ details.card>summary{cursor:pointer;font-size:18px;font-weight:700;padding:4px 0
 details.card[open]>summary{margin-bottom:8px}
 label.inline input[type=checkbox]{width:auto}
 #b-list li.grp button{width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-weight:700;padding:4px 0}
+
+/* Minuteur du candidat TCLP (P14) : en haut à droite, sous la barre du jeu */
+.tv #chrono{position:absolute;top:7vh;right:2vw;z-index:12;font-size:3.6vw;font-weight:800;color:var(--gold);background:rgba(11,8,32,.85);border:.3vw solid var(--gold);border-radius:2vw;padding:.6vh 1.8vw;font-variant-numeric:tabular-nums}
+.tv #chrono.urgent{color:#fff;border-color:var(--ko,#ff4d6d);background:rgba(120,10,40,.9);animation:chronoPulse 1s infinite}
+.tv #chrono.fini{color:#fff;border-color:var(--ko,#ff4d6d);background:#c0203f;font-size:4vw}
+@keyframes chronoPulse{50%{transform:scale(1.08)}}

@@ -151,3 +151,8 @@
 
 ## Session 57 — 27/12/2026 (P13 : mode soirée de la télécommande)
 - Trois boutons dans l'en-tête débordaient sur un téléphone de 390 px (« Réglages » coupé) : libellé « Réglages » masqué sous 480 px (⚙️ seul).
+
+## Session 58 — 27/12/2026 (P14 : minuteur du candidat TCLP)
+- Dans un `addInitScript` Playwright, `window.TCLP` est indéfini : `TCLP` est un `const` global (pas une propriété de `window`) → tester `typeof TCLP !== 'undefined'`.
+- Ne pas envoyer une heure absolue aux autres appareils (horloges décalées) : envoyer le temps restant et un numéro de révision.
+- Un `node ... | head` dans une commande longue garde la sortie en mémoire jusqu'à la fin : rediriger vers un fichier.

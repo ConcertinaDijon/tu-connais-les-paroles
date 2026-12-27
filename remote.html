@@ -128,6 +128,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <button class="btn" id="l-showvid">🎬 Vidéo</button>
     </div>
     <div id="l-stop-alert" class="alert hidden" style="margin-top:10px">⏸ Arrêt ! Le candidat chante la suite. Tapez sa proposition.</div>
+    <div id="l-chrono-box" class="row hidden" style="margin-top:8px"><span class="muted">⏱ Minuteur du candidat</span><b id="l-chrono" style="font-size:22px;color:var(--gold)">—</b><button class="btn s" id="l-chrono-pause">⏸ Pause</button><button class="btn s" id="l-chrono-plus">+15 s</button></div>
     <label for="l-cand">Candidat (il dicte ou écrit sur son téléphone)</label>
     <div class="row"><select id="l-cand" style="flex:1"></select><label class="inline"><input type="checkbox" id="l-direct"> Envoi direct à la TV</label></div>
     <div id="l-own" class="alert hidden" style="margin-top:6px"></div>
@@ -201,6 +202,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <label>Sous-titre</label>
     <input id="d-sub" placeholder="Bonne année 2027 !">
     <div class="row" style="margin-top:8px"><button class="btn p" id="d-home">Afficher l'accueil</button><button class="btn" id="d-lobby">Afficher le QR code</button></div>
+  </div>
+  <div class="card">
+    <h2>⏱ Minuteur du candidat (Tu connais les paroles ?)</h2>
+    <label for="d-chrono">Temps pour chercher, en secondes, après l'arrêt sur la ligne cachée (0 = pas de minuteur)</label>
+    <input type="number" id="d-chrono" min="0" max="600" step="5" value="30">
   </div>
   <div class="card">
     <h2>⏸ Pauses</h2>

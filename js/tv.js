@@ -520,6 +520,7 @@
     updateStill();
     setZone();
     renderQuiz();
+    renderChrono();
     renderScores();
     renderLyrics();
   }
@@ -560,6 +561,26 @@
     d.innerHTML = (r ? `<img src="${srcOf(r.avatar, r.id)}" alt="">` : '') + `<span>${TCLP.esc(String(m.emo || '').slice(0, 4))}</span>` + (r ? `<b>${TCLP.esc(r.pseudo)}</b>` : '');
     box.appendChild(d); setTimeout(() => d.remove(), 3200);
     while (box.children.length > 4) box.firstChild.remove();
+  }
+
+  /* Minuteur du candidat TCLP (P14) : l'animateur envoie le temps restant (scene.lyrics.chrono), la TV le décompte avec sa propre
+     horloge et ne recale qu'à chaque changement (rev). À zéro (done) : un son et « Temps écoulé », une seule fois par minuteur. */
+  let chronoSig = '', chronoFin = 0, chronoSonne = '';
+  function renderChrono() {
+    const c = scene.mode === 'lyrics' && scene.lyrics && scene.lyrics.chrono, el = $('chrono');
+    if (!c) { el.className = 'hidden'; chronoSig = ''; return; }
+    const sig = c.key + ':' + c.rev;
+    if (sig !== chronoSig) { chronoSig = sig; chronoFin = performance.now() + (c.left || 0) * 1000; }
+    if (c.done && chronoSonne !== sig) { chronoSonne = sig; const a = audioCtx(); if (a) TCLP.sons.play('temps', a); }
+    tickChrono();
+  }
+  function tickChrono() {
+    const c = scene.mode === 'lyrics' && scene.lyrics && scene.lyrics.chrono, el = $('chrono');
+    if (!c || !el) return;
+    const r = c.done ? 0 : Math.ceil(c.running ? Math.max(0, chronoFin - performance.now()) / 1000 : c.left);
+    const txt = c.done ? '⏰ Temps écoulé !' : (c.running ? '⏱ ' : '⏸ ') + r + ' s';
+    if (el.textContent !== txt) el.textContent = txt;
+    el.className = c.done ? 'fini' : r <= 10 && c.running ? 'urgent' : '';
   }
 
   /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */
@@ -750,6 +771,7 @@
     }
     renderLyrics();
     tickQuiz();
+    tickChrono();
     if (performance.now() - lastStatus > 500) { lastStatus = performance.now(); sendStatus(); }
   }, 100);
 
