@@ -338,3 +338,7 @@ Testé avec un GitHub simulé seulement.
 ## Session 58 — 27/12/2026 (P14 : minuteur du candidat TCLP)
 - [x] Minuteur : lancement à l'arrêt, zéro, son, pause, +15 s, rechargement de l'animateur, Vérifier, réglage 0 (test auto).
 - [ ] LiLoo : minuteur sur la vraie TV (lisibilité de loin, volume du son « temps ») et avec une vraie chanson YouTube ; recharger la page de la TV (nouvelle version).
+
+## Session 59 — 28/12/2026 (annonce du jeu et du thème sur la TV)
+- [ ] (LiLoo) Sur la Freebox, après rechargement de la TV : « ▶ Démarrer la session » joue le jingle et l'annonce (jeu, thème, nombre de chansons) est lisible, y compris avec un nom de thème long.
+- [ ] (LiLoo) Si le 1er morceau est lancé pendant l'annonce (moins de 3 s), l'annonce est coupée et le morceau démarre : est-ce gênant ? (sinon attendre la fin de l'animation)

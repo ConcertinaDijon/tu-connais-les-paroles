@@ -309,14 +309,27 @@
   const JINGLE_MS = 3200;
   let jingleTimer = null;
   let jingleHide = null;
-  function showJingle(j) {          // j : {title, sub} (ou true) ; animation CSS (css/theme.css, #jingle), retirée après JINGLE_MS
+  /* j : {title, sub} (ou true), ou annonce de session {game, theme, n, title, sub} (« Démarrer la session ») :
+     le jeu arrive avec les toms, le thème éclate sur le grand accord, puis le nombre de chansons.
+     Animation CSS (css/theme.css, #jingle), aux couleurs du jeu, retirée après JINGLE_MS. */
+  function showJingle(j) {
     const el = $('jingle'); if (!el) return;
     const o = j && typeof j === 'object' ? j : {};
+    const cut = x => TCLP.esc(String(x).slice(0, 60));
     const sparks = Array.from({ length: 14 }, (_, i) => `<i class="spark" style="--a:${Math.round(i * 360 / 14)}deg"></i>`).join('');
-    el.innerHTML = '<i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="ring"></i><i class="ring r2"></i>' + sparks
-      + '<div class="jg-logo">🎤 Tu connais les paroles ?</div>'
-      + `<div class="jg-title">${TCLP.esc(String(o.title || 'C\'est parti !').slice(0, 60))}</div>`
-      + (o.sub ? `<div class="jg-sub">${TCLP.esc(String(o.sub).slice(0, 60))}</div>` : '');
+    const fx = '<i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="ring"></i><i class="ring r2"></i>' + sparks;
+    const game = o.game && ZONES[o.game] && o.game !== 'scores' ? o.game : '';
+    if (game) el.dataset.zone = game; else delete el.dataset.zone;
+    el.classList.toggle('annonce', !!game);
+    el.innerHTML = fx + (game
+      ? '<div class="jg-logo">Tu connais les paroles ?</div>'
+        + `<div class="jg-game">${cut(ZONES[game])}</div>`
+        + `<div class="jg-theme-lbl">${o.theme ? 'Thème' : 'Session'}</div>`
+        + `<div class="jg-title">${cut(o.theme || 'Toutes les chansons')}</div>`
+        + (o.n ? `<div class="jg-sub">${+o.n} chanson${o.n > 1 ? 's' : ''}</div>` : '')
+      : '<div class="jg-logo">🎤 Tu connais les paroles ?</div>'
+        + `<div class="jg-title">${cut(o.title || 'C\'est parti !')}</div>`
+        + (o.sub ? `<div class="jg-sub">${cut(o.sub)}</div>` : ''));
     el.classList.add('hidden'); void el.offsetWidth; el.classList.remove('hidden');
     clearTimeout(jingleHide); jingleHide = setTimeout(hideJingle, JINGLE_MS);
   }

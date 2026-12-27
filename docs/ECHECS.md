@@ -156,3 +156,6 @@
 - Dans un `addInitScript` Playwright, `window.TCLP` est indéfini : `TCLP` est un `const` global (pas une propriété de `window`) → tester `typeof TCLP !== 'undefined'`.
 - Ne pas envoyer une heure absolue aux autres appareils (horloges décalées) : envoyer le temps restant et un numéro de révision.
 - Un `node ... | head` dans une commande longue garde la sortie en mémoire jusqu'à la fin : rediriger vers un fichier.
+
+## Session 59 — 28/12/2026 (annonce du jeu et du thème sur la TV)
+- `test-e2e-pauses` et `-session9` lancés seuls : délai dépassé (ils ont besoin du serveur PeerJS local) → les lancer par `node docs/test-tout.mjs pauses session9`.

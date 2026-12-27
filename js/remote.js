@@ -1226,19 +1226,28 @@
     const list = data[game].filter(s => !name || s.session === name);
     if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
     const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
-    sessions()[game] = { name, base, active: true, startedAt: Date.now(), jingle: true };   // jingle : à jouer avant le 1er morceau
+    sessions()[game] = { name, base, active: true, startedAt: Date.now() };
     if (game !== 'lyrics') list.forEach(s => s.done = false);
     else data.lv = { i: 0, played: [] };
     data.cur[game] = null; save();
     send({ t: 'pause' });
     setScene({ mode: 'home', title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
+    announce(game, name, list.length);
     $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
-    notice('🎺 Le jingle sera joué sur la TV au lancement du premier morceau.');
+    notice('🎺 La TV annonce le jeu et le thème avec le jingle.');
     render();
   }
-  /* Jingle de lancement : le premier morceau lancé après « Démarrer la session » part avec {jingle:true} ;
-     la TV joue sons/jingle.mp3 puis démarre la vidéo JINGLE_MS plus tard (voir load() dans js/tv.js). */
+  /* Jingle avant le 1er morceau (ancien fonctionnement, avant le 27/12) : un morceau parti avec {jingle:true} fait jouer
+     sons/jingle.mp3 à la TV, qui démarre la vidéo JINGLE_MS plus tard (voir load() dans js/tv.js). Ne sert plus que pour une
+     session démarrée avant la mise à jour (c.jingle enregistré) : désormais le jingle part à « Démarrer la session » (announce). */
   const JINGLE_MS = 3200, JINGLE_LABEL = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?' };
+  /* Annonce de session (demande de LiLoo, 27/12) : dès « Démarrer la session », la TV joue le jingle et annonce le jeu puis le thème.
+     title/sub : repli pour une TV restée sur une ancienne version (elle affiche alors l'ancienne animation). */
+  function announce(game, name, n) {
+    const label = JINGLE_LABEL[game];
+    send({ t: 'sfx', kind: 'jingle', jingle: { game, theme: name || '', n, title: name || label, sub: label } });
+    sfxBusy = Date.now() + 4500;
+  }
   function withJingle(game, v) {
     const c = sessions()[game];
     if (!v || !v.autoplay || !c || !c.active || !c.jingle) return v;
@@ -1405,8 +1414,9 @@
   document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
   $('sfx-jingle').onclick = () => {                     // jingle + animation à la demande, sans retarder la chanson
     if (needTv()) return;
-    const c = sessions()[tab], label = JINGLE_LABEL[tab];
-    send({ t: 'sfx', kind: 'jingle', jingle: c && c.active && c.name ? { title: c.name, sub: label } : { title: label || 'C\'est parti !' } });
+    const c = sessions()[tab];
+    if (c && c.active && JINGLE_LABEL[tab]) return announce(tab, c.name, data[tab].filter(s => inSession(tab, s)).length);
+    send({ t: 'sfx', kind: 'jingle', jingle: { title: JINGLE_LABEL[tab] || 'C\'est parti !' } });
     sfxBusy = Date.now() + 4500;
   };
   const blindListening = () => scene.mode === 'blind' && scene.blind && !scene.blind.revealed;
