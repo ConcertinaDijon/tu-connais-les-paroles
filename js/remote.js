@@ -10,13 +10,43 @@
     return { karaoke: [], blind: [], lyrics: [], reserve: { karaoke: {}, blind: {}, lyrics: {} }, teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
       settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10, blindScore: { t: 1, a: 1, b: [3, 2, 1] } }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
+  /* Stockage : le navigateur limite à environ 5 millions de caractères. Les mêmes paroles existent en plusieurs copies (jeux, base) :
+     au-delà de SEUIL, chaque texte n'est écrit qu'une fois dans « textes », et les chansons y renvoient par « \u0001numéro ». */
+  const SEUIL = 1500000, RENVOI = '\u0001';
+  function lireStock() {
+    const brut = localStorage.getItem(STORE); if (!brut) return null;
+    const d = JSON.parse(brut), t = d && d.textes;
+    if (!t) return d;
+    delete d.textes;
+    return JSON.parse(JSON.stringify(d), (k, v) => k === 'lrc' && typeof v === 'string' && v[0] === RENVOI ? t[v.slice(1)] || '' : v);
+  }
+  function ecrireStock(d) {
+    let txt = JSON.stringify(d);
+    if (txt.length > SEUIL) {
+      const textes = [], rang = new Map();
+      const corps = JSON.stringify(d, (k, v) => {
+        if (k !== 'lrc' || typeof v !== 'string' || !v) return v;
+        if (!rang.has(v)) rang.set(v, textes.push(v) - 1);
+        return RENVOI + rang.get(v);
+      });
+      txt = corps.slice(0, -1) + ',"textes":' + JSON.stringify(textes) + '}';
+    }
+    localStorage.setItem(STORE, txt);
+  }
   let data;
-  try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch (e) { data = blank(); }
+  try { data = Object.assign(blank(), lireStock() || {}); } catch (e) { data = blank(); }
   data.settings = Object.assign(blank().settings, data.settings || {});
   data.cur = Object.assign(blank().cur, data.cur || {});
   if (!localStorage.getItem(STORE)) { data.lyrics = JSON.parse(JSON.stringify(TCLP_DEMO.lyrics)); }
   if (!data.players || typeof data.players !== 'object') data.players = {};
-  const persist = () => localStorage.setItem(STORE, JSON.stringify(data));
+  let pleinSignale = false;
+  const persist = () => {
+    try { ecrireStock(data); pleinSignale = false; }
+    catch (e) {                                          // mémoire pleine : le dire, au lieu d'échouer sans message
+      console.error(e);
+      if (!pleinSignale) { pleinSignale = true; alert('⚠ Mémoire de l\'appli pleine : la dernière modification n\'est pas enregistrée. Exportez une sauvegarde (⚙️ Réglages).'); }
+    }
+  };
   const synchro = TCLP_SYNCHRO({ data: () => data, persist, changed: () => { if (harmoniser()) save(); render(); }, skip: new Set(TCLP_DEMO.lyrics.map(s => s.id)),
     status: t => { $('s-status').textContent = t; },
     relaisRecu: () => { $('t-turn').value = localStorage.getItem('tclp-turn-url') || (TCLP.ownTurn().length ? JSON.stringify(TCLP.ownTurn()) : ''); $('t-status').textContent = '✓ Relais reçu par la synchronisation.'; sendTurn(); } });

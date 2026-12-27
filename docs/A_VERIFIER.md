@@ -316,3 +316,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Toucher « ♻ … restaurer les listes » sur le téléphone, puis noter le bilan affiché (doublons restants éventuels).
 - [x] (test auto) `docs/test-e2e-restaurer.mjs`.
 - Les vraies données (dépôt privé `tclp-paroles`) n’étaient pas accessibles depuis la session.
+
+## Session 53 — 27/12/2026
+- [ ] (LiLoo) Recharger, relancer « ♻ … restaurer les listes » : 575 chansons, 0 hors liste.
+- [x] (test auto + export réel) `docs/test-e2e-restaurer.mjs`.

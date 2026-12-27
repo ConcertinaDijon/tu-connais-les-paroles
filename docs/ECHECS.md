@@ -132,3 +132,6 @@
 
 ## Session 50 — 27/12/2026
 - Aligner les paroles sur une copie karaoké sans paroles écrasait le cas « vidéo karaoké à paroles incrustées » : `videoKaraoke` l'exclut des deux étapes.
+
+## Session 53 — 27/12/2026
+- Tester avec de petites données ne suffit pas : le quota du navigateur (~5 M caractères) n'apparaît qu'avec la vraie base. Lire `tclp-data-v1` toujours via `lireStock` (renvois de paroles).

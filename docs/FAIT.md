@@ -464,3 +464,8 @@
 ## Session 52 — 27/12/2026 (fusion des doublons et restauration des listes)
 - LiLoo : 511 chansons sur 575 « hors liste » ; « Vider la liste » sert à y voir clair, pas à sortir des chansons du jeu.
 - Bouton « ♻ Fusionner les doublons et restaurer les listes » (`fusionnerDoublons`, `restaurerListes` dans remote.js) : export automatique, une copie par chanson et par jeu, chansons retirées remises dans leur jeu.
+
+## Session 53 — 27/12/2026 (mémoire pleine à la restauration)
+- LiLoo : « ♻ Restaurer les listes » ne faisait qu'exporter. Cause : quota `localStorage` dépassé (3,1 M caractères avant restauration, sans message).
+- Au-delà de 1,5 M caractères, `tclp-data-v1` n'écrit chaque texte de paroles qu'une fois (`textes` + renvois « \u0001n ») ; l'export reste inchangé. Mémoire pleine désormais signalée par une alerte.
+- Vérifié sur l'export réel de LiLoo : 575 chansons, 0 hors liste, 1,9 M caractères.

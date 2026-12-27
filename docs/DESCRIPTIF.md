@@ -209,6 +209,9 @@ Script de test automatisé utilisé : voir `docs/test-e2e.mjs` (Playwright + Chr
 - Une chanson = `synchro.nom` (titre + artiste ; fichiers locaux à part). `aligner` (remote.js) recopie lien, paroles, décalage et vérification entre les copies (jeux, listes, réserve). Rang d'une version : vérifiée (`verif`, ou `dureeOk` « vu: ») > sans problème > à vérifier > lien bloqué. À rang égal et contenu différent : conflit, l'animateur choisit (sauf dates `verif` différentes).
 - Propres à une copie : `start` / `chorus` (blind test) ; vidéo karaoké à paroles incrustées (`videoKaraoke` : karaoké, sans paroles, lien absent de `TCLP_DUREES`).
 
+## Stockage local (session 53)
+- `tclp-data-v1` : au-delà de 1,5 M caractères, les paroles sont dans `textes[]` et `lrc` vaut « \u0001 + index » (`lireStock` / `ecrireStock`). En mémoire et dans l'export JSON, `lrc` reste le texte complet.
+
 ## Modes et étape suivante (session 17)
 - `section[data-mode=anim|prep]` : les classes `.anim-only` / `.prep-only` choisissent ce qui s'affiche. Mode initial : « Préparer » si la liste est vide, sinon « Animer » ; lancer une chanson depuis la liste repasse en « Animer ».
 - `renderStep()` (remote.js) calcule l'action du gros bouton (`karaokeStep`, `blindStep`, `lyricsStep`) ; il déclenche le bouton existant, masqué par `.is-big` tant qu'il est doublé. La barre « Sur la TV » cache « Chanson suivante » quand le gros bouton fait déjà la même chose.
