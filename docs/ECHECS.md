@@ -135,3 +135,6 @@
 
 ## Session 53 — 27/12/2026
 - Tester avec de petites données ne suffit pas : le quota du navigateur (~5 M caractères) n'apparaît qu'avec la vraie base. Lire `tclp-data-v1` toujours via `lireStock` (renvois de paroles).
+
+## Session 54 — 27/12/2026 (P9 : listes écoutées et validées)
+- Aucune impasse.
