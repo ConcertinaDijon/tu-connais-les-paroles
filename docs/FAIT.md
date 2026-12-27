@@ -481,3 +481,13 @@
 
 ## Session 56 — 27/12/2026 (prompts P13 à P18)
 - Ajout dans `docs/PROMPTS.md` des prompts P13 (mode soirée), P14 (minuteur TCLP), P15 (IndexedDB), P16 (découpage de remote.js), P17 (buzzer), P18 (vote karaoké). Aucun code modifié.
+
+## Session 57 — 27/12/2026 (P13 : mode soirée de la télécommande)
+- Bouton « 🎉 Soirée » en haut de la télécommande : masque Préparer, la base, le journal et les réglages avancés ; garde jeux, scores, « Sur la TV », effets, connexion/QR/relais (état et test), décalage et correction des points, alertes. Gardé au rechargement (`tclp-soiree`), sortie avec confirmation, aucune donnée touchée.
+- En-tête : sur téléphone, « Réglages » devient ⚙️ seul pour laisser la place.
+- Test : `docs/test-e2e-soiree.mjs`. Captures : dossier du projet `tclp/captures/soiree/`.
+
+## Session 58 — 27/12/2026 (P14 : minuteur du candidat TCLP)
+- Minuteur visible sur la TV (en haut à droite) et sur le téléphone du candidat quand la chanson s'arrête sur la ligne cachée ; boutons Pause/Relancer et +15 s chez l'animateur ; réglage dans ⚙️ Réglages (30 s, 0 = aucun).
+- À zéro : son « temps » (bips synthétisés) et « Temps écoulé ! », rien révélé ni retiré. Arrêt sur Vérifier, Suite, autre ligne, autre chanson. Reprise juste après rechargement de l'animateur.
+- `TCLP.VERSION` = 2026-12-27a. Test : `docs/test-e2e-minuteur.mjs` (et 7 tests TCLP relancés, tous réussis).

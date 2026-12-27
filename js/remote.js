@@ -233,7 +233,7 @@
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
       markVideo(m.error.videoId, 'ko');
     }
-    if (m.t === 'stopped') { if (L) { L.started = L.stopped = true; laterStep(); } markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
+    if (m.t === 'stopped') { if (L) { const deja = L.stopped; L.started = L.stopped = true; laterStep(); if (!deja) chronoStart(); } markPlayed(); $('l-stop-alert').classList.remove('hidden'); navigator.vibrate && navigator.vibrate(200); if (data.settings.quiz && !Q && quizAllowed()) startQuiz(); }
     if (m.t === 'blindEnd') {
       $('b-now').innerHTML = '⏱ Fin de l\'extrait. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100);
       if (B && B.open && scene.mode === 'blind' && Object.keys(B.answers).length) revealBlind(true);     // fin de l'extrait : révélation automatique
@@ -257,6 +257,7 @@
     scene.players = scenePlayers();
     if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); }
     if (scene.mode !== 'lyrics') cancelQuiz();
+    if (scene.mode === 'lyrics' && scene.lyrics) scene.lyrics.chrono = chronoVue();
     scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
     schedulePush();
     if (scene.mode === 'home') { scene.title = scene.title || data.settings.title; scene.sub = scene.sub || data.settings.sub; }
@@ -332,7 +333,7 @@
       singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null,
       react: reactRule(),
       lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
-      lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued, ...lcandSize() } : null,
+      lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(), ...lcandSize() } : null,
       kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
   }
 
@@ -684,12 +685,30 @@
   /* ---------- Modes « Animer / Préparer » et gros bouton de l'étape suivante ---------- */
   const modeSel = {};
   function setMode(g, m) {
-    modeSel[g] = m || modeSel[g] || (data[g].length ? 'anim' : 'prep');
+    modeSel[g] = soiree() ? 'anim' : m || modeSel[g] || (data[g].length ? 'anim' : 'prep');
     const sec = $('tab-' + g); sec.dataset.mode = modeSel[g];
     sec.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === modeSel[g]; b.classList.toggle('act', on); b.setAttribute('aria-pressed', on); });
     renderStep();
   }
   document.querySelectorAll('button[data-mode]').forEach(b => b.onclick = () => setMode(b.closest('section').id.slice(4), b.dataset.mode));
+
+  /* ---------- Mode soirée (P13) : masque Préparer, la base, le journal et les réglages avancés.
+     Gardé sur ce téléphone seulement (clé tclp-soiree), hors données et export : rien n'est modifié ni supprimé. */
+  function soiree() { return localStorage.getItem('tclp-soiree') === '1'; }
+  function appliquerSoiree() {
+    const on = soiree();
+    document.body.classList.toggle('soiree', on);
+    $('btn-soiree').setAttribute('aria-pressed', on);
+    $('btn-soiree').title = on ? 'Mode soirée activé : touchez pour en sortir' : 'Mode soirée : écran simplifié pour animer';
+    if (on) ['karaoke', 'blind', 'lyrics'].forEach(g => setMode(g, 'anim'));
+  }
+  $('btn-soiree').onclick = () => {
+    if (!soiree()) localStorage.setItem('tclp-soiree', '1');
+    else if (confirm('Quitter le mode soirée ? Le mode Préparer, la base de chansons et tous les réglages réapparaissent.')) localStorage.removeItem('tclp-soiree');
+    else return;
+    J.log('info', soiree() ? 'mode soirée activé' : 'mode soirée quitté');
+    appliquerSoiree();
+  };
 
   const click = id => () => $(id).click();
   const empty = g => ({ label: '🛠 Ajouter des chansons', run: () => setMode(g, 'prep') });
@@ -1542,7 +1561,7 @@
       hideIndex: keep ? L.hideIndex : lvl && !s.hideManual ? null : (s.hideIndex ?? null),
       hideWords: keep ? L.hideWords : lvl ? lvl.cache : null, hideLines: keep ? L.hideLines : lvl ? lvl.lignes : 1, hints: 0, proposal: '', check: null, revealAll: false,
       continued: false, started: false, stopped: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null };
-    cancelQuiz();
+    cancelQuiz(); clearTimeout(chronoT);
     if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
     $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer); candPrev = ''; $('l-heard').classList.add('hidden');
   }
@@ -1564,6 +1583,55 @@
     render();
     if (s.suggestedBy && data.players[s.suggestedBy]) notice('🙈 Chanson proposée par ' + data.players[s.suggestedBy].pseudo + ' : ses points sont réduits de moitié.');
   }
+  /* ---------- Minuteur du candidat TCLP (P14) ----------
+     L.chrono = {key, rev, dur, fin, reste, done} : fin = heure de fin sur CE téléphone (en marche), reste = secondes (en pause).
+     Gardé avec L dans tclp-session-v1 (reprise après rechargement). Les autres appareils ne reçoivent que chronoVue() :
+     le temps restant au moment de l'envoi, qu'ils décomptent avec leur propre horloge. À zéro : un son et un message
+     sur la TV, rien n'est révélé ni retiré (l'animateur reste juge). Indépendant du quiz à 4 choix. */
+  let chronoT = null, chronoTick = null;
+  const chronoDuree = () => { const d = Number(data.settings.lChrono ?? 30); return isFinite(d) ? Math.max(0, Math.min(600, d)) : 30; };
+  function chronoReste() { const c = L && L.chrono; if (!c) return 0; return c.fin ? Math.max(0, (c.fin - Date.now()) / 1000) : c.reste; }
+  function chronoVue() { const c = L && L.chrono; return c ? { key: c.key, rev: c.rev, dur: c.dur, left: Math.round(chronoReste() * 10) / 10, running: !!c.fin, done: !!c.done } : null; }
+  function chronoStart() {
+    const d = chronoDuree(); if (!L || !d || L.check || L.continued) return;
+    L.chrono = { key: TCLP.uid(), rev: 1, dur: d, fin: Date.now() + d * 1000, reste: d, done: false };
+    J.log('info', 'Minuteur du candidat : ' + d + ' s'); chronoArme(); pushLyrics();
+  }
+  function chronoStop() { clearTimeout(chronoT); if (L && L.chrono) L.chrono = null; renderChrono(); }
+  function chronoArme() { clearTimeout(chronoT); const c = L && L.chrono; renderChrono(); if (!c || !c.fin) return; chronoT = setTimeout(chronoFin, Math.max(0, c.fin - Date.now())); }
+  function chronoFin() {
+    const c = L && L.chrono; if (!c || !c.fin) return;
+    if (Date.now() < c.fin - 50) return chronoArme();
+    c.fin = 0; c.reste = 0; c.done = true; c.rev++;
+    navigator.vibrate && navigator.vibrate([200, 100, 200]);
+    pushLyrics();
+  }
+  function chronoPause() {                              // pause / relance (après zéro : repart pour toute la durée)
+    const c = L && L.chrono; if (!c) return chronoStart();
+    if (c.fin) { c.reste = chronoReste(); c.fin = 0; }
+    else { if (c.done || c.reste <= 0) { c.reste = c.dur; c.done = false; } c.fin = Date.now() + c.reste * 1000; }
+    c.rev++; chronoArme(); pushLyrics();
+  }
+  function chronoPlus(s) {
+    const c = L && L.chrono; if (!c) return;
+    if (c.fin) c.fin += s * 1000; else { c.reste = chronoReste() + s; if (c.done) { c.done = false; c.fin = Date.now() + c.reste * 1000; } }
+    c.rev++; chronoArme(); pushLyrics();
+  }
+  function renderChrono() {
+    const box = $('l-chrono-box'); if (!box) return;
+    const c = L && L.chrono;
+    box.classList.toggle('hidden', !c);
+    clearInterval(chronoTick); chronoTick = null;
+    if (!c) return;
+    const maj = () => { const r = Math.ceil(chronoReste()); $('l-chrono').textContent = c.done ? '⏰ Temps écoulé' : (c.fin ? '' : '⏸ ') + r + ' s'; };
+    maj(); if (c.fin) chronoTick = setInterval(maj, 250);
+    $('l-chrono-pause').textContent = c.fin ? '⏸ Pause' : '▶ Relancer';
+  }
+  $('l-chrono-pause').onclick = () => { if (needSong()) chronoPause(); };
+  $('l-chrono-plus').onclick = () => { if (needSong()) chronoPlus(15); };
+  $('d-chrono').value = chronoDuree();
+  $('d-chrono').onchange = e => { data.settings.lChrono = Math.max(0, Math.min(600, Math.round(Number(e.target.value) || 0))); e.target.value = data.settings.lChrono; save(); };
+
   function clearVerdict() { clearTimeout(verdictTimer); if (L) L.verdict = null; }
   function pushLyrics() { if (!L) return; const b = scene.banner; scene = lyricsScene(); scene.banner = b; sendScene(); renderLyricsPanel(); }
   const needSong = () => { if (!L) { alert('Choisissez d\'abord une chanson (▶ dans la liste).'); return false; } return true; };
@@ -1625,7 +1693,7 @@
     if (!needSong() || L.hideIndex == null) return;
     const prop = $('l-prop').value.trim();
     if (!prop) { alert('Tapez d\'abord la proposition du candidat.'); return; }
-    L.proposal = prop; L.check = { id: TCLP.uid(), proposal: prop }; L.verdict = null; pushLyrics();
+    chronoStop(); L.proposal = prop; L.check = { id: TCLP.uid(), proposal: prop }; L.verdict = null; pushLyrics();
     const cmp = TCLP.compare(prop, truthNow());
     clearTimeout(verdictTimer);
     verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; if (cmp.win) awardCand(); pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
@@ -1635,7 +1703,7 @@
   $('l-continue').onclick = () => {
     if (!needSong()) return;
     clearVerdict(); if (Q && Q.open) closeQuiz(); cancelQuiz();
-    L.continued = true; L.revealAll = true; L.check = null; L.proposal = ''; L.verdict = null;
+    chronoStop(); L.continued = true; L.revealAll = true; L.check = null; L.proposal = ''; L.verdict = null;
     $('l-stop-alert').classList.add('hidden'); pushLyrics(); send({ t: 'continue' });
   };
   $('l-reset').onclick = () => {
@@ -1658,7 +1726,7 @@
     L.manualIndex = Math.min(parsed.lines.length - 1, L.manualIndex + 1);
     const stop = L.manualIndex === L.hideIndex; if (stop) $('l-stop-alert').classList.remove('hidden');
     pushLyrics();
-    if (stop) { L.started = L.stopped = true; laterStep(); markPlayed(); }
+    if (stop) { const deja = L.stopped; L.started = L.stopped = true; laterStep(); markPlayed(); if (!deja) chronoStart(); }
     if (stop && data.settings.quiz && !Q && quizAllowed()) startQuiz();
   };
 
@@ -1668,7 +1736,7 @@
     if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
     $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
     $('l-offset').textContent = (L.offset > 0 ? '+' : '') + String(L.offset).replace('.', ',') + ' s';
-    renderCand(); renderAward();
+    renderCand(); renderAward(); renderChrono();
     $('l-manual').classList.toggle('hidden', parsed.timed);
     $('l-showvid').textContent = L.showVideo ? '🎬 Masquer vidéo' : '🎬 Montrer vidéo';
     const c = cutNow();
@@ -1679,7 +1747,7 @@
     $('l-lines').querySelectorAll('[data-line]').forEach(d => d.onclick = () => {
       const i = Number(d.dataset.line);
       L.hideIndex = i; s.hideIndex = i; s.hideManual = true; save();
-      cancelQuiz(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
+      cancelQuiz(); chronoStop(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null;
       pushLyrics();
     });
     highlightLine();
@@ -2344,11 +2412,11 @@
       if (!B.applied) B.applied = B.awarded && B.results ? Object.fromEntries(Object.entries(B.results).map(([k, v]) => [k, v.pts || 0])) : {};
       if (!B.awarded && !B.open && !Object.keys(B.applied).length) applyBlind();
     }
-    if (s.L && parsed && parsed.lines.length) { L = s.L; Q = s.Q || null; $('l-prop').value = L.proposal || ''; }
+    if (s.L && parsed && parsed.lines.length) { L = s.L; Q = s.Q || null; $('l-prop').value = L.proposal || ''; chronoArme(); }
     if (cur) $('now-label').innerHTML = ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' })[mode] + ' : <b>' + esc(songLine(cur)) + '</b>';
     if (mode === 'blind') $('b-now').innerHTML = '▶ Extrait ' + (data.cur.blind + 1) + '/' + data.blind.length + '. ' + blindLabel();
     resume = () => {
-      armQuiz();
+      armQuiz(); chronoArme();
       // révélation ou verdict qui attendaient un minuteur au moment du rechargement
       if (scene.mode === 'blind' && B && B.open) checkAutoReveal();
       if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = TCLP.compare(L.check.proposal, truthNow()).win ? 'good' : 'bad'; pushLyrics(); }
@@ -2374,6 +2442,7 @@
   render();
   if (!synchro.config().pause) reessayer();
   setMode('karaoke');
+  appliquerSoiree();
   connect();
   TCLP.keepAwake();
 })();
