@@ -456,3 +456,7 @@
 - Fiche unique (titre + artiste) : `harmoniser` / `aligner` (remote.js) alignent les copies sur la version vérifiée (nouveau champ synchronisé `verif`), au démarrage, après un chargement de liste, une synchro, 🪄 et chaque validation. Deux versions non vérifiées différentes : rien n'est écrasé, « ⚖ Choisir ».
 - Base : une ligne par chanson, compteurs par chanson, bouton « 👀 Vérifier une par une ».
 - Publié sur `main`. Test : `docs/test-e2e-fiche-unique.mjs`.
+
+## Session 51 — 27/12/2026 (écouter directement le début d'un extrait)
+- Demande de LiLoo : vérifier plus vite le début des extraits du blind test.
+- Base et « une par une » : boutons « ▶ Extrait m:ss » et « ▶ Refrain m:ss » (lien YouTube avec `?t=`).

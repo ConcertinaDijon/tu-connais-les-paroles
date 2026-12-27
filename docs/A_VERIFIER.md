@@ -307,3 +307,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) « 👀 Vérifier une par une » sur le téléphone, avec écoute réelle YouTube.
 - [x] (test auto) fiche unique, propositions, contrôle de la base, suppression, thèmes proposés, paroles, listes, vider.
 - [ ] Non lancés faute du paquet `peer` : liens, decalage (et les autres tests avec serveur PeerJS local). synchro et reprise échouent dans ce bac à sable de la même façon avant et après le changement.
+
+## Session 51 — 27/12/2026
+- [ ] (LiLoo) « ▶ Extrait » ouvre bien YouTube au bon moment sur le téléphone (l'application YouTube peut reprendre une lecture précédente).
+- [x] (test auto) lien avec `?t=` (`docs/test-e2e-fiche-unique.mjs`).

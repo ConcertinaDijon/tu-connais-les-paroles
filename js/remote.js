@@ -1898,6 +1898,12 @@
   }
   const corriger = (s, g) => { const i = data[g].indexOf(s); openSong(g, i < 0 ? null : i, false, i < 0 ? s : null); };
   const ecouter = s => s.media || !s.yt ? '' : `<a class="btn s" target="_blank" rel="noopener" href="https://youtu.be/${esc(s.yt)}" title="Écouter sur YouTube">▶</a>`;
+  // Blind test : ouvre la vidéo à l'endroit où commence l'extrait (et au refrain), pour le vérifier à l'oreille
+  const extraits = (f, de) => {
+    const x = f.copies.find(c => de.get(c) === 'blind' && !c.media && c.yt && (c.start || c.chorus));
+    return !x ? '' : [['Extrait', x.start], ['Refrain', x.chorus]].filter(([, t]) => t).map(([nom, t]) =>
+      `<a class="btn s" target="_blank" rel="noopener" href="https://youtu.be/${esc(x.yt)}?t=${Math.floor(t)}" title="Écouter à partir de cet endroit">▶ ${nom} ${TCLP.fmt(t)}</a>`).join('');
+  };
   const jeuxDeFiche = (f, de) => [...new Set(f.copies.map(x => SGAMES[de.get(x)]))].join(' · ');
   function toutesLesFiches() {
     const { de, m } = fiches();
@@ -1917,7 +1923,7 @@
       const s = principale(f, de);
       const choix = f.versions.map((v, k) => `<div class="row" style="margin-top:6px"><span style="flex:1">Version ${k + 1} · ${esc(SGAMES[de.get(v)])}<br><small>${v.yt ? 'vidéo ' + esc(v.yt) : 'sans lien'}${(v.lrc || '').trim() ? ' · paroles ' + esc(TCLP.fmt(TCLP_PAROLES.dureeLrc(v.lrc) || 0)) + ' · décalage ' + (v.offset || 0) + ' s' : ''}</small></span>${ecouter(v)}<button class="btn s g" data-garder="${k}">Garder</button></div>`).join('');
       zone.innerHTML = `<p class="muted">Reste ${aVoir.length} chanson(s)</p><p><b>${esc(songLine(s))}</b><br><small>${esc(jeuxDeFiche(f, de))}</small></p><div>${etats(f, de)}</div>${choix}
-        <div class="row" style="margin-top:8px">${f.versions.length ? '' : ecouter(s)}${lienKo(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}">🔎 Chercher</a>` : ''}${aValider(f, de).length ? '<button class="btn g" id="v-ok">✓ C\'est bon</button>' : ''}<button class="btn" id="v-fix">✎ Corriger</button><button class="btn" id="v-passer">⏭ Passer</button><button class="btn" id="v-fin">✕ Fermer</button></div>`;
+        <div class="row" style="margin-top:8px">${f.versions.length ? '' : ecouter(s) + extraits(f, de)}${lienKo(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}">🔎 Chercher</a>` : ''}${aValider(f, de).length ? '<button class="btn g" id="v-ok">✓ C\'est bon</button>' : ''}<button class="btn" id="v-fix">✎ Corriger</button><button class="btn" id="v-passer">⏭ Passer</button><button class="btn" id="v-fin">✕ Fermer</button></div>`;
       if ($('v-ok')) $('v-ok').onclick = () => cestBon(f, de);
       $('v-fix').onclick = () => corriger(s, de.get(s));
       $('v-passer').onclick = () => { revue.passees.add(f.k); renderBase(); };
@@ -1949,7 +1955,7 @@
     const ligne = f => {
       const s = principale(f, de), k = vues.indexOf(f);
       return `<li class="base" data-id="${esc(s.id)}"><div class="t"><b>${esc(songLine(s))}</b><small>${esc(jeuxDeFiche(f, de) + (horsListe(f) ? ' (retirée de la liste)' : ''))}</small>${etats(f, de)}</div>
-      <div class="actions">${ecouter(s)}${lienKo(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : ''}${f.versions.length ? `<button class="btn s" data-choisir="${k}">⚖ Choisir</button>` : aValider(f, de).length ? `<button class="btn s" data-ok="${k}" title="Vérifié à l'oreille : ne plus signaler cette chanson">✓ C'est bon</button>` : ''}
+      <div class="actions">${ecouter(s)}${extraits(f, de)}${lienKo(s) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s))}" title="Chercher sur YouTube">🔎</a>` : ''}${f.versions.length ? `<button class="btn s" data-choisir="${k}">⚖ Choisir</button>` : aValider(f, de).length ? `<button class="btn s" data-ok="${k}" title="Vérifié à l'oreille : ne plus signaler cette chanson">✓ C'est bon</button>` : ''}
       ${horsListe(f) ? `<button class="btn s g" data-back="${k}" title="Reprendre dans la liste">↩</button>` : ''}<button class="btn s g" data-fix="${k}" title="Corriger">✎ Corriger</button><button class="btn s ko" data-forget="${k}" title="Supprimer de la base">🗑</button></div></li>`;
     };
     const groupes = new Map();

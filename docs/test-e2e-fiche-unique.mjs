@@ -42,6 +42,7 @@ d = await data();
 ok(d.lyrics[2].yt === d.blind[1].yt, '« Garder » : une seule version', [d.lyrics[2].yt, d.blind[1].yt]);
 ok(await reste() === 3 && d.lyrics[2].aRegler, 'version gardée d\'une autre vidéo : les paroles restent à écouter');
 await p.click('#v-ok');                 // paroles sur la vidéo gardée
+ok(await p.locator('#b-revue a[href="https://youtu.be/aaaaaaaaaaa?t=30"]').count() === 1, '▶ Extrait ouvre la vidéo au début du blind test');
 await p.click('#v-ok');                 // début du blind test
 await p.click('#v-passer');             // la vidéo karaoké n'a pas de paroles : normal, on passe
 ok(/remise/.test(await p.textContent('#b-revue')), 'revue terminée', await p.textContent('#b-revue'));
