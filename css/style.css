@@ -367,3 +367,26 @@ label.inline input[type=checkbox]{width:auto}
 .tv #chrono.urgent{color:#fff;border-color:var(--ko,#ff4d6d);background:rgba(120,10,40,.9);animation:chronoPulse 1s infinite}
 .tv #chrono.fini{color:#fff;border-color:var(--ko,#ff4d6d);background:#c0203f;font-size:4vw}
 @keyframes chronoPulse{50%{transform:scale(1.08)}}
+/* Buzzer du blind test (P17) : animateur (juste / faux) */
+#b-buzz .bz-now{display:flex;align-items:center;gap:10px;font-size:1.2em;margin:8px 0}
+#b-buzz .bz-now .av{width:48px;height:48px}
+#b-buzz .two{display:flex;gap:8px}#b-buzz .two .btn{flex:1}
+/* Buzzer sur la TV : grand avatar au centre, cerclé d'or (en attente), de vert (juste) ou de rouge (faux) */
+.tv #buzz{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:25;display:flex;flex-direction:column;align-items:center;gap:1.5vh;background:rgba(11,8,32,.88);border-radius:3vw;padding:3vh 4vw;color:#fff;animation:pop .3s ease-out}
+.tv #buzz img{width:16vw;height:16vw;border-radius:50%;object-fit:cover;background:#fff;border:1vw solid var(--gold,#ffd166);box-shadow:0 0 3vw var(--gold,#ffd166)}
+.tv #buzz.wait img{animation:chronoPulse .9s infinite}
+.tv #buzz.ok img{border-color:#2ee66b;box-shadow:0 0 3vw #2ee66b}
+.tv #buzz.ko img{border-color:#ff4d5e;box-shadow:0 0 3vw #ff4d5e}
+.tv #buzz b{font-size:3.6vw}.tv #buzz span{font-size:2.6vw;font-weight:800}
+.tv #buzz.ok span{color:#2ee66b}.tv #buzz.ko span{color:#ff4d5e}
+/* Candidat TCLP sur la TV (28/12/2026) : avatar en haut à gauche, vert si bonne réponse, rouge si mauvaise */
+.tv #cand{position:absolute;left:1.5vw;top:8vh;z-index:12;display:flex;align-items:center;gap:1vw;background:rgba(11,8,32,.8);border-radius:4vw;padding:.8vh 1.6vw .8vh .8vh;color:#fff;font-size:1.8vw}
+.tv #cand img{width:6vw;height:6vw;border-radius:50%;object-fit:cover;background:#fff;border:.45vw solid #fff;transition:border-color .3s,box-shadow .3s}
+.tv #cand.ok img{border-color:#2ee66b;box-shadow:0 0 2vw #2ee66b}
+.tv #cand.ko img{border-color:#ff4d5e;box-shadow:0 0 2vw #ff4d5e}
+.tv #cand small{display:block;font-size:1.3vw;opacity:.8}
+.tv #cand.ok small{color:#2ee66b;opacity:1}.tv #cand.ko small{color:#ff4d5e;opacity:1}
+#a-buzz{font-size:30px;padding:30px 14px;border-radius:60px;font-weight:900}
+#a-buzz.on{background:#ffd166;color:#222}
+#a-buzz:disabled{opacity:.45}
+#a-buzz.on:disabled{opacity:1}

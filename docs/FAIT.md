@@ -492,6 +492,11 @@
 - À zéro : son « temps » (bips synthétisés) et « Temps écoulé ! », rien révélé ni retiré. Arrêt sur Vérifier, Suite, autre ligne, autre chanson. Reprise juste après rechargement de l'animateur.
 - `TCLP.VERSION` = 2026-12-27a. Test : `docs/test-e2e-minuteur.mjs` (et 7 tests TCLP relancés, tous réussis).
 
+## Session 59 — 28/12/2026 (P17 : buzzer du blind test, avatar du candidat TCLP)
+- Mode buzzer facultatif du blind test (désactivé par défaut) : bouton 🔔 sur la page joueur habituelle, premier buzz = pause + son « buzzer » (synthétisé, js/sons.js) + grand avatar sur la TV ; ✓ Juste (points du barème : titre + artiste + bonus du 1er, avatar vert) / ✗ Faux (avatar rouge, reprise, joueur bloqué jusqu'à la chanson suivante) chez l'animateur ; ordre décidé par l'animateur à la réception ; proposeur exclu ; état gardé au rechargement de l'animateur et des joueurs.
+- Demande de LiLoo (28/12/2026) : l'avatar du candidat TCLP s'affiche sur la TV, entouré de vert (bonne réponse) ou de rouge (mauvaise). Au blind test sans buzzer, les bulles vertes/rouges de chaque joueur qui répond existaient déjà ; un faux au buzzer y ajoute une bulle rouge.
+- `TCLP.VERSION` = 2026-12-28a. Test : `docs/test-e2e-buzzer.mjs` (nouveau, OK) ; `-blind-auto`, `-proposeur`, `-candidat`, `-minuteur`, `-soiree`, `-joueurs`, `-sons`, `-session8`, `-niveaux-mots`, `-reprise`, `-decalage`, `test-e2e` OK ; `-quiz` échoue avec et sans ce changement (aussi sur main).
+
 ## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV)
 - « ▶ Démarrer la session » : la TV joue le jingle E tout de suite et affiche une annonce plein écran aux couleurs du jeu (jeu, puis « Thème » et son nom sur le grand accord, puis le nombre de chansons). Le 1er morceau n'a plus de jingle (sauf session démarrée avant la mise à jour). Le bouton 🎺 rejoue l'annonce de la session en cours.
 - `TCLP.VERSION` changée. Test `docs/test-e2e-jingle.mjs` réécrit (12/12) ; `-pauses`, `-session9`, `-themes-proposees`, `-soiree`, `-blind-auto` relancés, réussis. Capture : dossier du projet `tclp/captures/annonce/`.

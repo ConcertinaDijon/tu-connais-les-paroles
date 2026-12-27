@@ -157,5 +157,9 @@
 - Ne pas envoyer une heure absolue aux autres appareils (horloges décalées) : envoyer le temps restant et un numéro de révision.
 - Un `node ... | head` dans une commande longue garde la sortie en mémoire jusqu'à la fin : rediriger vers un fichier.
 
+## Session 59 — 28/12/2026 (P17 : buzzer du blind test, avatar du candidat TCLP)
+- Playwright : une variable Node utilisée dans `page.$eval(sel, e => …)` n'existe pas dans la page (ReferenceError avalée par une boucle d'attente = test faux) → la passer en argument : `$eval(sel, (e, n) => …, n)`.
+- Deux `page.click` « simultanés » sur un bouton qui se désactive dès le 1er buzz : le 2e attend 30 s → cliquer par `$eval(sel, e => e.click())` dans un `Promise.all`.
+
 ## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV)
 - `test-e2e-pauses` et `-session9` lancés seuls : délai dépassé (ils ont besoin du serveur PeerJS local) → les lancer par `node docs/test-tout.mjs pauses session9`.

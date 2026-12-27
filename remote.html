@@ -91,6 +91,10 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <h2>🎧 Blind test</h2>
   <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
   <div class="step-box anim-only" id="step-blind"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div class="card anim-only" id="b-buzz">
+    <label class="inline" style="margin-top:0"><input type="checkbox" id="b-buzzer"> 🔔 Mode buzzer <span class="muted">(le premier qui buzze sur son téléphone met la musique en pause)</span></label>
+    <div id="b-buzz-etat"></div>
+  </div>
   <div class="card anim-only">
     <div class="now" id="b-now">Choisissez un morceau ou lancez le suivant.</div>
     <div class="grid3" style="margin-top:8px">

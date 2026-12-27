@@ -255,7 +255,9 @@
     laterStep();
     scene.teams = data.teams;
     scene.players = scenePlayers();
-    if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); }
+    if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); scene.blind.buzz = buzzVue(); }
+    // Candidat TCLP sur la TV (demande de LiLoo, 28/12/2026) : son avatar, entouré de vert (bonne réponse) ou de rouge (mauvaise) après « Vérifier »
+    scene.cand = scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null && data.players[data.lcand] ? { id: data.lcand, v: L.verdict || null } : null;
     if (scene.mode !== 'lyrics') cancelQuiz();
     if (scene.mode === 'lyrics' && scene.lyrics) scene.lyrics.chrono = chronoVue();
     scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
@@ -321,7 +323,7 @@
     if (scene.mode === 'blind' && scene.blind && B) {
       const s = data.blind[data.cur.blind] || {}, rev = !!scene.blind.revealed;
       blind = { key: B.key, n: B.n, open: B.open, revealed: rev, own: ownerOf('blind'), title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
-        results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, base: r.base, bonus: r.bonus, rank: r.rank }])) };
+        results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, base: r.base, bonus: r.bonus, rank: r.rank }])), buzz: buzzVue() };
     }
     const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
       cur: i === data.cur.karaoke, done: !!s.done, pending: isPending(s) })).filter(q => !q.done);
@@ -349,6 +351,11 @@
     if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); return; }
     if (m.t === 'lwords') { onCandWords(pid, m); return; }
     if (m.t === 'react') { onReact(pid, m); return; }
+    if (m.t === 'buzz') { onBuzz(pid, m); return; }
+    if ((m.t === 'answer' || m.t === 'voice') && buzzOn() && B && B.open) {   // mode buzzer : on buzze puis on répond à voix haute
+      if (m.t === 'answer') toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'Mode buzzer : touche 🔔 puis réponds à voix haute.' });
+      return;
+    }
     if (m.t === 'answer') {                      // réponse écrite : corrigée tout de suite, rang = heure de réception
       if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
       if (pid === ownerOf('blind')) { toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'C\'est ta chanson : pas de points pour toi.' }); return; }
@@ -563,7 +570,7 @@
   /* Révélation automatique : 3 joueurs ont tout trouvé, ou tous les joueurs connectés ont une réponse validée
      (2,5 s pour laisser les derniers), ou fin de l'extrait (blindEnd), ou l'animateur. */
   function checkAutoReveal() {
-    if (!B || !B.open || scene.mode !== 'blind' || B.revealTimer) return;
+    if (!B || !B.open || scene.mode !== 'blind' || B.revealTimer || buzzOn()) return;     // buzzer : l'animateur révèle
     const own = ownerOf('blind'), online = playersArr().filter(p => p.online && p.pseudo && p.id !== own).map(p => p.id);
     // « fini » : tout trouvé, ou réponse écrite validée (un joueur au micro peut encore compléter)
     const done = online.filter(blindDone).length, fini = online.filter(id => { const e = blindEff(id); return blindDone(id) || (e && (e.t || e.a) && !B.answers[id].voice); }).length;
@@ -722,6 +729,7 @@
     const cur = data.blind[data.cur.blind];
     if (paused() && scene.recap.game === SGAMES.blind) return { step: 3, label: '⏭ Reprendre : morceau suivant', target: 'b-next', next: true };
     if (scene.mode !== 'blind' || !scene.blind) return cur && cur.done ? { step: 3, label: '⏭ Morceau suivant', target: 'b-next', next: true } : { step: 0, label: '▶ Lancer l\'extrait', target: 'b-play' };
+    if (!scene.blind.revealed && buzzOn() && B && B.bz && B.bz.cur) return { step: 1, label: '🔔 ' + ((data.players[B.bz.cur] || {}).pseudo || '?') + ' a buzzé', off: true, hint: 'Touchez ✓ Juste ou ✗ Faux juste en dessous.' };
     if (!scene.blind.revealed) return { step: 1, label: '👁 Révéler la réponse', target: 'b-reveal', hint: B && Object.keys(B.answers).length ? 'Points donnés automatiquement : corrigez si besoin dans « Réponses des joueurs ».' : '' };
     const manual = !(B && Object.keys(B.answers).length);   // sans réponse sur téléphone : points à la main, juste en dessous
     return { step: manual ? 2 : 3, label: '⏭ Morceau suivant', target: 'b-next', next: true, hint: manual ? 'Donnez d\'abord les points avec les boutons verts.' : '' };
@@ -1407,7 +1415,7 @@
   /* ---------- Sons d'ambiance (P6) ----------
      Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
      par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
-  const SFX_DUR = { applause: 2.6, rires: 3.6, huees: 3.1, tambour: 4.7, suspense: 5.1, fanfare: 7.1, ohnon: 2.3, aww: 2.3, trombone: 2.7 };   // durées de sons/*.mp3
+  const SFX_DUR = { applause: 2.6, rires: 3.6, huees: 3.1, tambour: 4.7, suspense: 5.1, fanfare: 7.1, ohnon: 2.3, aww: 2.3, trombone: 2.7, buzzer: 1 };   // durées de sons/*.mp3
   const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'aww', emo: '❤️' } };
   let sfxBusy = 0; const reactAt = {};
   function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
@@ -1447,6 +1455,70 @@
     render();
   };
 
+  /* ---------- Buzzer du blind test (P17) ----------
+     Facultatif (data.settings.buzzer, désactivé par défaut). Le joueur touche 🔔 sur sa page ({t:'buzz', key}) ; c'est CE téléphone
+     (l'animateur) qui décide de l'ordre, à l'heure de réception : le premier buzz gagne la main, les suivants sont refusés tant qu'il est jugé.
+     B.bz = {cur, ms, ok, locked[], ko} : cur = joueur qui a la main (musique en pause), ok = joueur qui a trouvé, locked = joueurs
+     qui se sont trompés (bloqués jusqu'à la chanson suivante : B est recréé), ko = dernier faux (affiché 2,5 s en rouge sur la TV).
+     Juste = titre + artiste + bonus du 1er au barème (réponse rangée dans B.answers, donc corrigible comme les autres) ;
+     faux = bulle rouge sans point, la musique reprend. Tout est dans B, donc gardé dans tclp-session-v1 (rechargement, reconnexion). */
+  const buzzOn = () => !!data.settings.buzzer;
+  const bzOf = () => B ? (B.bz || (B.bz = { cur: null, ms: 0, ok: null, locked: [], ko: null })) : null;
+  let bzKoTimer = null;
+  function buzzVue() {
+    if (!buzzOn() || !B) return null;
+    const z = bzOf();
+    return { cur: z.cur, ok: z.ok, ko: z.ko, locked: z.locked.slice() };
+  }
+  function onBuzz(pid, m) {
+    const nak = reason => toPlayer(pid, { t: 'ackBuzz', ok: false, key: m.key, reason });
+    if (!buzzOn()) return nak('Le buzzer n\'est pas activé.');
+    if (!B || !B.open || scene.mode !== 'blind' || m.key !== B.key || (scene.blind && scene.blind.revealed)) return nak('Trop tard : la réponse est révélée.');
+    if (pid === ownerOf('blind')) return nak('C\'est ta chanson : tu ne peux pas buzzer.');
+    const z = bzOf();
+    if (z.cur === pid) return toPlayer(pid, { t: 'ackBuzz', ok: true, key: B.key });       // même buzz renvoyé (reconnexion)
+    if (z.locked.includes(pid)) return nak('Tu t\'es trompé(e) : tu pourras rebuzzer à la chanson suivante.');
+    if (z.ok) return nak(((data.players[z.ok] || {}).pseudo || 'Quelqu\'un') + ' a déjà trouvé.');
+    if (z.cur) return nak(((data.players[z.cur] || {}).pseudo || 'Quelqu\'un') + ' a buzzé avant toi.');
+    z.cur = pid; z.ms = Date.now() - (B.t0 || Date.now()); z.ko = null; clearTimeout(bzKoTimer);
+    send({ t: 'pause' });
+    playSfx('buzzer');
+    toPlayer(pid, { t: 'ackBuzz', ok: true, key: B.key });
+    navigator.vibrate && navigator.vibrate([80, 40, 80]);
+    notice('🔔 ' + ((data.players[pid] || {}).pseudo || '?') + ' a buzzé : juste ou faux ?');
+    renderBuzz(); sendScene(); render();
+  }
+  function buzzJuge(ok) {
+    const z = bzOf(); if (!z || !z.cur || !B) return;
+    const pid = z.cur; z.cur = null;
+    B.answers[pid] = { title: ok ? '🔔 buzzer : juste' : '🔔 buzzer : faux', artist: '', ms: z.ms, buzz: true };
+    B.grade[pid] = { t: !!ok, a: !!ok && songHasArtist() };
+    delete (B.fix || (B.fix = {}))[pid];
+    if (ok) { z.ok = pid; cue('good'); }
+    else {
+      z.locked.push(pid); z.ko = pid; cue('bad');
+      clearTimeout(bzKoTimer); bzKoTimer = setTimeout(() => { const y = bzOf(); if (y && y.ko === pid) { y.ko = null; sendScene(); } }, 2500);
+      send({ t: 'play' });                    // la musique reprend pour les autres
+    }
+    applyBlind(); renderBlindPanel(); renderBuzz(); sendScene(); render();
+  }
+  function renderBuzz() {
+    const box = $('b-buzz'); if (!box) return;
+    $('b-buzzer').checked = buzzOn();
+    const z = buzzOn() && B && scene.mode === 'blind' ? bzOf() : null, nom = id => esc((data.players[id] || {}).pseudo || '?');
+    const av = id => { const p = data.players[id]; return p ? `<img class="av" src="${pSrc(p)}" alt="">` : ''; };
+    let h = '';
+    if (z && z.cur) h = `<div class="bz-now">${av(z.cur)}<b>🔔 ${nom(z.cur)} a buzzé !</b></div><div class="two"><button class="btn ok big" id="bz-ok">✓ Juste</button><button class="btn ko big" id="bz-ko">✗ Faux</button></div>`;
+    else if (z && z.ok) h = `<p>✔ ${av(z.ok)} <b>${nom(z.ok)}</b> a trouvé. Révélez la réponse quand vous voulez.</p>`;
+    else if (z) h = `<p class="muted">En attente d'un buzz…${z.locked.length ? ' Bloqués jusqu\'à la chanson suivante : ' + z.locked.map(nom).join(', ') + '.' : ''}</p>`;
+    else if (buzzOn()) h = '<p class="muted">Les joueurs buzzent depuis leur téléphone : le premier met la musique en pause.</p>';
+    $('b-buzz-etat').innerHTML = h;
+    const ok = $('bz-ok'), ko = $('bz-ko');
+    if (ok) ok.onclick = () => buzzJuge(true);
+    if (ko) ko.onclick = () => buzzJuge(false);
+  }
+  $('b-buzzer').onchange = e => { data.settings.buzzer = e.target.checked; save(); renderBuzz(); renderBlindPanel(); sendScene(); render(); };
+
   /* ---------- BLIND TEST ---------- */
   function blindLabel() {
     const s = data.blind[data.cur.blind];
@@ -1459,9 +1531,10 @@
     countPlayed('blind', s);
     const duration = s.duration || data.settings.blindDuration || 20;
     if (B) clearTimeout(B.revealTimer);
-    B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, fix: {}, applied: {}, doneIds: [] };
+    B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, fix: {}, applied: {}, doneIds: [], bz: { cur: null, ms: 0, ok: null, locked: [], ko: null } };
+    clearTimeout(bzKoTimer);
     setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration } });
-    renderBlindPanel();
+    renderBlindPanel(); renderBuzz();
     const vb = withJingle('blind', videoOf(s, true)); if (vb.jingle) B.t0 += JINGLE_MS;
     send({ t: 'load', video: vb });
     $('b-now').innerHTML = '▶ Extrait ' + (i + 1) + '/' + data.blind.length + '. ' + blindLabel();
@@ -1479,10 +1552,11 @@
   function revealBlind(toChorus) {
     if (scene.mode !== 'blind') return;
     const s = data.blind[data.cur.blind];
+    if (B && B.bz) { B.bz.cur = null; B.bz.ko = null; }              // buzz pas encore jugé : abandonné
     if (B && B.open) { B.open = false; clearTimeout(B.revealTimer); B.revealTimer = null; applyBlind(); }
     scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
     if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain
-    s.done = true; save(); renderList('blind'); renderBlindPanel();
+    s.done = true; save(); renderList('blind'); renderBlindPanel(); renderBuzz();
   }
   $('b-reveal').onclick = () => revealBlind(false);
   $('b-hide').onclick = () => { if (scene.mode !== 'blind') return; scene.blind.revealed = false; scene.banner = null; sendScene(); };
@@ -2418,7 +2492,7 @@
     if (mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
     scene = s.scene; B = s.B || null;
     if (B) {                                            // ancienne manche (avant les points automatiques) : rien n'est redonné
-      B.revealTimer = null; B.fix = B.fix || {}; B.doneIds = B.doneIds || [];
+      B.revealTimer = null; B.fix = B.fix || {}; B.doneIds = B.doneIds || []; if (B.bz) B.bz.ko = null;
       if (!B.applied) B.applied = B.awarded && B.results ? Object.fromEntries(Object.entries(B.results).map(([k, v]) => [k, v.pts || 0])) : {};
       if (!B.awarded && !B.open && !Object.keys(B.applied).length) applyBlind();
     }
@@ -2439,7 +2513,7 @@
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));
-    renderTeams(); renderPlayers(); renderBlindPanel();
+    renderTeams(); renderPlayers(); renderBlindPanel(); renderBuzz();
     if (tab === 'lyrics') renderLyricsPanel();
     renderLevels();
     laterStep();
