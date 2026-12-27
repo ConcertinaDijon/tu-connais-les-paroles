@@ -492,7 +492,7 @@
 - À zéro : son « temps » (bips synthétisés) et « Temps écoulé ! », rien révélé ni retiré. Arrêt sur Vérifier, Suite, autre ligne, autre chanson. Reprise juste après rechargement de l'animateur.
 - `TCLP.VERSION` = 2026-12-27a. Test : `docs/test-e2e-minuteur.mjs` (et 7 tests TCLP relancés, tous réussis).
 
-## Session 59 — 28/12/2026 (annonce du jeu et du thème sur la TV)
+## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV)
 - « ▶ Démarrer la session » : la TV joue le jingle E tout de suite et affiche une annonce plein écran aux couleurs du jeu (jeu, puis « Thème » et son nom sur le grand accord, puis le nombre de chansons). Le 1er morceau n'a plus de jingle (sauf session démarrée avant la mise à jour). Le bouton 🎺 rejoue l'annonce de la session en cours.
 - `TCLP.VERSION` changée. Test `docs/test-e2e-jingle.mjs` réécrit (12/12) ; `-pauses`, `-session9`, `-themes-proposees`, `-soiree`, `-blind-auto` relancés, réussis. Capture : dossier du projet `tclp/captures/annonce/`.
 - Étude (sans code) : choix et lancement des thèmes depuis la TV avec les flèches de la télécommande Freebox → faisable, voir prompt P19 dans PROMPTS.md.
