@@ -90,6 +90,11 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
+## Choix du thème sur la TV (session 62, P19)
+- Télécommande : `themesOnTv(jeu)` → scène `{mode:'themes', themes:{game, label, sel, hasard, fams:[{titre, l:[{n, total, played, cur, at, num, ask, all}]}]}}` (`themesForTv`, mêmes familles que les tuiles). Un choix sur le téléphone (`choisirTheme`) renvoie la scène.
+- TV (`renderThemes`, couche `#themes`, couleurs du jeu par `setZone`) : flèches = tuile la plus proche dans la direction (`moveTheme`, repli sur la suivante/précédente en bout de ligne) ; Entrée / Select / DPAD_CENTER (23) → `{t:'themePick', game, name}` (`'__hasard__'` pour 🎲, `''` = toutes les chansons) ; Échap / Retour / Backspace → `{t:'themeCancel'}`.
+- Télécommande `onTvTheme` : `startSession(jeu, nom)` (annonce + jingle), ou retour à l'accueil.
+
 ## Choix du thème en tuiles (session 61)
 - Carte `#sess-JEU` (remote.js, `ensureSessionUi` / `renderSessions` / `renderThemeTiles`) : le `<select id="sess-sel-JEU">` reste la valeur de référence, masqué (`.sr-only`) ; `sel.dataset.v` = choix explicite (tuile, rappel 🙋, programme), `''` = toutes les chansons.
 - Familles : `TCLP_FAMILLES` (listes fournies ; un thème dans deux familles va dans la dernière), plus `prog` (⭐ programme), `prop` (🙋 Propositions) et `perso` (listes collées, « Tous les thèmes »).
@@ -146,6 +151,7 @@ TV → télécommande :
 - `{t:'hello'|'status', status:{time,playing,videoId,duration,error,version,stopped}}` (toutes les 0,5 s)
 - `{t:'tvRelay', own, n}` (test du relais de la TV), `{t:'log', list}` (journal)
 
+TV → télécommande (P19) : `{t:'themePick', game, name}`, `{t:'themeCancel'}`.
 Télécommande → TV (connexion) : `{t:'turn', list}` (relais personnel), `{t:'sfx', kind, jingle?}` (effets, 🎺, annonce de session `jingle:{game, theme, n, title, sub}`).
 - `{t:'stopped', index}` (arrêt sur la ligne cachée), `{t:'blindEnd'}`, `{t:'checkDone', id}`, `{t:'error', error:{code,msg,videoId}}`
 

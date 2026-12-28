@@ -167,3 +167,7 @@
 
 ## Session 61 — 28/12/2026 (choix du thème en tuiles sur la télécommande)
 - `renderSessions` gardait `sel.value || nom de la session…` : choisir « Toutes les chansons » (valeur vide) revenait à un autre thème dès le rendu suivant → choix explicite gardé dans `sel.dataset.v`.
+
+## Session 62 — 28/12/2026 (P19 : choisir et lancer les thèmes depuis la TV)
+- `.tv .layer` (style.css) centre tout en flex : les blocs de familles se mettaient côte à côte → `display:block` et `text-align:left` sur `#themes .th-scroll` / `.th-fam`.
+- Flèche droite sur une tuile seule dans sa ligne : aucune tuile « à droite » → repli sur la tuile suivante dans l'ordre.

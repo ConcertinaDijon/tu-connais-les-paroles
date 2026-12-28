@@ -353,3 +353,6 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 61 — 28/12/2026 (choix du thème en tuiles sur la télécommande)
 - [ ] (LiLoo) Sur le téléphone animateur avec la vraie base (40 thèmes) : familles lisibles, tuiles assez grandes, programme ⭐ pratique à préparer avant la soirée.
+
+## Session 62 — 28/12/2026 (P19 : choisir et lancer les thèmes depuis la TV)
+- [ ] (LiLoo) Sur la Freebox, après rechargement de la TV : « 📺 Choisir sur la TV », puis les flèches de la télécommande Freebox déplacent bien le cadre lumineux et OK lance le thème. Si le navigateur affiche un pointeur à la place, cliquer sur les tuiles. Dire à Claude quelle touche fait « Retour » (sinon annuler depuis le téléphone avec 🏠 Accueil TV).
