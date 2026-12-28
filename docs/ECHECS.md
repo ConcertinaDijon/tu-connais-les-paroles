@@ -164,3 +164,6 @@
 ## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV, animateur joueur au blind test)
 - `test-e2e-pauses` et `-session9` lancés seuls : délai dépassé (ils ont besoin du serveur PeerJS local) → les lancer par `node docs/test-tout.mjs pauses session9`.
 - Test : `document.querySelector('[data-mode=anim]')` prend le bouton de l'onglet Karaoké (le premier) → viser `#tab-blind [data-mode=anim]`, sinon les cartes `anim-only` du blind test restent invisibles.
+
+## Session 61 — 28/12/2026 (choix du thème en tuiles sur la télécommande)
+- `renderSessions` gardait `sel.value || nom de la session…` : choisir « Toutes les chansons » (valeur vide) revenait à un autre thème dès le rendu suivant → choix explicite gardé dans `sel.dataset.v`.

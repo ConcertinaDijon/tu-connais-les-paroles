@@ -502,3 +502,8 @@
 - `TCLP.VERSION` changée. Test `docs/test-e2e-jingle.mjs` réécrit (12/12) ; `-pauses`, `-session9`, `-themes-proposees`, `-soiree`, `-blind-auto` relancés, réussis. Capture : dossier du projet `tclp/captures/annonce/`.
 - Étude (sans code) : choix et lancement des thèmes depuis la TV avec les flèches de la télécommande Freebox → faisable, voir prompt P19 dans PROMPTS.md.
 - **Animateur joueur au blind test** (demande de LiLoo, 28/12) : case « 🙋 Je joue aussi » ; titres et réponses cachés sur la télécommande jusqu'à la révélation, réponse de l'animateur comptée comme celle d'un joueur, extrait suivant enchaîné tout seul (10 s par défaut). Test `docs/test-e2e-animateur-joueur.mjs` (16/16) ; `-blind-auto`, `-buzzer`, `-soiree`, `-jingle`, `-propositions` relancés, réussis. Capture : dossier du projet `tclp/captures/animateur-joueur/`.
+
+## Session 61 — 28/12/2026 (choix du thème en tuiles sur la télécommande)
+- Demande de LiLoo (« tous les points ») : tuiles de thèmes par familles repliables, recherche, filtre « pas encore joués », 🎲 au hasard, ⭐ programme de la soirée (ordre, thème suivant choisi en fin de session), avancement et date, aperçu des artistes (jamais en « Je joue aussi »). Thème choisi et ▶ Démarrer en haut de la carte.
+- `TCLP.VERSION` = 2026-12-28c (theme.css). Test `docs/test-e2e-themes-tuiles.mjs` ; `-pauses`, `-session9`, `-themes-proposees`, `-jingle`, `-soiree`, `-animateur-joueur` relancés, réussis. Capture : dossier du projet `tclp/captures/themes/`.
+- L'aperçu devait être réservé au mode Préparer, mais la carte des sessions n'existe qu'en mode Animer : il y est donc, sauf en blind test « Je joue aussi ».

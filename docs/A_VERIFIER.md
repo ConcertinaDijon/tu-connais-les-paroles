@@ -350,3 +350,6 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Sur la Freebox, après rechargement de la TV : « ▶ Démarrer la session » joue le jingle et l'annonce (jeu, thème, nombre de chansons) est lisible, y compris avec un nom de thème long.
 - [ ] (LiLoo) Si le 1er morceau est lancé pendant l'annonce (moins de 3 s), l'annonce est coupée et le morceau démarre : est-ce gênant ? (sinon attendre la fin de l'animation)
 - [ ] (LiLoo) Blind test avec « 🙋 Je joue aussi » en vrai : rien ne trahit la réponse sur la télécommande avant la révélation (liste, barre « Sur la TV », notifications) ; l'enchaînement automatique laisse assez de temps (10 s).
+
+## Session 61 — 28/12/2026 (choix du thème en tuiles sur la télécommande)
+- [ ] (LiLoo) Sur le téléphone animateur avec la vraie base (40 thèmes) : familles lisibles, tuiles assez grandes, programme ⭐ pratique à préparer avant la soirée.
