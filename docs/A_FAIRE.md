@@ -13,7 +13,7 @@
 - [ ] (24/12) Répétition générale de 30 min (TV + animateur + 3 téléphones dont un en 4G, 3 chansons par jeu, une coupure Wi-Fi, une veille) : LiLoo dira quand.
 
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
-- [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Reste le test de LiLoo sur la Freebox (A_VERIFIER, session 62).
+- [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).
 - [ ] P18 : vote pour la prochaine chanson karaoké.
 - [ ] P15 (IndexedDB) et P16 (découpage de remote.js) : techniques, plutôt après la soirée.
 
