@@ -508,3 +508,7 @@
 - `TCLP.VERSION` = 2026-12-28c (theme.css). Test `docs/test-e2e-themes-tuiles.mjs` ; `-pauses`, `-session9`, `-themes-proposees`, `-jingle`, `-soiree`, `-animateur-joueur` relancés, réussis. Capture : dossier du projet `tclp/captures/themes/`.
 - L'aperçu devait être réservé au mode Préparer, mais la carte des sessions n'existe qu'en mode Animer : il y est donc, sauf en blind test « Je joue aussi ».
 - Vérification des fichiers de reprise après les PR #39 à #41 (demande de LiLoo) : FAIT, A_VERIFIER et ECHECS ont les sessions 59 à 61 ; PROMPTS (P17 coché, P19 ajouté) ; A_FAIRE et A_FAIRE_LILOO remis à jour (éléments faits cochés, prochaines évolutions, programme ⭐ et « Je joue aussi » avant la soirée).
+
+## Session 62 — 28/12/2026 (P19 : choisir et lancer les thèmes depuis la TV)
+- Bouton « 📺 Choisir sur la TV » dans la carte 🎬 : la TV affiche les thèmes en grandes tuiles aux couleurs du jeu (familles, ⭐ programme en tête, 🎲 au hasard, état et avancement). Flèches pour se déplacer (tuile la plus proche dans la direction), OK pour lancer (la télécommande démarre la session : annonce + jingle), Retour pour annuler ; clic et toucher sur le téléphone possibles.
+- `TCLP.VERSION` = 2026-12-28d. Test `docs/test-e2e-themes-tv.mjs` ; `-themes-tuiles`, `-jingle`, `-session9`, `-pauses`, `-soiree`, `-animateur-joueur`, `-buzzer` relancés : 8/8. Capture : dossier du projet `tclp/captures/themes/tuiles-tv.png`.

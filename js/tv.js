@@ -482,7 +482,7 @@
     const prev = scene;
     scene = s || { mode: 'home' };
     const mode = scene.mode;
-    hide('lobby'); hide('titlecard'); hide('lyrics'); hide('verdict');
+    hide('lobby'); hide('titlecard'); hide('lyrics'); hide('verdict'); hide('themes');
     show('corner-code');
     const pw = $('player-wrap');
     pw.classList.remove('off', 'dim');
@@ -496,6 +496,7 @@
     }
 
     if (mode === 'recap') pw.classList.add('off');
+    if (mode === 'themes') { pw.classList.add('off'); hide('corner-code'); renderThemes(prev); }
     // Blind test : masque tant que la réponse n'est pas révélée
     const blind = mode === 'blind' ? (scene.blind || {}) : null;
     $('mask').classList.toggle('gone', !(blind && !blind.revealed));
@@ -639,10 +640,63 @@
     if (el && q) el.textContent = q.open ? Math.max(0, Math.ceil((quizEnd - performance.now()) / 1000)) + ' s' : '';
   }
 
+  /* ---------- P19 : choix du thème sur la TV ----------
+     Scène {mode:'themes', themes:{game, label, sel, hasard, fams:[{titre, l:[{n, total, played, cur, at, num, ask, all}]}]}} envoyée par
+     l'animateur. Flèches (télécommande de la Freebox, clavier) : déplacement vers la tuile la plus proche dans cette direction ;
+     OK / Entrée : {t:'themePick', game, name} vers l'animateur, qui démarre la session (annonce + jingle) ; Retour / Échap : {t:'themeCancel'}.
+     Clic ou toucher possibles aussi (pointeur). Le focus reste sur la même tuile quand la scène est renvoyée (sel, avancement…). */
+  let themeFocus = null;
+  function renderThemes(prev) {
+    const T = scene.themes || { fams: [] }, el = $('themes');
+    const keep = prev && prev.mode === 'themes' && prev.themes && prev.themes.game === T.game ? themeFocus : null;
+    const date = at => new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    const tile = x => `<button type="button" class="th-tile ${x.n === T.sel ? 'sel' : ''} ${x.cur ? 'cur' : ''}" data-t="${TCLP.esc(x.n)}">`
+      + (x.num ? `<span class="th-num">${x.num}</span>` : '') + `<b>${x.ask ? '🙋 ' : ''}${TCLP.esc(x.all ? 'Toutes les chansons' : x.n)}</b>`
+      + `<span class="th-meta">${x.total} chanson${x.total > 1 ? 's' : ''}${x.all ? '' : ' · ' + (x.cur ? '▶ en cours' : x.at ? '✔ joué le ' + date(x.at) : '✨ neuf')}</span>`
+      + (x.played ? `<span class="th-prog"><i style="width:${Math.round(100 * x.played / (x.total || 1))}%"></i></span>` : '') + '</button>';
+    el.innerHTML = `<h2>${TCLP.esc(T.label || 'Choisissez un thème')} · choisissez le thème</h2>`
+      + `<div class="th-help">⬅ ➡ ⬆ ⬇ pour choisir · OK pour lancer · Retour pour annuler</div><div class="th-scroll">`
+      + T.fams.map((f, i) => `<div class="th-fam"><h3>${TCLP.esc(f.titre)}</h3><div class="th-grid">`
+        + (i === 0 && T.hasard ? '<button type="button" class="th-tile th-rnd" data-t="__hasard__"><b>🎲 Au hasard</b><span class="th-meta">un thème pas encore joué</span></button>' : '')   // 🎲 en tête de la 1re famille
+        + `${f.l.map(tile).join('')}</div></div>`).join('') + '</div>';
+    show('themes');
+    el.querySelectorAll('.th-tile').forEach(b => {
+      b.onclick = () => pickTheme(b.dataset.t);
+      b.onfocus = () => { themeFocus = b.dataset.t; b.scrollIntoView({ block: 'nearest' }); };
+    });
+    const tiles = [...el.querySelectorAll('.th-tile')];
+    const cible = tiles.find(b => b.dataset.t === keep) || tiles.find(b => b.classList.contains('sel')) || tiles[0];
+    if (cible) setTimeout(() => cible.focus({ preventScroll: false }), 0);
+  }
+  function pickTheme(n) {
+    if (scene.mode !== 'themes' || !scene.themes) return;
+    const b = $('themes').querySelector(`.th-tile[data-t="${CSS.escape(n)}"]`); if (b) b.classList.add('go');
+    broadcast({ t: 'themePick', game: scene.themes.game, name: n });
+    J.log('info', 'thème choisi sur la TV : ' + (n || 'toutes les chansons'));
+  }
+  function moveTheme(dir) {
+    const tiles = [...$('themes').querySelectorAll('.th-tile')]; if (!tiles.length) return;
+    const cur = tiles.includes(document.activeElement) ? document.activeElement : null;
+    if (!cur) { tiles[0].focus(); return; }
+    const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bd = Infinity;
+    for (const t of tiles) {
+      if (t === cur) continue;
+      const q = t.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy;
+      const main = { left: -x, right: x, up: -y, down: y }[dir], side = dir === 'left' || dir === 'right' ? Math.abs(y) : Math.abs(x);
+      if (main <= 4) continue;
+      const d = main + side * 2.5;                          // privilégie l'alignement (même ligne / même colonne)
+      if (d < bd) { bd = d; best = t; }
+    }
+    if (!best && (dir === 'right' || dir === 'left')) best = tiles[tiles.indexOf(cur) + (dir === 'right' ? 1 : -1)];   // bout de ligne : tuile suivante / précédente
+    if (best) best.focus();
+  }
+
   /* Couleur et étiquette du jeu affiché (css/theme.css) */
   const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?', scores: '🏆 Scores' };
   function setZone() {
     let z = scene.showScores ? 'scores' : scene.mode;
+    if (scene.mode === 'themes') z = (scene.themes || {}).game;
     if (scene.mode === 'recap') z = { 'Karaoké': 'karaoke', 'Blind test': 'blind', 'Paroles': 'lyrics' }[(scene.recap || {}).game] || 'scores';
     $('stage').dataset.zone = ZONES[z] ? z : 'home';
     $('zonetag').textContent = ZONES[z] || '';
@@ -822,6 +876,15 @@
     try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
   });
   document.addEventListener('keydown', e => {
+    if (scene.mode === 'themes' && $('start').classList.contains('hidden')) {     // écran « Démarrer » passé
+      const dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+      if (dir) { e.preventDefault(); moveTheme(dir); return; }
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Select' || e.keyCode === 23) {   // 23 = touche centrale (DPAD_CENTER) d'Android TV
+        const a = document.activeElement; if (a && a.classList && a.classList.contains('th-tile')) { e.preventDefault(); pickTheme(a.dataset.t); }
+        return;
+      }
+      if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.key === 'Backspace') { e.preventDefault(); broadcast({ t: 'themeCancel' }); return; }
+    }
     if (e.key === 'f' || e.key === 'F') { try { document.documentElement.requestFullscreen(); } catch (er) {} }
   });
 

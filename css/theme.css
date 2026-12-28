@@ -272,3 +272,28 @@ section[data-mode=prep] .list li.replie{display:none}
 .ts-act{display:flex;gap:4px}
 .ts-peek{font-size:12px;color:var(--muted);padding:2px 4px}
 .ts-choix{margin-top:6px;font-size:15px}
+
+/* P19 : choix du thème sur la TV (session 62) */
+.tv #themes{z-index:25;display:flex;flex-direction:column;padding:4vh 4vw 2vh;background:radial-gradient(circle at 50% 0%,var(--zbg,#1b1236),var(--bg) 75%)}
+.tv #themes.hidden{display:none}
+.tv #themes h2{margin:0;font-size:3.4vw;color:var(--z)}
+.tv #themes .th-help{font-size:1.6vw;color:var(--muted);margin:.6vh 0 2vh}
+.tv #themes .th-scroll{flex:1;overflow:auto;padding:1vh .8vw 4vh;scrollbar-width:none}
+.tv #themes .th-fam h3{font-size:2vw;margin:2.2vh 0 1.2vh}
+.tv #themes .th-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vw}
+.tv #themes .th-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.8vh;text-align:left;min-height:14vh;padding:1.6vh 1.4vw;border-radius:1.4vw;
+  border:.35vw solid var(--line);background:var(--card);color:var(--txt);font:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tv #themes .th-tile b{font-size:1.9vw;line-height:1.15}
+.tv #themes .th-meta{font-size:1.25vw;color:var(--muted)}
+.tv #themes .th-tile.sel{border-color:color-mix(in srgb,var(--z) 60%,var(--line))}
+.tv #themes .th-tile.cur{border-style:dashed}
+.tv #themes .th-tile:focus,.tv #themes .th-tile:hover{outline:none;border-color:var(--z);transform:scale(1.06);box-shadow:0 0 0 .4vw var(--z),0 0 3vw var(--z);z-index:1}
+.tv #themes .th-tile.go{background:var(--z);color:#000}
+.tv #themes .th-rnd{background:color-mix(in srgb,var(--z) 22%,var(--card))}
+.tv #themes .th-num{position:absolute;top:-1.2vh;right:-.6vw;background:var(--z);color:#000;border-radius:99px;min-width:2.4vw;height:2.4vw;display:grid;place-items:center;font-weight:900;font-size:1.3vw}
+.tv #themes .th-prog{display:block;width:100%;height:.8vh;border-radius:9px;background:var(--line);overflow:hidden}
+.tv #themes .th-prog i{display:block;height:100%;background:var(--z)}
+.tv #themes .th-scroll{display:block;width:100%;text-align:left}
+.tv #themes .th-fam{display:block;width:100%}
+.tv #themes .th-fam h3{text-align:left}
+.tv #themes .th-grid{width:100%}

@@ -226,6 +226,7 @@
     if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
     if (m.t === 'roster') applyRoster(m.list || []);
+    if (m.t === 'themePick' || m.t === 'themeCancel') onTvTheme(m);
     if (m.t === 'tvRelay') { const el = $('t-tv'); if (el) el.textContent = '📺 TV : ' + (!m.own ? 'aucun relais (joueurs en 4G/5G : connexion souvent impossible).' : m.n ? '✓ relais joignable.' : '✗ relais injoignable depuis la TV.'); }
     if (m.t === 'log') J.merge(m.list);
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
@@ -1231,12 +1232,13 @@
       if ($('sess-' + g)) continue;
       $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Thème de la session</b><select id="sess-sel-${g}" class="sr-only" aria-label="Thème"></select></div>
         <div class="ts-choix" id="sess-choix-${g}"></div>
-        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button></div>
+        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button><button class="btn" id="sess-tv-${g}" title="Afficher les thèmes sur la TV : on choisit avec les flèches et OK de la télécommande de la TV">📺 Choisir sur la TV</button></div>
         <div class="muted" id="sess-st-${g}"></div><div class="alert hidden" id="sess-ask-${g}" style="margin:8px 0 0"></div>
         <div class="ts-bar"><input type="search" id="sess-q-${g}" placeholder="🔎 Chercher un thème" autocomplete="off"><label class="inline"><input type="checkbox" id="sess-neuf-${g}"> Pas encore joués</label><button class="btn s" id="sess-rnd-${g}" title="Choisir un thème au hasard parmi ceux pas encore joués">🎲 Au hasard</button></div>
         <div id="sess-tiles-${g}" class="ts-fams"></div></div>`);
       $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
       $('sess-pause-' + g).onclick = () => showPause(g);
+      $('sess-tv-' + g).onclick = () => themesOnTv(g);
       $('sess-end-' + g).onclick = () => { if (confirm('Terminer la session et afficher le récapitulatif des scores ?')) endSession(g); };
       $('sess-sel-' + g).onchange = e => { e.target.dataset.v = e.target.value; renderSessions(); };
       $('sess-q-' + g).oninput = e => { tsState[g].q = e.target.value; renderSessions(); };
@@ -1246,7 +1248,7 @@
       $('sess-tiles-' + g).addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fam) (tsState[g].open || (tsState[g].open = {}))[e.target.dataset.fam] = e.target.open; }, true);
     }
   }
-  const choisirTheme = (g, n) => { const sel = $('sess-sel-' + g); sel.value = sel.dataset.v = n; renderSessions(); };   // dataset.v : choix explicite (« Toutes les chansons » = '')
+  const choisirTheme = (g, n) => { const sel = $('sess-sel-' + g); sel.value = sel.dataset.v = n; renderSessions(); if (scene.mode === 'themes' && scene.themes && scene.themes.game === g) { scene.themes = themesForTv(g); sendScene(); } };   // dataset.v : choix explicite (« Toutes les chansons » = '')
   function themeAuHasard(g) {
     const sel = $('sess-sel-' + g), pool = sessionNames(g).filter(n => n !== PROPOSITIONS && !themeStats(g, n).at && n !== sel.value);
     if (!pool.length) { notice('🎲 Tous les thèmes ont déjà été joués.'); return; }
@@ -1299,6 +1301,42 @@
       : '<p class="muted">Aucun thème ne correspond. Chargez une liste (mode Préparer) ou changez la recherche.</p>';
     const st = themeStats(g, sel);
     $('sess-choix-' + g).innerHTML = `Thème choisi : <b>${esc(sel || 'Toutes les chansons')}</b> <span class="muted">(${st.total} chanson${st.total > 1 ? 's' : ''})</span>`;
+  }
+  /* P19 : choix du thème sur la TV. La télécommande envoie la scène {mode:'themes', themes:{game, label, sel, fams:[{titre, l:[tuile]}]}}
+     (mêmes familles, états, avancement et programme que les tuiles ci-dessus, sans recherche ni filtre) ; la TV se déplace aux flèches
+     et renvoie {t:'themePick', game, name} (name = '__hasard__' pour 🎲) ou {t:'themeCancel'}. Les données restent sur ce téléphone. */
+  function themesForTv(g) {
+    const names = sessionNames(g), sel = $('sess-sel-' + g).value, aLancer = themesALancer(g), prog = programme(g).filter(n => names.includes(n));
+    const tuile = (n, num) => { const st = themeStats(g, n); return { n, total: st.total, played: st.played, cur: st.cur, at: st.at, num: num || 0, ask: aLancer.has(n) }; };
+    const fams = FAMILLES.map(([id, titre]) => {
+      const l = id === 'prog' ? prog.map((n, i) => tuile(n, i + 1)) : names.filter(n => familleDe(n) === id).map(n => tuile(n));
+      if (id === 'perso') l.push({ n: '', total: data[g].length, played: 0, cur: false, at: 0, num: 0, all: true });
+      return { titre, l };
+    }).filter(x => x.l.length);
+    return { game: g, label: JINGLE_LABEL[g], sel, fams, hasard: names.some(n => n !== PROPOSITIONS && !themeStats(g, n).at) };
+  }
+  function themesOnTv(g) {
+    if (needTv()) return;
+    if (!data[g].length) { alert('Aucune chanson dans ce jeu : chargez d\'abord une liste (mode Préparer).'); return; }
+    send({ t: 'pause' });
+    setScene({ mode: 'themes', themes: themesForTv(g) });
+    notice('📺 Choix du thème sur la TV : flèches pour se déplacer, OK pour lancer (ou choisissez ici).');
+  }
+  function onTvTheme(m) {
+    if (scene.mode !== 'themes' || !scene.themes) return;
+    const g = scene.themes.game;
+    if (m.t === 'themeCancel') { setScene({ mode: 'home' }); return; }
+    if (m.game !== g) return;
+    let n = m.name;
+    if (n === '__hasard__') {
+      const pool = sessionNames(g).filter(x => x !== PROPOSITIONS && !themeStats(g, x).at);
+      if (!pool.length) return; n = pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (n !== '' && !sessionNames(g).includes(n)) return;
+    J.log('info', 'thème choisi sur la TV : ' + (n || 'toutes les chansons'));
+    const sel = $('sess-sel-' + g); sel.value = sel.dataset.v = n;
+    if (tab !== g) { const b = document.querySelector(`nav [data-tab=${g}]`); if (b) b.click(); }
+    startSession(g, n);
   }
   function renderSessions() {
     ensureSessionUi();
