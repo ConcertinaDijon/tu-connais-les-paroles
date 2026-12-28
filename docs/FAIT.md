@@ -525,3 +525,6 @@
 - « 🔗 Vérifier les liens » et « 🔍 Tester les vidéos » sautent les liens déjà testés avec succès ou validés (`lienOk`, synchronisé) ; les liens bloqués sont retestés. Nouveau bouton « ↻ Retester tous les liens ».
 - Un titre validé ne revient plus dans les durées incohérentes ; « ✓ C'est bon » valide toutes ses copies d'un coup. Changer le lien ou les paroles efface la validation. « ⏱ Vérifier les durées » ne recherche qu'une fois par titre (`dureeVue`).
 - « Sans paroles » reste signalé (ce n'est pas une vérification).
+
+## Session 65 — 28/12/2026 (8 thèmes « Idées de soirée »)
+- Demande de LiLoo : encore de nouvelles thématiques avec les chansons existantes. Thèmes 51 à 58 (30 blind test, 5 karaoké, 5 TCLP, mêmes liens) : soleil et vacances, chansons d'amour, grandes voix masculines, groupes mythiques, musique et danse, titres en un seul mot, à chanter à tue-tête, soleil pluie et clair de lune. Famille « Idées de soirée ». Aucun code de l'appli modifié (`js/listes.js` régénéré).

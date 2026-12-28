@@ -28,6 +28,7 @@ FAMILLES = [
     ('Spécial stars internationales', ['36', '37', '38', '39', '40']),
     ('Mélanges par décennie', ['41', '42', '43', '44', '45', '46']),
     ('Mélanges par style et par idée', ['47', '48', '49', '50']),
+    ('Idées de soirée', ['51', '52', '53', '54', '55', '56', '57', '58']),
 ]
 vus = [i for _, ids in FAMILLES for i in ids]
 # Un thème peut figurer dans plusieurs familles (les « Spécial artiste » sont aussi rangés par époque)

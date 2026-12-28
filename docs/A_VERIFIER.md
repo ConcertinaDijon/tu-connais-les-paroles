@@ -367,3 +367,6 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto `test-e2e-controle-base`, `-fiche-unique`) liens déjà vérifiés non retestés, validation conservée.
 - [ ] (LiLoo) Sur la vraie base : « Vérifier les liens » une fois, puis une 2e fois → « Rien de nouveau à vérifier ».
 - [ ] `test-e2e-liens` et les autres tests à serveur PeerJS non relancés (`peer` absent).
+
+## Session 65 — 28/12/2026 (8 thèmes « Idées de soirée »)
+- [ ] (LiLoo) Parcourir les thèmes 51 à 58 et signaler les chansons hors sujet.
