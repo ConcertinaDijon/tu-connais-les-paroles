@@ -49,7 +49,7 @@ d = await data();
 ok(d.karaoke[1].yt === 'ccccccccccc' && d.karaoke[1].offset === -1.5 && d.blind[0].yt === 'ccccccccccc' && !d.blind[0].check, '✎ : lien et décalage corrigés partout');
 // une chanson corrigée sort de la liste des problèmes
 await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1'));
-  d.karaoke[0].aRegler = true; d.karaoke[2].lrc = '[length: 5:00]\n[00:10.00]autre'; delete d.karaoke[2].dureeOk; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
+  d.karaoke[0].aRegler = true; d.karaoke[2].lrc = '[length: 5:00]\n[00:10.00]autre'; delete d.karaoke[2].dureeOk; delete d.karaoke[2].verif; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
 await p.reload(); await p.click('header [data-tab=data]'); await p.$eval('#r-base', e => { e.open = true; });
 await p.selectOption('#b-game', 'karaoke'); await p.selectOption('#b-filtre', 'regler');
 await p.click('#b-list [data-id=bon] [data-fix]'); await p.click('#dlg-ok');
@@ -58,7 +58,7 @@ await p.selectOption('#b-filtre', 'duree');
 await p.click('#b-list [data-id=long] [data-fix]'); await p.fill('#dlg input[name=offset]', '2'); await p.click('#dlg-ok');
 ok(await until(async () => await p.locator('#b-list [data-id=long]').count() === 0), 'décalage réglé : sort des durées incohérentes');
 // ✎ Enregistrer accepte l'écart même sans toucher au décalage, et la synchro le garde
-await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); d.karaoke[2].lrc = '[length: 6:00]\n[00:10.00]encore'; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
+await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); delete d.karaoke[2].verif; d.karaoke[2].lrc = '[length: 6:00]\n[00:10.00]encore'; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
 await p.reload(); await p.click('header [data-tab=data]'); await p.$eval('#r-base', e => { e.open = true; });
 await p.selectOption('#b-game', 'karaoke'); await p.selectOption('#b-filtre', 'duree');
 await p.click('#b-list [data-id=long] [data-fix]'); await p.click('#dlg-ok');
@@ -70,5 +70,11 @@ await p.selectOption('#b-game', '');
 // automatique : paroles manquantes
 await p.selectOption('#b-filtre', ''); await p.click('#b-auto');
 ok(await until(async () => /un deux/.test((await data()).karaoke[1].lrc)), '🪄 ajoute les paroles manquantes', await p.textContent('#b-auto-status'));
+await p.selectOption('#b-filtre', ''); await p.click('#b-verif');
+ok(await until(async () => /✓ 1\/1.*2 déjà vérifié/.test(await p.textContent('#b-verif-status'))), 'seul le lien jamais testé est vérifié', await p.textContent('#b-verif-status'));
+await p.click('#b-verif');
+ok(await until(async () => /Rien de nouveau/.test(await p.textContent('#b-verif-status'))), 'liens déjà vérifiés : pas retestés', await p.textContent('#b-verif-status'));
+await p.click('#b-verif-tout');
+ok(await until(async () => /✓ 2\/2|✓ 3\/3/.test(await p.textContent('#b-verif-status'))), '↻ retester tous les liens', await p.textContent('#b-verif-status'));
 ok(!jsErr.length, 'aucune erreur JavaScript', jsErr);
 await b.close(); console.log(fails ? fails + ' échec(s)' : 'Tout est bon'); process.exit(fails ? 1 : 0);

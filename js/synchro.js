@@ -14,7 +14,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
   const songs = () => JEUX.flatMap(g => data()[g]).filter(s => !skip.has(s.id));
   // Ce d'une chanson qui est partagé (les paroles voyagent à part, « done » reste sur l'appareil)
-  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'aussi', 'media', 'aRegler', 'dureeOk', 'ytDuree', 'verif'];
+  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'aussi', 'media', 'aRegler', 'dureeOk', 'ytDuree', 'verif', 'lienOk', 'dureeVue'];
   const partage = s => {
     const o = {};
     CHAMPS.forEach(c => { if (s[c]) o[c] = s[c]; });
@@ -347,7 +347,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       if (!vus.has(nom(s))) { vus.add(nom(s)); faits.push({ g, s, ancien: s.yt || '' }); }
       if (!appliquer) return;
       if (s.yt && (s.lrc || s.start || s.chorus)) s.aRegler = true;
-      s.yt = n; delete s.check; delete s.ytDuree; delete s.dureeOk;
+      s.yt = n; delete s.check; delete s.ytDuree; delete s.dureeOk; delete s.verif;
       if (e) e.maj = Date.now();
     };
     JEUX.forEach(g => { data()[g].forEach(s => voir(s, g)); Object.values(reserve(g)).forEach(e => { if (e.s) voir(e.s, g, e); }); });

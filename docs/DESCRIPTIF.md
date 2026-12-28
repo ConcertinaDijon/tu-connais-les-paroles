@@ -264,3 +264,6 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Chansons dans plusieurs thèmes (session 63)
 `song.session` = thématique d'origine ; `song.aussi = [noms]` = autres thématiques (ajoutées au chargement d'une liste contenant une chanson déjà présente, synchronisées). Filtrer avec `estDans(song, nom)`.
+
+## Vérifications (session 64)
+`song.lienOk` = identifiant YouTube testé avec succès ; `song.verif` = titre validé (effacé si lien ou paroles changent) ; `song.dureeVue` = durée des paroles déjà recherchée. `aTester()` et `faite()` (remote.js) excluent ce qui est déjà vérifié.

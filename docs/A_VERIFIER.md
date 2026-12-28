@@ -362,3 +362,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Charger un thème 41 à 50 avec la vraie base : 30 titres au blind test, puis démarrer la session.
 - [ ] (LiLoo) Parcourir les années de sortie des thèmes « décennie » (choisies de mémoire) et signaler les intrus.
 - [ ] Relancer `node docs/test-tout.mjs` sur une machine avec `playwright-core` et `peer`.
+
+## Session 64 — 28/12/2026 (on ne revérifie plus ce qui est vérifié)
+- [x] (test auto `test-e2e-controle-base`, `-fiche-unique`) liens déjà vérifiés non retestés, validation conservée.
+- [ ] (LiLoo) Sur la vraie base : « Vérifier les liens » une fois, puis une 2e fois → « Rien de nouveau à vérifier ».
+- [ ] `test-e2e-liens` et les autres tests à serveur PeerJS non relancés (`peer` absent).

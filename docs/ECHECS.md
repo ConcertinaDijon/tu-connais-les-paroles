@@ -175,3 +175,6 @@
 ## Session 63 — 28/12/2026 (10 thèmes mélangés par décennie et par style)
 - Une chanson n'avait qu'une thématique (`session`) : un thème composé de chansons déjà présentes restait presque vide. Solution : liste `aussi`, lue par `estDans()` (remote.js). Tout filtre par thème doit passer par `estDans`.
 - `npm i` impossible (réseau coupé) : tests e2e à serveur PeerJS non lancés.
+
+## Session 64 — 28/12/2026 (on ne revérifie plus ce qui est vérifié)
+- Le résultat d'un test de lien (`check`) restait sur l'appareil et chaque lancement retestait tout. Solution : `lienOk` = lien testé avec succès, synchronisé.

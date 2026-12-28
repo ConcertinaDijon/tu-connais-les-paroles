@@ -519,3 +519,9 @@
 - Thèmes 41 à 50 (30 blind test, 5 karaoké, 5 TCLP), mêmes liens : années 70, 80 (vol. 2), 90 (vol. 2), 2000 (vol. 2), international 2000 et 2010-2019 (vol. 2), rock français, prénoms, tour du monde, grandes voix féminines. Familles « Mélanges par décennie » et « Mélanges par style et par idée ».
 - Une chanson déjà dans la base rejoint aussi le nouveau thème sans être copiée (champ `aussi`) ; avant, elle était ignorée et le thème restait incomplet.
 - Vérifié dans le navigateur : chargement de Goldman puis Années 80 vol. 2 (30 titres, 7 reprises). Tests e2e non relancés (serveur `peer` absent du bac à sable).
+
+## Session 64 — 28/12/2026 (on ne revérifie plus ce qui est vérifié)
+- Demande de LiLoo : la vérification des liens et des durées ne doit concerner que les titres nouveaux ou jamais vérifiés.
+- « 🔗 Vérifier les liens » et « 🔍 Tester les vidéos » sautent les liens déjà testés avec succès ou validés (`lienOk`, synchronisé) ; les liens bloqués sont retestés. Nouveau bouton « ↻ Retester tous les liens ».
+- Un titre validé ne revient plus dans les durées incohérentes ; « ✓ C'est bon » valide toutes ses copies d'un coup. Changer le lien ou les paroles efface la validation. « ⏱ Vérifier les durées » ne recherche qu'une fois par titre (`dureeVue`).
+- « Sans paroles » reste signalé (ce n'est pas une vérification).

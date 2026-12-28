@@ -1116,6 +1116,7 @@
     }
     if (prev.yt !== yt || prev.start !== s.start || prev.chorus !== s.chorus) delete s.aRegler;   // revu à la main
     if (prev.lrc !== s.lrc) delete s.hideIndex;
+    if (prev.yt !== yt || prev.lrc !== s.lrc) delete s.verif;
     if (horsListe) majReserve(game, s);
     else if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); synchro.autoriser(synchro.nom(s)); } else data[game][i] = s;
     if (i != null || horsListe) {
@@ -1471,22 +1472,21 @@
     const old = b.textContent;
     try {
       const p = await getTestPlayer();
-      for (let i = 0; i < list.length; i++) {
-        const s = list[i]; if (!s.yt) continue;
-        b.textContent = `🔍 ${i + 1}/${list.length}…`;
-        const r = await testOne(p, s.yt);
-        if (r === 'ok') s.check = 'ok'; else if (r === 'ko') s.check = 'ko'; else delete s.check;
+      const ids = aTester(list);
+      for (let i = 0; i < ids.length; i++) {
+        b.textContent = `🔍 ${i + 1}/${ids.length}…`;
+        noterLien(ids[i], await testOne(p, ids[i]), 0);
         save(); renderList(game);
       }
       p.stopVideo();
       const ko = list.filter(s => s.check === 'ko').length;
-      const unk = list.filter(s => s.yt && !s.check).length;
+      const unk = list.filter(s => s.yt && !s.check && ids.includes(s.yt)).length;
       alert((ko ? ko + ' vidéo(s) bloquée(s) : remplacez-les par une autre version.' : 'Aucune vidéo bloquée ✅') + (unk ? ' ' + unk + ' vidéo(s) sans réponse (réseau lent ?).' : ''));
     } catch (e) { alert('Test impossible : ' + e); }
     b.textContent = old; testing = false;
   });
   function markVideo(id, state) {
-    for (const g of ['karaoke', 'blind', 'lyrics']) for (const s of data[g]) if (s.yt === id) s.check = state;
+    for (const g of ['karaoke', 'blind', 'lyrics']) for (const s of data[g]) if (s.yt === id) noterEtat(s, state);
     save(); render();
   }
 
@@ -2350,11 +2350,23 @@
 
   /* ---------- Contrôles de la base ---------- */
   const lienKo = s => !s.media && (!s.yt || s.check === 'ko');
+  // Déjà vérifié : on ne le revérifie pas et on ne le redemande pas (demande de LiLoo, 28/12/2026).
+  // verif (titre validé) est effacé quand le lien ou les paroles changent ; lienOk garde le dernier lien testé avec succès.
+  const faite = x => !!x.verif && !x.aRegler && x.check !== 'ko';
+  const lienVerifie = x => !!x.yt && x.check !== 'ko' && (x.lienOk === x.yt || x.check === 'ok' || faite(x));
+  // Vidéos à tester : jamais vérifiées ou bloquées (tout = true : toutes)
+  function aTester(chansons, tout) {
+    const liste = chansons.filter(s => s.yt && !s.media), surs = new Set(tout ? [] : [...jeuDe().keys()].filter(lienVerifie).map(s => s.yt));
+    return [...new Set(liste.filter(s => tout || s.check === 'ko' || !surs.has(s.yt)).map(s => s.yt))];
+  }
+  const noterEtat = (s, etat) => {
+    if (etat === 'ok') { s.check = 'ok'; s.lienOk = s.yt; } else if (etat === 'ko') { s.check = 'ko'; delete s.lienOk; } else delete s.check;
+  };
   const jeuDe = () => new Map(Object.keys(SGAMES).flatMap(g => synchro.toutes(g).map(s => [s, g])));
   const sansParoles = (s, g) => g !== 'blind' && !(s.lrc || '').trim();
   const incoherentes = () => [...new Set(['karaoke', 'lyrics'].flatMap(g => synchro.toutes(g)).filter(ecartDuree))];
   const PROBLEMES = {
-    lien: s => lienKo(s), duree: (s, g) => g !== 'blind' && !!ecartDuree(s), paroles: sansParoles, regler: s => !!s.aRegler
+    lien: s => lienKo(s), duree: (s, g) => g !== 'blind' && !faite(s) && !!ecartDuree(s), paroles: sansParoles, regler: s => !!s.aRegler
   };
   PROBLEMES.pb = (s, g) => ['lien', 'duree', 'paroles', 'regler'].some(k => PROBLEMES[k](s, g));
   const ouverts = new Set();             // groupes dépliés de la base
@@ -2369,18 +2381,18 @@
     const s = principale(f, de), un = k => f.copies.find(x => PROBLEMES[k](x, de.get(x)));
     const ec = un('duree'), lien = un('lien');
     return (f.versions.length ? tag('ko', '⚖ ' + f.versions.length + ' versions différentes') : '')
-      + (s.media ? tag('', 'fichier') : lien ? tag('ko', lien.yt ? '🔗 lien bloqué ou supprimé' : '🔗 sans lien') : s.check === 'ok' ? tag('ok', '🔗 lien OK') : tag('', '🔗 pas encore vérifié'))
+      + (s.media ? tag('', 'fichier') : lien ? tag('ko', lien.yt ? '🔗 lien bloqué ou supprimé' : '🔗 sans lien') : lienVerifie(s) ? tag('ok', '🔗 lien OK') : tag('', '🔗 pas encore vérifié'))
       + (ec ? tag('ko', '⏱ ' + esc(ecartDuree(ec).txt)) : f.copies.some(x => de.get(x) !== 'blind' && ecartBrut(x)) ? tag('', '⏱ écart accepté') : '')
       + (un('paroles') ? tag('ko', '✗ sans paroles') : '')
       + (un('regler') ? tag('ko', f.copies.every(x => !x.aRegler || de.get(x) === 'blind') ? '👂 début du blind test à vérifier' : '👂 nouveau lien : à vérifier') : '')
       + (!enDefaut(f, 'pb', de) && f.copies.some(verifiee) ? tag('ok', '✓ vérifiée') : '');
   }
-  const aValider = (f, de) => f.copies.filter(x => x.aRegler || (de.get(x) !== 'blind' && ecartDuree(x)));
-  // ✓ C'est bon : d'abord les copies avec paroles ; le blind test (début, refrain) reste à part
+  const aValider = (f, de) => f.copies.filter(x => !lienKo(x) && ['regler', 'duree'].some(k => PROBLEMES[k](x, de.get(x))));
+  // ✓ C'est bon : valide en une fois toutes les copies de la chanson, qui sort de la liste
   function cestBon(f, de) {
-    const l = aValider(f, de), s = l.find(x => de.get(x) !== 'blind') || l[0];
-    if (!s) return;
-    valider(s, de.get(s), true); save(); render();
+    const l = aValider(f, de);
+    if (!l.length) return;
+    l.forEach(s => valider(s, de.get(s), true)); save(); render();
   }
   const corriger = (s, g) => { const i = data[g].indexOf(s); openSong(g, i < 0 ? null : i, false, i < 0 ? s : null); };
   const ecouter = s => s.media || !s.yt ? '' : `<a class="btn s" target="_blank" rel="noopener" href="https://youtu.be/${esc(s.yt)}" title="Écouter sur YouTube">▶</a>`;
@@ -2496,15 +2508,16 @@
   function noterLien(id, etat, duree) {
     for (const s of jeuDe().keys()) {
       if (s.yt !== id) continue;
-      if (etat === 'ok') s.check = 'ok'; else if (etat === 'ko') s.check = 'ko'; else delete s.check;
+      noterEtat(s, etat);
       if (duree && !(typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[id])) s.ytDuree = duree;
     }
   }
-  $('b-verif').onclick = async () => {
-    const st = $('b-verif-status'), btn = $('b-verif');
+  async function verifierLiens(btn, tout) {
+    const st = $('b-verif-status');
     if (testing) { if (btn.dataset.actif) stopper = true; else st.textContent = 'Un autre test est en cours : attendez la fin.'; return; }
-    const ids = [...new Set([...jeuDe().keys()].filter(s => s.yt && !s.media).map(s => s.yt))];
-    if (!ids.length) { st.textContent = 'Aucun lien à vérifier.'; return; }
+    const avec = [...jeuDe().keys()].filter(s => s.yt && !s.media), ids = aTester(avec, tout);
+    const deja = new Set(avec.map(s => s.yt)).size - ids.length, sautes = deja ? ' · ' + deja + ' déjà vérifié(s), non retesté(s)' : '';
+    if (!ids.length) { st.textContent = deja ? '✓ Rien de nouveau à vérifier' + sautes + '.' : 'Aucun lien à vérifier.'; return; }
     testing = true; stopper = false; btn.dataset.actif = '1'; const libelle = btn.textContent; btn.textContent = '✋ Arrêter';
     let faits = 0, ko = 0, muets = 0;
     try {
@@ -2520,10 +2533,12 @@
       p.stopVideo();
       save(); render();
       const sans = [...jeuDe().keys()].filter(s => !s.yt && !s.media).length;
-      st.textContent = (stopper ? 'Arrêté : ' : '✓ ') + faits + '/' + ids.length + ' lien(s) vérifié(s) · ' + ko + ' bloqué(s) ou supprimé(s)' + (muets ? ' · ' + muets + ' sans réponse (réseau lent ?)' : '') + ' · ' + sans + ' chanson(s) sans lien. Filtre « 🔗 » ci-dessous pour les voir.';
+      st.textContent = (stopper ? 'Arrêté : ' : '✓ ') + faits + '/' + ids.length + ' lien(s) vérifié(s) · ' + ko + ' bloqué(s) ou supprimé(s)' + (muets ? ' · ' + muets + ' sans réponse (réseau lent ?)' : '') + ' · ' + sans + ' chanson(s) sans lien' + sautes + '. Filtre « 🔗 » ci-dessous pour les voir.';
     } catch (e) { st.textContent = 'Vérification impossible : ' + e; }
     btn.textContent = libelle; testing = false; delete btn.dataset.actif;
-  };
+  }
+  $('b-verif').onclick = () => verifierLiens($('b-verif'), false);
+  $('b-verif-tout').onclick = () => verifierLiens($('b-verif-tout'), true);
 
   // Lien de remplacement : listes fournies d'abord, sinon audio officiel cherché sur YouTube ; gardé seulement s'il se lit
   async function corrigerLien(s, table, p) {
@@ -2532,7 +2547,7 @@
     if (await testOne(p, yt) !== 'ok') return false;
     const avant = { yt: s.yt, lrc: s.lrc, offset: s.offset };
     if (s.yt && (s.lrc || s.start || s.chorus)) s.aRegler = true;
-    s.yt = yt; s.check = 'ok'; delete s.ytDuree; delete s.dureeOk;
+    s.yt = yt; s.check = 'ok'; s.lienOk = yt; delete s.verif; delete s.ytDuree; delete s.dureeOk;
     if (!(typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[yt])) s.ytDuree = duree || Math.round((p.getDuration && p.getDuration()) || 0);
     marquer(s); propager(s, avant);
     return true;
@@ -2545,7 +2560,7 @@
     const lrc = TCLP_PAROLES.avecDuree(hit.lrc, hit.duration);
     if (ecartDuree(Object.assign({}, s, { lrc, offset: 0, dureeOk: '' }))) return false;
     const avant = { yt: s.yt, lrc: s.lrc, offset: s.offset };
-    s.lrc = lrc; s.offset = 0; delete s.hideIndex; delete s.aRegler; delete s.dureeOk;
+    s.lrc = lrc; s.offset = 0; delete s.hideIndex; delete s.aRegler; delete s.dureeOk; delete s.verif;
     marquer(s); propager(s, avant);
     return true;
   }
@@ -2615,7 +2630,7 @@
   $('m-durees').onclick = async () => {
     const st = $('m-durees-status'), btn = $('m-durees');
     const base = () => [...new Set(['karaoke', 'lyrics'].flatMap(g => synchro.toutes(g)))];
-    const chansons = base().filter(s => (s.lrc || '').trim() && s.title && !TCLP_PAROLES.dureeLrc(s.lrc));
+    const chansons = base().filter(s => (s.lrc || '').trim() && s.title && !faite(s) && s.dureeVue !== cleVue(s) && !TCLP_PAROLES.dureeLrc(s.lrc));
     btn.disabled = true; let trouves = 0;
     const vus = new Map();                                   // même chanson dans deux jeux : une seule recherche
     for (let i = 0; i < chansons.length; i++) {
@@ -2624,14 +2639,15 @@
       try {
         if (!vus.has(k)) vus.set(k, await TCLP_PAROLES.dureeDe(s.title, s.artist, s.lrc));
         const d = vus.get(k);
-        if (d) { s.lrc = TCLP_PAROLES.avecDuree(s.lrc, d); marquer(s); trouves++; }
+        if (d) { s.lrc = TCLP_PAROLES.avecDuree(s.lrc, d); trouves++; }
+        s.dureeVue = cleVue(s); marquer(s);
       } catch (e) {}
     }
     btn.disabled = false;
-    if (trouves) save();
+    if (chansons.length) save();
     render();
-    const pb = [...new Map(base().filter(ecartDuree).map(s => [songLine(s), '« ' + songLine(s) + ' » : ' + ecartDuree(s).txt])).values()];
-    const sans = base().filter(s => (s.lrc || '').trim() && !dureeAudio(s)).length;
+    const pb = [...new Map(base().filter(s => !faite(s) && ecartDuree(s)).map(s => [songLine(s), '« ' + songLine(s) + ' » : ' + ecartDuree(s).txt])).values()];
+    const sans = base().filter(s => (s.lrc || '').trim() && !faite(s) && !dureeAudio(s)).length;
     st.innerHTML = (chansons.length ? trouves + ' durée(s) de paroles retrouvée(s) sur LRCLIB. ' : '') + (pb.length ? '⚠ ' + pb.length + ' écart(s) :<br>' + pb.map(esc).join('<br>') : '✓ Aucun écart de durée trouvé.')
       + (sans ? '<br>' + sans + ' chanson(s) sans durée d\'audio connue : « 🔗 Vérifier les liens » la mesure.' : '');
   };
