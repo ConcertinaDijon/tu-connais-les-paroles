@@ -90,6 +90,12 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Anti-abus côté animateur : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
+## Choix du thème en tuiles (session 61)
+- Carte `#sess-JEU` (remote.js, `ensureSessionUi` / `renderSessions` / `renderThemeTiles`) : le `<select id="sess-sel-JEU">` reste la valeur de référence, masqué (`.sr-only`) ; `sel.dataset.v` = choix explicite (tuile, rappel 🙋, programme), `''` = toutes les chansons.
+- Familles : `TCLP_FAMILLES` (listes fournies ; un thème dans deux familles va dans la dernière), plus `prog` (⭐ programme), `prop` (🙋 Propositions) et `perso` (listes collées, « Tous les thèmes »).
+- Données (export JSON compris, format inchangé ailleurs) : `data.themes[jeu][nom] = {at, played[]}` (remis à zéro à chaque `startSession`, rempli par `countPlayed`) et `data.programme[jeu] = [noms]`. `endSession` choisit le 1er thème du programme pas encore joué.
+- Recherche (`TCLP.simplify`), filtre, familles ouvertes et aperçu : état local `tsState`, non enregistré. Aperçu interdit si `data.settings.hostPlays` (blind test).
+
 ## Animateur joueur au blind test (session 60)
 - `data.settings.hostPlays` (+ `hostPseudo`, `hostAvatar`, `autoNext` en s, 10 par défaut) : carte `#b-host` de l'onglet Blind test (mode Animer).
 - L'animateur est le joueur `HOST` = `'animateur'` dans `data.players` (`host: true`, `online` = mode actif ; ignoré par `applyRoster`, exclu du vote karaoké, du quiz et du choix du candidat TCLP). Sa réponse passe par `onPlayer(HOST, {t:'answer'})` comme celle d'un téléphone ; `toPlayer(HOST, …)` est intercepté (`onHostMsg`) au lieu de partir vers la TV.

@@ -1202,30 +1202,118 @@
   const sessions = () => data.sessions || (data.sessions = {});
   const sessionNames = game => [...new Set(data[game].map(s => s.session).filter(Boolean))];
   const inSession = (game, s) => { const c = sessions()[game]; return !(c && c.active && c.name) || s.session === c.name; };
+  /* Choix du thème en tuiles (demande de LiLoo, 28/12/2026) : familles repliables, recherche, filtre « pas encore joués »,
+     🎲 au hasard, ⭐ programme de la soirée (ordre, thème suivant proposé en fin de session), avancement et date de la dernière fois,
+     aperçu (quelques artistes, jamais en « 🙋 Je joue aussi » au blind test). Le <select id="sess-sel-JEU"> reste la valeur de
+     référence (masqué) : une tuile ne fait que le choisir.
+     data.themes[jeu][nom] = {at: début de la dernière session, played: [ids joués]} ; data.programme[jeu] = [noms dans l'ordre]. */
+  // Familles = celles des listes fournies (TCLP_FAMILLES, docs/listes) ; un thème présent dans deux familles va dans la dernière
+  // (« Spécial artistes… »). Une famille chargée entière (« ★ Toute la famille ») est rangée dans sa propre famille.
+  const LFAM = typeof TCLP_FAMILLES !== 'undefined' ? TCLP_FAMILLES : [], LLIST = typeof TCLP_LISTES !== 'undefined' ? TCLP_LISTES : [];
+  const FAMILLES = [['prog', '⭐ Programme de la soirée'], ['prop', '🙋 Propositions des joueurs'], ...LFAM.map((f, i) => ['f' + i, f.nom]), ['perso', '📋 Mes listes']];
+  function familleDe(nom) {
+    if (nom === PROPOSITIONS) return 'prop';
+    const fi = LFAM.findIndex(f => f.nom === nom); if (fi >= 0) return 'f' + fi;
+    const l = LLIST.find(x => x.nom === nom); if (!l) return 'perso';
+    let r = 'perso'; LFAM.forEach((f, i) => { if (f.ids.includes(l.id)) r = 'f' + i; });
+    return r;
+  }
+  const themesInfo = g => ((data.themes || (data.themes = {}))[g] || (data.themes[g] = {}));
+  const programme = g => ((data.programme || (data.programme = {}))[g] || (data.programme[g] = []));
+  const tsState = { karaoke: {}, blind: {}, lyrics: {} };       // recherche, filtre, familles ouvertes, aperçu (non enregistrés)
+  function themeStats(g, n) {
+    const l = data[g].filter(s => !n || s.session === n), c = sessions()[g], h = themesInfo(g)[n || ''] || {};
+    const ids = new Set(l.map(s => s.id)), played = (h.played || []).filter(id => ids.has(id)).length;
+    return { total: l.length, played, at: h.at || 0, cur: !!(c && c.active && (c.name || '') === (n || '')), list: l };
+  }
   function ensureSessionUi() {
     for (const g of Object.keys(SGAMES)) {
       if ($('sess-' + g)) continue;
-      $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Session</b><select id="sess-sel-${g}" style="flex:1"></select></div>
+      $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Thème de la session</b><select id="sess-sel-${g}" class="sr-only" aria-label="Thème"></select></div>
+        <div class="ts-choix" id="sess-choix-${g}"></div>
         <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button></div>
-        <div class="muted" id="sess-st-${g}"></div><div class="alert hidden" id="sess-ask-${g}" style="margin:8px 0 0"></div></div>`);
+        <div class="muted" id="sess-st-${g}"></div><div class="alert hidden" id="sess-ask-${g}" style="margin:8px 0 0"></div>
+        <div class="ts-bar"><input type="search" id="sess-q-${g}" placeholder="🔎 Chercher un thème" autocomplete="off"><label class="inline"><input type="checkbox" id="sess-neuf-${g}"> Pas encore joués</label><button class="btn s" id="sess-rnd-${g}" title="Choisir un thème au hasard parmi ceux pas encore joués">🎲 Au hasard</button></div>
+        <div id="sess-tiles-${g}" class="ts-fams"></div></div>`);
       $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
       $('sess-pause-' + g).onclick = () => showPause(g);
       $('sess-end-' + g).onclick = () => { if (confirm('Terminer la session et afficher le récapitulatif des scores ?')) endSession(g); };
+      $('sess-sel-' + g).onchange = e => { e.target.dataset.v = e.target.value; renderSessions(); };
+      $('sess-q-' + g).oninput = e => { tsState[g].q = e.target.value; renderSessions(); };
+      $('sess-neuf-' + g).onchange = e => { tsState[g].neuf = e.target.checked; renderSessions(); };
+      $('sess-rnd-' + g).onclick = () => themeAuHasard(g);
+      $('sess-tiles-' + g).addEventListener('click', e => onTileClick(g, e));
+      $('sess-tiles-' + g).addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.fam) (tsState[g].open || (tsState[g].open = {}))[e.target.dataset.fam] = e.target.open; }, true);
     }
+  }
+  const choisirTheme = (g, n) => { const sel = $('sess-sel-' + g); sel.value = sel.dataset.v = n; renderSessions(); };   // dataset.v : choix explicite (« Toutes les chansons » = '')
+  function themeAuHasard(g) {
+    const sel = $('sess-sel-' + g), pool = sessionNames(g).filter(n => n !== PROPOSITIONS && !themeStats(g, n).at && n !== sel.value);
+    if (!pool.length) { notice('🎲 Tous les thèmes ont déjà été joués.'); return; }
+    const n = pool[Math.floor(Math.random() * pool.length)];
+    (tsState[g].open || (tsState[g].open = {}))[familleDe(n)] = true;
+    choisirTheme(g, n);
+    const t = $('sess-tiles-' + g).querySelector(`.ts-tile[data-t="${CSS.escape(n)}"]`); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'center' });
+    notice('🎲 Thème tiré au sort : « ' + n + ' »');
+  }
+  function onTileClick(g, e) {
+    const b = e.target.closest('button'); if (!b) return;
+    const n = b.dataset.t;
+    if (b.dataset.star != null) {                     // ⭐ ajouter / retirer du programme
+      const p = programme(g), i = p.indexOf(n);
+      if (i >= 0) p.splice(i, 1); else p.push(n);
+      save(); schedulePush(); renderSessions(); return;
+    }
+    if (b.dataset.up != null) { const p = programme(g), i = p.indexOf(n); if (i > 0) { [p[i - 1], p[i]] = [p[i], p[i - 1]]; save(); schedulePush(); renderSessions(); } return; }
+    if (b.dataset.peek != null) { tsState[g].peek = tsState[g].peek === n ? null : n; renderSessions(); return; }
+    if (b.classList.contains('ts-tile')) { choisirTheme(g, n); const c = $('sess-choix-' + g); if (c.scrollIntoView) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }
+  const apercuInterdit = g => g === 'blind' && !!data.settings.hostPlays;     // « 🙋 Je joue aussi » : rien ne doit trahir les réponses
+  function tileHtml(g, n, sel, aLancer, numProg) {
+    const st = themeStats(g, n), p = programme(g), prog = p.includes(n);
+    const etat = st.cur ? '<span class="ts-etat cur">▶ en cours</span>' : st.at ? `<span class="ts-etat">✔ joué le ${new Date(st.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>` : '<span class="ts-etat neuf">✨ neuf</span>';
+    const pct = st.total ? Math.round(100 * st.played / st.total) : 0;
+    const peek = tsState[g].peek === n && !apercuInterdit(g)
+      ? `<div class="ts-peek">${esc([...new Set(st.list.map(s => s.artist).filter(Boolean))].slice(0, 6).join(' · ') || 'Aucun artiste renseigné')}</div>` : '';
+    return `<div class="ts-cell"><button type="button" class="ts-tile ${sel === n ? 'sel' : ''} ${st.cur ? 'cur' : ''}" data-t="${esc(n)}" aria-pressed="${sel === n}">
+      ${numProg ? `<span class="ts-num">${numProg}</span>` : ''}<b>${aLancer.has(n) ? '🙋 ' : ''}${esc(n)}</b>
+      <span class="ts-meta">${st.total} chanson${st.total > 1 ? 's' : ''} · ${etat}</span>
+      ${st.played ? `<span class="ts-prog" title="${st.played} jouée(s) sur ${st.total}"><i style="width:${pct}%"></i></span><span class="ts-meta">${st.played}/${st.total} jouées</span>` : ''}</button>
+      <div class="ts-act">${n ? `<button type="button" class="btn s ${prog ? 'ok' : ''}" data-star data-t="${esc(n)}" title="${prog ? 'Retirer du programme' : 'Ajouter au programme de la soirée'}">${prog ? '★' : '☆'}</button>` : ''}
+      ${numProg > 1 ? `<button type="button" class="btn s" data-up data-t="${esc(n)}" title="Monter dans le programme">↑</button>` : ''}
+      ${n && !apercuInterdit(g) ? `<button type="button" class="btn s" data-peek data-t="${esc(n)}" title="Aperçu : quelques artistes">👁</button>` : ''}</div>${peek}</div>`;
+  }
+  function renderThemeTiles(g, names, sel, aLancer) {
+    const S = tsState[g], q = TCLP.simplify ? TCLP.simplify(S.q || '') : (S.q || '').toLowerCase();
+    const okN = n => (!q || (TCLP.simplify ? TCLP.simplify(n) : n.toLowerCase()).includes(q)) && (!S.neuf || !themeStats(g, n).at || n === sel);
+    const prog = programme(g).filter(n => names.includes(n));
+    const groupes = FAMILLES.map(([id, titre]) => {
+      const l = id === 'prog' ? prog.filter(okN) : names.filter(n => familleDe(n) === id && okN(n));
+      if (id === 'perso' && okN('') && !q) l.push('');                 // « Toutes les chansons »
+      return { id, titre, l };
+    }).filter(x => x.l.length);
+    const ouvert = id => q || S.neuf || id === 'prog' || id === 'prop' || (S.open && S.open[id]) || groupes.find(x => x.id === id).l.includes(sel) && !(S.open && S.open[id] === false);
+    $('sess-tiles-' + g).innerHTML = groupes.length ? groupes.map(x => `<details data-fam="${x.id}" ${ouvert(x.id) ? 'open' : ''}><summary>${x.titre} <span class="muted">(${x.l.length})</span></summary>
+      <div class="ts-grid">${x.l.map(n => n === '' ? `<div class="ts-cell"><button type="button" class="ts-tile ${sel === '' ? 'sel' : ''}" data-t="" aria-pressed="${sel === ''}"><b>Toutes les chansons</b><span class="ts-meta">${data[g].length} chanson${data[g].length > 1 ? 's' : ''}</span></button></div>`
+        : tileHtml(g, n, sel, aLancer, x.id === 'prog' ? prog.indexOf(n) + 1 : 0)).join('')}</div></details>`).join('')
+      : '<p class="muted">Aucun thème ne correspond. Chargez une liste (mode Préparer) ou changez la recherche.</p>';
+    const st = themeStats(g, sel);
+    $('sess-choix-' + g).innerHTML = `Thème choisi : <b>${esc(sel || 'Toutes les chansons')}</b> <span class="muted">(${st.total} chanson${st.total > 1 ? 's' : ''})</span>`;
   }
   function renderSessions() {
     ensureSessionUi();
     for (const g of Object.keys(SGAMES)) {
       const sel = $('sess-sel-' + g), names = sessionNames(g), c = sessions()[g];
-      const keep = sel.value || (c && c.name) || names.filter(n => n !== PROPOSITIONS).pop() || '';
+      const keep = 'v' in sel.dataset ? sel.dataset.v : sel.value || (c && c.name) || programme(g).find(n => names.includes(n) && !themeStats(g, n).at) || names.filter(n => n !== PROPOSITIONS).pop() || '';
       const aLancer = themesALancer(g);
       sel.innerHTML = names.map(n => `<option value="${esc(n)}">${aLancer.has(n) ? '🙋 ' : ''}${esc(n)} (${data[g].filter(s => s.session === n).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
       const ask = $('sess-ask-' + g);
       ask.classList.toggle('hidden', !aLancer.size);
       ask.innerHTML = aLancer.size ? '🙋 <b>Thématique' + (aLancer.size > 1 ? 's' : '') + ' à lancer</b> (chansons proposées par les joueurs) :<br>' + [...aLancer].map(([t, l]) =>
         `<button class="btn" data-lancer="${esc(t)}" title="Choisir cette session, puis ▶ Démarrer la session">🎯 ${esc(t)}</button> ` + l.map(s => `« ${esc(s.title)} » (${esc(s.proposePar || '?')})`).join(', ')).join('<br>') : '';
-      ask.querySelectorAll('[data-lancer]').forEach(b => b.onclick = () => { sel.value = b.dataset.lancer; $('sess-go-' + g).focus(); });
+      ask.querySelectorAll('[data-lancer]').forEach(b => b.onclick = () => { choisirTheme(g, b.dataset.lancer); $('sess-go-' + g).focus(); });
       sel.value = names.includes(keep) || keep === '' ? keep : '';
+      renderThemeTiles(g, names, sel.value, aLancer);
       $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
       $('sess-end-' + g).disabled = !(c && c.active);
       $('sess-pause-' + g).disabled = !(c && c.active);
@@ -1237,6 +1325,7 @@
     if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
     const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
     sessions()[game] = { name, base, active: true, startedAt: Date.now() };
+    themesInfo(game)[name || ''] = { at: Date.now(), played: [] };            // avancement du thème (tuiles)
     if (game !== 'lyrics') list.forEach(s => s.done = false);
     else data.lv = { i: 0, played: [] };
     data.cur[game] = null; save();
@@ -1285,6 +1374,8 @@
     const c = sessions()[game]; if (!c || !c.active || !inSession(game, s)) return;
     const l = c.played || (c.played = []);
     if (!l.includes(s.id)) { l.push(s.id); save(); }
+    const h = themesInfo(game)[c.name || ''] || (themesInfo(game)[c.name || ''] = { at: c.startedAt || Date.now(), played: [] });
+    if (!h.played.includes(s.id)) { h.played.push(s.id); save(); }
   }
   // Toutes les N chansons, propose le bilan avant de passer à la suivante. Vrai = on s'arrête là.
   function autoPause(game) {
@@ -1304,6 +1395,8 @@
     cue('good');
     $('now-label').textContent = 'Fin de session : ' + (c.name || SGAMES[game]);
     render();
+    const suiv = programme(game).find(n => n !== c.name && sessionNames(game).includes(n) && !(themesInfo(game)[n] || {}).at);
+    if (suiv) { choisirTheme(game, suiv); notice('⭐ Thème suivant du programme : « ' + suiv + ' ». Touchez ▶ Démarrer la session quand vous êtes prêts.'); }
     const aLancer = [...themesALancer(game).keys()];
     if (aLancer.length) notice('🙋 Des joueurs attendent leurs chansons : lancez ' + aLancer.map(t => '« ' + t + ' »').join(', ') + ' (' + SGAMES[game] + ').');
   }
