@@ -47,7 +47,9 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande. **Le titre et l'artiste sont indispensables** : ils servent à corriger les réponses des joueurs (variantes possibles avec « / », ex. `Daft Punk / Thomas Bangalter`).
 - [ ] Trouver ou créer les fichiers **.lrc** pour Tu connais les paroles ? (une ligne = `[mm:ss.xx]texte`).
 - [ ] Créer les équipes dans l'onglet Scores.
-- [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde.
+- [ ] Préparer le **⭐ programme de la soirée** : dans chaque jeu, carte 🎬, toucher ☆ sur les thèmes voulus puis ↑ pour les ranger (session 61).
+- [ ] Pour jouer au blind test sans maître du jeu : cocher « 🙋 Je joue aussi » et choisir pseudo et avatar (session 60).
+- [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde (le programme ⭐ et l'avancement des thèmes y sont inclus).
 
 ## Relais de connexion (25/12)
 - [x] (25/12) Compte gratuit metered.ca, lien de l'API collé dans ⚙️ Réglages › 🛰 Relais (synchronisé vers les autres appareils et envoyé à la TV).
