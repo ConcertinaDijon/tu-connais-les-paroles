@@ -528,3 +528,8 @@
 
 ## Session 65 — 28/12/2026 (8 thèmes « Idées de soirée »)
 - Demande de LiLoo : encore de nouvelles thématiques avec les chansons existantes. Thèmes 51 à 58 (30 blind test, 5 karaoké, 5 TCLP, mêmes liens) : soleil et vacances, chansons d'amour, grandes voix masculines, groupes mythiques, musique et danse, titres en un seul mot, à chanter à tue-tête, soleil pluie et clair de lune. Famille « Idées de soirée ». Aucun code de l'appli modifié (`js/listes.js` régénéré).
+
+## Session 66 — 28/12/2026 (« Charger une liste » plus lisible)
+- Demande de LiLoo (capture d'écran) : la liste déroulante des thèmes était illisible sur téléphone (chaque thème en double).
+- Remplacée par des familles repliables avec grandes lignes, bouton « Sélection courte / Tous les titres » (Karaoké et TCLP), recherche, thème choisi et « Ajouter » toujours visibles en bas ; la zone de texte (voir / coller) est repliée.
+- `TCLP.VERSION` = 2026-12-28e. Test `docs/test-e2e-charger-liste.mjs` ; 12/12 tests liés aux listes et thèmes réussis (Chrome de test).

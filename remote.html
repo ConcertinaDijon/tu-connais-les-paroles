@@ -365,12 +365,23 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <dialog id="dlg-bulk">
   <form method="dialog">
     <h2>Charger une liste</h2>
-    <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début | refrain</code>, ou sans lien : <code>titre | artiste | refrain</code> (la vidéo sera à trouver avec 🔎).</p>
-    <label>Choisir un thème prêt à l'emploi (ou coller votre liste en dessous)</label>
-    <select id="bulk-theme"></select>
     <p class="muted" id="bulk-hint"></p>
-    <textarea id="bulk-text" placeholder="https://youtu.be/xxxxxxxxxxx | Titre | Artiste | 0:45"></textarea>
-    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" value="cancel">Annuler</button><button class="btn g" value="ok">Ajouter</button></div>
+    <div class="bk-mode" id="bulk-mode" role="group" aria-label="Quantité de titres">
+      <button type="button" class="btn" data-mode-bk="court" aria-pressed="true">Sélection courte</button>
+      <button type="button" class="btn" data-mode-bk="tout" aria-pressed="false">Tous les titres</button>
+    </div>
+    <input type="search" id="bulk-q" placeholder="🔎 Chercher un thème" autocomplete="off" aria-label="Chercher un thème">
+    <select id="bulk-theme" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+    <div id="bulk-list" class="bk-list"></div>
+    <details id="bulk-more">
+      <summary>✏️ Voir, modifier ou coller ma liste</summary>
+      <p class="muted">Une chanson par ligne : <code>lien YouTube | titre | artiste | début | refrain</code>, ou sans lien : <code>titre | artiste | refrain</code> (la vidéo sera à trouver avec 🔎).</p>
+      <textarea id="bulk-text" placeholder="https://youtu.be/xxxxxxxxxxx | Titre | Artiste | 0:45"></textarea>
+    </details>
+    <div class="bk-pied">
+      <div id="bulk-choix" class="muted" aria-live="polite"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel">Annuler</button><button class="btn g" value="ok">Ajouter</button></div>
+    </div>
   </form>
 </dialog>
 

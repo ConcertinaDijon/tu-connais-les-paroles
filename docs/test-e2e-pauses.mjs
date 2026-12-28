@@ -9,7 +9,7 @@ const tv = await mk({ width: 1280, height: 720 }); await tv.goto('http://localho
 await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'));
 const rm = await mk({ width: 390, height: 844 }); await rm.goto('http://localhost:8080/remote.html?room=' + await tv.textContent('#code')); await rm.waitForSelector('#dot.on');
 const clic = async s => { await rm.$eval(s, e => e.click()); await rm.waitForTimeout(250); };
-const charge = async (nom, n) => { await clic('[data-bulk=karaoke]'); await rm.fill('#bulk-text', Array.from({ length: n }, (_, i) => `https://youtu.be/${(nom + i).padEnd(11, 'x')} | ${nom} ${i + 1} | Testeur`).join('\n')); await clic('#dlg-bulk button[value=ok]'); };
+const charge = async (nom, n) => { await clic('[data-bulk=karaoke]'); await rm.$eval('#bulk-more', d => d.open = true); await rm.fill('#bulk-text', Array.from({ length: n }, (_, i) => `https://youtu.be/${(nom + i).padEnd(11, 'x')} | ${nom} ${i + 1} | Testeur`).join('\n')); await clic('#dlg-bulk button[value=ok]'); };
 await clic('nav [data-tab=karaoke]'); await charge('aaa', 4); await charge('bbb', 3);
 await clic('#tab-karaoke button[data-mode=prep]');
 check('un bloc par session', (await rm.$$('#list-karaoke li.grp')).length === 2);

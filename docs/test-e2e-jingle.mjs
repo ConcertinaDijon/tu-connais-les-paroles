@@ -33,7 +33,7 @@ check('jingle.mp3 servi', await tv.evaluate(() => fetch('sons/jingle.mp3').then(
 await rc('nav [data-tab=karaoke]');
 await rm.evaluate(() => document.querySelector('[data-mode=prep]') && document.querySelector('[data-mode=prep]').click());
 await rc('[data-bulk=karaoke]');
-await rm.fill('#bulk-text', 'https://youtu.be/aaaaaaaaaaa | Chanson Un | Artiste\nhttps://youtu.be/bbbbbbbbbbb | Chanson Deux | Artiste');
+await rm.$eval('#bulk-more', d => d.open = true); await rm.fill('#bulk-text', 'https://youtu.be/aaaaaaaaaaa | Chanson Un | Artiste\nhttps://youtu.be/bbbbbbbbbbb | Chanson Deux | Artiste');
 await rc('#dlg-bulk button[value=ok]');
 await rm.evaluate(() => document.querySelector('[data-mode=anim]') && document.querySelector('[data-mode=anim]').click());
 await tv.evaluate(() => { window.__yt = []; window.__sons = []; });

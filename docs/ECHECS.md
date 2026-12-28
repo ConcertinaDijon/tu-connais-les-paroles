@@ -181,3 +181,6 @@
 
 ## Session 65 — 28/12/2026 (8 thèmes « Idées de soirée »)
 - Rien à signaler.
+
+## Session 66 — 28/12/2026 (« Charger une liste » plus lisible)
+- La zone de texte de la fenêtre est repliée : un test doit ouvrir `#bulk-more` avant `fill('#bulk-text', …)`.

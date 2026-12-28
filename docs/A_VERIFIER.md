@@ -370,3 +370,6 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 65 — 28/12/2026 (8 thèmes « Idées de soirée »)
 - [ ] (LiLoo) Parcourir les thèmes 51 à 58 et signaler les chansons hors sujet.
+
+## Session 66 — 28/12/2026 (« Charger une liste » plus lisible)
+- [ ] LiLoo : « 📋 Charger une liste » sur le téléphone (lisibilité, choix d'un thème, « Tous les titres », recherche).

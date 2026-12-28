@@ -13,7 +13,7 @@ await p.goto('http://localhost:8080/remote.html');
 const noms = () => p.evaluate(() => (JSON.parse(localStorage.getItem('tclp-data-v1')) || { karaoke: [] }).karaoke.map(s => s.title));
 const charger = async texte => {
   await p.click('[data-tab=karaoke]'); await p.click('[data-bulk=karaoke]');
-  if (texte) await p.fill('#bulk-text', texte); else await p.selectOption('#bulk-theme', 't01');
+  if (texte) { await p.$eval('#bulk-more', d => d.open = true); await p.fill('#bulk-text', texte); } else await p.selectOption('#bulk-theme', 't01');
   await p.click('#dlg-bulk button[value=ok]'); await p.waitForTimeout(400);
 };
 await charger(); ok((await noms()).includes('Mistral gagnant'), 'liste chargée');

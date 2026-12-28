@@ -1135,7 +1135,7 @@
 
   // Liste chargée ou collée
   let bulkGame = null, bulkSession = '';
-  document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; bulkSession = ''; $('bulk-text').value = ''; fillThemes(); $('dlg-bulk').showModal(); });
+  document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { bulkGame = b.dataset.bulk; bulkSession = ''; $('bulk-text').value = ''; bulkMode = 'court'; bulkOpen = {}; $('bulk-q').value = ''; $('bulk-more').open = false; $('dlg-bulk').dataset.zone = bulkGame; fillThemes(); $('dlg-bulk').showModal(); $('dlg-bulk').scrollTop = 0; });
   // Thèmes prêts à l'emploi (js/listes.js, généré depuis docs/listes/)
   function themeKey() { return bulkGame === 'lyrics' ? 'tclp' : bulkGame; }
   // Un blind test passe vite : il faut plus de titres (TCLP_CIBLES.blind) que pour un karaoké ou un TCLP (5).
@@ -1148,25 +1148,73 @@
   const champsLigne = l => { const p = l.split('|').map(x => x.trim()), d = TCLP.ytId(p[0]) || /^https?:/i.test(p[0]) ? 1 : 0; return { title: p[d] || '', artist: p[d + 1] || '' }; };
   const supprimee = l => { const c = champsLigne(l); return !!c.title && synchro.estBannie(c); };
   const permises = lines => lines.filter(l => !supprimee(l));
+  /* Choix en familles repliables (demande de LiLoo, 28/12/2026 : la liste déroulante était illisible sur téléphone). Une ligne par thème ;
+     le bouton « Sélection courte / Tous les titres » remplace les doubles lignes. Le <select id="bulk-theme"> (masqué) reste la valeur de référence.
+     Valeurs : f<i> famille, t<id> thème, a<id> thème entier, z<i> famille entière, all / tout = tous les thèmes. */
+  let bulkMode = 'court', bulkOpen = {};
+  function bulkLines(v) {
+    const g = themeKey();
+    if (v === 'all') return { nom: 'Tous les thèmes', lines: dedup(TCLP_LISTES.flatMap(t => t[g])) };
+    if (v === 'tout') return { nom: 'Tous les thèmes', lines: dedup(TCLP_LISTES.flatMap(t => allTitles(t, g))) };
+    if (v[0] === 'f') { const f = TCLP_FAMILLES[+v.slice(1)]; return { nom: f.nom, lines: familyLines(f, g) }; }
+    if (v[0] === 'z') { const f = TCLP_FAMILLES[+v.slice(1)]; return { nom: f.nom, lines: dedup(f.ids.flatMap(id => allTitles(TCLP_LISTES.find(t => t.id === id), g))) }; }
+    const t = TCLP_LISTES.find(x => x.id === v.slice(1));
+    return { nom: t.nom, lines: v[0] === 'a' ? allTitles(t, g) : t[g] };
+  }
+  const nbTitres = v => permises(bulkLines(v).lines).length;
   function fillThemes() {
-    const sel = $('bulk-theme'), g = themeKey(), cible = TCLP_CIBLES[g];
+    const g = themeKey(), cible = TCLP_CIBLES[g];
     const lab = (n, nb) => `${n} (${nb}${nb < cible ? ' ⚠ court' : ''})`;
-    sel.innerHTML = '<option value="">— choisir un thème ou une famille —</option>' + TCLP_FAMILLES.map((f, fi) =>
-      `<optgroup label="${f.nom}"><option value="f${fi}">★ Toute la famille — ${lab(f.nom, permises(familyLines(f, g)).length)}</option>` +
-      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return `<option value="t${id}">${lab(t.nom, permises(t[g]).length)}</option>` + (g !== 'blind' ? `<option value="a${id}">↳ ${t.nom} : tous les titres (${permises(allTitles(t, g)).length})</option>` : ''); }).join('') + '</optgroup>').join('') +
-      `<option value="all">Tous les thèmes (${permises(dedup(TCLP_LISTES.flatMap(t => t[g]))).length})</option>`;
-    $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min. « Tous les titres » charge le thème en entier.`;
+    const opt = (v, n) => `<option value="${v}">${esc(lab(n, nbTitres(v)))}</option>`;
+    $('bulk-theme').innerHTML = '<option value=""></option>' + TCLP_FAMILLES.map((f, fi) =>
+      opt('f' + fi, '★ Toute la famille — ' + f.nom) + (g !== 'blind' ? opt('z' + fi, f.nom + ' : toute la famille, tous les titres') : '') +
+      f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return opt('t' + id, t.nom) + (g !== 'blind' ? opt('a' + id, t.nom + ' : tous les titres') : ''); }).join('')).join('') +
+      opt('all', 'Tous les thèmes') + (g !== 'blind' ? opt('tout', 'Tous les thèmes, tous les titres') : '');
+    $('bulk-mode').classList.toggle('hidden', g === 'blind');
+    $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min.`;
+    renderBulk();
+  }
+  function renderBulk() {
+    const g = themeKey(), tout = bulkMode === 'tout' && g !== 'blind', sel = $('bulk-theme').value, cible = TCLP_CIBLES[g];
+    const simple = x => TCLP.simplify ? TCLP.simplify(x) : x.toLowerCase(), q = simple($('bulk-q').value);
+    document.querySelectorAll('#bulk-mode [data-mode-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modeBk === bulkMode));
+    const ligne = (v, nom, cls = '') => { const nb = nbTitres(v);
+      return `<button type="button" class="bk-item ${cls} ${sel === v ? 'sel' : ''}" data-v="${v}" aria-pressed="${sel === v}"><span class="bk-nom">${esc(nom)}</span><span class="bk-nb">${nb < cible ? '⚠ ' : ''}${nb}</span></button>`; };
+    const fams = TCLP_FAMILLES.map((f, fi) => {
+      const themes = f.ids.map(id => TCLP_LISTES.find(x => x.id === id));
+      const vus = !q || simple(f.nom).includes(q) ? themes : themes.filter(t => simple(t.nom).includes(q));
+      if (!vus.length) return '';
+      const vals = [(tout ? 'z' : 'f') + fi, ...themes.map(t => (tout ? 'a' : 't') + t.id)];
+      const ouvert = q || (bulkOpen[fi] ?? vals.includes(sel));
+      return `<details data-fam="${fi}" ${ouvert ? 'open' : ''}><summary>${esc(f.nom)} <span class="muted">(${themes.length})</span></summary>
+        ${ligne(vals[0], '★ Toute la famille', 'bk-fam')}${vus.map(t => ligne((tout ? 'a' : 't') + t.id, t.nom)).join('')}</details>`;
+    }).join('');
+    $('bulk-list').innerHTML = (fams || '<p class="muted">Aucun thème ne correspond.</p>') + (q ? '' : ligne(tout ? 'tout' : 'all', '🌍 Tous les thèmes', 'bk-fam'));
+    bulkResume();
+  }
+  function bulkResume() {
+    const n = $('bulk-text').value.split('\n').filter(l => l.trim()).length;
+    $('bulk-choix').innerHTML = !n ? 'Touchez un thème, ou collez votre liste.' : `${bulkSession ? '✔ <b>' + esc(bulkSession) + '</b> : ' : 'Votre liste : '}${n} titre${n > 1 ? 's' : ''}`;
   }
   $('bulk-theme').onchange = e => {
-    const g = themeKey(), v = e.target.value;
-    if (v === '') return;
-    let nom, lines;
-    if (v === 'all') { nom = 'Tous les thèmes'; lines = dedup(TCLP_LISTES.flatMap(t => t[g])); }
-    else if (v[0] === 'f') { const f = TCLP_FAMILLES[+v.slice(1)]; nom = f.nom; lines = familyLines(f, g); }
-    else { const t = TCLP_LISTES.find(x => x.id === v.slice(1)); nom = t.nom; lines = v[0] === 'a' ? allTitles(t, g) : t[g]; }
-    bulkSession = nom;
-    $('bulk-text').value = permises(lines).join('\n');
+    const v = e.target.value;
+    if (v !== '') { const { nom, lines } = bulkLines(v); bulkSession = nom; $('bulk-text').value = permises(lines).join('\n'); }
+    renderBulk();
   };
+  const choisirBulk = v => { const sel = $('bulk-theme'); sel.value = v; sel.onchange({ target: sel }); };
+  $('bulk-list').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { choisirBulk(b.dataset.v); const n = $('bulk-list').querySelector(`[data-v="${b.dataset.v}"]`); if (n) n.focus({ preventScroll: true }); } });
+  $('bulk-list').addEventListener('toggle', e => { if (e.target.dataset.fam != null && !$('bulk-q').value) bulkOpen[e.target.dataset.fam] = e.target.open; }, true);
+  $('bulk-mode').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode-bk]'); if (!b) return;
+    bulkMode = b.dataset.modeBk;
+    const v = $('bulk-theme').value;                     // le thème déjà choisi suit le nouveau mode
+    if (!v) return renderBulk();
+    const paires = bulkMode === 'tout' ? { t: 'a', f: 'z', all: 'tout' } : { a: 't', z: 'f', tout: 'all' };
+    choisirBulk(paires[v] || (paires[v[0]] ? paires[v[0]] + v.slice(1) : v));
+  });
+  $('bulk-q').oninput = renderBulk;
+  $('bulk-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });   // Entrée ne doit pas fermer la fenêtre
+  $('bulk-text').addEventListener('input', bulkResume);
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
     let n = 0, bad = 0, dups = 0, reprises = 0; const ecartees = [];
