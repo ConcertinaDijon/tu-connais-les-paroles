@@ -407,7 +407,7 @@
         deja.suggestedBy = pid; deja.proposePar = p.pseudo;
         if (game === 'karaoke' && !(deja.singer || '').trim()) deja.singer = p.pseudo;
         save(); render();
-        const aLancer = !!theme && !themeEnCours(game, deja.session);
+        const aLancer = !!theme && !inSessionActive(game, deja);
         toPlayer(pid, { t: 'ackSuggest', ok: true, jeu: SGAMES[game], theme, aLancer });
         notice(aLancer ? `🙋 ${p.pseudo} propose « ${deja.title} » (${SGAMES[game]}) : elle est déjà dans la thématique « ${theme} ». Pensez à lancer cette thématique !`
           : `🙋 ${p.pseudo} propose « ${deja.title} » (${SGAMES[game]}) : elle est déjà dans la liste en cours${dansTheme}.`);
@@ -478,14 +478,13 @@
   const themeDe = s => (s.session && s.session !== PROPOSITIONS ? s.session : '');
   // Déjà jouée : passée (karaoké, blind test), marquée jouée, ou comptée dans la session de son jeu
   const dejaJouee = (game, s) => !!s.joue || (game !== 'lyrics' && !!s.done) || ((sessions()[game] || {}).played || []).includes(s.id);
-  // La thématique est-elle celle de la session en cours (ou la session en cours prend-elle toutes les chansons) ?
-  const themeEnCours = (game, nom) => { const c = sessions()[game]; return !!(c && c.active && (!c.name || c.name === nom)); };
+  const inSessionActive = (game, s) => { const c = sessions()[game]; return !!(c && c.active && (!c.name || estDans(s, c.name))); };
   // Thématiques à lancer : elles contiennent une chanson proposée par un joueur, pas encore jouée, hors session en cours
   function themesALancer(game) {
     const m = new Map();
     for (const s of data[game]) {
       const t = themeDe(s);
-      if (!t || !s.suggestedBy || dejaJouee(game, s) || themeEnCours(game, t)) continue;
+      if (!t || !s.suggestedBy || dejaJouee(game, s) || inSessionActive(game, s)) continue;
       if (!m.has(t)) m.set(t, []);
       m.get(t).push(s);
     }
@@ -872,9 +871,11 @@
     const ul = $('list-' + game), list = data[game];
     if (!list.length) { ul.innerHTML = '<li class="muted">Liste vide. Ajoutez des chansons avec ＋.</li>'; return; }
     // en mode Préparer : un bloc repliable par session (dans l'ordre d'apparition)
-    const noms = [...new Set(list.map(s => s.session || ''))], groupes = noms.length > 1 || !!noms[0];
+    const ses = sessions()[game], enCours = ses && ses.active && ses.name;
+    const grp = s => enCours && estDans(s, ses.name) ? ses.name : s.session || '';
+    const noms = [...new Set(list.map(grp))], groupes = noms.length > 1 || !!noms[0];
     const ligne = (s, i) => `
-      <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + (s.session || '')) ? 'replie' : ''}">
+      <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + grp(s)) ? 'replie' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
         <div class="t"><b>${i + 1}. ${game === 'blind' && hostHides(s) ? '🙈 Titre caché (vous jouez aussi)' : esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
         ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
@@ -883,9 +884,9 @@
         <button class="btn s" data-del="${i}">🗑</button>
       </li>`;
     ul.innerHTML = bilanLrc(game, list) + (!groupes ? list.map(ligne).join('') : noms.map((nom, g) => {
-      const n = list.filter(s => (s.session || '') === nom).length, ferme = replis.has(game + '|' + nom);
+      const n = list.filter(s => grp(s) === nom).length, ferme = replis.has(game + '|' + nom);
       return `<li class="grp"><button type="button" data-grp="${g}" aria-expanded="${!ferme}">${ferme ? '▸' : '▾'} ${esc(nom || 'Hors session')} <small>${n} chanson${n > 1 ? 's' : ''}</small></button></li>`
-        + list.map((s, i) => (s.session || '') === nom ? ligne(s, i) : '').join('');
+        + list.map((s, i) => grp(s) === nom ? ligne(s, i) : '').join('');
     }).join(''));
     ul.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => {
       const k = game + '|' + noms[Number(b.dataset.grp)];
@@ -899,7 +900,7 @@
     ul.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
       const i = Number(b.dataset.up);
       let j = i - 1;                                     // monte à l'intérieur de sa session
-      while (j >= 0 && (list[j].session || '') !== (list[i].session || '')) j--;
+      while (j >= 0 && grp(list[j]) !== grp(list[i])) j--;
       if (j < 0) return;
       [list[j], list[i]] = [list[i], list[j]];
       if (data.cur[game] === i) data.cur[game] = j; else if (data.cur[game] === j) data.cur[game] = i;
@@ -1167,7 +1168,7 @@
   };
   $('dlg-bulk').addEventListener('close', () => {
     if ($('dlg-bulk').returnValue !== 'ok') return;
-    let n = 0, bad = 0, dups = 0; const ecartees = [];
+    let n = 0, bad = 0, dups = 0, reprises = 0; const ecartees = [];
     const prevUndo = snapshot(bulkGame, 'chargement de la liste');
     let sname = bulkSession;
     if (!sname) {                                        // chaque liste collée a sa propre session
@@ -1184,15 +1185,15 @@
       else { bad++; continue; }
       if (title && synchro.estBannie({ title, artist })) { ecartees.push(title); continue; }
       const dup = data[bulkGame].find(x => (x.title || '').toLowerCase() === (title || '').toLowerCase() && (x.artist || '').toLowerCase() === (artist || '').toLowerCase());
-      if (dup) { if (!dup.yt && yt) { dup.yt = yt; dup.start = dup.start || TCLP.parseTime(start); } dups++; continue; }   // pas de doublon ; complète le lien manquant
+      if (dup) { if (!dup.yt && yt) { dup.yt = yt; dup.start = dup.start || TCLP.parseTime(start); } if (!estDans(dup, sname)) { dup.aussi = (dup.aussi || []).concat(sname); reprises++; } else dups++; continue; }   // pas de doublon : la chanson rejoint aussi ce thème
       data[bulkGame].push({ id: TCLP.uid(), yt: yt || '', title: title || '', artist: artist || '', start: TCLP.parseTime(start), chorus: TCLP.parseTime(chorus), singer: '', duration: 0, lrc: '', session: sname });
       n++;
     }
-    if (!n) { if (prevUndo) undo[bulkGame] = prevUndo; else delete undo[bulkGame]; }   // rien d'ajouté : rien à annuler
-    else undo[bulkGame].label = 'chargement de « ' + sname + ' » (' + n + ')';
+    if (!n && !reprises) { if (prevUndo) undo[bulkGame] = prevUndo; else delete undo[bulkGame]; }   // rien d'ajouté : rien à annuler
+    else undo[bulkGame].label = 'chargement de « ' + sname + ' » (' + (n + reprises) + ')';
     harmoniser();                                        // les nouvelles reprennent la version déjà vérifiée
     save(); render();
-    alert((n ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.'
+    alert((n || reprises ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (reprises ? ', ' + reprises + ' reprise(s) de la base' : '') + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.'
       + (ecartees.length ? '\n🗑 Supprimée(s) de la base, non rechargée(s) : ' + ecartees.join(', ') + '. Pour les reprendre : ⚙️ Réglages › Chansons supprimées.' : ''));
     if (bulkGame === 'lyrics' || bulkGame === 'karaoke') fetchMissingLrc(bulkGame);
   });
@@ -1201,8 +1202,10 @@
      data.sessions[game] = {name, base:{pid:score au départ}, active, endedAt} ; song.session = nom de la session de la chanson. */
   const SGAMES = { karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' };
   const sessions = () => data.sessions || (data.sessions = {});
-  const sessionNames = game => [...new Set(data[game].map(s => s.session).filter(Boolean))];
-  const inSession = (game, s) => { const c = sessions()[game]; return !(c && c.active && c.name) || s.session === c.name; };
+  // Une chanson a une thématique d'origine (session) et peut aussi figurer dans d'autres (aussi), sans être copiée
+  const estDans = (s, nom) => s.session === nom || (s.aussi || []).includes(nom);
+  const sessionNames = game => [...new Set(data[game].flatMap(s => [s.session, ...(s.aussi || [])]).filter(Boolean))];
+  const inSession = (game, s) => { const c = sessions()[game]; return !(c && c.active && c.name) || estDans(s, c.name); };
   /* Choix du thème en tuiles (demande de LiLoo, 28/12/2026) : familles repliables, recherche, filtre « pas encore joués »,
      🎲 au hasard, ⭐ programme de la soirée (ordre, thème suivant proposé en fin de session), avancement et date de la dernière fois,
      aperçu (quelques artistes, jamais en « 🙋 Je joue aussi » au blind test). Le <select id="sess-sel-JEU"> reste la valeur de
@@ -1223,7 +1226,7 @@
   const programme = g => ((data.programme || (data.programme = {}))[g] || (data.programme[g] = []));
   const tsState = { karaoke: {}, blind: {}, lyrics: {} };       // recherche, filtre, familles ouvertes, aperçu (non enregistrés)
   function themeStats(g, n) {
-    const l = data[g].filter(s => !n || s.session === n), c = sessions()[g], h = themesInfo(g)[n || ''] || {};
+    const l = data[g].filter(s => !n || estDans(s, n)), c = sessions()[g], h = themesInfo(g)[n || ''] || {};
     const ids = new Set(l.map(s => s.id)), played = (h.played || []).filter(id => ids.has(id)).length;
     return { total: l.length, played, at: h.at || 0, cur: !!(c && c.active && (c.name || '') === (n || '')), list: l };
   }
@@ -1344,7 +1347,7 @@
       const sel = $('sess-sel-' + g), names = sessionNames(g), c = sessions()[g];
       const keep = 'v' in sel.dataset ? sel.dataset.v : sel.value || (c && c.name) || programme(g).find(n => names.includes(n) && !themeStats(g, n).at) || names.filter(n => n !== PROPOSITIONS).pop() || '';
       const aLancer = themesALancer(g);
-      sel.innerHTML = names.map(n => `<option value="${esc(n)}">${aLancer.has(n) ? '🙋 ' : ''}${esc(n)} (${data[g].filter(s => s.session === n).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
+      sel.innerHTML = names.map(n => `<option value="${esc(n)}">${aLancer.has(n) ? '🙋 ' : ''}${esc(n)} (${data[g].filter(s => estDans(s, n)).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
       const ask = $('sess-ask-' + g);
       ask.classList.toggle('hidden', !aLancer.size);
       ask.innerHTML = aLancer.size ? '🙋 <b>Thématique' + (aLancer.size > 1 ? 's' : '') + ' à lancer</b> (chansons proposées par les joueurs) :<br>' + [...aLancer].map(([t, l]) =>
@@ -1359,7 +1362,7 @@
   }
   function startSession(game, name) {
     if (needTv()) return;
-    const list = data[game].filter(s => !name || s.session === name);
+    const list = data[game].filter(s => !name || estDans(s, name));
     if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
     const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
     sessions()[game] = { name, base, active: true, startedAt: Date.now() };
@@ -2307,6 +2310,8 @@
         const garde = c[0].s;
         for (const { s } of c.slice(1)) {
           ['yt', 'lrc', 'start', 'chorus', 'offset', 'singer', 'session'].forEach(ch => { if (!garde[ch] && s[ch]) garde[ch] = s[ch]; });
+          const autres = [...new Set([...(garde.aussi || []), ...(s.aussi || []), s.session])].filter(x => x && x !== garde.session);
+          if (autres.length) garde.aussi = autres;
         }
         const enListe = c.find(e => e.liste);
         for (const e of c.slice(1)) {

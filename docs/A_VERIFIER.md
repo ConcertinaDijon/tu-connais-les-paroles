@@ -357,3 +357,8 @@ Testé avec un GitHub simulé seulement.
 ## Session 62 — 28/12/2026 (P19 : choisir et lancer les thèmes depuis la TV)
 - [x] (LiLoo, 28/12) Le navigateur de la Freebox transmet bien les flèches de la télécommande à la page.
 - [ ] (LiLoo) Sur la Freebox, après rechargement de la TV : « 📺 Choisir sur la TV », puis les flèches de la télécommande Freebox déplacent bien le cadre lumineux et OK lance le thème. Si le navigateur affiche un pointeur à la place, cliquer sur les tuiles. Dire à Claude quelle touche fait « Retour » (sinon annuler depuis le téléphone avec 🏠 Accueil TV).
+
+## Session 63 — 28/12/2026 (10 thèmes mélangés par décennie et par style)
+- [ ] (LiLoo) Charger un thème 41 à 50 avec la vraie base : 30 titres au blind test, puis démarrer la session.
+- [ ] (LiLoo) Parcourir les années de sortie des thèmes « décennie » (choisies de mémoire) et signaler les intrus.
+- [ ] Relancer `node docs/test-tout.mjs` sur une machine avec `playwright-core` et `peer`.

@@ -47,3 +47,13 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Spécial Adele](38-adele.md) : 15 blind test, 5 karaoké, 5 TCLP
 - [Spécial Rihanna](39-rihanna.md) : 15 blind test, 5 karaoké, 5 TCLP
 - [Spécial Beyoncé](40-beyonce.md) : 15 blind test, 5 karaoké, 5 TCLP
+- [Chanson française des années 70](41-annees-70-francais.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Années 80 en français, volume 2](42-annees-80-francais-vol2.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Années 90 en français, volume 2](43-annees-90-francais-vol2.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Années 2000 en français, volume 2](44-annees-2000-francais-vol2.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Hits internationaux des années 2000](45-international-annees-2000.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Hits internationaux 2010-2019, volume 2](46-international-annees-2010-vol2.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Rock et pop-rock à la française](47-rock-francais.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Les prénoms en chanson](48-les-prenoms.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Tour du monde : villes et pays](49-tour-du-monde.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Les grandes voix féminines](50-grandes-voix-feminines.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)

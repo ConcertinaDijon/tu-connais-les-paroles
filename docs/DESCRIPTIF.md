@@ -261,3 +261,6 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `scene.blind.buzz` et `pstate.blind.buzz` = `{cur, ok, ko, locked}` (ids seulement, jamais la solution) ou `null` sans buzzer. TV : `#buzz` (grand avatar, classes `wait` / `ok` / `ko`), caché après la révélation. Téléphone : `#blind-buzz` (`#a-buzz`, `#bz-status`) à la place de `#blind-form`.
 - Candidat TCLP : `scene.cand = {id, v}` (`v` = `L.verdict` : `good` / `bad` / `null`) en mode `lyrics` quand un candidat est choisi et une ligne cachée ; TV : `#cand` en haut à gauche (avatar entouré de vert / rouge). La TV retrouve l'avatar dans son roster, sinon dans `scene.players`.
 - `TCLP.VERSION` = 2026-12-28a. Test : `docs/test-e2e-buzzer.mjs`.
+
+## Chansons dans plusieurs thèmes (session 63)
+`song.session` = thématique d'origine ; `song.aussi = [noms]` = autres thématiques (ajoutées au chargement d'une liste contenant une chanson déjà présente, synchronisées). Filtrer avec `estDans(song, nom)`.

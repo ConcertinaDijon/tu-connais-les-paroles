@@ -171,3 +171,7 @@
 ## Session 62 — 28/12/2026 (P19 : choisir et lancer les thèmes depuis la TV)
 - `.tv .layer` (style.css) centre tout en flex : les blocs de familles se mettaient côte à côte → `display:block` et `text-align:left` sur `#themes .th-scroll` / `.th-fam`.
 - Flèche droite sur une tuile seule dans sa ligne : aucune tuile « à droite » → repli sur la tuile suivante dans l'ordre.
+
+## Session 63 — 28/12/2026 (10 thèmes mélangés par décennie et par style)
+- Une chanson n'avait qu'une thématique (`session`) : un thème composé de chansons déjà présentes restait presque vide. Solution : liste `aussi`, lue par `estDans()` (remote.js). Tout filtre par thème doit passer par `estDans`.
+- `npm i` impossible (réseau coupé) : tests e2e à serveur PeerJS non lancés.

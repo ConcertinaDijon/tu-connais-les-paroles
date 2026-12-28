@@ -513,3 +513,9 @@
 - Bouton « 📺 Choisir sur la TV » dans la carte 🎬 : la TV affiche les thèmes en grandes tuiles aux couleurs du jeu (familles, ⭐ programme en tête, 🎲 au hasard, état et avancement). Flèches pour se déplacer (tuile la plus proche dans la direction), OK pour lancer (la télécommande démarre la session : annonce + jingle), Retour pour annuler ; clic et toucher sur le téléphone possibles.
 - `TCLP.VERSION` = 2026-12-28d. Test `docs/test-e2e-themes-tv.mjs` ; `-themes-tuiles`, `-jingle`, `-session9`, `-pauses`, `-soiree`, `-animateur-joueur`, `-buzzer` relancés : 8/8. Capture : dossier du projet `tclp/captures/themes/tuiles-tv.png`.
 - PR #43 fusionnée le 28/12. LiLoo confirme que le navigateur de la Freebox fonctionne avec les flèches (A_VERIFIER mis à jour).
+
+## Session 63 — 28/12/2026 (10 thèmes mélangés par décennie et par style)
+- Demande de LiLoo : nouvelles listes à partir des chansons déjà dans les listes (ex. chansons d'un artiste reprises dans un thème décennie ou style).
+- Thèmes 41 à 50 (30 blind test, 5 karaoké, 5 TCLP), mêmes liens : années 70, 80 (vol. 2), 90 (vol. 2), 2000 (vol. 2), international 2000 et 2010-2019 (vol. 2), rock français, prénoms, tour du monde, grandes voix féminines. Familles « Mélanges par décennie » et « Mélanges par style et par idée ».
+- Une chanson déjà dans la base rejoint aussi le nouveau thème sans être copiée (champ `aussi`) ; avant, elle était ignorée et le thème restait incomplet.
+- Vérifié dans le navigateur : chargement de Goldman puis Années 80 vol. 2 (30 titres, 7 reprises). Tests e2e non relancés (serveur `peer` absent du bac à sable).
