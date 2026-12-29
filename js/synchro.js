@@ -290,6 +290,28 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     throw new Error('un autre appareil écrit en même temps, réessayez');
   }
 
+  /* Journal des problèmes (voir js/rapport.js) : ajoute des lignes à un fichier texte du dépôt privé, sans doublon.
+     Les lignes commencent par « JJ/MM HH:MM:SS » et un fichier ne couvre qu'un jour : le tri alphabétique est chronologique. */
+  async function ajouterLignes(nom, lignes) {
+    await verifier();                                   // jamais dans un dépôt public (pseudos)
+    for (let essai = 0; essai < 3; essai++) {
+      const r = await api('/contents/' + nom);
+      let sha = null, avant = '';
+      if (r.ok) {
+        sha = (await r.json()).sha;
+        const blob = await api('/git/blobs/' + sha);
+        if (!blob.ok) throw new Error('GitHub ' + blob.status);
+        avant = deBase64((await blob.json()).content);
+      } else if (r.status !== 404) throw new Error('GitHub ' + r.status);
+      const tout = [...new Set(avant.split('\n').concat(lignes).filter(Boolean))].sort().join('\n') + '\n';
+      if (tout === avant) return;
+      const w = await api('/contents/' + nom, { method: 'PUT', body: JSON.stringify(Object.assign({ message: 'Journal : ' + nom, content: enBase64(tout) }, sha ? { sha } : {})) });
+      if (w.ok) return;
+      if (w.status !== 409 && w.status !== 422) throw new Error(w.status === 403 || w.status === 404 ? 'la clé n\'a pas le droit d\'écrire' : 'GitHub ' + w.status);
+    }
+    throw new Error('un autre appareil écrit en même temps, réessayez');
+  }
+
   // Relais de connexion (TCLP.turn) : la version la plus récente gagne, entre cet appareil et relais.json
   async function relais() {
     if (!TCLP.turn) return;
@@ -354,5 +376,5 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     if (appliquer && faits.length) programmer();
     return faits;
   }
-  return { majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, estBannie, supprimees, autoriser, DEPOT };
+  return { ajouterLignes, majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, estBannie, supprimees, autoriser, DEPOT };
 };

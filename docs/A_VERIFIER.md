@@ -381,3 +381,8 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Deux onglets du même navigateur, minuteries du navigateur bloquées : inscription, réponse, révélation et extrait suivant automatiques, journaux séparés.
 - [ ] (LiLoo) Sur le vrai téléphone : 🎮 Jouer, rester plus de 5 minutes sur l'onglet joueur pendant un blind test ; les extraits doivent s'enchaîner et la TV rester connectée.
 - [ ] (LiLoo) Sur iPhone : vérifier si Safari suspend la télécommande en arrière-plan.
+
+## Session 69 — 29/12/2026 (journal des problèmes envoyé sur GitHub)
+- [x] (test auto) Boutons animateur, TV et joueur, demande gardée sans liaison, refus d'un dépôt public, pas de ligne en double.
+- [ ] (LiLoo) Recharger la TV et le téléphone animateur, toucher 🐞 : un fichier doit apparaître dans `tclp-paroles/journaux/` (la clé déjà collée pour la synchro suffit).
+- [ ] (LiLoo) Sur la Freebox : le bouton 🐞 en haut à gauche s'atteint avec le curseur ou les flèches.

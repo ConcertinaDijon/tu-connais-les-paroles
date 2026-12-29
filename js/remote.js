@@ -118,6 +118,20 @@
     $('j-list').innerHTML = l.length ? l.map(e => '<div class="j ' + (isPb(e) ? 'pb' : '') + '">' + esc(J.text([e])) + '</div>').join('') : '<p class="muted">Aucune entrée.</p>';
   }
   J.onAdd(() => renderJournal());
+  const rapport = TCLP_RAPPORT({ synchro, journal: J, status: t => { $('j-send-status').textContent = t; } });
+  async function envoyerJournal() {
+    J.log('info', '⚑ Envoi du journal demandé par l\'animateur');
+    notice('Envoi du journal…');
+    notice((await rapport.envoyer()).msg);
+  }
+  $('j-send').onclick = envoyerJournal;
+  $('btn-rapport').onclick = envoyerJournal;
+  // Demande venue de la TV (pid absent) ou d'un joueur : on envoie, puis on répond à l'appareil
+  async function demandeJournal(pid) {
+    const res = await rapport.envoyer(), rep = { t: 'rapportAck', ok: res.ok };
+    if (pid) toPlayer(pid, rep); else lk.send(rep);
+    notice(res.msg);
+  }
   $('j-filter').onchange = renderJournal;
   // Copier : seulement les 150 entrées les plus récentes (du filtre choisi). Un long texte collé est souvent coupé à la fin,
   // ce qui faisait perdre justement les dernières lignes (25/12). Pour tout le journal : « Exporter ».
@@ -231,7 +245,7 @@
     if (m.t === 'roster') applyRoster(m.list || []);
     if (m.t === 'themePick' || m.t === 'themeCancel') onTvTheme(m);
     if (m.t === 'tvRelay') { const el = $('t-tv'); if (el) el.textContent = '📺 TV : ' + (!m.own ? 'aucun relais (joueurs en 4G/5G : connexion souvent impossible).' : m.n ? '✓ relais joignable.' : '✗ relais injoignable depuis la TV.'); }
-    if (m.t === 'log') J.merge(m.list);
+    if (m.t === 'log') { J.merge(m.list); if (m.envoyer) demandeJournal(); }
     if (m.t === 'player') onPlayer(m.pid, m.msg || {});
     if (m.t === 'error') {
       alertMsg('La TV ne peut pas lire cette vidéo : ' + m.error.msg + '. Passez à la suivante ou changez de lien.', true);
@@ -352,7 +366,7 @@
 
   function onPlayer(pid, m) {
     const p = data.players[pid]; if (!p || !p.pseudo) return;
-    if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); return; }
+    if (m.t === 'log') { J.merge(m.list, { pseudo: p.pseudo }); if (m.envoyer) demandeJournal(pid); return; }
     if (m.t === 'lwords') { onCandWords(pid, m); return; }
     if (m.t === 'react') { onReact(pid, m); return; }
     if (m.t === 'buzz') { onBuzz(pid, m); return; }

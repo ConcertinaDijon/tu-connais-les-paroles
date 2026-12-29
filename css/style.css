@@ -60,6 +60,8 @@ body.tv{overflow:hidden;background:#000}
 .tv #scores .row{align-items:center}
 .tv .hint{font-size:1.8vw;color:var(--muted)}
 .tv #conn-state{font-size:1.6vw}
+.tv #tv-rapport{position:absolute;top:1.5vh;left:1vw;z-index:30;font-family:inherit;font-size:1.4vw;color:#fff;background:rgba(0,0,0,.4);border:.15vw solid rgba(255,255,255,.25);border-radius:.6vw;padding:.4vh .8vw;opacity:.6;cursor:pointer}
+.tv #tv-rapport:hover,.tv #tv-rapport:focus{opacity:1;outline:.3vw solid #3ee0ff}
 .tv #corner-code{position:absolute;top:1.5vh;right:1.5vw;font-size:1.2vw;color:var(--muted);z-index:30;background:rgba(0,0,0,.4);padding:.4vh .8vw;border-radius:.6vw}
 .tv #titlecard{z-index:6;gap:2vh}
 .tv #titlecard h2{font-size:5vw;margin:0;color:var(--gold)}

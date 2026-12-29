@@ -192,3 +192,7 @@
 ## Session 68 — 29/12/2026 (télécommande et joueur dans deux onglets)
 - Deux onglets partagent `localStorage` : la télécommande et le joueur écrivaient le même journal et s'écrasaient. Toute nouvelle clé commune aux deux pages doit être pensée pour cela.
 - `test-e2e-animateur-joueur.mjs` passé sur `faux-peer.js` (paquet `peer` absent) : 9 échecs, identiques sur le code d'avant (un seul extrait ajouté). Non rejoué avec le vrai serveur PeerJS local.
+
+## Session 69 — 29/12/2026 (journal des problèmes envoyé sur GitHub)
+- Bouton TV d'abord placé sur l'écran d'accueil : celui-ci disparaît dès que l'animateur se connecte (tuiles de thèmes). Il est maintenant hors des calques.
+- Paquet `peer` absent du bac à sable : les tests e2e qui exigent le serveur PeerJS local (dont `-journal`) n'ont pas été rejoués.

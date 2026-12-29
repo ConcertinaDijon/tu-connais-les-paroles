@@ -89,6 +89,21 @@
   $('diag-join').onclick = () => copyDiag($('diag-join'));
   $('diag-game').onclick = () => copyDiag($('diag-game'));
 
+  /* Bouton 🐞 : le journal part à l'animateur, qui le dépose sur GitHub. Sans liaison, la demande attend la prochaine connexion. */
+  const RAP = 'tclp-player-rapport';
+  const rapAttend = () => localStorage.getItem(RAP) === '1';
+  function rapStatut(t) { $('rap-join-status').textContent = t; $('rap-game-status').textContent = t; }
+  const rapEnvoi = () => send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: true });
+  async function signaler() {
+    J.log('info', '⚑ Problème signalé par le joueur' + (lastState ? ' (' + lastState + ')' : ''));
+    localStorage.setItem(RAP, '1');
+    if (joined && rapEnvoi()) return rapStatut('📮 Envoyé à l\'animateur…');
+    const ok = await J.copy(J.diagnostic(lastState));
+    rapStatut('Pas de liaison : le journal partira à la prochaine connexion.' + (ok ? ' Il est aussi copié : tu peux le coller dans un message à l\'animateur.' : ''));
+  }
+  $('rap-join').onclick = signaler;
+  $('rap-game').onclick = signaler;
+
   /* ---------- Connexion ---------- */
   /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js.
      Au retour de veille, la liaison est testée et refaite seule ; le joueur n'a rien à ressaisir (même id, score gardé par l'animateur). */
@@ -130,8 +145,13 @@
       return;
     }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
-    if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)) }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
+    if (m.t === 'rapportAck') {
+      if (m.ok) localStorage.removeItem(RAP);
+      rapStatut(m.ok ? '✓ Journal envoyé, merci !' : '⚠ L\'animateur a bien reçu ton journal, mais l\'envoi sur GitHub a échoué.');
+      setTimeout(() => rapStatut(''), 6000);
+    }
     if (m.t === 'ackAnswer') {
       $('a-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Réponse refusée.')
         : m.good ? '✔ Bonne réponse (' + (m.vt ? '🎵 titre' : '') + (m.vt && m.va ? ' + ' : '') + (m.va ? '🎤 artiste' : '') + ') ! Regarde l\'écran.'

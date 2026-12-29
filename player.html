@@ -40,6 +40,8 @@
     <label>…ou un avatar dessiné</label>
     <div id="avatars"></div>
     <div id="join-msg" class="alert err hidden"></div>
+    <button type="button" class="btn s diag-btn" id="rap-join">🐞 Signaler un problème</button>
+    <p class="muted" id="rap-join-status" aria-live="polite"></p>
     <button type="button" class="btn s diag-btn hidden" id="diag-join">📋 Copier le diagnostic</button>
     <button class="btn p big" id="join-btn">Rejoindre la partie</button>
   </div>
@@ -51,8 +53,10 @@
     <img id="me-av" alt="">
     <div class="who"><b id="me-name"></b><span id="me-rank" class="muted"></span></div>
     <div class="score"><b id="me-score">0</b><span class="muted"> pts</span></div>
+    <button type="button" class="btn s" id="rap-game" aria-label="Signaler un problème" title="Signaler un problème">🐞</button>
     <span class="dot" id="dot"></span>
   </header>
+  <p class="muted" id="rap-game-status" aria-live="polite" style="margin:6px 12px"></p>
   <div id="offline" class="alert err hidden">Connexion perdue… reconnexion en cours.</div>
   <button type="button" class="btn s diag-btn hidden" id="diag-game">📋 Copier le diagnostic</button>
 

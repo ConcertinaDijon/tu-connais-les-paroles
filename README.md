@@ -59,6 +59,8 @@ Dans la même fenêtre, ou via ✎ : **🔎 Chercher en ligne** propose les rés
 
 **🛰 Relais de connexion** (⚙️ Réglages, conseillé) : pour les téléphones en 4G/5G ou sur un Wi-Fi invité, collez le lien de l'API d'un relais gratuit Metered (compte sur metered.ca). Il est envoyé à la TV, synchronisé entre vos appareils, et « Tester les relais » vérifie qu'il répond (ligne « 📺 TV : ✓ relais joignable »).
 
+**🐞 Signaler un problème** : bouton sur la télécommande, la TV et le téléphone des joueurs. Le journal est envoyé dans le dossier `journaux/` du dépôt privé `tclp-paroles` (clé GitHub de la synchronisation, sur le téléphone animateur). Il part aussi tout seul après un problème, au plus toutes les 10 minutes.
+
 **Réglages** : Écran TV, Pauses et Barème en haut ; la base de chansons et le journal se replient.
 
 **🩺 Contrôler et corriger la base** (⚙️ Réglages › 📚 Base de chansons) :

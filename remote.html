@@ -28,6 +28,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <h1 title="Télécommande">🎤</h1>
   <button class="btn s" id="btn-room"><span class="dot" id="dot"></span> <span id="room-text">Connecter la TV</span> <span id="room-label"></span></button>
   <a class="btn s" id="btn-joueur" href="player.html" target="tclp-joueur" title="Ouvrir mon onglet joueur (la télécommande continue dans celui-ci)">🎮<span class="lbl"> Jouer</span></a>
+  <button class="btn s" id="btn-rapport" aria-label="Envoyer le journal des problèmes sur GitHub" title="Envoyer le journal des problèmes sur GitHub">🐞</button>
   <button class="btn s" id="btn-soiree" aria-pressed="false" title="Mode soirée : écran simplifié pour animer">🎉 Soirée</button>
   <button class="btn s" data-tab="data" aria-label="Données et réglages">⚙️<span class="lbl"> Réglages</span></button>
 </header>
@@ -287,7 +288,9 @@ body:not(.soiree) .soiree-only { display: none !important; }
   </details>
   <details class="card avance" id="r-journal">
     <summary>🩺 Journal des problèmes</summary>
-    <p class="muted">Connexions, déconnexions et erreurs de la TV, de ce téléphone et des joueurs (500 dernières entrées, gardées sur ce téléphone). À copier ou exporter pour comprendre une panne. Ni paroles, ni photos, ni clé.</p>
+    <p class="muted">Connexions, déconnexions et erreurs de la TV, de ce téléphone et des joueurs (500 dernières entrées, gardées sur ce téléphone). Ni paroles, ni photos, ni clé. Envoi dans le dossier « journaux » du dépôt privé : au bouton, et tout seul (au plus toutes les 10 min) après un problème.</p>
+    <button class="btn p" id="j-send">📮 Envoyer sur GitHub</button>
+    <p class="muted" id="j-send-status" aria-live="polite"></p>
     <select id="j-filter"><option value="">Tout</option><option value="pb">Problèmes seulement</option><option value="tv">TV</option><option value="host">Ce téléphone (animateur)</option><option value="player">Joueurs</option></select>
     <p class="muted" id="j-count"></p>
     <div id="j-list" class="journal"></div>
@@ -394,6 +397,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/fond.js"></script>
 <script src="js/common.js"></script>
 <script src="js/journal.js"></script>
+<script src="js/rapport.js"></script>
 <script src="js/media.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/demo.js"></script>

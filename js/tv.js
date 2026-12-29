@@ -33,6 +33,20 @@
   const ownLogs = () => J.recent(150).filter(e => e.r === 'tv');
   J.onAdd(add => { const l = add.filter(e => e.r === 'tv'); if (l.length && hosts.size) broadcast({ t: 'log', list: l }); });
 
+  /* Bouton 🐞 : le journal de la TV part à l'animateur, qui le dépose sur GitHub (tout de suite, ou dès qu'il se connecte) */
+  const RAP = 'tclp-tv-rapport';
+  const rapAttend = () => localStorage.getItem(RAP) === '1';
+  const rapLabel = t => {
+    $('tv-rapport').textContent = t;
+    clearTimeout(rapLabel.timer); rapLabel.timer = setTimeout(() => { $('tv-rapport').textContent = '🐞'; }, 8000);
+  };
+  $('tv-rapport').addEventListener('click', () => {
+    J.log('info', '⚑ Problème signalé depuis la TV');
+    localStorage.setItem(RAP, '1');
+    if (hosts.size) broadcast({ t: 'log', list: ownLogs(), envoyer: true });
+    rapLabel(hosts.size ? '📮 Envoyé à l\'animateur…' : 'Noté : partira à la connexion de l\'animateur');
+  });
+
   function remoteUrl() {
     const u = new URL('remote.html', location.href);
     u.search = '?room=' + code;
@@ -134,10 +148,15 @@
       J.log('info', 'Relais personnel ' + (Array.isArray(m.list) && m.list.length ? 'reçu de l\'animateur' : 'retiré'));
       return;
     }
+    if (m.t === 'rapportAck' && c._role === 'host') {
+      if (m.ok) localStorage.removeItem(RAP);
+      rapLabel(m.ok ? '✓ Journal envoyé sur GitHub' : '⚠ Envoi sur GitHub impossible (voir le téléphone)');
+      return;
+    }
     if (m.t === 'log' && c._role === 'host') return;                              // l'animateur n'envoie pas son journal à la TV
     if (m.t === 'hi') {
       c._role = m.role === 'player' ? 'player' : 'host';
-      if (c._role === 'host') { J.log('conn', 'Animateur connecté'); hosts.add(c); updateConnState(); safeSend(c, { t: 'log', list: ownLogs() }); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); if (relay.done) safeSend(c, Object.assign({ t: 'tvRelay' }, relay)); }
+      if (c._role === 'host') { J.log('conn', 'Animateur connecté'); hosts.add(c); updateConnState(); safeSend(c, { t: 'log', list: ownLogs(), envoyer: rapAttend() }); safeSend(c, { t: 'hello', status: status() }); if (tvFiles().length) safeSend(c, { t: 'mediaLocal', list: tvFiles() }); safeSend(c, { t: 'roster', list: rosterList() }); if (relay.done) safeSend(c, Object.assign({ t: 'tvRelay' }, relay)); }
       return;
     }
     if (!c._role) {                       // ancienne télécommande sans « hi »

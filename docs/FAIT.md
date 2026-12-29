@@ -542,3 +542,10 @@
 - Demande de LiLoo : l'animateur ouvre un onglet télécommande et un onglet joueur ; la télécommande continue en arrière-plan.
 - Bouton 🎮 Jouer (`#btn-joueur`) ; `js/fond.js` double les minuteries de la télécommande par un Web Worker ; journal du joueur séparé (`tclp-journal-joueur`) ; « Je joue aussi » : réponse possible dans l'onglet joueur (`settings.hostTab`) ; bilan provisoire sans question si l'onglet est caché.
 - Test `docs/test-e2e-onglet-joueur.mjs` (10 vérifications réussies).
+
+## Session 69 — 29/12/2026 (journal des problèmes envoyé sur GitHub)
+- Demande de LiLoo : centraliser les journaux sur GitHub, avec un bouton d'envoi sur chaque interface.
+- Destination : dépôt **privé** `tclp-paroles`, dossier `journaux/` (un fichier par jour et par téléphone animateur), car ce dépôt-ci est public et le journal contient des pseudos.
+- Bouton 🐞 : animateur (en-tête + Réglages › Journal), joueur (écran d'inscription + en-tête), TV (coin haut gauche). La TV et les joueurs passent par l'animateur, seul à avoir la clé ; sans liaison, la demande attend la prochaine connexion.
+- Envoi automatique (`js/rapport.js`) : seulement après un nouveau problème, au plus toutes les 10 min.
+- `TCLP.VERSION` = 2026-12-29b. Test `docs/test-e2e-rapport.mjs` (PeerJS et GitHub simulés).

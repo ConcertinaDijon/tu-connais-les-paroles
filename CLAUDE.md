@@ -6,7 +6,8 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 ## En début de session (obligatoire)
 1. Lire `docs/DESCRIPTIF.md` (architecture, protocole TV ↔ télécommande, format des données).
 2. Lire `docs/FAIT.md`, `docs/A_VERIFIER.md`, `docs/ECHECS.md`, `docs/A_FAIRE.md`, `docs/A_FAIRE_LILOO.md` (actions manuelles de LiLoo : demander lesquelles sont faites).
-3. Regarder `docs/PROMPTS.md` : si LiLoo demande « le prochain prompt », exécuter le premier prompt non coché.
+3. Pour analyser une panne : les journaux envoyés par l'appli sont dans le dépôt privé `ConcertinaDijon/tclp-paroles`, dossier `journaux/` (à ajouter à la session ; ne pas les recopier dans ce dépôt public).
+4. Regarder `docs/PROMPTS.md` : si LiLoo demande « le prochain prompt », exécuter le premier prompt non coché.
 
 ## En fin de session (obligatoire, avant le dernier commit)
 - Numéro de session : plusieurs fils travaillent en parallèle. Juste avant le dernier commit, refaire `git fetch` + fusion de `main` et prendre **le plus grand numéro de `docs/FAIT.md` + 1** (renuméroter si un autre fil a pris le même entre-temps). Mettre le même titre de section dans FAIT, A_VERIFIER et ECHECS.
