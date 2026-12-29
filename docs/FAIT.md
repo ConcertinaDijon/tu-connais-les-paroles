@@ -588,4 +588,5 @@
 - Tambour : roulement qui monte, puis cymbale. Tous les sons à 3 s au plus, jingle compris ; de la fanfare (7 s) il reste la fin.
 - TCLP : un « ding » par mot juste, en même temps que le vert.
 - Jingle avec les scores en fin de session (à la place du son « bonne réponse ») et quand la liste est finie sans session (les scores s'affichent alors tout seuls) ; jingle avant une chanson d'un autre jeu que le dernier lancé. Gros bouton doré dans la barre « Sur la TV ».
-- `TCLP.VERSION` = 2026-12-29f. Tests complétés : `-sons`, `-jingle`, `-candidat`.
+- Choix de LiLoo : cymbale B (orchestre) et bisou A réduit au seul « smack » (le gémissement est coupé).
+- `TCLP.VERSION` = 2026-12-29g. Tests complétés : `-sons`, `-jingle`, `-candidat`.
