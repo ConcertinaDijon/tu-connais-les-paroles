@@ -32,7 +32,7 @@ for (const [nom, av] of [['Proposeur', 'mj'], ['Bea', 'elvis'], ['Cali', 'piaf']
   const p = await ctx.newPage(); p.on('pageerror', e => jsErr.push(nom + ': ' + e.message)); p.on('dialog', d => d.accept());
   await p.addInitScript(() => { const m = sessionStorage.getItem('moi'); if (m) localStorage.setItem('tclp-player', m); else localStorage.removeItem('tclp-player'); });
   await p.goto(BASE + 'player.html?room=' + code);
-  await p.fill('#pseudo', nom); await p.click('.av-btn[data-id=' + av + ']'); await p.click('#join-btn');
+  await p.fill('#pseudo', nom); await p.$eval('.av-btn[data-id=' + av + ']', e => e.click()); await p.click('#join-btn');
   ok(await until(() => p.$('#s-game:not(.hidden)')), nom + ' connecté');
   await p.evaluate(() => sessionStorage.setItem('moi', localStorage.getItem('tclp-player')));
   P[nom] = p;

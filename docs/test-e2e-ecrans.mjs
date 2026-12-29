@@ -35,7 +35,7 @@ await host.reload(); await until(() => host.$('#dot.on'));
 
 /* ---------- Joueur sur 360 px ---------- */
 const p1 = await mk('P1', 'player.html?room=' + code, 360, 640);
-await p1.fill('#pseudo', 'Lulu'); await p1.click('.av-btn[data-id=mj]'); await p1.click('#join-btn');
+await p1.fill('#pseudo', 'Lulu'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn');
 ok(await until(() => p1.$('#s-game:not(.hidden)')), 'joueur connecté');
 await p1.evaluate(() => { window.__m = []; const d = JSON.parse; const bus = new BroadcastChannel('faux-peer'); bus.onmessage = e => { if (e.data.d && ['cat', 'toPlayer'].includes(e.data.d.t)) window.__m.push(JSON.stringify(e.data.d)); }; });
 await p1.click('nav [data-tab=kara]');

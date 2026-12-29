@@ -14,7 +14,7 @@ const mob = { viewport: { width: 390, height: 844 }, isMobile: true };
 const ps = [];
 for (const [nom, av] of [['Lili', 'mj'], ['Bob', 'napoleon'], ['Zoé', 'patate']]) {
   const p = await mk(mob); await p.goto('http://localhost:8080/player.html?room=' + code);
-  await p.fill('#pseudo', nom); await p.click(`.av-btn[data-id=${av}]`); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)'); ps.push(p);
+  await p.fill('#pseudo', nom); await p.$eval(`.av-btn[data-id=${av}]`, e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)'); ps.push(p);
 }
 const host = await mk(mob); await host.goto('http://localhost:8080/remote.html?room=' + code); await host.waitForSelector('#dot.on');
 await host.click('nav [data-tab=lyrics]'); await host.click('#q-auto'); await host.click('#list-lyrics [data-play="0"]');

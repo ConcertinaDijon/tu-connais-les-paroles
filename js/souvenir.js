@@ -1,5 +1,5 @@
 /* Tableau souvenir de la soirée : dessiné sur place (canvas), sans rien envoyer sur Internet. Utilisé par les joueurs et l'animateur.
-   fin = {at, nom, date, sub, rows: [{id, pseudo, avatar, score, sc, rang}], prix: [{ico, t, qui, v}], chiffres: [texte]} (finVue dans remote.js).
+   fin = {at, nom, date, sub, rows: [{id, pseudo, avatar, score, sc, rang}], prix: [{ico, t, qui, v}], chiffres: [texte], equipes: [{nom, score}]} (finVue dans remote.js).
    creer(fin, src(row), type) → adresse data: ('url') ou fichier ('image', 'pdf') ; depuis(adresse, type) → fichier ; partager(fichier) → message. */
 window.TCLP_SOUVENIR = (function () {
   const W = 1080, M = 60, POLICE = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif';
@@ -9,7 +9,8 @@ window.TCLP_SOUVENIR = (function () {
   async function dessine(fin, src) {
     const im = new Map(await Promise.all(fin.rows.map(async r => [r.id, await charge(src(r))])));
     const top = fin.rows.slice(0, 3), reste = fin.rows.slice(3), lp = Math.ceil(fin.prix.length / 2);
-    const H = 300 + (top.length ? 470 : 0) + reste.length * 84 + (reste.length ? 30 : 0) + (lp ? 80 + lp * 170 : 0) + 170;
+    const eqs = (fin.equipes || []).length > 1 ? '👥 ' + fin.equipes.map(t => t.nom + ' ' + pts(t.score)).join(' · ') : '';
+    const H = 300 + (top.length ? 470 : 0) + reste.length * 84 + (reste.length ? 30 : 0) + (lp ? 80 + lp * 170 : 0) + 170 + (eqs ? 56 : 0);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), f = g.createLinearGradient(0, 0, W, H);
     f.addColorStop(0, '#3b1a6e'); f.addColorStop(.5, '#1b1236'); f.addColorStop(1, '#5a1648'); g.fillStyle = f; g.fillRect(0, 0, W, H);
@@ -23,7 +24,7 @@ window.TCLP_SOUVENIR = (function () {
     };
     const boite = (x, y, w, h, coul) => { const r = 24; g.fillStyle = coul; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); };
     const rond = (r, x, y, d, bord) => { const i = im.get(r.id); g.save(); g.beginPath(); g.arc(x, y, d / 2, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); if (i) g.drawImage(i, x - d / 2, y - d / 2, d, d); g.restore(); if (bord) { g.lineWidth = 8; g.strokeStyle = bord; g.beginPath(); g.arc(x, y, d / 2, 0, 7); g.stroke(); } };
-    const jour = TCLP.jourLong(fin.date || fin.at);
+    const jour = TCLP.dateFr(fin.date || fin.at);
     txt('🎤 Tu connais les paroles ?', W / 2, 90, 44, { al: 'center', coul: '#ffd166' });
     txt('Merci à toutes et à tous !', W / 2, 175, 70, { al: 'center', gras: 900 });
     txt(fin.nom ? fin.nom + ' · ' + jour : 'Soirée du ' + jour + (fin.sub ? ' · ' + fin.sub : ''), W / 2, 235, 34, { al: 'center', gras: 500, coul: '#e4dcf7' });
@@ -45,6 +46,7 @@ window.TCLP_SOUVENIR = (function () {
         txt(p.ico, x + 24, yy + 92, 56); txt(p.t, x + 110, yy + 44, 26, { gras: 600, coul: '#ffd166', max: w - 130 }); txt(p.qui, x + 110, yy + 88, 36, { gras: 900, max: w - 130 }); txt(p.v, x + 110, yy + 126, 24, { gras: 500, coul: '#e4dcf7', max: w - 130 }); });
       y += lp * 170;
     }
+    if (eqs) { txt(eqs, W / 2, y + 56, 34, { al: 'center', coul: '#ffd166' }); y += 56; }
     txt(fin.chiffres.join(' · '), W / 2, y + 60, 32, { al: 'center' });
     txt('À bientôt pour une nouvelle soirée ! 🎶', W / 2, y + 115, 32, { al: 'center', gras: 500, coul: '#e4dcf7' });
     return c.toDataURL('image/jpeg', .88);

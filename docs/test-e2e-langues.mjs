@@ -32,7 +32,7 @@ const preset = () => { if (localStorage.getItem('tclp-data-v1')) return; localSt
   settings: { levels: false, precharge: false }, cur: { karaoke: null, blind: null, lyrics: null } })); };
 const rm = await mk({ viewport: { width: 400, height: 860 }, isMobile: true, hasTouch: true }, preset); await rm.goto(BASE + 'remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const pl = await mk(mob, fakeSR); await pl.goto(BASE + 'player.html?room=' + code);
-await pl.fill('#pseudo', 'Bob'); await pl.click('.av-btn[data-id=mj]'); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 });
+await pl.fill('#pseudo', 'Bob'); await pl.$eval('.av-btn[data-id=mj]', e => e.click()); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 });
 const pilule = zone => pl.$eval(zone + ' [data-langues] .on', e => e.textContent), langs = () => pl.evaluate(() => window.__langs);
 const dicter = async (btn, ...dit) => { await pl.evaluate(d => { window.__dit = d; }, dit); await pl.dispatchEvent(btn, 'pointerdown', { pointerId: 1, isPrimary: true }); await pl.waitForTimeout(250); await pl.dispatchEvent(btn, 'pointerup', { pointerId: 1, isPrimary: true }); await pl.waitForTimeout(100); };
 const lancer = (jeu, i) => rm.$eval(`#list-${jeu} [data-play="${i}"]`, e => e.click());

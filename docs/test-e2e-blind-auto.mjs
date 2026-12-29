@@ -22,7 +22,7 @@ const code = await tv.textContent('#code');
 const mob = { viewport: { width: 400, height: 860 }, isMobile: true };
 const rm = await mk(mob, 'HOST'); await rm.goto(BASE + 'remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const names = ['Alice', 'Bob', 'Chloe', 'Dede'], P = {};
-for (const n of names) { const p = await mk(mob, n); await p.goto(BASE + 'player.html?room=' + code); await p.fill('#pseudo', n); await p.click('.av-btn[data-id=mj]'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); P[n] = p; }
+for (const n of names) { const p = await mk(mob, n); await p.goto(BASE + 'player.html?room=' + code); await p.fill('#pseudo', n); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); P[n] = p; }
 const addSong = async (title, artist) => {
   await rm.$eval('[data-add=blind]', e => e.click());
   await rm.setInputFiles('#media-file', { name: title + '.wav', mimeType: 'audio/wav', buffer: wav });

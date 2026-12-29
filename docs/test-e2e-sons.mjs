@@ -21,7 +21,7 @@ const code = await tv.textContent('#code');
 const mob = { viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 };
 const rm = await mk(mob, 'HOST'); await rm.goto(BASE + 'remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const P = {};
-for (const n of ['Alice', 'Bob']) { const p = await mk(mob, n); await p.goto(BASE + 'player.html?room=' + code); await p.fill('#pseudo', n); await p.click('.av-btn[data-id=mj]'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); P[n] = p; }
+for (const n of ['Alice', 'Bob']) { const p = await mk(mob, n); await p.goto(BASE + 'player.html?room=' + code); await p.fill('#pseudo', n); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); P[n] = p; }
 ok(await rm.$eval('#sfx-bar', e => e.offsetParent !== null) && await rm.$eval('#tr-more', e => !e.contains(document.getElementById('cue-good'))), 'boutons d\'effets visibles sans déplier « Plus »');
 const osc = () => tv.evaluate(() => window.__osc);
 for (const k of ['applause', 'rires', 'huees', 'tambour', 'suspense', 'fanfare', 'ohnon']) {

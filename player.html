@@ -62,6 +62,19 @@
 
   <section id="tab-jeu">
     <div id="phase" class="phase hidden"></div>
+    <!-- Équipe : créer, rejoindre, puis solo ou équipe pour chaque jeu -->
+    <div id="eq-box" class="card hidden">
+      <div id="eq-moi" class="eq-ligne"></div>
+      <div id="eq-choix" class="hidden">
+        <p class="muted" id="eq-txt"></p>
+        <div id="eq-modes"></div>
+        <div id="eq-liste"></div>
+        <label for="eq-nom">Créer une équipe</label>
+        <div class="row"><input id="eq-nom" maxlength="20" placeholder="Nom de l'équipe" autocomplete="off" style="flex:1;min-width:0"><button class="btn g" id="eq-creer" type="button">Créer</button></div>
+        <div class="row"><button class="btn" id="eq-solo" type="button"></button><button class="btn" id="eq-quitter" type="button">🚪 Quitter l'équipe</button></div>
+      </div>
+      <p class="said" id="eq-status" aria-live="polite"></p>
+    </div>
     <div id="kv-box" class="card hidden"><div class="row" style="justify-content:space-between"><h2 id="kv-title">⭐ Note</h2><b id="kv-time" class="big-time"></b></div><p class="alerte-note" id="kv-alerte"></p><div class="notes20" id="kv-notes"></div><p class="said" id="kv-status" aria-live="polite"></p></div>
     <div id="idle" class="card center"><div class="big-emo">📺</div><p id="idle-txt">Regarde l'écran de la télé !</p></div>
 
@@ -160,10 +173,12 @@
       <div class="row"><button class="btn p big" id="sv-image" type="button">🖼 Garder ou partager l'image</button><button class="btn" id="sv-pdf" type="button">📄 En PDF</button></div>
       <p class="said" id="sv-status" aria-live="polite"></p></div>
     <div class="card"><h2>🏆 Classement</h2><ol id="board" class="list"></ol></div>
+    <div class="card hidden" id="eq-board"><h2>👥 Équipes</h2><ol id="eq-rang" class="list"></ol></div>
     <div class="card"><h2>📏 Qui donne les points ?</h2>
       <ul class="rules">
         <li><b>🎧 Blind test</b> : l'appli, dès que tu réponds (titre, artiste, bonus aux 3 plus rapides). L'animateur peut corriger.</li>
         <li><b>📝 Tu connais les paroles ?</b> : l'appli donne les points du niveau au candidat si tous les mots cachés sont justes ; l'animateur peut annuler. Quiz : l'appli.</li>
+        <li><b>👥 En équipe</b> : une seule réponse par équipe au blind test et au TCLP, et chaque membre gagne les points. Au karaoké, la note du chanteur s'ajoute aussi au score de son équipe.</li>
         <li><b>🙈 Ta chanson</b> (celle que tu as proposée) : tu connais la réponse ! Blind test : pas de points pour toi sur ce titre. Tu connais les paroles ? : moitié des points et pas de bonus du plus rapide au quiz.</li>
         <li><b>🎤 Karaoké</b> : vous ! Chacun note sur 20, sauf ceux qui chantent. La moyenne s'ajoute au score total.</li>
       </ul></div>

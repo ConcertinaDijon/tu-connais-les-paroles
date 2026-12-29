@@ -325,4 +325,11 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Partie : lancement et fin (session 80)
 - `data.partie = {id, nom, date 'AAAA-MM-JJ', debut, fin}` (`fin` = 0 en cours). `data.parties = [{id, vue}]` : 20 parties terminées, `vue` = `finVue()`, sans photos (elles sont reprises de `data.players` si le joueur existe encore).
-- `lancerPartie()`, `terminerPartie()`, `reprendrePartie()`, `archiver()`, `scoresAZero()` (aussi utilisé par « Scores à 0 ») dans `js/remote.js`. `scene.partie` et `pstate.partie` = `{nom, date}` ou null. Dates en toutes lettres : `TCLP.jourLong()`.
+- `lancerPartie()`, `terminerPartie()`, `reprendrePartie()`, `archiver()`, `scoresAZero()` (aussi utilisé par « Scores à 0 ») dans `js/remote.js`. `scene.partie` et `pstate.partie` = `{nom, date}` ou null.
+
+## Équipes (session 81)
+- `data.teams = [{id, name, coul, score, sc, auto}]` (les équipes sans smartphones sont les mêmes). Joueur : `p.eq` = id de l'équipe, `p.em = {jeu: false}` s'il joue ce jeu en solo. `eqJoue(pid, jeu)` = son équipe pour ce jeu ou null ; `membres(id, jeu)` ; `addEq(id, jeu, pts)`.
+- Messages du joueur : `{t:'equipe', nom}` (créer), `{t:'equipe', id}` (rejoindre, '' pour quitter), `{t:'eqMode', game, v}` ; réponse `ackEquipe`. La TV ne relaie que les messages de sa liste (`onPlayerMsg` dans `js/tv.js`). `pstate.teams`, `pstate.jeu = {g, at}` (dernière session lancée), `board[].eq / em`.
+- Blind test : `blindConcurrents()` = joueurs en solo et équipes ; `B.eq` fige les équipes au lancement de l'extrait, `B.apEq` = points déjà donnés aux équipes. `blindResults()` reste par joueur (`t, a` de l'équipe ; `mt, ma` les siens).
+- TCLP : `data.lteq` = équipe appelée (prioritaire sur `data.lteam`). Chacun pour soi : une entrée par équipe dans `L.multi.rep` (`eq`, `m` = membres) ; `{t:'eqRep'}` montre la réponse aux seuls coéquipiers. Quiz : la première réponse est recopiée pour les membres (`par`).
+- Dates : `TCLP.dateFr()` (affichage) et `TCLP.dateIso()` (saisie).

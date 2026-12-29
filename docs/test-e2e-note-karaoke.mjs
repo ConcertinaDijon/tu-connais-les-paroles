@@ -11,7 +11,7 @@ const code = await tv.textContent('#code');
 const anim = await page({ width: 400, height: 860 }, true); await anim.goto('http://localhost:8080/remote.html?room=' + code); await anim.waitForSelector('#dot.on', { timeout: 15000 });
 const touche = async sel => { await anim.$eval(sel, e => e.click()); await anim.waitForTimeout(250); };
 const join = async (n, av) => { const p = await page({ width: 360, height: 740 }, true); await p.goto('http://localhost:8080/player.html?room=' + code);
-  await p.fill('#pseudo', n); await p.click('.av-btn[data-id=' + av + ']'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)'); return p; };
+  await p.fill('#pseudo', n); await p.$eval('.av-btn[data-id=' + av + ']', e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)'); return p; };
 const anna = await join('Anna', 'mj'), bob = await join('Bob', 'napoleon'), cat = await join('Cat', 'robot');
 const pause = ms => anim.waitForTimeout(ms);
 const note = (p, n) => p.click(`#kv-notes [data-n="${n}"]`);

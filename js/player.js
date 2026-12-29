@@ -16,9 +16,11 @@
 
   /* ---------- Écran « rejoindre » ---------- */
   function buildAvatars() {
-    $('avatars').innerHTML = TCLP_AVATAR_CATS.map(c => `<h3>${esc(c)}</h3><div class="agrid">` +
-      TCLP_AVATARS.filter(a => a.cat === c).map(a => `<button type="button" class="av-btn ${a.id === selAvatar ? 'sel' : ''}" data-id="${a.id}" aria-label="${esc(a.name)}">
-        <img src="${avatarUrl(a.id)}" alt=""><span>${esc(a.name)}</span></button>`).join('') + '</div>').join('');
+    // Un thème = un volet ; ouvert au départ : celui de l'avatar choisi, sinon le premier
+    const choisi = (TCLP_AVATARS.find(a => a.id === selAvatar) || {}).cat || TCLP_AVATAR_CATS[0];
+    $('avatars').innerHTML = TCLP_AVATAR_CATS.map(c => { const l = TCLP_AVATARS.filter(a => a.cat === c); return `<details class="av-cat" ${c === choisi ? 'open' : ''}><summary><b>${esc(c)}</b><span class="av-mini">${l.slice(0, 3).map(a => `<img src="${avatarUrl(a.id)}" alt="">`).join('')}</span><small>${l.length}</small></summary><div class="agrid">` +
+      l.map(a => `<button type="button" class="av-btn ${a.id === selAvatar ? 'sel' : ''}" data-id="${a.id}" aria-label="${esc(a.name)}">
+        <img src="${avatarUrl(a.id)}" alt=""><span>${esc(a.name)}</span></button>`).join('') + '</div></details>'; }).join('');
     $('avatars').querySelectorAll('.av-btn').forEach(b => b.onclick = () => {
       selAvatar = b.dataset.id; selPhoto = ''; $('ph-edit').classList.add('hidden');
       $('avatars').querySelectorAll('.av-btn').forEach(x => x.classList.toggle('sel', x === b));
@@ -172,7 +174,7 @@
     }
     if (m.t === 'ackQuiz' && m.key === quizKey) {
       if (m.ok) myChoice = m.c;
-      $('qz-status').textContent = m.ok ? '✓ Réponse enregistrée. Regarde l\'écran !' : '⚠ ' + m.reason;
+      $('qz-status').textContent = m.ok && m.par ? '✓ ' + m.par + ' a répondu pour ton équipe. Regarde l\'écran !' : m.ok ? '✓ Réponse enregistrée. Regarde l\'écran !' : '⚠ ' + m.reason;
       renderQuiz();
     }
     if (m.t === 'joker' && m.key === quizKey) {
@@ -180,6 +182,8 @@
       if (m.k === 'fifty') removed = m.remove; else $('qz-status').textContent = '💡 La réponse commence par « ' + m.word + ' »';
       renderQuiz();
     }
+    if (m.t === 'ackEquipe') { if (m.ok) { if (eqAtt) { eqAtt = false; eqOuvert = false; $('eq-nom').value = ''; } } else { eqAtt = false; $('eq-status').textContent = '⚠ ' + m.reason; } renderEquipe(); }
+    if (m.t === 'eqRep') { eqRep = m; render(); }
     if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'ackKvote') onAckKvote(m);
     if (m.t === 'cat') onCat(m);
@@ -431,10 +435,11 @@
     if (lc && lc.res) $('lc-res').textContent = !r ? 'Tu n\'as pas répondu cette fois.' : r.win ? '🎉 Bravo ! +' + TCLP.fmtPts(r.pts) + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté ! Regarde la bonne réponse sur la télé.';
     $('lc-box').classList.toggle('hidden', !mine);
     if (!mine) { lcStop(); lcChrono(null); return !!(lc && lc.res && suisCand(lc)); }
-    const eq = lc.mode === 'equipe' && lc.ids.length > 1, noms = eq ? lc.ids.filter(x => x !== me.id).map(x => ((state.board || []).find(p => p.id === x) || {}).pseudo).filter(Boolean).join(', ') : '';
-    $('lc-title').textContent = eq ? '👥 À votre équipe ! Chantez la suite' : lc.mode === 'tous' ? '⚔️ Chacun pour soi ! Donne la suite' : '🎤 C\'est à toi ! Chante la suite';
-    $('lc-aide').textContent = eq ? 'Avec ' + noms + '. Une seule réponse pour l\'équipe : la dernière envoyée compte.' : lc.mode === 'tous' ? 'Personne ne voit ta réponse avant la vérification. Tu peux la corriger et la renvoyer jusque-là.' : 'L\'animateur reçoit ta réponse et l\'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu\'il n\'a pas vérifié.';
-    $('lc-equipe').textContent = eq && lc.prop ? '📝 ' + (lc.prop.pid === me.id ? 'Ta réponse' : 'Réponse de ' + lc.prop.nom) + ' pour l\'équipe : « ' + lc.prop.txt + ' »' : '';
+    const monEq = lc.mode === 'tous' && enEquipe('lyrics');    // chacun pour soi, mais mon équipe ne donne qu'une réponse
+    const eq = lc.mode === 'equipe' && (lc.ids.length > 1 || lc.eq), noms = eq ? lc.ids.filter(x => x !== me.id).map(x => ((state.board || []).find(p => p.id === x) || {}).pseudo).filter(Boolean).join(', ') : '';
+    $('lc-title').textContent = eq ? '👥 À votre équipe ! Chantez la suite' : monEq ? '👥 Réponse de l\'équipe ' + monEq.name : lc.mode === 'tous' ? '⚔️ Chacun pour soi ! Donne la suite' : '🎤 C\'est à toi ! Chante la suite';
+    $('lc-aide').textContent = monEq ? 'Une seule réponse pour ton équipe : la dernière envoyée compte. Les autres équipes ne la voient pas.' : eq ? (noms ? 'Avec ' + noms + '. ' : '') + 'Une seule réponse pour l\'équipe : la dernière envoyée compte.' : lc.mode === 'tous' ? 'Personne ne voit ta réponse avant la vérification. Tu peux la corriger et la renvoyer jusque-là.' : 'L\'animateur reçoit ta réponse et l\'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu\'il n\'a pas vérifié.';
+    $('lc-equipe').textContent = monEq && eqRep && eqRep.key === lc.key ? '📝 Réponse de ' + eqRep.nom + ' pour l\'équipe : « ' + eqRep.txt + ' »' : eq && lc.prop ? '📝 ' + (lc.prop.pid === me.id ? 'Ta réponse' : 'Réponse de ' + lc.prop.nom) + ' pour l\'équipe : « ' + lc.prop.txt + ' »' : '';
     // P11 : combien de mots chercher (jamais les mots eux-mêmes)
     const n = lc.mots || 0, pl = n > 1 ? 's' : '';
     $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
@@ -620,7 +625,7 @@
       if (own) { micWanted = false; stopMic(); }
       const bzShow = !!b.buzz && !own && b.open;                 // mode buzzer (P17) : un gros bouton à la place des réponses
       if (b.buzz) { micWanted = false; stopMic(); }
-      const form = !b.buzz && !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
+      const form = !b.buzz && !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)) || (mine.eq && !(mine.t && mine.a) && !mine.mt && !mine.ma));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
       $('blind-form').classList.toggle('hidden', !form);
       $('blind-buzz').classList.toggle('hidden', !bzShow);
       $('blind-closed').classList.toggle('hidden', form || bzShow);
@@ -630,6 +635,7 @@
         if (b.revealed) {
           h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
           const r = mine;
+          if (r && r.eq) h += '<p class="muted">👥 Résultat de ton équipe</p>';
           if (own) h += '<p class="res">🙈 C\'était ta chanson : pas de points pour toi.</p>';
           else if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
           else h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
@@ -639,6 +645,7 @@
         $('blind-closed').innerHTML = h;
       }
     }
+    renderEquipe();
     const rule = (state && state.suggest) || { ok: true };
     const singing = !!(state && [].concat(state.singing || []).includes(me.id));
     const open = (!state || state.suggestOpen !== false) && rule.ok && !singing;
@@ -652,6 +659,56 @@
     $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id || (s.avec || []).includes(me.id) ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
       : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';
   }
+
+  /* ---------- Équipe (demande de LiLoo, 29/12/2026) ----------
+     state.teams = [{id, name, coul, score, m: [ids]}] ; dans state.board : eq = mon équipe, em = {jeu: false} si je joue ce jeu en solo.
+     Proposé à l'arrivée ; ensuite une ligne avec solo ou équipe pour le jeu en cours, rappelée à chaque nouvelle session (state.jeu). */
+  const EQ_JEUX = { blind: '🎧 Blind test', lyrics: '📝 TCLP', karaoke: '🎤 Karaoké' }, EQ_VU = 'tclp-equipe-vu';
+  let eqOuvert = false, eqAtt = false, eqRep = null, eqSes = null, eqNeuf = false, eqApres = null;
+  const moiBoard = () => ((state && state.board) || []).find(p => p.id === me.id) || {};
+  const monEquipe = () => ((state && state.teams) || []).find(t => t.id === moiBoard().eq) || null;
+  const enEquipe = g => (moiBoard().em || {})[g] === false ? null : monEquipe();
+  const eqVuCle = () => room + ':' + ((state && state.partie && state.partie.id) || '');
+  const eqBascule = g => { const e = !!enEquipe(g); return `<span class="eq-bas" role="group" aria-label="${EQ_JEUX[g]}"><button type="button" class="btn s ${e ? '' : 'act'}" data-eqm="${g}" data-v="" aria-pressed="${!e}">Solo</button><button type="button" class="btn s ${e ? 'act' : ''}" data-eqm="${g}" data-v="1" aria-pressed="${e}">Équipe</button></span>`; };
+  function renderEquipe() {
+    const box = $('eq-box'), T = state && state.teams;
+    box.classList.toggle('hidden', !T || !moiBoard().id); if (!T || !moiBoard().id) return;
+    const t = monEquipe(), jeu = state.jeu, g = EQ_JEUX[state.mode] ? state.mode : jeu && jeu.g, b = state.blind;
+    const noms = x => x.m.filter(id => id !== me.id).map(id => ((state.board || []).find(p => p.id === id) || {}).pseudo).filter(Boolean).join(', ');
+    if (jeu && jeu.at !== eqSes) { eqNeuf = !!t && eqSes !== null; eqSes = jeu.at; if (eqNeuf && navigator.vibrate) navigator.vibrate(120); }
+    else if (!jeu) eqSes = 0;
+    if (EQ_JEUX[state.mode]) eqNeuf = false;                     // la première chanson est lancée
+    const propose = !t && localStorage.getItem(EQ_VU) !== eqVuCle(), ouvert = eqOuvert || (propose && !(b && b.open));
+    box.classList.toggle('neuf', eqNeuf);
+    const poser = (id, h) => { if ($(id).dataset.h !== h) { $(id).innerHTML = h; $(id).dataset.h = h; } };
+    poser('eq-moi', !t ? (ouvert ? '<h2>👥 Solo ou en équipe ?</h2>' : '<button type="button" class="btn s" data-eqo>👥 Créer ou rejoindre une équipe</button>')
+      : (eqNeuf ? `<b class="eq-q">Nouvelle session ${EQ_JEUX[jeu.g]} : tu joues comment ?</b>` : '') + `<span class="eq-nom"><i class="eq-pt" style="--eq:${esc(t.coul)}"></i><b>${esc(t.name)}</b></span>${g && !ouvert ? eqBascule(g) : ''}<button type="button" class="btn s" data-eqo aria-label="Changer d'équipe ou de mode">${ouvert ? '✖' : '✎'}</button>`);
+    $('eq-choix').classList.toggle('hidden', !ouvert);
+    $('eq-txt').textContent = t ? (noms(t) ? 'Avec ' + noms(t) + '. ' : 'Personne d\'autre dans cette équipe pour l\'instant. ') + 'Choisis pour chaque jeu, et change quand tu veux :'
+      : 'Rejoins une équipe ou crée la tienne. Tu pourras changer à tout moment, et choisir solo ou équipe pour chaque jeu.';
+    poser('eq-modes', t ? Object.keys(EQ_JEUX).map(k => `<div class="eq-ligne"><span class="eq-nom">${EQ_JEUX[k]}</span>${eqBascule(k)}</div>`).join('') : '');
+    poser('eq-liste', T.filter(x => x !== t).map(x => `<button type="button" class="btn eq-l" data-eqid="${esc(x.id)}"><i class="eq-pt" style="--eq:${esc(x.coul)}"></i><span><b>${esc(x.name)}</b><small>${esc(noms(x)) || 'personne pour l\'instant'}</small></span><em>${t ? 'Changer' : 'Rejoindre'}</em></button>`).join(''));
+    $('eq-solo').textContent = t ? '✔ Fermer' : '🙋 Je joue en solo'; $('eq-quitter').classList.toggle('hidden', !t);
+    const r = b && b.open && enEquipe('blind') && b.results && b.results[me.id];           // ce que l'équipe a déjà trouvé
+    if (eqApres && b && b.open && eqApres === b.key) $('eq-status').textContent = 'Compte à partir du prochain extrait.';
+    else if (r && r.eq && (r.t || r.a) && !(r.mt && r.ma)) $('eq-status').textContent = '👥 Trouvé par ton équipe : ' + [r.t && '🎵 titre', r.a && '🎤 artiste'].filter(Boolean).join(' et ');
+    else if (/^(👥 Trouvé|Compte à)/.test($('eq-status').textContent)) $('eq-status').textContent = '';
+    const cl = T.filter(x => x.score || x.m.length).sort((x, y) => y.score - x.score);
+    $('eq-board').classList.toggle('hidden', !cl.length);
+    poser('eq-rang', cl.map((x, i) => `<li class="${x === t ? 'cur' : ''}"><b class="rk">${i + 1}</b><i class="eq-pt" style="--eq:${esc(x.coul)}"></i><span class="t"><b>${esc(x.name)}</b><small>${esc(x.m.map(id => ((state.board || []).find(p => p.id === id) || {}).pseudo).filter(Boolean).join(', '))}</small></span><b class="pt">${TCLP.fmtPts(x.score)}</b></li>`).join(''));
+  }
+  const eqEnvoie = m => { $('eq-status').textContent = send(m) ? '' : '⚠ Pas de connexion, réessaie dans un instant.'; };
+  const eqFerme = () => { eqOuvert = false; localStorage.setItem(EQ_VU, eqVuCle()); renderEquipe(); };
+  $('eq-box').onclick = e => {
+    const o = e.target.closest('[data-eqo]'), l = e.target.closest('[data-eqid]'), m = e.target.closest('[data-eqm]');
+    if (o) { if ($('eq-choix').classList.contains('hidden')) { eqOuvert = true; renderEquipe(); } else eqFerme(); }
+    else if (l) { eqAtt = true; eqEnvoie({ t: 'equipe', id: l.dataset.eqid }); }
+    else if (m) { eqNeuf = false; eqEnvoie({ t: 'eqMode', game: m.dataset.eqm, v: !!m.dataset.v }); if (m.dataset.eqm === 'blind' && state.blind && state.blind.open) eqApres = state.blind.key; }
+  };
+  const eqCree = () => { const nom = $('eq-nom').value.trim(); if (!nom) { $('eq-status').textContent = '⚠ Donne un nom à ton équipe.'; return; } eqAtt = true; eqEnvoie({ t: 'equipe', nom }); };
+  $('eq-creer').onclick = eqCree; $('eq-nom').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); eqCree(); } };
+  $('eq-solo').onclick = eqFerme;
+  $('eq-quitter').onclick = () => { localStorage.setItem(EQ_VU, eqVuCle()); eqAtt = true; eqEnvoie({ t: 'equipe', id: '' }); };
 
   /* ---------- Buzzer du blind test (P17, revu en P21) : l'animateur décide de l'ordre (heure de réception) ----------
      b.buzz = {cur, left, sec, ft, fa, art, last, cool, nob} : ids seulement, jamais la solution. */

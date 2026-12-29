@@ -183,6 +183,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <div id="l-chrono-box" class="row hidden" style="margin-top:8px"><span class="muted">⏱ Minuteur du candidat</span><b id="l-chrono" style="font-size:22px;color:var(--gold)">—</b><button class="btn s" id="l-chrono-pause">⏸ Pause</button><button class="btn s" id="l-chrono-plus">+15 s</button></div>
     <label class="prio lm-lbl">Qui répond ? (réponse dictée ou écrite sur le téléphone)</label>
     <div class="lm-choix prio" role="group" aria-label="Qui répond"><button type="button" class="btn s" data-lm="solo">🎤 Un candidat</button><button type="button" class="btn s" data-lm="equipe">👥 Une équipe</button><button type="button" class="btn s" data-lm="tous">⚔️ Chacun pour soi</button></div>
+    <div class="row prio" id="l-eqs"></div>
     <div class="coches prio" id="l-equipe"></div>
     <div class="prio" id="l-tous" aria-live="polite"></div>
     <div class="row prio" id="l-solo"><select aria-label="Candidat" id="l-cand" style="flex:1"></select><label class="inline"><input type="checkbox" id="l-direct"> Envoi direct à la TV</label></div>
@@ -246,13 +247,15 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <ul class="rules">
       <li><b>🎧 Blind test</b> : l'appli, dès qu'une réponse arrive (titre, artiste, bonus aux 3 plus rapides). L'animateur corrige d'un toucher.</li>
       <li><b>📝 Tu connais les paroles ?</b> : l'appli, au candidat, à chaque membre de l'équipe ou à chaque joueur (chacun pour soi), si tous les mots cachés sont justes après « Vérifier » (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.</li>
+      <li><b>👥 En équipe</b> : au blind test et au TCLP, une seule réponse par équipe, et chaque membre gagne les points. Le score de l'équipe les compte une seule fois. Au karaoké, la note va au chanteur et s'ajoute aussi au score de son équipe.</li>
       <li><b>🙈 Chanson proposée par un joueur</b> : il connaît la réponse. Blind test : aucun point pour lui sur ce titre (les bonus vont aux autres). Tu connais les paroles ? : moitié des points (0,5 · 1 · 2,5 · 5) et pas de bonus du plus rapide au quiz.</li>
       <li><b>🎤 Karaoké</b> : la moyenne des notes sur 20 données par tout le monde, sauf ceux qui chantent. Elle compte dans le score total.</li>
     </ul>
   </div>
 
   <div class="card">
-    <h2 style="margin-top:0">👥 Équipes (sans smartphones)</h2>
+    <h2 style="margin-top:0">👥 Équipes</h2>
+    <p class="muted">Les joueurs créent ou rejoignent une équipe sur leur téléphone, et choisissent solo ou équipe pour chaque jeu. Sans smartphones, ajoutez les équipes ici et comptez leurs points à la main.</p>
     <div id="teams"></div>
     <div class="row"><button class="btn g" id="t-add">＋ Équipe</button><button class="btn p" id="t-show">📺 Afficher sur la TV</button><button class="btn" id="t-reset">Remettre à 0</button></div>
   </div>
@@ -433,8 +436,9 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <p class="muted" id="partie-info"></p>
     <label class="prio" for="partie-nom">Nom de la partie ou de l'événement (facultatif)</label>
     <input id="partie-nom" maxlength="40" placeholder="Ex. : Réveillon du Nouvel An" autocomplete="off">
-    <label class="prio" for="partie-date">Date</label>
-    <input id="partie-date" type="date">
+    <label class="prio" for="partie-date">Date (JJ/MM/AAAA)</label>
+    <div class="date-fr"><input id="partie-date" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off"><span class="btn" aria-hidden="true">📅<input type="date" id="partie-cal" tabindex="-1"></span></div>
+    <p class="alert err hidden" id="partie-err">Cette date n'existe pas. Écrivez-la sous la forme JJ/MM/AAAA, par exemple 31/12/2026.</p>
     <label class="inline" id="partie-zero-l"><input type="checkbox" id="partie-zero" checked> Remettre les scores à zéro (joueurs et équipes)</label>
     <p class="muted" id="partie-garde"></p>
     <div class="row" style="justify-content:flex-end;margin-top:12px">

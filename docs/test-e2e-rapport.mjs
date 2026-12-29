@@ -44,7 +44,7 @@ ok(/Problème signalé depuis la TV/.test(texte()), 'journal de la TV dans le fi
 
 await tv.screenshot({ path: process.env.CAPTURE ? process.env.CAPTURE + '/tv.png' : '/tmp/rapport-tv.png' });
 const p = await page('player.html?room=' + code);
-await p.fill('#pseudo', 'Lulu'); await p.click('.av-btn[data-id=mj]'); await p.click('#rap-join');
+await p.fill('#pseudo', 'Lulu'); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#rap-join');
 ok(await attendre(async () => /prochaine connexion/.test(await p.textContent('#rap-join-status'))), 'joueur pas encore connecté : demande gardée');
 await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)');
 ok(await attendre(() => /Joueur « Lulu ».*Problème signalé par le joueur/.test(texte())), 'demande gardée envoyée à la connexion');

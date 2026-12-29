@@ -50,7 +50,7 @@ const refuse = () => { RTCPeerConnection.prototype.addIceCandidate = function ()
 await tv.evaluate(refuse);                 // des deux côtés, sinon l'un découvre l'autre en direct (adresse « prflx »)
 const p = await mk({ viewport: { width: 390, height: 844 }, isMobile: true }, 'JOUEUR', refuse);
 await p.goto(BASE + 'player.html?room=' + code);
-await p.fill('#pseudo', 'Yo man'); await p.click('.av-btn[data-id=mj]'); await p.click('#join-btn');
+await p.fill('#pseudo', 'Yo man'); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#join-btn');
 await p.waitForFunction(() => /lente/.test(document.getElementById('join-msg').textContent), null, { timeout: 30000 }).catch(() => {});
 const msg = await p.textContent('#join-msg');
 ok(/Wi-Fi de la maison/.test(msg), 'conseil : se connecter au Wi-Fi de la télé', msg);

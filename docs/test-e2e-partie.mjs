@@ -24,15 +24,16 @@ check('bouton visible en haut, invite à lancer', (await anim.textContent('#btn-
 check('bouton lisible en entier', await anim.$eval('#btn-partie', e => e.scrollWidth <= e.clientWidth));
 await cap(anim, 'partie-bouton'); await anim.click('#btn-partie');
 const auj = await anim.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
-check('date du jour déjà remplie', await anim.inputValue('#partie-date') === auj);
+check('date du jour déjà remplie', await anim.inputValue('#partie-date') === auj.split('-').reverse().join('/'));
 check('prévenu : les scores actuels sont gardés', /Parties précédentes/.test(await anim.textContent('#partie-garde')));
-await anim.fill('#partie-nom', 'Réveillon chez Zorglub'); await anim.fill('#partie-date', '2026-12-31'); await cap(anim, 'partie-lancer');
+await anim.fill('#partie-nom', 'Réveillon chez Zorglub'); await anim.fill('#partie-date', '31/02/2026'); await anim.click('#partie-ok'); check('date impossible refusée', await anim.isVisible('#partie-err') && !(await D1()).partie);
+await anim.fill('#partie-date', ''); await anim.locator('#partie-date').pressSequentially('31122026'); check('barres ajoutées toutes seules', await anim.inputValue('#partie-date') === '31/12/2026', await anim.inputValue('#partie-date')); await cap(anim, 'partie-lancer');
 await anim.click('#partie-ok'); await pause(700); let d = await D1();
 check('partie enregistrée', d.partie.nom === 'Réveillon chez Zorglub' && d.partie.date === '2026-12-31' && !d.partie.fin, JSON.stringify(d.partie));
 check('scores à zéro, joueurs et équipes', Object.values(d.players).every(p => !p.score && !p.st) && !d.teams[0].score);
 check('session en cours fermée', !d.sessions.blind.active);
 check('soirée d\'essai gardée', d.parties.length === 1 && d.parties[0].vue.date === '2026-12-28' && d.parties[0].vue.rows[0].score === 7, JSON.stringify(d.parties));
-check('TV : nom et date', await tv.textContent('#tc-title') === '🎉 Réveillon chez Zorglub' && await tv.textContent('#tc-sub') === 'jeudi 31 décembre 2026', await tv.textContent('#tc-sub'));
+check('TV : nom et date', await tv.textContent('#tc-title') === '🎉 Réveillon chez Zorglub' && await tv.textContent('#tc-sub') === '31/12/2026', await tv.textContent('#tc-sub'));
 check('TV : jingle au nom de la partie', (await tv.textContent('#jingle')).includes('Réveillon chez Zorglub'));
 check('téléphone du joueur prévenu', (await joueur.textContent('#idle-txt')).includes('Réveillon chez Zorglub'), await joueur.textContent('#idle-txt'));
 await pause(7500); await cap(tv, 'partie-tv'); await cap(joueur, 'partie-joueur');
@@ -49,7 +50,7 @@ await anim.evaluate(() => document.querySelector('#players [data-v="1"]').click(
 // Fin
 await anim.click('#partie-go'); await pause(900); d = await D1();
 check('partie terminée et archivée', d.partie.fin > 0 && d.parties.length === 2 && d.parties[0].vue.nom === 'Réveillon 2026' && d.parties[0].vue.date === '2026-12-31');
-check('TV : écran de fin avec nom et date', /Réveillon 2026 · jeudi 31 décembre 2026/.test(await tv.textContent('#fin .fsub')), await tv.textContent('#fin')); await cap(tv, 'partie-fin');
+check('TV : écran de fin avec nom et date', /Réveillon 2026 · 31\/12\/2026/.test(await tv.textContent('#fin .fsub')), await tv.textContent('#fin')); await cap(tv, 'partie-fin');
 await joueur.waitForFunction(() => /^data:image/.test(document.getElementById('sv-img').src), null, { timeout: 8000 }); check('souvenir sur le téléphone du joueur', true);
 await anim.$eval('#parties-box', e => { e.open = true; e.scrollIntoView({ block: 'end' }); }); await cap(anim, 'partie-precedentes'); await large('parties précédentes');
 const [dl] = await Promise.all([anim.waitForEvent('download'), anim.click('#parties .partie-l:last-child [data-pa-t=image]')]); if (D) await dl.saveAs(D + '/partie-souvenir.jpg'); check('souvenir d\'une ancienne partie', /jpg$/.test(dl.suggestedFilename()));

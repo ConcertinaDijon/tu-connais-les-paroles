@@ -254,3 +254,7 @@
 
 ## Session 80 — 29/12/2026 (lancer et terminer une partie, avec nom et date)
 - En-tête de la télécommande sur téléphone (360 px) : aucune place pour un bouton de plus, il était écrasé sans que la page déborde. « Soirée » n'y montre plus que 🎉. Vérifier `scrollWidth <= clientWidth` du bouton, pas seulement la largeur de la page.
+
+## Session 81 — 29/12/2026 (équipes sur les téléphones, avatars en volets, dates JJ/MM/AAAA)
+- Classe CSS `eq` : déjà prise par l'égaliseur du blind test, les pastilles des joueurs en équipe étaient déformées. Classe renommée `equipier` ; chercher un nom de classe court dans `style.css` avant de l'employer.
+- `<input type="date">` affiche la date selon la langue du navigateur (31/12 devient 12/31) et cela ne se règle pas : champ texte à la place, le calendrier est posé, invisible, sur 📅.

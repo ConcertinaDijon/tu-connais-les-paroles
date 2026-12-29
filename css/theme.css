@@ -501,6 +501,7 @@ section[data-mode=prep] .list li.replie{display:none}
 .tv #fin .fprix span{min-width:0}
 .tv #fin .fprix small,.tv #fin .fprix b,.tv #fin .fprix em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tv #fin .fprix small{font-size:1.3vw;color:#ffd166}.tv #fin .fprix b{font-size:2vw;line-height:1.15}.tv #fin .fprix em{font-size:1.3vw}
+.tv #fin .fprix.serre{gap:.7vh}.tv #fin .fprix.serre div{padding:.3vh 1.2vw}.tv #fin .fprix.serre i{font-size:2.3vw}.tv #fin .fprix.serre b{font-size:1.7vw}.tv #fin .fprix.serre small,.tv #fin .fprix.serre em{font-size:1.15vw;line-height:1.2}
 .tv #fin .fpied{font-size:1.6vw}
 .tv #fin .cf{position:absolute;top:-4vh;width:1vw;height:1.6vw;opacity:.8;animation:cf 6s linear infinite}
 @keyframes cf{to{transform:translateY(108vh) rotate(720deg)}}
@@ -536,9 +537,47 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
   #l-panel>.lm-lbl{display:none}
   #l-panel>#l-solo{margin-top:4px}
 }
+/* Équipes : pastille de couleur (--eq), téléphone du joueur, télécommande, TV */
+.eq-pt{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--eq);flex:none;margin-right:8px;vertical-align:-1px}
+.eq-tag{border:2px solid var(--eq);border-radius:20px;padding:0 8px;font-size:13px;font-weight:700}
+.eq-m{margin:-4px 0 8px 22px}
+.eq-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.eq-ligne h2{margin:0}
+.eq-nom{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-q{flex:1 1 100%}
+.eq-bas{display:inline-flex;gap:4px}
+.eq-bas .btn{padding:8px 10px;min-height:44px}
+.eq-bas .act{background:var(--z);color:var(--ink);font-weight:900}
+#eq-box{padding:10px 12px}
+#eq-box.neuf{border:2px solid #ffd166}
+#eq-modes .eq-ligne{margin:6px 0}
+#eq-status:empty{display:none}
+#eq-status{font-size:16px;margin:6px 0 0}
+#eq-choix .row{margin-top:8px}
+#eq-moi .btn{padding-left:9px;padding-right:9px}
+#eq-moi .eq-bas .btn{font-size:14px}
+.eq-l{display:flex;align-items:center;width:100%;margin:6px 0;text-align:left}
+.eq-l span{flex:1;min-width:0}.eq-l small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eq-l em{font-style:normal;font-weight:700}
+.tv #scorebar .pc.equipier img{box-shadow:0 0 0 .3vw var(--eq)}
+.tv #scores .eqs{display:flex;flex-wrap:wrap;justify-content:center;gap:1vw;font-size:2vw}
+.tv #scores .eqs span{border:.25vw solid var(--eq);border-radius:3vw;padding:.3vh 1.4vw}
+/* Avatars rangés par thème, en volets */
+.av-cat{border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:0 10px}
+.av-cat summary{display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;list-style:none}
+.av-cat summary::-webkit-details-marker{display:none}
+.av-cat summary::before{content:'▸';font-size:20px}
+.av-cat[open] summary::before{content:'▾'}
+.av-cat summary b{flex:1}
+.av-mini img{width:30px;height:30px;border-radius:50%;margin-left:-8px;background:#fff}
+.av-cat[open] .av-mini{display:none}
+.av-cat .agrid{padding-bottom:10px}
+/* Date JJ/MM/AAAA : 📅 ouvre le calendrier du téléphone */
+.date-fr{display:flex;gap:8px}.date-fr>input{flex:1;min-width:0}
+.date-fr .btn{position:relative;overflow:hidden}
+.date-fr .btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 /* Partie : bouton de l'en-tête, fenêtre, parties précédentes */
 .remote header h1{min-width:0}
-#partie-date{color-scheme:dark}
+#partie-cal{color-scheme:dark}
 .remote header .court{display:none}
 @media (max-width:480px){
   .remote header{gap:6px}
@@ -554,7 +593,7 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 .lm-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .lm-choix .btn{min-height:48px;padding:6px 4px}
 .lm-choix .btn.ok{background:var(--z);color:var(--ink);font-weight:900}
-#l-panel:not([data-lm=equipe]) #l-equipe,#l-panel:not([data-lm=tous]) #l-tous,#l-panel[data-lm=equipe] #l-cand,#l-panel[data-lm=tous] #l-solo,#l-panel[data-lm=tous] #l-prop,#l-panel[data-lm=tous] #l-prop-lbl,#l-panel[data-lm=tous] #l-showprop,#l-panel[data-lm=tous] #l-heard{display:none}
+#l-panel:not([data-lm=equipe]) #l-eqs,#l-panel:not([data-lm=equipe]) #l-equipe,#l-panel:not([data-lm=tous]) #l-tous,#l-panel[data-lm=equipe] #l-cand,#l-panel[data-lm=tous] #l-solo,#l-panel[data-lm=tous] #l-prop,#l-panel[data-lm=tous] #l-prop-lbl,#l-panel[data-lm=tous] #l-showprop,#l-panel[data-lm=tous] #l-heard{display:none}
 .rep{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:6px 10px;border:2px solid #5a5288;border-radius:12px;background:#1b1630;color:var(--txt);font:inherit;text-align:left}
 .rep span{flex:1;min-width:0;overflow-wrap:anywhere}
 .rep i{font-style:normal;font-weight:900}

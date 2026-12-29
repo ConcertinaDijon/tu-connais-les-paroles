@@ -51,7 +51,7 @@ const preset = () => { if (localStorage.getItem('tclp-data-v1')) return; localSt
 const hostCtx = await b.newContext(mob); await hostCtx.addInitScript(peerCfg); await hostCtx.addInitScript(preset);
 const rm = await mk(hostCtx, 'HOST'); await rm.goto(BASE + 'remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const P = {};
-const join = async (p, n) => { await p.goto(BASE + 'player.html?room=' + code); await p.fill('#pseudo', n); await p.click('.av-btn[data-id=mj]'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); P[n] = p; };
+const join = async (p, n) => { await p.goto(BASE + 'player.html?room=' + code); await p.fill('#pseudo', n); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); P[n] = p; };
 { const c = await b.newContext(mob); await c.addInitScript(peerCfg); await join(await mk(c, 'Alice', noSR, spy), 'Alice'); }
 { const c = await b.newContext(mob); await c.addInitScript(peerCfg); await join(await mk(c, 'Bob', fakeSR, spy), 'Bob'); }
 { const p = await hostCtx.newPage(); p.on('pageerror', e => jsErr.push('Lili: ' + e.message)); await p.addInitScript(fakeSR); await p.addInitScript(() => { window.__srMode = 'deny'; }); await join(p, 'Lili'); }

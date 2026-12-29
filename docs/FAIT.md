@@ -631,3 +631,12 @@ Demande de LiLoo. Version `2026-12-29n`.
 - **🏁 Terminer la partie** : écran de fin sur la TV et tableau souvenir sur les téléphones, avec nom et date ; « ↩ Reprendre la dernière partie » en cas d'erreur.
 - **🗂 Parties précédentes** (onglet Scores) : les 20 dernières, avec leur souvenir en image ou PDF. Des scores jamais terminés y sont aussi gardés avant une remise à zéro.
 - Test `docs/test-e2e-partie.mjs`.
+
+## Session 81 — 29/12/2026 (équipes sur les téléphones, avatars en volets, dates JJ/MM/AAAA)
+Demande de LiLoo. Version `2026-12-29o`.
+- **Dates en JJ/MM/AAAA partout**, saisie comprise, quelle que soit la langue du téléphone ; 📅 ouvre le calendrier.
+- **Avatars** rangés par thème dans des volets à déplier et replier (6 thèmes).
+- **Équipes** : à l'arrivée, le joueur crée ou rejoint une équipe, ou reste en solo. Une ligne en haut de l'onglet Jeu permet de choisir solo ou équipe pour chaque jeu, à tout moment ; la question est rappelée à chaque nouvelle session.
+- **Points en équipe** (choix de Claude, à confirmer) : une seule réponse par équipe au blind test (les trouvailles des membres s'additionnent), au TCLP et au quiz ; chaque membre gagne les points, le score de l'équipe les compte une fois. Karaoké : la note va au chanteur et s'ajoute au score de son équipe.
+- **Animateur** : au TCLP, un bouton par équipe ; onglet Scores, membres sous chaque équipe. **TV** : couleur de l'équipe autour de l'avatar, classement des équipes, équipe de la soirée sur l'écran de fin et le souvenir.
+- Test `docs/test-e2e-equipes.mjs`. Les autres tests choisissent l'avatar même si son volet est replié.

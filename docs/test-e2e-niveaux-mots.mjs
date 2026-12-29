@@ -33,7 +33,7 @@ const preset = () => { if (localStorage.getItem('tclp-data-v1')) return; localSt
   lyrics: [{ id: 'l1', title: 'Chanson test', artist: 'Moi', lrc: "[00:00.30]Première ligne ici\n[00:01.50]je n'ai pas oublié ta voix\n[00:05.00]et la suite vient ici\n[00:07.00]le soleil brille encore\n[00:08.00]la nuit tombe doucement\n[00:09.00]fin de la chanson", hideIndex: 1, hideManual: true }],
   settings: { levels: true, perLevel: 2 }, lv: { i: 0, played: [] }, cur: { karaoke: null, blind: null, lyrics: null } })); };
 const rm = await mk(mob, 'HOST', preset); await rm.goto(BASE + 'remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
-const bob = await mk(mob, 'Bob'); await bob.goto(BASE + 'player.html?room=' + code); await bob.fill('#pseudo', 'Bob'); await bob.click('.av-btn[data-id=mj]'); await bob.click('#join-btn'); await bob.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 });
+const bob = await mk(mob, 'Bob'); await bob.goto(BASE + 'player.html?room=' + code); await bob.fill('#pseudo', 'Bob'); await bob.$eval('.av-btn[data-id=mj]', e => e.click()); await bob.click('#join-btn'); await bob.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 });
 const bobId = await bob.evaluate(() => JSON.parse(localStorage.getItem('tclp-player')).id);
 await rm.$eval('nav [data-tab=lyrics]', e => e.click());
 await rm.evaluate(() => document.querySelector('#list-lyrics [data-play]').click());

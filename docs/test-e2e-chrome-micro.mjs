@@ -19,7 +19,7 @@ async function run(args, label, expectMic) {
   const code = await tv.textContent('#code');
   const p = await mk({ viewport: { width: 390, height: 844 }, isMobile: true }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE + 'player.html?room=' + code);
-  await p.fill('#pseudo', 'Chromé'); await p.click('.av-btn[data-id=mj]'); await p.click('#join-btn');
+  await p.fill('#pseudo', 'Chromé'); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#join-btn');
   console.log(label);
   ok(await p.waitForSelector('#s-game:not(.hidden)', { timeout: 30000 }).then(() => true, () => false), 'le joueur rejoint la partie');
   const mic = await p.evaluate(() => TCLP.journal.list().find(e => /Micro (autorisé|refusé)/.test(e.m))?.m || '');

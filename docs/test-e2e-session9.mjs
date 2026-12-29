@@ -11,7 +11,7 @@ const code = await tv.textContent('#code');
 const rm = await mk({ width: 400, height: 860 }, true); await rm.goto('http://localhost:8080/remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const rc = async sel => { await rm.$eval(sel, e => e.click()); await rm.waitForTimeout(250); };
 const pl = await mk({ width: 390, height: 844 }, true); await pl.goto('http://localhost:8080/player.html?room=' + code);
-await pl.fill('#pseudo', 'Anna'); await pl.click('.av-btn[data-id=mj]'); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)');
+await pl.fill('#pseudo', 'Anna'); await pl.$eval('.av-btn[data-id=mj]', e => e.click()); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)');
 await rc('nav [data-tab=karaoke]');
 await rc('[data-bulk=karaoke]'); await rm.selectOption('#bulk-theme', 't01'); await rc('#dlg-bulk button[value=ok]');
 check('session créée avec le nom du thème', /Tubes français des années 80/.test(await rm.textContent('#sess-sel-karaoke')));

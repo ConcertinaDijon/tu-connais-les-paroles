@@ -18,7 +18,7 @@ const code = await tv.textContent('#code');
 const pc = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true }); await pc.addInitScript(peerCfg);
 const errs = []; const p1 = await pc.newPage(); p1.on('pageerror', e => errs.push(e.message));
 await p1.goto(BASE + 'player.html?room=' + code);
-await p1.fill('#pseudo', 'Double'); await p1.click('.av-btn[data-id=mj]'); await p1.click('#join-btn');
+await p1.fill('#pseudo', 'Double'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn');
 ok(await p1.waitForSelector('#s-game:not(.hidden)', { timeout: 30000 }).then(() => true, () => false), 'onglet 1 : rejoint la partie');
 const p2 = await pc.newPage(); p2.on('pageerror', e => errs.push(e.message));   // même navigateur : même joueur enregistré
 await p2.goto(BASE + 'player.html?room=' + code);

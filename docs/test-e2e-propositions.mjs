@@ -26,7 +26,7 @@ const code = (await tv.textContent('#code')).trim();
 const host = await mk('HOST', 'remote.html?room=' + code);
 ok(await until(() => host.$('#dot.on')), 'animateur connecté');
 const p1 = await mk('P1', 'player.html?room=' + code);
-await p1.fill('#pseudo', 'Lulu'); await p1.click('.av-btn[data-id=mj]'); await p1.click('#join-btn');
+await p1.fill('#pseudo', 'Lulu'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn');
 ok(await until(() => p1.$('#s-game:not(.hidden)')), 'joueur connecté');
 await host.evaluate(() => TCLP_YT.setCle('cle-de-test'));
 await p1.click('nav [data-tab=kara]');

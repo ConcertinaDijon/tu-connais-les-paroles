@@ -449,3 +449,10 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 ## Session 80 — 29/12/2026 (lancer et terminer une partie, avec nom et date)
 - [ ] (LiLoo) Lancer une partie avec un nom sur la vraie TV (jingle, nom, date), puis la terminer : le souvenir porte le nom et la date.
 - [x] (test auto) Lancement, correction du nom, fin, reprise, parties précédentes, téléphone de 360 px.
+
+## Session 81 — 29/12/2026 (équipes sur les téléphones, avatars en volets, dates JJ/MM/AAAA)
+Recharger la page de la TV, la télécommande et les téléphones avant d'essayer.
+- [ ] (LiLoo) Vrais téléphones : créer une équipe, la rejoindre, passer en solo entre deux sessions de blind test, puis TCLP en solo.
+- [ ] (LiLoo) Règle des points en équipe : convient-elle ?
+- [ ] (LiLoo) Calendrier 📅 de la date sur Android et iPhone (la saisie au clavier marche toujours).
+- [x] (test auto) Équipes dans les quatre façons de jouer, corrections de l'animateur, changement pendant un extrait, changement d'équipe, page rechargée.

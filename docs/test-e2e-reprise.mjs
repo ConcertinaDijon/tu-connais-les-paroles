@@ -14,7 +14,7 @@ const players = [];
 const names = ['Maman', 'Papa', 'Liloo', 'Mamie Jo', 'Bertrand', 'Chloé', 'Maximilien', 'Zoé', 'Tonton Marc', 'Inès', 'Le Grand Paul', 'Sophie', 'Nicolas', 'Camille', 'Théo', 'Anne-Charlotte', 'Jules', 'Emma', 'Victor', 'Léa', 'Hugo', 'Manon', 'Papi Roger', 'Juliette'];
 for (const n of names) {
   const p = await mk(390, 760); players.push(p); await p.goto('http://localhost:8080/player.html?room=' + code);
-  await p.fill('#pseudo', n); await p.click('.av-btn[data-id=mj]'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 8000 });
+  await p.fill('#pseudo', n); await p.$eval('.av-btn[data-id=mj]', e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 8000 });
 }
 await tv.waitForTimeout(800); await tv.screenshot({ path: '/tmp/p1-salon.png' });
 const inside = sel => tv.$$eval(sel, els => els.length && els.every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }));

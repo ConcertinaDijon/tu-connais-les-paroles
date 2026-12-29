@@ -19,7 +19,7 @@ const mob = { viewport: { width: 390, height: 844 }, isMobile: true };
 const host = await mk(mob, 'HOST'); await host.goto(BASE + 'remote.html?room=' + code); await host.waitForSelector('#dot.on', { timeout: 15000 });
 const p1 = await mk(mob, 'P1'); await p1.goto(BASE + 'player.html?room=' + code);
 await p1.evaluate(() => Promise.reject(new Error('promesse de test')).catch ? setTimeout(() => Promise.reject(new Error('promesse de test'))) : 0);
-await p1.fill('#pseudo', 'Lulu'); await p1.click('.av-btn[data-id=mj]'); await p1.click('#join-btn'); await p1.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 });
+await p1.fill('#pseudo', 'Lulu'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn'); await p1.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 });
 await p1.evaluate(() => TCLP.journal.log('info', 'clé github_pat_ABCDEF123456 et image data:image/jpeg;base64,AAAA'));
 const J = () => host.evaluate(() => TCLP.journal.list());
 ok(await until(async () => (await J()).some(e => e.r === 'tv' && /erreur TV de test/.test(e.m)), 10000), 'erreur JS de la TV reçue par l\'animateur');
@@ -45,7 +45,7 @@ await host.evaluate(() => { document.querySelector('button[data-tab=data]').clic
 { const jj = await J(); ok(jj.length <= 2, 'vider', jj.length + ' ' + jj.slice(0,5).map(e=>e.r+':'+e.k+':'+e.m).join(' / ')); }
 // joueur bloqué : bouton « Copier le diagnostic »
 const px = await mk(mob, 'PX'); await px.goto(BASE + 'player.html?room=ZZZZ');
-await px.fill('#pseudo', 'Perdu'); await px.click('.av-btn[data-id=mj]'); await px.click('#join-btn');
+await px.fill('#pseudo', 'Perdu'); await px.$eval('.av-btn[data-id=mj]', e => e.click()); await px.click('#join-btn');
 ok(await until(() => px.$eval('#diag-join', e => !e.classList.contains('hidden')), 30000), 'joueur bloqué : bouton visible');
 await px.click('#diag-join'); await px.waitForTimeout(300);
 const diag = await px.evaluate(() => navigator.clipboard.readText());

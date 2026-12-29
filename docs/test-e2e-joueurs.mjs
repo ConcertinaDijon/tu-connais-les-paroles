@@ -12,13 +12,13 @@ await tv.waitForFunction(() => document.getElementById('conn-state').textContent
 const code = await tv.textContent('#code');
 const mob = { viewport: { width: 390, height: 844 }, isMobile: true };
 const p1 = await mk(mob, 'P1'); await p1.goto('http://localhost:8080/player.html?room=' + code);
-await p1.fill('#pseudo', 'Michael'); await p1.click('.av-btn[data-id=mj]'); await p1.click('#join-btn'); await p1.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 });
+await p1.fill('#pseudo', 'Michael'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn'); await p1.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 });
 const p2 = await mk(mob, 'P2'); await p2.goto('http://localhost:8080/player.html?room=' + code);
 await p2.setInputFiles('#ph-gal', '/tmp/photo-test.jpg'); await p2.waitForSelector('#ph-edit:not(.hidden)');
 await p2.fill('#ph-zoom', '1.4'); await p2.screenshot({ path: '/tmp/q-photo-join.png' });
 await p2.fill('#pseudo', 'Photo Pat'); await p2.click('#join-btn'); await p2.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 });
 const p3 = await mk(mob, 'P3'); await p3.goto('http://localhost:8080/player.html?room=' + code);
-await p3.fill('#pseudo', 'Napo'); await p3.click('.av-btn[data-id=napoleon]'); await p3.click('#join-btn'); await p3.waitForSelector('#s-game:not(.hidden)');
+await p3.fill('#pseudo', 'Napo'); await p3.$eval('.av-btn[data-id=napoleon]', e => e.click()); await p3.click('#join-btn'); await p3.waitForSelector('#s-game:not(.hidden)');
 await tv.waitForTimeout(700); await tv.screenshot({ path: '/tmp/q-tv-lobby.png' });
 const host = await mk(mob, 'HOST'); await host.goto('http://localhost:8080/remote.html?room=' + code); await host.waitForSelector('#dot.on');
 await host.click('nav [data-tab=scores]'); await host.waitForTimeout(800); await host.screenshot({ path: '/tmp/q-host-scores.png', fullPage: true });

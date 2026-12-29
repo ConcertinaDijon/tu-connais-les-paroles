@@ -15,7 +15,7 @@ await tv.waitForFunction(() => document.getElementById('conn-state').textContent
 const code = await tv.textContent('#code');
 const rm = await mk({ width: 400, height: 860 }, true); await rm.goto('http://localhost:8080/remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const pl = await mk({ width: 400, height: 860 }, true, fakeSR); await pl.goto('http://localhost:8080/player.html?room=' + code);
-await pl.fill('#pseudo', 'Michael'); await pl.click('.av-btn[data-id=mj]'); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 });
+await pl.fill('#pseudo', 'Michael'); await pl.$eval('.av-btn[data-id=mj]', e => e.click()); await pl.click('#join-btn'); await pl.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 });
 await rm.$eval('nav [data-tab=blind]', e => e.click()); await rm.$eval('[data-add=blind]', e => e.click());
 await rm.setInputFiles('#media-file', { name: 'words.wav', mimeType: 'audio/wav', buffer: wav });
 await rm.fill('#dlg-form [name=title]', 'Words'); await rm.fill('#dlg-form [name=artist]', 'Indochine'); await rm.fill('#dlg-form [name=chorus]', '0:40');

@@ -1,6 +1,7 @@
 # Ce qu'il reste à faire (par priorité)
 
 ## Avant la soirée (priorité haute)
+- [ ] (29/12) Essai LiLoo de la session 81 : équipes sur les vrais téléphones, et confirmer la règle des points en équipe.
 - [ ] (29/12) Essai LiLoo de la session 80 : lancer et terminer une partie avec nom et date.
 - [ ] (29/12) Essais LiLoo de la session 79 (A_VERIFIER.md) : début des extraits du blind test, TCLP à plusieurs avec dictée, propositions, fin de soirée et souvenir.
 - [x] (23/12) Retours de test : prompts P1 à P7 de `docs/PROMPTS.md` faits (sessions 29 et 30).

@@ -41,7 +41,7 @@ await rm.selectOption('#b-host-ou', 'onglet', { force: true });
 await rm.$eval('#b-autonext', e => { e.value = 3; e.dispatchEvent(new Event('change')); });
 const [pl] = await Promise.all([ctx.waitForEvent('page'), rm.click('#btn-joueur')]);
 pl.on('pageerror', e => jsErr.push('joueur: ' + e.message));
-await pl.waitForSelector('#pseudo'); await pl.fill('#pseudo', 'Lili'); await pl.click('.av-btn[data-id=mj]'); await pl.click('#join-btn');
+await pl.waitForSelector('#pseudo'); await pl.fill('#pseudo', 'Lili'); await pl.$eval('.av-btn[data-id=mj]', e => e.click()); await pl.click('#join-btn');
 ok(await pl.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }).then(() => true, () => false), '🎮 Jouer : 2e onglet ouvert et joueur inscrit');
 ok(await rm.$$eval('#list-blind [data-play]', l => l.length) === 2, 'deux extraits dans la liste');
 await rm.evaluate(() => { window.__lent = true; });

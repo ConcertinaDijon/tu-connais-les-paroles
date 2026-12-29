@@ -33,7 +33,7 @@ const ps = [];
 const avs = ['mj', 'napoleon', 'elvis', 'piaf', 'robot', 'alien', 'licorne', 'patate'];
 for (let i = 0; i < 8; i++) {
   const p = await mk(mob, 'P' + i); await p.goto(BASE + 'player.html?room=' + code);
-  await p.fill('#pseudo', 'Joueur' + i); await p.click('.av-btn[data-id=' + avs[i] + ']'); await p.click('#join-btn'); ps.push(p);
+  await p.fill('#pseudo', 'Joueur' + i); await p.$eval('.av-btn[data-id=' + avs[i] + ']', e => e.click()); await p.click('#join-btn'); ps.push(p);
 }
 ok(await until(async () => (await Promise.all(ps.map(p => p.$eval('#s-game', e => !e.classList.contains('hidden'))))).every(Boolean), 40000), '8 joueurs sur l\'écran de jeu');
 ok(await until(async () => (await online()) === 8, 10000), 'la TV en compte 8');
@@ -51,7 +51,7 @@ await stopSrv(); await wait(5000); await startSrv();
 ok(await until(async () => (await online()) === 8, 30000), 'après coupure : les 8 joueurs restent connectés');
 ok(await until(() => host.$eval('#dot', e => e.classList.contains('on')), 20000), 'après coupure : animateur connecté');
 const p9 = await mk(mob, 'P8'); await p9.goto(BASE + 'player.html?room=' + code);
-await p9.fill('#pseudo', 'Retardataire'); await p9.click('.av-btn[data-id=mj]'); await p9.click('#join-btn');
+await p9.fill('#pseudo', 'Retardataire'); await p9.$eval('.av-btn[data-id=mj]', e => e.click()); await p9.click('#join-btn');
 ok(await until(() => p9.$eval('#s-game', e => !e.classList.contains('hidden')), 30000), 'après coupure : un nouveau joueur peut rejoindre (signalisation rétablie)');
 ps.push(p9);
 
@@ -75,7 +75,7 @@ ok(await until(async () => (await online()) === 9, 40000), 'les 9 joueurs sont t
 ok(await tv.textContent('#code') === code0, 'le code de salle n\'a pas changé');
 ok(await until(() => host.$eval('#dot', e => e.classList.contains('on')), 30000), 'animateur connecté');
 const p10 = await mk(mob, 'P9'); await p10.goto(BASE + 'player.html?room=' + code0);
-await p10.fill('#pseudo', 'Dixieme'); await p10.click('.av-btn[data-id=mj]'); await p10.click('#join-btn');
+await p10.fill('#pseudo', 'Dixieme'); await p10.$eval('.av-btn[data-id=mj]', e => e.click()); await p10.click('#join-btn');
 ok(await until(() => p10.$eval('#s-game', e => !e.classList.contains('hidden')), 40000), 'un nouveau joueur peut encore rejoindre');
 ps.push(p10);
 
@@ -94,7 +94,7 @@ ok(await until(() => host.evaluate(() => { const c = window.__conns[window.__con
 console.log('J. le canal ne s\'ouvre jamais : délai limite puis reprise automatique');
 const pj = await mk(mob, 'PJ'); await pj.goto(BASE + 'player.html?room=' + code0);
 await pj.evaluate(() => { window.__blockConnect = true; });
-await pj.fill('#pseudo', 'Bloque'); await pj.click('.av-btn[data-id=mj]'); await pj.click('#join-btn');
+await pj.fill('#pseudo', 'Bloque'); await pj.$eval('.av-btn[data-id=mj]', e => e.click()); await pj.click('#join-btn');
 // (sur Chrome, « Autorise le micro… » s'affiche d'abord : on attend le message de panne, pas n'importe quel message)
 ok(await until(() => pj.$eval('#join-msg', e => !e.classList.contains('hidden') && e.textContent.length > 10 && !/^Autorise le micro/.test(e.textContent)), 70000), 'message clair affiché (plus de « Connexion… » éternel)');
 ok(await until(() => pj.evaluate(() => TCLP.journal.list().some(e => /lente \(service joint, WebRTC/.test(e.m))), 20000), 'journal : la panne dit où ça bloque (service joint, WebRTC pas commencé)');
@@ -103,7 +103,7 @@ ok(await until(() => pj.$eval('#s-game', e => !e.classList.contains('hidden')), 
 
 console.log('F. TV introuvable : message clair et bouton Réessayer');
 const px = await mk(mob, 'PX'); await px.goto(BASE + 'player.html?room=ZZZZ');
-await px.fill('#pseudo', 'Perdu'); await px.click('.av-btn[data-id=mj]'); await px.click('#join-btn');
+await px.fill('#pseudo', 'Perdu'); await px.$eval('.av-btn[data-id=mj]', e => e.click()); await px.click('#join-btn');
 ok(await until(() => px.$eval('#join-msg', e => !e.classList.contains('hidden') && e.textContent.length > 10 && !/^Autorise le micro/.test(e.textContent)), 30000), 'message affiché');
 ok(await px.$eval('#join-btn', e => !e.disabled), 'bouton réactivé (Réessayer)');
 

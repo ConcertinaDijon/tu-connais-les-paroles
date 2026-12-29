@@ -29,7 +29,7 @@ await host.click('nav [data-tab=blind]');
 await host.selectOption('#sess-sel-blind', 'Disney');
 ok(await until(async () => { const d = await data(); if (d.sessions && d.sessions.blind && d.sessions.blind.active) return true; await host.click('#sess-go-blind'); return false; }, 12000), 'session « Disney » lancée');
 const p1 = await mk('P1', 'player.html?room=' + code);
-await p1.fill('#pseudo', 'Lulu'); await p1.click('.av-btn[data-id=mj]'); await p1.click('#join-btn');
+await p1.fill('#pseudo', 'Lulu'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn');
 ok(await until(() => p1.$('#s-game:not(.hidden)')), 'joueur connecté');
 await p1.click('nav [data-tab=kara]');
 const propose = async (titre, artiste) => { await p1.selectOption('#sg-game', 'blind'); await p1.fill('#sg-title', titre); await p1.fill('#sg-artist', artiste); await p1.evaluate(() => document.getElementById('sg-status').textContent = ''); await p1.click('#sg-send');

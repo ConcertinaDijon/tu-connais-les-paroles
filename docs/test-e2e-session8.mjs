@@ -13,7 +13,7 @@ const code = await tv.textContent('#code');
 const rm = await mk({ width: 400, height: 860 }, true); await rm.goto('http://localhost:8080/remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
 const rc = async sel => { await rm.$eval(sel, e => e.click()); await rm.waitForTimeout(250); };
 const join = async (name, av) => { const p = await mk({ width: 390, height: 844 }, true); await p.goto('http://localhost:8080/player.html?room=' + code);
-  await p.fill('#pseudo', name); await p.click('.av-btn[data-id=' + av + ']'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 }); return p; };
+  await p.fill('#pseudo', name); await p.$eval('.av-btn[data-id=' + av + ']', e => e.click()); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 10000 }); return p; };
 const p1 = await join('Anna', 'mj'), p2 = await join('Bob', 'napoleon');
 // démo : chargement des deux comptines pour le karaoké
 await rm.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1') || '{}'); });
