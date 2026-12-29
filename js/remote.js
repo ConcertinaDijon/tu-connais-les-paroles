@@ -2043,13 +2043,17 @@
   const lcandSize = () => { const c = cutNow(); return c ? { mots: c.n, lignes: c.lines, part: !!c.pre } : {}; };   // taille de la réponse, jamais son texte
   const candKey = () => ((data.lyrics[data.cur.lyrics] || {}).id || '') + ':' + (L ? L.hideIndex : '');   // stable pour une chanson et une ligne (pas changé par ▶ / Rejouer)
   function onCandWords(pid, m) {
-    if (!L || pid !== data.lcand || m.key !== candKey() || L.check || L.revealAll || L.continued) return;
-    const text = clip(m.text, 200), f = $('l-prop'), cur = f.value.trim();
-    if (!cur || cur === candPrev) f.value = text;                                 // pas retouché par l'animateur
-    else if (text.startsWith(candPrev)) f.value = (cur + ' ' + text.slice(candPrev.length)).replace(/\s+/g, ' ').trim();   // on ajoute seulement les nouveaux mots
-    candPrev = text;
-    const h = $('l-heard'); h.textContent = '🎙 ' + ((data.players[pid] || {}).pseudo || 'Candidat') + ' : « ' + text + ' »'; h.classList.remove('hidden');
-    if (data.settings.lDirect) showProp(); else renderStep();
+    const nack = reason => { toPlayer(pid, { t: 'lack', key: m.key, ok: false, reason }); J.log('info', 'Réponse du candidat refusée : ' + reason); };
+    if (!L || pid !== data.lcand) return nack('Tu n\'es pas (ou plus) le candidat de cette chanson.');
+    if (m.key !== candKey()) return nack('La chanson ou la ligne a changé : regarde la télé.');
+    if (L.check || L.revealAll || L.continued) return nack('Trop tard : l\'animateur a déjà vérifié.');
+    // P20 : le candidat envoie lui-même sa réponse, corrigée sur son téléphone : elle remplace la proposition en cours.
+    const text = clip(m.text, 200), f = $('l-prop');
+    f.value = text; candPrev = text;
+    const who = (data.players[pid] || {}).pseudo || 'Candidat';
+    const h = $('l-heard'); h.textContent = '📝 ' + who + ' a envoyé : « ' + text + ' »'; h.classList.remove('hidden');
+    toPlayer(pid, { t: 'lack', key: m.key, ok: true, text });
+    if (data.settings.lDirect) showProp(); else { renderStep(); notice('📝 ' + who + ' a envoyé sa réponse : touchez 📺 Afficher.'); }
   }
   function showProp() { if (!L) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); }
   function awardCand() {

@@ -77,16 +77,13 @@
       <h2>🎤 C'est à toi ! Chante la suite</h2>
       <p id="lc-size" class="said"></p>
       <p id="lc-chrono" class="said hidden" aria-live="off"></p>
-      <p class="muted">Tes mots s'affichent chez l'animateur, qui les envoie sur la télé.</p>
       <button class="btn g big" id="lc-mic" type="button">🎤 Maintiens appuyé et chante</button>
-      <p id="lc-heard" class="said"></p>
-      <div class="row"><button class="btn s" id="lc-clear" type="button">✖ Tout effacer</button></div>
-      <details id="lc-manual">
-        <summary>⌨ Écrire les paroles</summary>
-        <input id="lc-text" maxlength="200" autocomplete="off" autocorrect="off" placeholder="Les paroles qui manquent">
-        <button class="btn p big" id="lc-send" type="button">Envoyer</button>
-      </details>
-      <p class="muted" id="lc-status"></p>
+      <p class="muted" id="lc-micinfo"></p>
+      <label for="lc-text">✏️ Ta réponse (corrige-la si besoin, ou écris-la directement)</label>
+      <textarea id="lc-text" class="lc-text" maxlength="200" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Les paroles qui manquent"></textarea>
+      <div class="row"><button class="btn p big" id="lc-send" type="button">📤 Envoyer à l'animateur</button><button class="btn s" id="lc-clear" type="button">✖ Effacer</button></div>
+      <p class="said" id="lc-status" aria-live="polite"></p>
+      <p class="muted">L'animateur reçoit ta réponse et l'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu'il n'a pas vérifié.</p>
     </div>
 
     <div id="blind-box" class="card hidden">

@@ -196,3 +196,8 @@
 ## Session 69 — 29/12/2026 (journal des problèmes envoyé sur GitHub)
 - Bouton TV d'abord placé sur l'écran d'accueil : celui-ci disparaît dès que l'animateur se connecte (tuiles de thèmes). Il est maintenant hors des calques.
 - Paquet `peer` absent du bac à sable : les tests e2e qui exigent le serveur PeerJS local (dont `-journal`) n'ont pas été rejoués.
+
+## Session 71 — 29/12/2026 (P20 : le candidat TCLP répond depuis son téléphone)
+- Journaux du 29/12 inaccessibles : le dépôt privé `ConcertinaDijon/tclp-paroles` n'a pas pu être ajouté à ce fil (« pas d'accès »). La panne a été analysée sur le code seul ; une prochaine session doit pouvoir l'ajouter pour lire `journaux/`.
+- Les messages PeerJS sont sérialisés en binaire : un espion sur `RTCDataChannel` ne voit rien de lisible. Espionner plutôt les gestionnaires `on('data')` de `Peer.prototype.connect` (voir `test-e2e-candidat-tel.mjs`).
+- Un bouton « maintenir appuyé » sur téléphone doit avoir `touch-action:none` et `user-select:none` (comme `#a-mic`), sinon Chrome Android annule l'appui (`pointercancel`).

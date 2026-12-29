@@ -13,7 +13,8 @@
 - [ ] (24/12) Répétition générale de 30 min (TV + animateur + 3 téléphones dont un en 4G, 3 chansons par jeu, une coupure Wi-Fi, une veille) : LiLoo dira quand.
 
 ## Retours du test du 29/12 (priorité haute, voir docs/PROMPTS.md)
-- [ ] P20 à P27, dans l'ordre : réponse du candidat TCLP (panne), blind test et buzzer, listes par jeu, lecture réactive, sons et jingle, orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
+- [x] P20 (session 71) : réponse du candidat TCLP depuis son téléphone.
+- [ ] P21 à P27, dans l'ordre : blind test et buzzer, listes par jeu, lecture réactive, sons et jingle, orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
 
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).

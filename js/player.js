@@ -147,6 +147,7 @@
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
     if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; render(); }
+    if (m.t === 'lack') onLack(m);
     if (m.t === 'rapportAck') {
       if (m.ok) localStorage.removeItem(RAP);
       rapStatut(m.ok ? '✓ Journal envoyé, merci !' : '⚠ L\'animateur a bien reçu ton journal, mais l\'envoi sur GitHub a échoué.');
@@ -280,33 +281,87 @@
   mic.addEventListener('contextmenu', e => e.preventDefault());
   mic.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) micDown(e); });
   mic.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') micUp(); });
-  /* ---------- Candidat « Tu connais les paroles ? » (P4) ----------
-     Le texte (dictée + saisie) est cumulé sur le téléphone et envoyé en entier à chaque changement : {t:'lwords', key, text}.
+  /* ---------- Candidat « Tu connais les paroles ? » (P4, revu en P20) ----------
+     La dictée (bouton maintenu) remplit le champ #lc-text ; le candidat corrige à la main (ou écrit directement), puis
+     « Envoyer » transmet le texte entier : {t:'lwords', key, text}. L'animateur répond {t:'lack', key, ok, reason}.
      Le téléphone ne reçoit jamais la ligne à trouver. */
-  let lcKey = null, lcBase = '', lcRec = null, lcWanted = false;
-  const lcText = () => $('lc-heard').textContent;
-  function lcSend(t) {
-    const lc = state && state.lcand; if (!lc || lc.pid !== me.id || !lc.open) return;
-    t = t.replace(/\s+/g, ' ').trim(); $('lc-heard').textContent = t;
-    $('lc-status').textContent = send({ t: 'lwords', key: lc.key, text: t }) ? '' : '⚠ Pas de connexion, réessaie dans un instant.';
+  let lcKey = null, lcBase = '', lcRec = null, lcWanted = false, lcSent = null, lcAckT = null, lcMicKo = '';
+  const lcTxt = $('lc-text'), lm = $('lc-mic');
+  const lcJoin = (a, b) => (a + ' ' + b).replace(/\s+/g, ' ').trim();
+  const lcSay = (t, err) => { const st = $('lc-status'); st.textContent = t; st.classList.toggle('err', !!err); };
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const LC_ERR = {
+    'not-allowed': '🎤 Micro refusé. Autorise-le (cadenas à côté de l\'adresse › Micro), puis réessaie. En attendant, écris ta réponse.',
+    'service-not-allowed': IOS ? '🎤 Dictée refusée par l\'iPhone (Réglages › Siri et Dictée doivent être activés). Écris ta réponse.' : '🎤 Dictée refusée par le navigateur. Écris ta réponse.',
+    'audio-capture': '🎤 Aucun micro trouvé sur cet appareil. Écris ta réponse.',
+    'network': '🎤 La dictée a besoin d\'Internet et n\'a pas pu le joindre. Réessaie ou écris ta réponse.',
+    'no-speech': '🎤 Je n\'ai rien entendu : garde le doigt appuyé et chante plus près du téléphone.',
+    'language-not-supported': '🎤 Dictée en français indisponible sur ce navigateur. Écris ta réponse.'
+  };
+  const lcNoSR = !SR ? (window.isSecureContext === false ? '🎤 Dictée impossible : la page n\'est pas en https. Écris ta réponse ci-dessous.'
+    : IOS ? '🎤 La dictée n\'est pas disponible sur ce navigateur d\'iPhone : écris ta réponse ci-dessous (le micro du clavier marche aussi).'
+    : '🎤 La dictée n\'est pas disponible sur ce navigateur (Firefox…) : écris ta réponse ci-dessous, ou ouvre la page dans Chrome.') : '';
+  function lcMicInfo() {
+    const ko = lcNoSR || lcMicKo;
+    lm.classList.toggle('hidden', !!lcNoSR);
+    lm.disabled = !!lcMicKo && !lcNoSR;
+    $('lc-micinfo').textContent = ko || 'Maintiens le bouton pendant que tu chantes : le texte s\'écrit dans le champ ci-dessous.';
   }
-  if (!SR) { $('lc-mic').classList.add('hidden'); $('lc-manual').open = true; }
+  lcMicInfo();
+  function lcDirty() {
+    const t = lcTxt.value.replace(/\s+/g, ' ').trim();
+    if (lcSent !== null && t !== lcSent) lcSay('✏️ Modifiée : touche « Envoyer » pour envoyer cette version.');
+  }
   function lcStart() {
-    const lc = state && state.lcand; if (!lc || !lc.open || lcRec || !SR) return;
-    lcRec = new SR(); lcRec.lang = 'fr-FR'; lcRec.interimResults = true; lcRec.continuous = true;
-    lcRec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += ' ' + e.results[i][0].transcript; lcSend(lcBase + ' ' + t); };
-    lcRec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { lcWanted = false; $('lc-manual').open = true; $('lc-status').textContent = '⚠ Autorise le micro (ou écris les paroles ci-dessous).'; } };
-    lcRec.onend = () => { lcRec = null; lcBase = lcText(); $('lc-mic').textContent = '🎤 Maintiens appuyé et chante'; $('lc-mic').classList.remove('on'); if (lcWanted) setTimeout(lcStart, 250); };
-    try { lcRec.start(); $('lc-mic').textContent = '🎙 J\'écoute… (relâche quand tu as fini)'; $('lc-mic').classList.add('on'); } catch (e) { lcRec = null; }
+    const lc = state && state.lcand; if (!lc || !lc.open || lcRec || !SR || lcMicKo) return;
+    lcBase = lcTxt.value.replace(/\s+/g, ' ').trim();
+    try { lcRec = new SR(); } catch (e) { lcMicKo = LC_ERR['service-not-allowed']; lcMicInfo(); return; }
+    // continuous = false : sur Chrome Android, le mode continu répète les mots déjà dits ; on relance tant que le doigt est posé.
+    lcRec.lang = 'fr-FR'; lcRec.interimResults = true; lcRec.continuous = false;
+    lcRec.onresult = e => {
+      let fin = '', inter = '';
+      for (let i = e.resultIndex || 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += ' ' + r[0].transcript; else inter += ' ' + r[0].transcript; }
+      if (fin) lcBase = lcJoin(lcBase, fin);
+      lcTxt.value = lcJoin(lcBase, inter); lcDirty();
+    };
+    lcRec.onerror = e => {
+      J.log('warn', 'Dictée du candidat : erreur ' + e.error);
+      if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) { lcWanted = false; lcMicKo = LC_ERR[e.error]; lcMicInfo(); }
+      if (LC_ERR[e.error] && (e.error !== 'no-speech' || !lcTxt.value.trim())) lcSay(LC_ERR[e.error], true);
+    };
+    lcRec.onend = () => {
+      lcRec = null; lcBase = lcTxt.value.replace(/\s+/g, ' ').trim();
+      if (lcWanted) { setTimeout(lcStart, 200); return; }
+      lm.textContent = '🎤 Maintiens appuyé et chante'; lm.classList.remove('on');
+      if (lcBase && lcSent !== lcBase) lcSay('👀 Relis, corrige si besoin, puis touche « Envoyer ».');
+    };
+    try { lcRec.start(); lm.textContent = '🎙 J\'écoute… (relâche quand tu as fini)'; lm.classList.add('on'); }
+    catch (e) { lcRec = null; J.log('warn', 'Dictée du candidat : démarrage impossible (' + e.message + ')'); }
   }
-  const lcStop = () => { lcWanted = false; if (lcRec) { try { lcRec.stop(); } catch (e) {} } };
-  const lm = $('lc-mic');
+  const lcStop = () => { lcWanted = false; if (lcRec) { try { lcRec.stop(); } catch (e) {} } else { lm.textContent = '🎤 Maintiens appuyé et chante'; lm.classList.remove('on'); } };
   lm.addEventListener('pointerdown', e => { e.preventDefault(); try { lm.setPointerCapture(e.pointerId); } catch (er) {} lcWanted = true; lcStart(); });
   ['pointerup', 'pointercancel'].forEach(ev => lm.addEventListener(ev, lcStop));
   lm.addEventListener('contextmenu', e => e.preventDefault());
-  $('lc-clear').onclick = () => { lcStop(); lcBase = ''; $('lc-text').value = ''; lcSend(''); };
-  $('lc-send').onclick = () => { const t = $('lc-text').value.trim(); if (!t) return; lcBase = t; lcSend(t); };
-  $('lc-text').addEventListener('keydown', e => { if (e.key === 'Enter') $('lc-send').click(); });
+  lm.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); lcWanted = true; lcStart(); } });
+  lm.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') lcStop(); });
+  lcTxt.addEventListener('input', () => { if (!lcRec) lcBase = lcTxt.value; lcDirty(); });
+  lcTxt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('lc-send').click(); } });
+  $('lc-clear').onclick = () => { lcStop(); lcBase = ''; lcTxt.value = ''; lcSay(''); lcTxt.focus(); };
+  $('lc-send').onclick = () => {
+    const lc = state && state.lcand; if (!lc || lc.pid !== me.id || !lc.open) { lcSay('⚠ Ce n\'est plus le moment de répondre : regarde la télé.', true); return; }
+    lcStop();
+    const t = lcTxt.value.replace(/\s+/g, ' ').trim();
+    if (!t) { lcSay('Dicte ou écris d\'abord ta réponse.', true); return; }
+    if (!send({ t: 'lwords', key: lc.key, text: t })) { lcSay('⚠ Pas de connexion, réessaie dans un instant.', true); return; }
+    lcSent = t; lcSay('📤 Envoi…'); J.log('info', 'Candidat : réponse envoyée (' + t.split(' ').length + ' mots)');
+    clearTimeout(lcAckT); lcAckT = setTimeout(() => { if ($('lc-status').textContent === '📤 Envoi…') lcSay('⚠ L\'animateur n\'a pas répondu : touche « Envoyer » à nouveau.', true); }, 6000);
+  };
+  function onLack(m) {
+    if (m.key !== lcKey) return;
+    clearTimeout(lcAckT);
+    if (m.ok) { lcSay('✔ Reçue par l\'animateur : « ' + (m.text || lcSent || '') + ' ». Tu peux encore la corriger et la renvoyer.'); navigator.vibrate && navigator.vibrate(60); }
+    else lcSay('⚠ ' + (m.reason || 'Réponse refusée.'), true);
+  }
   /* Minuteur du candidat (P14) : temps restant envoyé par l'animateur, décompté ici avec l'horloge du téléphone */
   let lcSig = '', lcFin = 0, lcT = null, lcC = null;
   function lcChrono(c) {
@@ -325,7 +380,7 @@
     const n = lc.mots || 0, pl = n > 1 ? 's' : '';
     $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
     lcChrono(lc.chrono);
-    if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; $('lc-heard').textContent = ''; $('lc-text').value = ''; $('lc-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
+    if (lc.key !== lcKey) { lcKey = lc.key; lcBase = ''; lcSent = null; lcTxt.value = ''; lcSay(''); clearTimeout(lcAckT); setTab('jeu'); J.log('info', 'Candidat TCLP : à toi de répondre (dictée ' + (lcNoSR ? 'indisponible' : 'disponible') + ')'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
     return true;
   }
   /* ---------- Réactions (P6) : le son est joué par la TV, l'animateur filtre (10 s, pas de cascade, interrupteur) ---------- */

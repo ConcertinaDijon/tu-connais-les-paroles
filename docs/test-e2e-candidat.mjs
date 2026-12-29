@@ -33,7 +33,7 @@ ok(await P.Alice.$eval('#lc-box', e => e.classList.contains('hidden')), 'Alice n
 await rm.$eval('#l-start', e => e.click());
 ok(await until(() => tv.evaluate(() => document.querySelectorAll('#lyrics .w.blank').length === 7), 8000), 'TV : 7 blancs (n\' et ai séparés comme à la correction)');
 ok(!/oublié/.test(await P.Bob.evaluate(() => document.body.innerText + JSON.stringify(localStorage))), 'le téléphone du candidat n\'a jamais la solution');
-const bobWrite = async t => { await P.Bob.evaluate(() => { document.getElementById('lc-manual').open = true; }); await P.Bob.fill('#lc-text', t); await P.Bob.click('#lc-send'); };
+const bobWrite = async t => { await P.Bob.fill('#lc-text', t); await P.Bob.click('#lc-send'); };
 await bobWrite("je n'ai");
 ok(await until(async () => (await rm.inputValue('#l-prop')) === "je n'ai", 4000), 'les mots arrivent chez l\'animateur');
 ok(await tv.evaluate(() => document.querySelectorAll('#lyrics .w.prop').length) === 0, 'pas encore sur la TV (bouton Afficher)');

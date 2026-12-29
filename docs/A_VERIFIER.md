@@ -386,3 +386,9 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Boutons animateur, TV et joueur, demande gardée sans liaison, refus d'un dépôt public, pas de ligne en double.
 - [ ] (LiLoo) Recharger la TV et le téléphone animateur, toucher 🐞 : un fichier doit apparaître dans `tclp-paroles/journaux/` (la clé déjà collée pour la synchro suffit).
 - [ ] (LiLoo) Sur la Freebox : le bouton 🐞 en haut à gauche s'atteint avec le curseur ou les flèches.
+
+## Session 71 — 29/12/2026 (P20 : le candidat TCLP répond depuis son téléphone)
+- [x] (test auto) Réponse écrite, dictée simulée puis corrigée, micro refusé, navigateur sans dictée, animateur candidat dans son onglet joueur ; la solution n'arrive jamais sur les téléphones.
+- [ ] (LiLoo) Sur Chrome Android : maintenir 🎤 et chanter ; le texte s'écrit dans le champ sans mots répétés, le bouton reste rouge tant que le doigt est posé ; corriger un mot puis « Envoyer » ; « ✔ Reçue » s'affiche et la proposition arrive chez l'animateur.
+- [ ] (LiLoo) Sur Firefox Android et sur iPhone : message « dictée pas disponible » ou micro du clavier, réponse écrite reçue.
+- [ ] (LiLoo) Si ça bloque encore : toucher 🐞 sur le téléphone du candidat, la prochaine session lira le journal (erreurs de dictée notées).

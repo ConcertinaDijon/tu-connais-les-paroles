@@ -82,7 +82,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - `data.lcand` = id du joueur candidat (exporté avec les données) ; `settings.lDirect` = envoi direct de la proposition à la TV.
 - Proposeur (P10) : `pstate.blind.own` = pid du joueur qui a proposé l'extrait (pas de points pour lui, réponses refusées) ; `pstate.lown` = pid du proposeur de la chanson TCLP en cours (moitié des points, pas de bonus au quiz). Calculés depuis `song.suggestedBy`. Scores avec demi-points possibles, affichés par `TCLP.fmtPts` (virgule).
 - `pstate.lcand = {pid, key, open}` ; `key` = id de la chanson + `:` + ligne cachée (stable pour ▶ / Rejouer). Le téléphone n'a jamais la ligne.
-- Joueur → TV → animateur : `{t:'lwords', key, text}` (texte complet, dictée cumulée + saisie). L'animateur le met dans `#l-prop` (n'ajoute que les nouveaux mots si le champ a été retouché).
+- Joueur → TV → animateur : `{t:'lwords', key, text}` (texte complet, envoyé par le bouton « Envoyer » du candidat après dictée et/ou correction dans `#lc-text`, P20). L'animateur le met dans `#l-prop` (remplace la proposition) et répond `{t:'lack', key, ok, text?, reason?}` (accusé de réception ou refus : plus candidat, ligne changée, déjà vérifié).
 - `L.award = {pid, pts}` : points donnés au candidat quand la vérification est juste ; « Annuler » les retire.
 - TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
 
