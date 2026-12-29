@@ -85,6 +85,9 @@
     a.textContent = txt; a.className = 'alert' + (err ? ' err' : ''); 
   }
 
+  // 🎮 Jouer : l'onglet joueur, toujours le même (target nommé), sur la salle en cours
+  function lienJoueur() { $('btn-joueur').href = 'player.html' + (room ? '?room=' + encodeURIComponent(room) : ''); }
+  lienJoueur();
   /* Liaison robuste (délai limite, nouvel essai automatique, battement de cœur) : voir TCLP.link dans common.js */
   const lk = TCLP.link({
     room: () => room,
@@ -795,7 +798,7 @@
     if (!v) return;
     room = v;
     history.replaceState(null, '', '?room=' + room);
-    $('room-label').textContent = room; localStorage.setItem('tclp-room', room); $('connect-box').classList.add('hidden');
+    $('room-label').textContent = room; localStorage.setItem('tclp-room', room); lienJoueur(); $('connect-box').classList.add('hidden');
     lk.retry();
   };
 
@@ -1486,7 +1489,8 @@
     const c = sessions()[game], n = Number(data.settings.pauseEvery) || 0;
     if (!c || !c.active || !n || (c.played || []).length - (c.pauseAt || 0) < n) return false;
     c.pauseAt = c.played.length; save();
-    if (!confirm(n + ' chansons jouées : afficher le bilan provisoire sur la TV ?')) return false;
+    // Onglet caché (l'animateur joue dans l'autre) : pas de question, personne ne la verrait ; le bilan s'affiche.
+    if (!document.hidden && !confirm(n + ' chansons jouées : afficher le bilan provisoire sur la TV ?')) return false;
     showPause(game); return true;
   }
   function endSession(game) {
@@ -1725,11 +1729,12 @@
      Pas de vote karaoké, de quiz ni de candidat TCLP pour HOST (il n'a pas de téléphone de joueur). */
   const HOST = 'animateur';
   const hostOn = () => !!data.settings.hostPlays;
+  const hostOnglet = () => data.settings.hostTab === 'onglet';      // l'animateur répond dans son onglet joueur
   const hostHides = s => hostOn() && s && !s.done;
   let hostAck = '', autoNextT = null, autoNextAt = 0;
   function syncHostPlayer() {
     const p = data.players[HOST];
-    if (!hostOn()) { if (p) p.online = false; return; }
+    if (!hostOn() || hostOnglet()) { if (p) p.online = false; return; }     // onglet joueur : c'est un joueur ordinaire
     const q = p || (data.players[HOST] = { id: HOST, score: 0 });
     q.pseudo = (data.settings.hostPseudo || 'Animateur').slice(0, 20); q.avatar = data.settings.hostAvatar || 'boule-disco'; q.online = true; q.host = true;
   }
@@ -1756,13 +1761,16 @@
     const on = hostOn();
     $('b-hostplay').checked = on;
     $('b-host-cfg').classList.toggle('hidden', !on);
-    const ouvert = on && B && B.open && scene.mode === 'blind' && !buzzOn();
+    $('b-host-moi').classList.toggle('hidden', hostOnglet());
+    const ouvert = on && !hostOnglet() && B && B.open && scene.mode === 'blind' && !buzzOn();
     $('b-host-play').classList.toggle('hidden', !ouvert);
     $('b-host-go').disabled = !ouvert;
     let h = '';
-    if (on && buzzOn()) h = '🔔 Mode buzzer : vous jugez les buzz, vous ne pouvez pas buzzer vous-même.';
+    if (on && buzzOn() && hostOnglet()) h = '🔔 Mode buzzer : les buzz se jugent ici, sur la télécommande.';
+    else if (on && buzzOn()) h = '🔔 Mode buzzer : vous jugez les buzz, vous ne pouvez pas buzzer vous-même.';
     else if (ouvert) h = hostAck || 'Tapez votre réponse : elle est corrigée et comptée comme celle des autres joueurs.';
     else if (on && autoNextAt) h = `⏭ Extrait suivant dans ${Math.max(0, Math.ceil((autoNextAt - Date.now()) / 1000))} s · <button class="btn s" id="b-host-stop">⏸ Rester sur ce titre</button>`;
+    else if (on && hostOnglet()) h = '🎮 Répondez dans votre onglet joueur.';
     else if (on) h = 'Lancez l\'extrait : vous répondrez ici.';
     $('b-host-etat').innerHTML = h;
     const st = $('b-host-stop'); if (st) st.onclick = () => { cancelAutoNext(); renderHost(); };
@@ -1772,6 +1780,8 @@
     $('b-host-av').value = data.settings.hostAvatar || 'boule-disco';
     $('b-host-pseudo').value = data.settings.hostPseudo || 'Animateur';
     $('b-autonext').value = data.settings.autoNext ?? 10;
+    $('b-host-ou').value = hostOnglet() ? 'onglet' : '';
+    $('b-host-ou').onchange = e => { data.settings.hostTab = e.target.value; syncHostPlayer(); save(); renderBlindPanel(); sendScene(); render(); };
     $('b-hostplay').onchange = e => {
       data.settings.hostPlays = e.target.checked; if (!e.target.checked) cancelAutoNext();
       syncHostPlayer(); save(); J.log('info', 'animateur joueur : ' + (e.target.checked ? 'oui' : 'non'));

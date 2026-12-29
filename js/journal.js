@@ -3,7 +3,8 @@
    La TV et les joueurs envoient leurs entrées à l'animateur ({t:'log', list}) ; l'animateur les fusionne (sans doublon, par id).
    Jamais de paroles, de photo ni de clé GitHub : seuls nos propres messages courts sont notés, et ils sont nettoyés. */
 (() => {
-  const KEY = 'tclp-journal', MAX = 500;
+  // La page joueur a son journal à part : l'animateur peut l'ouvrir dans un 2e onglet, sans que les deux s'écrasent.
+  const KEY = document.body.classList.contains('player') ? 'tclp-journal-joueur' : 'tclp-journal', MAX = 500;
   let ctx = { role: '?', room: () => '', pseudo: () => '' };
   const subs = [];
   let list = [], clearedAt = Number(localStorage.getItem(KEY + '-vide')) || 0;

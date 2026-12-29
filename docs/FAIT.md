@@ -537,3 +537,8 @@
 ## Session 67 — 29/12/2026 (tuiles de thèmes affichées seules sur la TV)
 - Demande de LiLoo : les tuiles s'affichent d'elles-mêmes sur la TV quand aucune session n'est en cours pour le jeu de l'onglet ouvert sur le téléphone animateur (à la connexion, au changement d'onglet, par « Accueil TV »). Retour sur la TV rend l'écran d'accueil. QR des joueurs et code de la salle visibles sur l'écran des tuiles. Le téléphone reste nécessaire (les chansons y sont).
 - `TCLP.VERSION` = 2026-12-29a. Test `docs/test-e2e-themes-tv.mjs` complété.
+
+## Session 68 — 29/12/2026 (télécommande et joueur dans deux onglets)
+- Demande de LiLoo : l'animateur ouvre un onglet télécommande et un onglet joueur ; la télécommande continue en arrière-plan.
+- Bouton 🎮 Jouer (`#btn-joueur`) ; `js/fond.js` double les minuteries de la télécommande par un Web Worker ; journal du joueur séparé (`tclp-journal-joueur`) ; « Je joue aussi » : réponse possible dans l'onglet joueur (`settings.hostTab`) ; bilan provisoire sans question si l'onglet est caché.
+- Test `docs/test-e2e-onglet-joueur.mjs` (10 vérifications réussies).

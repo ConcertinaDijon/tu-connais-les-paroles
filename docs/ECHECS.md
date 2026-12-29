@@ -188,3 +188,7 @@
 ## Session 67 — 29/12/2026 (tuiles de thèmes affichées seules sur la TV)
 - Le QR `#joinqr` (z-index 7) passait sous les tuiles (z-index 25) alors que le test ne vérifiait que la classe `hidden` : toujours regarder la capture.
 - Tests déjà en échec sans ce changement : `-liens` (LRCLIB bloqué dans le bac à sable) ; `-minuteur` « candidat : Temps écoulé » aléatoire (le test lit le téléphone sans attendre).
+
+## Session 68 — 29/12/2026 (télécommande et joueur dans deux onglets)
+- Deux onglets partagent `localStorage` : la télécommande et le joueur écrivaient le même journal et s'écrasaient. Toute nouvelle clé commune aux deux pages doit être pensée pour cela.
+- `test-e2e-animateur-joueur.mjs` passé sur `faux-peer.js` (paquet `peer` absent) : 9 échecs, identiques sur le code d'avant (un seul extrait ajouté). Non rejoué avec le vrai serveur PeerJS local.

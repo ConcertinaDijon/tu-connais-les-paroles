@@ -19,6 +19,7 @@ body.soiree .avance, body.soiree .modes, body.soiree .prep-only { display: none 
 body:not(.soiree) .soiree-only { display: none !important; }
 @media (max-width: 480px) { .remote header .lbl { display: none; } }
 .remote header .btn { white-space: nowrap; }
+.remote header a.btn { text-decoration: none; color: inherit; }
 #btn-soiree[aria-pressed=true] { background: var(--gold, #ffb627); color: #1a1240; font-weight: 700; }
 </style>
 </head>
@@ -26,6 +27,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <header>
   <h1 title="Télécommande">🎤</h1>
   <button class="btn s" id="btn-room"><span class="dot" id="dot"></span> <span id="room-text">Connecter la TV</span> <span id="room-label"></span></button>
+  <a class="btn s" id="btn-joueur" href="player.html" target="tclp-joueur" title="Ouvrir mon onglet joueur (la télécommande continue dans celui-ci)">🎮<span class="lbl"> Jouer</span></a>
   <button class="btn s" id="btn-soiree" aria-pressed="false" title="Mode soirée : écran simplifié pour animer">🎉 Soirée</button>
   <button class="btn s" data-tab="data" aria-label="Données et réglages">⚙️<span class="lbl"> Réglages</span></button>
 </header>
@@ -93,8 +95,9 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <div class="step-box anim-only" id="step-blind"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
   <div class="card anim-only" id="b-host">
     <label class="inline" style="margin-top:0"><input type="checkbox" id="b-hostplay"> 🙋 Je joue aussi <span class="muted">(titres et réponses cachés ici jusqu'à la révélation, extrait suivant enchaîné tout seul)</span></label>
-    <details id="b-host-cfg" class="hidden"><summary class="muted">⚙️ Pseudo, avatar, enchaînement</summary>
-      <div class="row" style="margin-top:8px"><input id="b-host-pseudo" maxlength="20" placeholder="Votre pseudo" style="flex:1" autocomplete="off"><select id="b-host-av" aria-label="Votre avatar" style="flex:1"></select></div>
+    <details id="b-host-cfg" class="hidden"><summary class="muted">⚙️ Où répondre, pseudo, enchaînement</summary>
+      <select id="b-host-ou" aria-label="Où je réponds" style="margin-top:8px;width:100%"><option value="">Je réponds ici, sur la télécommande</option><option value="onglet">Je réponds dans mon onglet joueur (🎮 en haut)</option></select>
+      <div class="row" id="b-host-moi" style="margin-top:8px"><input id="b-host-pseudo" maxlength="20" placeholder="Votre pseudo" style="flex:1" autocomplete="off"><select id="b-host-av" aria-label="Votre avatar" style="flex:1"></select></div>
       <label class="inline" style="margin-top:8px">⏭ Extrait suivant <input type="number" id="b-autonext" min="0" max="60" style="width:4.5em"> s après la révélation <span class="muted">(0 = à la main)</span></label>
     </details>
     <div id="b-host-play" class="hidden" style="margin-top:8px">
@@ -388,6 +391,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <div id="yt-test"><div id="yt-test-player"></div></div>
 
 <script src="vendor/peerjs.min.js"></script>
+<script src="js/fond.js"></script>
 <script src="js/common.js"></script>
 <script src="js/journal.js"></script>
 <script src="js/media.js"></script>

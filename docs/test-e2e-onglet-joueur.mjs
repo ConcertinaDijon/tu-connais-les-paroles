@@ -1,0 +1,63 @@
+// Test : l'animateur joue dans un 2e onglet (player.html) pendant que la télécommande reste en arrière-plan.
+// Même navigateur (même stockage). Les minuteries de la télécommande sont bloquées exprès (comme un onglet ralenti) :
+// seul le Worker de js/fond.js peut alors les faire sonner. Sans serveur PeerJS (docs/faux-peer.js). http.server 8080, Chrome.
+import { chromium } from 'playwright-core';
+import { readFileSync } from 'node:fs';
+const BASE = 'http://localhost:8080/';
+const wav = (() => { const sr = 8000, n = sr * 60, b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(6000 * Math.sin(i / 9)), 44 + i * 2); return b; })();
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
+let fails = 0; const ok = (c, m, x) => { console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); if (!c) fails++; };
+const until = async (fn, ms) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await fn()) return true; } catch (e) {} await new Promise(r => setTimeout(r, 200)); } return false; };
+const jsErr = [];
+const ctx = await b.newContext({ viewport: { width: 400, height: 860 } });
+await ctx.route('**/vendor/peerjs.min.js', r => r.fulfill({ contentType: 'text/javascript', body: readFileSync(new URL('./faux-peer.js', import.meta.url)) }));
+const mk = async name => { const p = await ctx.newPage(); p.on('pageerror', e => jsErr.push(name + ': ' + e.message)); return p; };
+const tv = await mk('TV'); await tv.goto(BASE + 'tv.html'); await tv.click('#start-btn');
+await tv.waitForFunction(() => /[A-Z0-9]{4}/.test(document.getElementById('code').textContent), null, { timeout: 15000 });
+const code = (await tv.textContent('#code')).trim();
+const rm = await mk('HOST');
+// onglet « ralenti » : les minuteries du navigateur ne sonnent plus (avant que js/fond.js ne les reprenne)
+await rm.addInitScript(() => { const st = window.setTimeout.bind(window), si = window.setInterval.bind(window);
+  const lent = ms => (ms || 0) + (window.__lent ? 600000 : 0);
+  window.setTimeout = (f, ms, ...a) => st(f, lent(ms), ...a); window.setInterval = (f, ms, ...a) => si(f, lent(ms), ...a); });
+await rm.goto(BASE + 'remote.html?room=' + code); await rm.waitForSelector('#dot.on', { timeout: 15000 });
+const addSong = async (title, artist) => {
+  await rm.$eval('[data-add=blind]', e => e.click());
+  await rm.setInputFiles('#media-file', { name: title + '.wav', mimeType: 'audio/wav', buffer: wav });
+  await rm.fill('#dlg-form [name=title]', title); await rm.fill('#dlg-form [name=artist]', artist); await rm.$eval('#dlg-ok', e => e.click()); await rm.waitForTimeout(400);
+};
+await rm.$eval('nav [data-tab=blind]', e => e.click());
+await rm.evaluate(() => document.querySelector('[data-mode=prep]').click());
+await rm.$eval('nav [data-tab=blind]', e => e.click());
+await rm.evaluate(() => document.querySelector('#tab-blind [data-mode=prep]').click());
+await addSong('Words', 'Indochine'); await addSong('Thriller', 'Michael Jackson');
+await rm.waitForTimeout(1500);
+await rm.evaluate(() => document.querySelector('#tab-blind [data-mode=anim]').click());
+await rm.$eval('#b-hostplay', e => e.click());
+await rm.selectOption('#b-host-ou', 'onglet', { force: true });
+await rm.$eval('#b-autonext', e => { e.value = 3; e.dispatchEvent(new Event('change')); });
+const [pl] = await Promise.all([ctx.waitForEvent('page'), rm.click('#btn-joueur')]);
+pl.on('pageerror', e => jsErr.push('joueur: ' + e.message));
+await pl.waitForSelector('#pseudo'); await pl.fill('#pseudo', 'Lili'); await pl.click('.av-btn[data-id=mj]'); await pl.click('#join-btn');
+ok(await pl.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }).then(() => true, () => false), '🎮 Jouer : 2e onglet ouvert et joueur inscrit');
+ok(await rm.$$eval('#list-blind [data-play]', l => l.length) === 2, 'deux extraits dans la liste');
+await rm.evaluate(() => { window.__lent = true; });
+await rm.$eval('#list-blind [data-play="0"]', e => e.click()); await rm.waitForTimeout(600);
+ok(await rm.$eval('#b-host-play', e => e.classList.contains('hidden')), 'télécommande : pas de champs de réponse (on répond dans l\'onglet joueur)');
+ok(!/Words|Indochine/.test(await rm.textContent('#list-blind') + await rm.textContent('#b-now')), 'télécommande : titres cachés');
+await pl.bringToFront(); await pl.waitForSelector('#blind-form:not(.hidden)', { timeout: 8000 });
+await pl.evaluate(() => document.getElementById('a-manual').open = true);
+await pl.fill('#a-title', 'Words'); await pl.fill('#a-artist', 'Indochine'); await pl.click('#a-send');
+ok(await until(async () => /Words/.test(await rm.textContent('#b-now')), 8000), 'arrière-plan : révélation automatique');
+ok(await until(async () => /Extrait 2\//.test(await rm.textContent('#b-now')), 10000), 'arrière-plan : extrait suivant lancé tout seul');
+ok(await pl.waitForSelector('#blind-form:not(.hidden)', { timeout: 8000 }).then(() => true, () => false), 'onglet joueur : nouvelle manche affichée');
+const joueurs = await rm.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tclp-data-v1')).players).filter(p => p.online).map(p => p.pseudo));
+ok(JSON.stringify(joueurs) === '["Lili"]', 'un seul animateur-joueur (pas de doublon)', joueurs);
+const [jp, jr] = await rm.evaluate(() => ['tclp-journal-joueur', 'tclp-journal'].map(k => JSON.parse(localStorage.getItem(k) || '[]').map(e => e.r)));
+ok(jp.length && jp.every(r => r === 'player') && jr.includes('host'), 'journaux séparés');
+ok(!jsErr.length, 'aucune erreur JS', jsErr);
+console.log(fails ? 'ÉCHECS : ' + fails : 'TOUT OK');
+await b.close(); process.exit(fails ? 1 : 0);

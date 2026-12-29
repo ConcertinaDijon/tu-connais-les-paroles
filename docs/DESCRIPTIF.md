@@ -107,6 +107,12 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Tant que la chanson n'est pas révélée (`hostHides(s)` = mode actif et `!s.done`) : titres masqués dans la liste et dans `blindLabel()`, réponses des autres affichées sans texte dans `renderBlindPanel`. Fin d'extrait : révélation même sans réponse.
 - `revealBlind` → `armAutoNext()` : `nextBlind(true)` après `autoNext` s (annulé par « Rester sur ce titre », un autre extrait, le mode buzzer ou si la révélation est cachée) ; en fin de liste, simple message (pas de `confirm`).
 
+## Animateur dans un 2e onglet (session 68)
+- `#btn-joueur` ouvre `player.html?room=CODE` (cible nommée `tclp-joueur`). L'animateur y est un joueur ordinaire.
+- `data.settings.hostTab = 'onglet'` avec `hostPlays` : titres cachés et enchaînement comme en session 60, mais pas de joueur `HOST`.
+- `js/fond.js` (télécommande seulement, chargé en premier) : chaque `setTimeout` / `setInterval` est doublé par un Web Worker, pour rester à l'heure en arrière-plan. Sans effet sur un onglet suspendu par le système.
+- Journal : la page joueur écrit dans `tclp-journal-joueur`.
+
 ## Jingle de lancement de session (session 41) et annonce de session (session 60)
 - Depuis la session 60 : `startSession` (remote.js) appelle `announce(jeu, thème, n)` → `{t:'sfx', kind:'jingle', jingle:{game, theme, n, title, sub}}` envoyé tout de suite ; la TV (`showJingle` de tv.js) affiche « jeu → Thème → nom du thème → n chansons » sur `#jingle.annonce`, avec `data-zone` = jeu (couleurs). `title`/`sub` servent de repli pour une TV pas rechargée (ancienne animation). Le 1er morceau n'a plus de jingle ; le mécanisme ci-dessous ne sert plus que pour une session démarrée avant la mise à jour (`c.jingle` enregistré).
 - `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (remote.js) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.

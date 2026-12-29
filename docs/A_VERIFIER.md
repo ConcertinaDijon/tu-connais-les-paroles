@@ -376,3 +376,8 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 67 — 29/12/2026 (tuiles de thèmes affichées seules sur la TV)
 - [ ] (LiLoo) Après rechargement de la TV et du téléphone : les tuiles apparaissent seules à la connexion, le QR en bas à droite ne gêne pas et se scanne.
+
+## Session 68 — 29/12/2026 (télécommande et joueur dans deux onglets)
+- [x] (test auto) Deux onglets du même navigateur, minuteries du navigateur bloquées : inscription, réponse, révélation et extrait suivant automatiques, journaux séparés.
+- [ ] (LiLoo) Sur le vrai téléphone : 🎮 Jouer, rester plus de 5 minutes sur l'onglet joueur pendant un blind test ; les extraits doivent s'enchaîner et la TV rester connectée.
+- [ ] (LiLoo) Sur iPhone : vérifier si Safari suspend la télécommande en arrière-plan.
