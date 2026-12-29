@@ -414,13 +414,17 @@
     if (scene.mode === 'lyrics' && L && !(L.revealAll || L.continued)) return { ok: false, reason: 'Une manche « Tu connais les paroles ? » est en cours : patiente un peu.' };
     return { ok: true };
   }
+  /* Langue d'une chanson (P25) : song.lang si l'animateur l'a choisie, sinon celle des listes fournies (TCLP_LANGUES), sinon français. */
+  const languesListes = new Map(Object.entries(typeof TCLP_LANGUES === 'undefined' ? {} : TCLP_LANGUES).flatMap(([l, t]) => t.map(x => { const [titre, artiste] = x.split('|'); return [TCLP.simplify(titre) + '|' + TCLP.simplify(artiste), l]; })));
+  const langAuto = s => languesListes.get(TCLP.simplify(s && s.title) + '|' + TCLP.simplify(s && s.artist)) || 'fr';
+  const langDe = s => s && TCLP.LANGUES[s.lang] ? s.lang : langAuto(s);
   function schedulePush() { clearTimeout(pushT); pushT = setTimeout(pushPlayers, 150); }
   function pushPlayers() {
     if (!conn || !conn.open) return;
     let blind = null;
     if (scene.mode === 'blind' && scene.blind && B) {
       const s = cours('blind') || {}, rev = !!scene.blind.revealed;
-      blind = { key: B.key, n: B.n, open: B.open, revealed: rev, own: ownerOf('blind'), title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
+      blind = { key: B.key, n: B.n, lang: langDe(s), open: B.open, revealed: rev, own: ownerOf('blind'), title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
         results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, base: r.base, bonus: r.bonus, rank: r.rank }])), buzz: buzzVue() };
     }
     const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
@@ -433,7 +437,7 @@
       singing: scene.mode === 'karaoke' && curK && !curK.done ? singerPid(curK) : null,
       react: reactRule(),
       lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
-      lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(), ...lcandSize() } : null,
+      lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), lang: langDe(cours('lyrics')), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(), ...lcandSize() } : null,
       kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
   }
 
@@ -470,13 +474,14 @@
     if (m.t === 'voice') {                       // réponse au micro : texte entendu par le téléphone du joueur
       if (!B || !B.open || m.key !== B.key || pid === ownerOf('blind')) return;
       const s = cours('blind') || {}, text = clip(m.text, 200);
+      const ecoutes = [text, ...(Array.isArray(m.alts) ? m.alts.slice(0, 4).map(x => clip(x, 200)) : [])];   // autres écoutes proposées par la reconnaissance vocale
       const prev = B.answers[pid];
       if (prev && !prev.voice && (blindEff(pid).t || blindEff(pid).a)) return;          // déjà validé à l'écrit
       const a = prev && prev.voice ? prev : (B.answers[pid] = { voice: true, vt: false, va: false });
       const ms = Date.now() - (B.t0 || Date.now());
       a.title = a.artist = text;
-      if (!a.vt && TCLP.inText(text, s.title, false)) { a.vt = true; a.tt = ms; }
-      if (!a.va && s.artist && TCLP.inText(text, s.artist, true)) { a.va = true; a.ta = ms; }
+      if (!a.vt && ecoutes.some(x => TCLP.inText(x, s.title, false))) { a.vt = true; a.tt = ms; }
+      if (!a.va && s.artist && ecoutes.some(x => TCLP.inText(x, s.artist, true))) { a.va = true; a.ta = ms; }
       if ((a.vt || a.va) && a.ms == null) a.ms = Math.min(a.tt == null ? Infinity : a.tt, a.ta == null ? Infinity : a.ta);   // rang = 1er élément trouvé
       if (a.ms == null) a.pend = ms;
       B.grade[pid] = { t: !!a.vt, a: !!a.va };
@@ -1062,6 +1067,8 @@
   };
   $('media-clear').onclick = () => { mediaDraft = null; showMediaName(); };
   const form = $('dlg-form');
+  const langNote = () => { form.lang.options[0].textContent = 'Automatique (' + TCLP.LANGUES[langAuto({ title: form.title.value, artist: form.artist.value })].nom + ')'; };
+  form.title.addEventListener('input', langNote); form.artist.addEventListener('input', langNote);
   document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openSong(b.dataset.add, null));
   function openSong(game, i, parolesSeules = false, horsListe = null) {
     $('dlg').classList.toggle('paroles-seules', parolesSeules);   // fenêtre réduite aux paroles
@@ -1071,6 +1078,7 @@
     if (parolesSeules) $('dlg-title').textContent = 'Paroles — ' + songLine(s);
     form.yt.value = s.yt ? 'https://youtu.be/' + s.yt : '';
     form.title.value = s.title || ''; form.artist.value = s.artist || '';
+    form.lang.value = TCLP.LANGUES[s.lang] ? s.lang : ''; langNote();
     form.start.value = s.start ? TCLP.fmt(s.start) : '';
     form.chorus.value = s.chorus ? TCLP.fmt(s.chorus) : '';
     form.singer.value = s.singer || ''; form.duration.value = s.duration || '';
@@ -1197,12 +1205,13 @@
     if (rawYt && !yt) { alert('Lien YouTube non reconnu.'); return; }
     if (!yt && !mediaDraft && !(game !== 'blind' && form.lrc.value.trim())) { alert(game === 'blind' ? 'Un lien YouTube ou un fichier audio/vidéo est nécessaire.' : 'Il faut un lien YouTube, un fichier ou des paroles.'); return; }
     const prev = horsListe || (i == null ? { id: TCLP.uid() } : data[game][i]);
-    const avant = { yt: prev.yt, lrc: prev.lrc, offset: prev.offset };
+    const avant = { yt: prev.yt, lrc: prev.lrc, offset: prev.offset, lang: prev.lang || '' };
     const s = Object.assign({}, prev, {
       yt, title: form.title.value.trim(), artist: form.artist.value.trim(),
       start: TCLP.parseTime(form.start.value), chorus: TCLP.parseTime(form.chorus.value), singer: form.singer.value.trim(),
       duration: Number(form.duration.value) || 0, lrc: form.lrc.value
     });
+    if (form.lang.value) s.lang = form.lang.value; else delete s.lang;
     const oldMedia = prev.media;
     if (mediaDraft && !yt) s.media = mediaDraft.meta; else delete s.media;
     if (oldMedia && (!s.media || s.media.id !== oldMedia.id)) dropMedia(oldMedia.id, s);
@@ -1742,7 +1751,7 @@
   /* ---------- Sons d'ambiance (P6) ----------
      Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
      par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
-  const SFX_DUR = { applause: 2.6, rires: 3, huees: 3, tambour: 3, suspense: 3, fanfare: 3, ohnon: 2.3, bisou: 1.2, trombone: 2.7, buzzer: 1 };   // durées de sons/*.mp3 (3 s au plus)
+  const SFX_DUR = { applause: 2.6, rires: 3, huees: 3, tambour: 3, suspense: 3, fanfare: 3, ohnon: 2.3, bisou: 1, trombone: 2.7, buzzer: 1 };   // durées de sons/*.mp3 (3 s au plus)
   const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'bisou', emo: '😘' } };
   let sfxBusy = 0; const reactAt = {};
   function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
@@ -2273,6 +2282,9 @@
      toujours en entier : on l'affiche dans « Proposition du candidat », où l'animateur corrige ou efface avant « Afficher »
      (ou tout de suite avec « Envoi direct »). Si la ligne est juste, les points du niveau vont au candidat (annulable). */
   let candPrev = '', directT = null;
+  // Correction mot à mot : petites fautes admises, jamais un autre mot qui existe (dictionnaires de js/dico.js)
+  const verifierMots = prop => TCLP.compare(prop, truthNow(), { lang: langDe(cours('lyrics')), dico: TCLP.dico.mots });
+  TCLP.dico.charger();
   const lcandSize = () => { const c = cutNow(); return c ? { mots: c.n, lignes: c.lines, part: !!c.pre } : {}; };   // taille de la réponse, jamais son texte
   const candKey = () => ((cours('lyrics') || {}).id || '') + ':' + (L ? L.hideIndex : '');   // stable pour une chanson et une ligne (pas changé par ▶ / Rejouer)
   function onCandWords(pid, m) {
@@ -2281,11 +2293,13 @@
     if (m.key !== candKey()) return nack('La chanson ou la ligne a changé : regarde la télé.');
     if (L.check || L.revealAll || L.continued) return nack('Trop tard : l\'animateur a déjà vérifié.');
     // P20 : le candidat envoie lui-même sa réponse, corrigée sur son téléphone : elle remplace la proposition en cours.
-    const text = clip(m.text, 200), f = $('l-prop');
+    const dit = clip(m.text, 200), f = $('l-prop');
+    // Dictée envoyée telle quelle : si une autre écoute de la reconnaissance vocale donne toute la ligne, on la prend (le téléphone n'en sait rien)
+    const text = [dit, ...(Array.isArray(m.alts) ? m.alts.slice(0, 4).map(x => clip(x, 200)) : [])].find(x => verifierMots(x).win) || dit;
     f.value = text; candPrev = text;
     const who = (data.players[pid] || {}).pseudo || 'Candidat';
-    const h = $('l-heard'); h.textContent = '📝 ' + who + ' a envoyé : « ' + text + ' »'; h.classList.remove('hidden');
-    toPlayer(pid, { t: 'lack', key: m.key, ok: true, text });
+    const h = $('l-heard'); h.textContent = '📝 ' + who + ' a envoyé : « ' + dit + ' »' + (text !== dit ? ' (dictée comprise : « ' + text + ' »)' : ''); h.classList.remove('hidden');
+    toPlayer(pid, { t: 'lack', key: m.key, ok: true, text: dit });
     if (data.settings.lDirect) showProp(); else { renderStep(); notice('📝 ' + who + ' a envoyé sa réponse : touchez 📺 Afficher.'); }
   }
   function showProp() { if (!L) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); }
@@ -2320,8 +2334,9 @@
     if (!needSong() || L.hideIndex == null) return;
     const prop = $('l-prop').value.trim();
     if (!prop) { alert('Tapez d\'abord la proposition du candidat.'); return; }
-    chronoStop(); L.proposal = prop; L.check = { id: TCLP.uid(), proposal: prop }; L.verdict = null; pushLyrics();
-    const cmp = TCLP.compare(prop, truthNow());
+    chronoStop(); L.proposal = prop; L.verdict = null;
+    TCLP.dico.charger();                                  // nouvel essai si le réseau avait échoué
+    const cmp = verifierMots(prop); L.check = { id: TCLP.uid(), proposal: prop, words: cmp.words }; pushLyrics();
     clearTimeout(verdictTimer);
     verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; if (cmp.win) awardCand(); pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
   };
@@ -2461,10 +2476,12 @@
   // qui avaient le même lien ou les mêmes paroles
   function propager(s, avant) {
     const lien = avant.yt !== s.yt, paroles = avant.lrc !== s.lrc, decalage = (avant.offset || 0) !== (s.offset || 0);
-    if (!lien && !paroles && !decalage) return;
+    const langue = avant.lang !== undefined && avant.lang !== (s.lang || '');      // seulement depuis la fiche de la chanson
+    if (!lien && !paroles && !decalage && !langue) return;
     const copie = x => x !== s && synchro.nom(x) === synchro.nom(s) && !x.media;
     const corriger = (x, g) => {
       let fait = false;
+      if (langue) { if (s.lang) x.lang = s.lang; else delete x.lang; fait = true; }
       if (lien && x.yt === avant.yt) {
         x.yt = s.yt; delete x.check; delete x.ytDuree; delete x.dureeOk;
         if (s.ytDuree) x.ytDuree = s.ytDuree;
@@ -2632,7 +2649,7 @@
         if (c.length < 2) continue;
         const garde = c[0].s;
         for (const { s } of c.slice(1)) {
-          ['yt', 'lrc', 'start', 'chorus', 'offset', 'singer', 'session'].forEach(ch => { if (!garde[ch] && s[ch]) garde[ch] = s[ch]; });
+          ['yt', 'lrc', 'start', 'chorus', 'offset', 'singer', 'session', 'lang'].forEach(ch => { if (!garde[ch] && s[ch]) garde[ch] = s[ch]; });
           const autres = [...new Set([...(garde.aussi || []), ...(s.aussi || []), s.session])].filter(x => x && x !== garde.session);
           if (autres.length) garde.aussi = autres;
         }
@@ -3072,7 +3089,7 @@
       armQuiz(); chronoArme();
       // révélation ou verdict qui attendaient un minuteur au moment du rechargement
       if (scene.mode === 'blind' && B && B.open) { checkAutoReveal(); bzArme(); }
-      if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = TCLP.compare(L.check.proposal, truthNow()).win ? 'good' : 'bad'; pushLyrics(); }
+      if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = (L.check.words ? L.check.words.every(r => r.ok) : verifierMots(L.check.proposal).win) ? 'good' : 'bad'; pushLyrics(); }
     };
   }
 

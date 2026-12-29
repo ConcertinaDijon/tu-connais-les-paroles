@@ -74,6 +74,27 @@ vus = [i for _, ids in FAMILLES for i in ids]
 # Un thème peut figurer dans plusieurs familles (les « Spécial artiste » sont aussi rangés par époque)
 assert set(vus) == {t['id'] for t in themes}, 'chaque thème doit être dans une famille'
 familles = [{'nom': n, 'ids': ids} for n, ids in FAMILLES]
+# Langue des chansons (P25, pour la dictée) : celle du thème, corrigée titre par titre dans langues.tsv ; français pour tout le reste
+LANGUES_THEMES = {'en': ['03', '04', '05', '07', '09', '16', '21', '36', '37', '38', '39', '40', '45', '46'], 'pt': ['22', '23']}
+def titre_artiste(ligne):
+    p = [x.strip() for x in ligne.split('|')]
+    p = p[1:] if p[0].startswith('http') else p
+    return p[0] + '|' + (p[1] if len(p) > 1 else '')
+exceptions = {}
+for l in open(os.path.join(racine, 'docs/listes/langues.tsv'), encoding='utf-8'):
+    p = l.rstrip('\n').split('\t')
+    if len(p) >= 3 and not l.startswith('#'):
+        exceptions[p[1] + '|' + p[2]] = p[0]
+langue, toutes = {}, set()
+for t in themes:
+    for l in t['karaoke'] + t['blind'] + t['tclp']:
+        k = titre_artiste(l); toutes.add(k)
+        for lg, ids in LANGUES_THEMES.items():
+            if t['id'] in ids: langue[k] = lg
+for k in set(exceptions) - toutes:
+    print('langues.tsv, chanson absente des listes :', k)
+langue.update(exceptions)
+langues = {lg: sorted(k for k in toutes if langue.get(k) == lg) for lg in LANGUES_THEMES}
 # Anciens liens remplacés (P7) : « ancien<TAB>nouveau<TAB>titre<TAB>artiste », pour mettre à jour les chansons déjà enregistrées
 anciens = {}
 fa = os.path.join(racine, 'docs/listes/anciens-liens.tsv')
@@ -102,5 +123,6 @@ with open(sortie, 'w', encoding='utf-8') as o:
     o.write('const TCLP_FAMILLES = ' + json.dumps(familles, ensure_ascii=False) + ';\n')
     o.write('const TCLP_CIBLES = ' + json.dumps(CIBLES) + ';\n')
     o.write('const TCLP_ANCIENS = ' + json.dumps(anciens, sort_keys=True) + ';\n')
+    o.write('const TCLP_LANGUES = ' + json.dumps(langues, ensure_ascii=False) + ';\n')
     o.write('const TCLP_DUREES = ' + json.dumps(durees, sort_keys=True) + ';\n')
 print(len(themes), 'thèmes,', len(anciens), 'anciens liens,', len(durees), 'durées ->', sortie)

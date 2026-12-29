@@ -68,12 +68,12 @@ const TCLP = (() => {
 
   // Normalisation pour comparer une proposition aux vraies paroles
   function norm(w) {
+    if (w === '&') return 'et';
     return String(w || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/œ/g, 'oe').replace(/æ/g, 'ae')
       .replace(/[^a-z0-9]/g, '');
   }
-  // Comparaison mot à mot. Les mots vides après normalisation (ponctuation seule) sont ignorés.
   // Découpage en mots commun aux blancs de la TV, au remplissage et à la vérification :
   // on coupe aussi après les apostrophes et traits d'union (« n'ai » = « n' » + « ai ») ; la ponctuation seule est ignorée.
   function tokens(x) { return String(x || '').split(/\s+|(?<=['’-])/).filter(w => norm(w)); }
@@ -95,16 +95,6 @@ const TCLP = (() => {
     const truth = parts.join(' ');
     return { pre: w.slice(0, k).join(' '), parts, truth, n: tokens(truth).length, lines: parts.length };
   }
-  function compare(proposal, truth) {
-    const P = tokens(proposal), T = tokens(truth);
-    const n = Math.max(P.length, T.length);
-    const res = [];
-    for (let i = 0; i < n; i++) {
-      res.push({ said: P[i] || '', truth: T[i] || '', ok: !!P[i] && !!T[i] && norm(P[i]) === norm(T[i]) });
-    }
-    return { words: res, win: res.length > 0 && res.every(r => r.ok) };
-  }
-
   /* Options PeerJS. Par défaut : serveur public gratuit de PeerJS (0.peerjs.com).
      Pour utiliser votre propre serveur : localStorage.setItem('tclp-peer', '{"host":"...","port":443,"path":"/","secure":true}')
      Relais réseau (WebRTC) : STUN Google/Twilio ; relais TURN gratuit « Open Relay » de Metered (identifiants calculés
@@ -291,54 +281,157 @@ const TCLP = (() => {
     };
   }
 
-  /* Comparaison souple pour les réponses des joueurs (blind test) : accents, majuscules, articles,
-     parenthèses et petites fautes de frappe sont ignorés. « a / b » dans la vérité = plusieurs réponses acceptées. */
+  // Titre ou artiste sans accents, majuscules, articles ni parenthèses : clé des listes et de la synchro
   function simplify(s) {
     return String(s || '').toLowerCase()
       .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft|featuring)\b.*$/, ' ')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' et ').replace(/œ/g, 'oe')
       .replace(/[^a-z0-9 ]/g, ' ').replace(/\b(le|la|les|l|un|une|the|a|de|du|des|d)\b/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  /* ---------- Orthographe souple (P25) ----------
+     Blind test : fuzzy (réponse écrite) et inText (texte dicté) ; TCLP : compare (mot à mot).
+     simplify sert aussi de clé pour la synchro et les listes : ne pas la changer, tout le reste passe par « formes ». */
+  const LANGUES = { fr: { nom: 'français', voix: 'fr-FR' }, en: { nom: 'anglais', voix: 'en-US' }, pt: { nom: 'portugais', voix: 'pt-PT' } };
+  // Nombre (0 à 9999) → façons de le dire, sans espaces ni accents : [français…, anglais…, portugais…]
+  function nombre(chiffres) {
+    const n = Number(chiffres); if (!/^\d{1,4}$/.test(chiffres)) return [];
+    const U = { fr: 'zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dixsept dixhuit dixneuf'.split(' '),
+      en: 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),
+      pt: 'zero um dois tres quatro cinco seis sete oito nove dez onze doze treze catorze quinze dezasseis dezassete dezoito dezanove'.split(' ') };
+    const D = { fr: ',,vingt,trente,quarante,cinquante,soixante,soixante,quatrevingt,quatrevingt'.split(','),
+      en: ',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(','), pt: ',,vinte,trinta,quarenta,cinquenta,sessenta,setenta,oitenta,noventa'.split(',') };
+    const CP = ',cento,duzentos,trezentos,quatrocentos,quinhentos,seiscentos,setecentos,oitocentos,novecentos'.split(',');
+    const fr = x => { if (x < 20) return U.fr[x];
+      if (x < 100) { const d = Math.floor(x / 10), base = d === 7 || d === 9 ? d - 1 : d, r = x - base * 10;
+        return D.fr[d] + (!r ? (d === 8 ? 's' : '') : ((r === 1 || r === 11) && d < 8 ? 'et' : '') + U.fr[r]); }
+      const g = x < 1000 ? 100 : 1000, q = Math.floor(x / g), r = x % g;
+      return (q > 1 ? fr(q) : '') + (g === 100 ? 'cent' + (q > 1 && !r ? 's' : '') : 'mille') + (r ? fr(r) : ''); };
+    const en = x => { if (x < 20) return U.en[x]; if (x < 100) return D.en[Math.floor(x / 10)] + (x % 10 ? U.en[x % 10] : '');
+      const g = x < 1000 ? 100 : 1000, r = x % g; return en(Math.floor(x / g)) + (g === 100 ? 'hundred' : 'thousand') + (r ? en(r) : ''); };
+    const pt = x => { if (x < 20) return U.pt[x]; if (x < 100) return D.pt[Math.floor(x / 10)] + (x % 10 ? 'e' + U.pt[x % 10] : '');
+      if (x === 100) return 'cem'; if (x < 1000) return CP[Math.floor(x / 100)] + (x % 100 ? 'e' + pt(x % 100) : '');
+      const q = Math.floor(x / 1000), r = x % 1000; return (q > 1 ? pt(q) : '') + 'mil' + (r ? (r < 100 || r % 100 === 0 ? 'e' : '') + pt(r) : ''); };
+    const s = [fr(n), en(n), pt(n)];
+    if (n >= 1100 && n < 2000) s.push(fr(Math.floor(n / 100)) + 'cent' + (n % 100 ? fr(n % 100) : 's'));                        // dix-neuf cent…
+    if (n >= 1100 && n % 100 > 9) s.push(en(Math.floor(n / 100)) + en(n % 100));                                               // nineteen eighty
+    s.push(...s.filter(x => /(vingt|cent)s$/.test(x)).map(x => x.slice(0, -1)));
+    return s.concat({ 1: ['une', 'uma'], 2: ['duas', 'to', 'too'], 4: ['for'] }[n] || []);
+  }
+  const dbl = s => s.replace(/(.)\1+/g, '$1');            // lettres doublées ou oubliées : « appeler » = « apeler »
+  // Distance d'édition ; deux lettres voisines inversées comptent pour une seule faute
   function lev(a, b) {
     const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
-    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    let av = null, prev = Array.from({ length: n + 1 }, (_, j) => j);
     for (let i = 1; i <= m; i++) {
       const cur = [i];
-      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      prev = cur;
+      for (let j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (av && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], av[j - 2] + 1);
+      }
+      av = prev; prev = cur;
     }
     return prev[n];
   }
-  // partial = true (artistes) : le nom de famille ou un mot entier de 4+ lettres suffit
+  // base = longueur qui donne droit à l'erreur (1 faute par tranche de 5 lettres), celle de t par défaut
+  const pres = (g, t, base) => { const l = Math.min(t.length, base === undefined ? 99 : base), max = Math.floor(l / 5);
+    return g === t || (t.length > 3 && dbl(g) === dbl(t)) || lev(g, t) <= max || (l >= 8 && lev(dbl(g), dbl(t)) <= Math.floor(l / 5)); };
+  /* Écritures possibles d'un titre ou d'un artiste, en listes de mots : sans les articles ni les parenthèses (simplify), avec tout, et
+     sans l'article du début (« O Bicho », « Os Carrapatos »). « & » = « et » = « and » = « e » ; « n° » = « number ». */
+  function formes(s) {
+    const net = String(s || '').replace(/[()\[\]]/g, ' ');
+    const brut = net.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' et ').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
+    const ecrit = x => x.replace(/(\d)(?=[a-z])|([a-z])(?=\d)/g, '$1$2 ').replace(/\b(and|e)\b/g, 'et').replace(/\b(numero|number)\b/g, 'no');
+    const l = [simplify(s), simplify(net)].map(ecrit);
+    const sansArticle = x => x.replace(/^(o|os|as|um|uma|an) (?=.)/, '');
+    const souples = [...new Set(l.concat(l.map(sansArticle)))].filter(Boolean), tout = ecrit(brut);
+    const out = souples.map(x => { const m = x.split(' '); m.perdu = /\bune?\b/.test(tout) && !/\bune?\b/.test(x); return m; });   // « … vingt-un » privé de son « un »
+    // avec tous les articles : sans droit à l'erreur (« Sur la route » n'est pas « Sur ma route »)
+    if (tout && !souples.includes(tout)) { const m = tout.split(' '); m.base = 0; out.push(m); }
+    return out;
+  }
+  // Deux suites de mots : un nombre doit être le bon (« Song 3 » n'est pas « Song 2 »), le reste tolère les petites fautes
+  function memesMots(g, t, base) {
+    const cg = g.filter(w => /^\d+$/.test(w)), ct = t.filter(w => /^\d+$/.test(w));
+    if (!cg.length && !ct.length) return pres(g.join(''), t.join(''), base);
+    if (ct.length && g.perdu) return false;
+    if (cg.length && ct.length) return cg.join() === ct.join() && pres(g.join(''), t.join(''), base);
+    const [ch, mots] = cg.length ? [g, t] : [t, g], n = cg.length || ct.length, autre = mots.join('');   // chiffres d'un côté, lettres de l'autre
+    if (n > 2) return false;
+    const reste = ch.filter(w => !/^\d+$/.test(w)).join('').length;            // le nombre lui-même doit être exact
+    let essais = [''];
+    for (const w of ch) {
+      const noms = /^\d+$/.test(w) ? nombre(w).filter(x => autre.includes(x)) : [w];
+      essais = essais.flatMap(e => noms.map(x => e + x));
+    }
+    return essais.some(e => cg.length ? pres(e, autre, reste) : pres(autre, e, reste));
+  }
+  // « a / b » : l'un, l'autre ou l'ensemble (« AC/DC »)
+  const choix = truth => { const l = String(truth || '').split(/\s*[\/;]\s*/); return [...l, ...(l.length > 1 ? [truth] : [])].map(formes); };
+  // Artiste : une partie du nom suffit si tous les mots donnés en font partie, dont un d'au moins 4 lettres (« Goldman », « Céline Dion »)
+  const partie = (g, t) => { const m = g.filter(w => w !== 'et'); return m.some(w => w.length >= 4) && m.every(w => t.some(x => x === w || (x.length >= 4 && w.length >= 4 && pres(w, x)))); };
+  // Réponse écrite d'un joueur (blind test). « a / b » dans la vérité = plusieurs réponses acceptées ; partial = true pour les artistes.
   function fuzzy(guess, truth, partial) {
-    const g = simplify(guess).replace(/ /g, '');
-    if (!g) return false;
-    return String(truth || '').split(/\s*[\/;]\s*/).some(alt => {
-      const t = simplify(alt); const tn = t.replace(/ /g, '');
-      if (!tn) return false;
-      if (g === tn) return true;
-      if (lev(g, tn) <= Math.floor(tn.length / 5)) return true;
-      if (partial && g.length >= 4) {
-        return t.split(' ').some(w => w.length >= 4 && (w === g || lev(w, g) <= Math.floor(w.length / 5)));
-      }
-      return false;
-    });
+    const G = formes(guess); if (!G.length) return false;
+    return choix(truth).some(T => T.some(t => G.some(g => memesMots(g, t, t.base) || (partial && (partie(g, t) || partie([g.join('')], t))))));
   }
   // Le texte entendu (reconnaissance vocale) contient-il le titre / l'artiste ? Mots entiers, petites fautes tolérées.
   // partial = true (artistes) : un mot de 4+ lettres du nom suffit.
   function inText(text, truth, partial) {
-    const tw = simplify(text).split(' ').filter(Boolean);
-    if (!tw.length) return false;
-    return String(truth || '').split(/\s*[\/;]\s*/).some(alt => {
-      const aw = simplify(alt).split(' ').filter(Boolean); if (!aw.length) return false;
-      const an = aw.join('');
-      for (let n = Math.max(1, aw.length - 1); n <= aw.length + 1; n++)
-        for (let i = 0; i + n <= tw.length; i++) {
-          const g = tw.slice(i, i + n).join('');
-          if (g === an || lev(g, an) <= Math.floor(an.length / 5)) return true;
-        }
-      return !!partial && aw.some(w => w.length >= 4 && tw.some(x => x === w || lev(x, w) <= Math.floor(w.length / 5)));
-    });
+    const X = formes(text); if (!X.length) return false;
+    return choix(truth).some(T => T.some(t => X.some(x => {
+      const plus = t.some(w => /^\d+$/.test(w)) ? 7 : 1;                   // « 1980 » peut être entendu en 5 mots
+      const moins = x.some(w => /^\d+$/.test(w)) ? 6 : 1;
+      for (let n = Math.max(1, t.length - moins); n <= t.length + plus; n++)
+        for (let i = 0; i + n <= x.length; i++) if (memesMots(x.slice(i, i + n), t, t.base)) return true;
+      return !!partial && t.some(w => w.length >= 4 && x.some(y => pres(y, w)));
+    })));
+  }
+
+  /* TCLP, mot à mot : un mot presque juste compte juste, mais jamais un autre mot qui existe (« voie » pour « voix »).
+     o = { lang (langue de la chanson), dico: {fr, en, pt} → fonction mot normalisé → vrai si le mot existe } (js/dico.js, chez l'animateur).
+     Sans dictionnaire : accents, majuscules, ponctuation, apostrophes, « & » et nombres seulement.
+     Retour : words = une entrée par mot à trouver (même découpage que les blancs de la TV), puis les mots en trop. */
+  function compare(proposal, truth, o) {
+    const { lang = 'fr', dico = {} } = o || {}, P = tokens(proposal), T = tokens(truth), res = [];
+    const existe = (p, t) => {                             // mot inconnu de la langue de la chanson (ex. anglais dans une chanson française) : on cherche dans les trois
+      const d = dico[lang]; if (!d) return true;
+      return d(p) || (!d(t) && Object.keys(dico).some(k => dico[k](p)));
+    };
+    const et = w => w === 'and' || (w === 'e' && lang === 'pt') ? 'et' : w;
+    const chiffres = (a, b) => /^\d+$/.test(a) && nombre(a).includes(b);
+    const exact = (a, b) => a === b || et(a) === et(b) || chiffres(a, b) || chiffres(b, a);
+    const faute = (p, t, colles) => {
+      if (t.length < 4 || p.length < 3 || /\d/.test(p + t)) return false;
+      const max = t.length < 8 ? 1 : t.length < 13 ? 2 : 3;
+      return (dbl(p) === dbl(t) || lev(p, t) <= max) && !(colles ? !dico[lang] || dico[lang](p) : existe(p, t));
+    };
+    const colle = (l, i, n) => l.slice(i, i + n).map(norm).join('');
+    const lie = (l, i, n) => l.slice(i, i + n - 1).some(w => /['’-]$/.test(w));       // apostrophe ou trait d'union à l'intérieur
+    // Mots collés ou coupés autrement : « jai » = « j'ai », « aujour d'hui » = « aujourd'hui », « 22 » = « vingt-deux » → [mots dits, mots de la ligne]
+    const groupe = (i, j) => {
+      for (let n = 1; n <= 8; n++) for (let m = 1; m <= 8; m++) {
+        if ((n === 1 && m === 1) || i + n > P.length || j + m > T.length) continue;
+        const a = colle(P, i, n), b = colle(T, j, m);
+        if ((n === 1 && chiffres(a, b)) || (m === 1 && chiffres(b, a))) return [n, m];
+        if (n > 3 || m > 3) continue;
+        const coupe = P.slice(i, i + n).some(w => !existe(norm(w), norm(w)));
+        if (a === b && (n === 1 ? lie(T, j, m) || coupe : lie(P, i, n) || coupe)) return [n, m];
+        if (n === 1 && lie(T, j, m) && faute(a, b, true)) return [n, m];
+      }
+      return null;
+    };
+    let i = 0, j = 0;
+    while (j < T.length) {
+      const p = P[i], t = T[j], a = norm(p), b = norm(t);
+      let g = null;
+      if (p && !exact(a, b) && !(g = groupe(i, j)) && !faute(a, b)) { res.push({ said: p, truth: t, ok: false }); i++; j++; continue; }
+      if (!p) { res.push({ said: '', truth: t, ok: false }); j++; continue; }
+      const [n, m] = g || [1, 1];
+      for (let k = 0; k < m; k++) res.push({ said: k ? '' : P.slice(i, i + n).join(' '), truth: T[j + k], ok: true });
+      i += n; j += m;
+    }
+    for (; i < P.length; i++) res.push({ said: P[i], truth: '', ok: false });
+    return { words: res, win: res.length > 0 && res.every(r => r.ok) };
   }
   function newId(n = 12) {
     const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; let s = '';
@@ -416,7 +509,7 @@ const TCLP = (() => {
     return sortie.map(e => e.x);
   }
   const VERSION = '2026-12-29i';
-  return { VERSION, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { VERSION, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */

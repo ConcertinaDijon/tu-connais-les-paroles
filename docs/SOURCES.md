@@ -22,3 +22,6 @@ Free Music Archive, Jamendo, Internet Archive, YouTube Audio Library, domaine pu
 
 ## Liens YouTube des listes
 `docs/listes/*.md` : pour les 5 titres karaoké/TCLP de chaque thème (et les mêmes titres dans les blind tests), un lien vers une vidéo « paroles/lyrics » trouvée par recherche (version originale avec la voix du chanteur, pas une version karaoké instrumentale). Liens non testés dans l'appli : certaines vidéos refusent l'intégration, utiliser « 🔍 Tester les vidéos ». Les ~300 autres titres de blind test n'ont pas de lien (🔎 dans l'appli).
+
+## Dictionnaires (correction des fautes au TCLP, session 76)
+Paquets npm sous licence MIT : `an-array-of-french-words` 2.0.0, `an-array-of-english-words` 2.0.0, `an-array-of-portuguese-words` 1.2.0. Transformés en `dico/*.bin` par `tools/make_dico.py`.

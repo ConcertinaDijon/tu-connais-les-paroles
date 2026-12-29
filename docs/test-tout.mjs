@@ -3,6 +3,7 @@
 // dans /usr/bin/google-chrome. Le lanceur démarre lui-même le serveur web (8080) et, pour les tests qui ne le
 // font pas, le serveur PeerJS local (9000).
 // Usage : node docs/test-tout.mjs            → tous les tests
+//         node docs/test-tout.mjs ortho      → orthographe seule (1 s, sans navigateur)
 //         node docs/test-tout.mjs quiz media → seulement ceux dont le nom contient « quiz » ou « media »
 // Les tests marqués MANUEL (micro réel, appareil réel) sont ignorés.
 import { spawn } from 'node:child_process';
@@ -16,7 +17,7 @@ const DUREE_MAX = 6 * 60 * 1000;      // au-delà, le test est arrêté et compt
 const MANUEL = ['test-e2e-chrome-micro.mjs'];   // demande un vrai micro
 
 const filtres = process.argv.slice(2);
-const tests = readdirSync(docs).filter(f => /^test-e2e.*\.mjs$/.test(f) && !MANUEL.includes(f))
+const tests = readdirSync(docs).filter(f => /^test-(e2e.*|ortho)\.mjs$/.test(f) && !MANUEL.includes(f))
   .filter(f => !filtres.length || filtres.some(x => f.includes(x))).sort();
 
 // Photo factice utilisée par test-e2e-joueurs (photo du joueur).

@@ -14,7 +14,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
   const songs = () => JEUX.flatMap(g => data()[g]).filter(s => !skip.has(s.id));
   // Ce d'une chanson qui est partagé (les paroles voyagent à part, « done » reste sur l'appareil)
-  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'aussi', 'media', 'aRegler', 'dureeOk', 'ytDuree', 'verif', 'lienOk', 'dureeVue'];
+  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'aussi', 'media', 'aRegler', 'dureeOk', 'ytDuree', 'verif', 'lienOk', 'dureeVue', 'lang'];
   const partage = s => {
     const o = {};
     CHAMPS.forEach(c => { if (s[c]) o[c] = s[c]; });

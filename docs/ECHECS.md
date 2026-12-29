@@ -228,3 +228,9 @@
 - Pages freesound.org inaccessibles depuis le bac à sable, mais les aperçus `cdn.freesound.org` passent ; licence et adresse de l'aperçu lues avec l'outil Firecrawl.
 - `test-e2e-relais.mjs` échoue à « relais collé et envoyé à la TV », de la même façon sur le code d'avant P24. `-liens` et `-fiche-unique` échouent toujours (session 72).
 - Série complète en 4 copies du dépôt avec d'autres ports : moins de 10 min.
+
+## Session 76 — 29/12/2026 (P25 : orthographe souple et dictée en 3 langues)
+- Sans dictionnaire, impossible de distinguer une faute de frappe d'un autre mot (« voie » / « voix ») : d'où `dico/`. Un filtre de Bloom prend environ 2 mots inconnus sur 100 pour de vrais mots ; la faute est alors refusée, jamais l'inverse.
+- Chercher aussi les mots collés (« mapelles ») dans les trois dictionnaires les faisait refuser à tort : pour eux, seule la langue de la chanson compte.
+- Cumuler lettres doublées et distance d'édition sur les mots courts confondait « Adele » et « Axelle », et garder les articles confondait « Sur la route » et « Sur ma route » : limité aux mots de 8 lettres ou plus, et sans droit à l'erreur avec les articles.
+- Série complète (4 copies du dépôt, autres ports, 5 min 30) : seuls `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent, exactement comme avant P25 (relancés sur l'ancien code). `test-e2e-relais.mjs` est passé cette fois.

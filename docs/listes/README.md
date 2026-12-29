@@ -3,6 +3,7 @@
 Chaque fichier contient 3 blocs à coller dans « 📋 Charger une liste » de l'onglet correspondant (une chanson par ligne : `lien | titre | artiste | début | refrain` ou `titre | artiste | refrain`).
 Les chansons qui commencent par un lien `https://youtu.be/…` pointent vers l'**audio officiel** (demande de LiLoo du 23/12/2026) : Art Track « - Topic » de YouTube Music, ou audio de la chaîne de l'artiste ; jamais de clip, de vidéo à paroles, de reprise, de karaoké ni de live (sauf chanson qui n'existe qu'en public, signalée dans `docs/VIDEOS_A_VERIFIER.md`). Les paroles à l'écran viennent donc des `.lrc` (« ⬇ Paroles manquantes ») : en Karaoké, une chanson sans `.lrc` n'affiche aucun texte. Quelques titres sans audio officiel en ligne pointent vers l'audio original mis en ligne par un particulier ou vers un enregistrement officiel en public : voir `docs/VIDEOS_A_VERIFIER.md` (bouton 🔎 puis ✎ pour coller un lien). Certaines vidéos refusent l'intégration : utiliser « 🔍 Tester les vidéos » avant la soirée.
 `anciens-liens.tsv` garde la correspondance ancien lien → nouveau (bouton « 🔄 Mettre à jour les liens depuis les listes » de l'appli) et `durees.tsv` la durée de chaque audio (comparée à celle des `.lrc`).
+`langues.tsv` donne la langue de la dictée (fr, en, pt) des chansons qui ne suivent pas celle de leur thème.
 Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé la vidéo. Aucune parole n'est fournie ici (droits d'auteur).
 
 - [Tubes français des années 80](01-francais-annees-80.md) : 29 blind test, 5 karaoké, 5 TCLP

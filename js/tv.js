@@ -932,15 +932,17 @@
   /* Partie cachée (P11) : selon le niveau, les derniers mots de la ligne, la ligne entière ou 2 lignes (TCLP.cut).
      Renvoie une liste de cases par ligne cachée : blancs, indices, proposition ou vérification animée. */
   const cutOf = ly => lyricsData && ly && ly.hideIndex != null ? TCLP.cut(lyricsData.lines, ly.hideIndex, ly.hideWords, ly.hideLines) : null;
+  // Correction mot à mot faite par l'animateur (il a les dictionnaires, P25) ; à défaut (vieille télécommande), comparaison stricte
+  const motsVerifies = (ly, c) => ly.check.words || TCLP.compare(ly.check.proposal, c.truth).words;
   function hiddenRows(c) {
     const ly = scene.lyrics || {};
-    const text = c.truth, truth = TCLP.tokens(text);  // même découpage que TCLP.compare (apostrophes, traits d'union)
+    const truth = TCLP.tokens(c.truth);  // même découpage que TCLP.compare (apostrophes, traits d'union)
     const glue = (arr, i) => i > 0 && /['’-]$/.test(arr[i - 1]) ? ' cont' : '';     // « n' » + « ai » collés
     let cells;
     if (ly.check) {
-      const cmp = TCLP.compare(ly.check.proposal, text);
-      cells = cmp.words.map((r, i) => {
-        const g = glue(cmp.words.map(x => x.truth || x.said), i);
+      const mots = motsVerifies(ly, c);
+      cells = mots.map((r, i) => {
+        const g = glue(mots.map(x => x.truth || x.said), i);
         if (i > checkAnim.step) return `<span class="w pending${g}">${TCLP.esc(r.said || '…')}<em>&nbsp;</em></span>`;
         if (r.ok) return `<span class="w good${g}">${TCLP.esc(r.truth)}<em>&nbsp;</em></span>`;
         if (!r.truth) return `<span class="w bad extra"><s>${TCLP.esc(r.said)}</s><em>en trop</em></span>`;
@@ -1004,7 +1006,7 @@
     const ly = scene.lyrics; const L = lyricsData && lyricsData.lines;
     if (!L || ly.hideIndex == null) return;
     const c = cutOf(ly); if (!c) return;
-    const mots = TCLP.compare(ly.check.proposal, c.truth).words, total = mots.length;
+    const mots = motsVerifies(ly, c), total = mots.length;
     const tick = () => {
       checkAnim.step++;
       lastLyricsHtml = ''; renderLyrics();

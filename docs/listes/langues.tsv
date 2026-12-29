@@ -1,0 +1,81 @@
+# Langue de la dictée quand elle n'est pas celle du thème (voir LANGUES_THEMES dans tools/make_listes.py) : langue<TAB>titre<TAB>artiste
+# fr, en ou pt. Une chanson dans une autre langue (espagnol, coréen…) reste en « fr ».
+en	Words	F. R. David
+en	Ghostbusters	Ray Parker Jr.
+en	Gonna Fly Now	Bill Conti
+en	Take My Breath Away	Berlin
+en	(I've Had) The Time of My Life	Bill Medley et Jennifer Warnes
+en	My Heart Will Go On	Céline Dion
+en	You're the One That I Want	John Travolta et Olivia Newton-John
+en	Reality	Richard Sanderson
+en	Let It Go	Idina Menzel
+en	Mambo Italiano	Rosemary Clooney
+en	Saturday Night	Whigfield
+en	Born This Way	Lady Gaga
+en	Hung Up	Madonna
+en	Poker Face	Lady Gaga
+en	Vogue	Madonna
+en	Just Dance	Lady Gaga
+en	Forever and Ever	Demis Roussos
+en	Rasputin	Boney M.
+en	La Isla Bonita	Madonna
+en	Daddy Cool	Boney M.
+en	Ma Baker	Boney M.
+en	All I Want for Christmas Is You	Mariah Carey
+en	Jingle Bell Rock	Bobby Helms
+en	Rockin' Around the Christmas Tree	Brenda Lee
+en	It's Beginning to Look a Lot Like Christmas	Michael Bublé
+en	Let It Snow	Dean Martin
+en	White Christmas	Bing Crosby
+en	Feliz Navidad	José Feliciano
+en	Happy Xmas (War Is Over)	John Lennon
+en	Do They Know It's Christmas?	Band Aid
+en	Wonderful Christmastime	Paul McCartney
+en	Merry Christmas Everyone	Shakin' Stevens
+en	Santa Tell Me	Ariana Grande
+en	Underneath the Tree	Kelly Clarkson
+en	Santa Claus Is Coming to Town	Michael Bublé
+en	It's the Most Wonderful Time of the Year	Andy Williams
+en	All of Me	John Legend
+en	Tears in Heaven	Eric Clapton
+en	Fix You	Coldplay
+en	I Will Always Love You	Whitney Houston
+en	Nothing Compares 2 U	Sinéad O'Connor
+en	Hallelujah	Jeff Buckley
+en	Someone You Loved	Lewis Capaldi
+en	Everybody Hurts	R.E.M.
+en	I Gotta Feeling	The Black Eyed Peas
+en	Waka Waka	Shakira
+en	Timber	Pitbull
+en	Party Rock Anthem	LMFAO
+en	We No Speak Americano	Yolanda Be Cool
+en	Follow the Leader	The Soca Boys
+en	Chihuahua	DJ BoBo
+en	Cotton Eye Joe	Rednex
+en	Blue (Da Ba Dee)	Eiffel 65
+en	What Is Love	Haddaway
+en	Freed from Desire	Gala
+en	Rhythm Is a Dancer	Snap!
+en	Born to Be Alive	Patrick Hernandez
+en	Sweet Caroline	Neil Diamond
+en	Shallow	Lady Gaga et Bradley Cooper
+en	Under Pressure	Queen et David Bowie
+en	Don't Go Breaking My Heart	Elton John et Kiki Dee
+en	Islands in the Stream	Kenny Rogers et Dolly Parton
+en	Up Where We Belong	Joe Cocker et Jennifer Warnes
+en	Endless Love	Diana Ross et Lionel Richie
+en	Somethin' Stupid	Frank et Nancy Sinatra
+en	I Got You Babe	Sonny & Cher
+en	Señorita	Shawn Mendes et Camila Cabello
+en	A Whole New World	Peabo Bryson et Regina Belle
+en	The Prayer	Céline Dion et Andrea Bocelli
+en	Say Something	A Great Big World et Christina Aguilera
+en	Beauty and the Beast	Céline Dion et Peabo Bryson
+en	FourFiveSeconds	Rihanna, Kanye West et Paul McCartney
+en	Empire State of Mind	Jay-Z et Alicia Keys
+en	Lucky	Jason Mraz et Colbie Caillat
+en	Nothing's Gonna Stop Us Now	Starship
+fr	Bella	Maître Gims
+fr	Despacito	Luis Fonsi
+fr	Gangnam Style	PSY
+fr	Premier Baiser (Premiers Baisers)	Emmanuelle

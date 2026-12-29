@@ -1,0 +1,25 @@
+# Mots ajoutés aux dictionnaires (tools/make_dico.py) : prénoms, villes et mots familiers des chansons, pour ne jamais les prendre
+# pour une faute de frappe (« Maria » n'est pas « Marie »). Un bloc « [fr] », « [en] », « [pt] » ou « [tous] » par langue.
+[tous]
+maria marie mary marion marina martine martin marta marc marco mario julie julia julien juliette jules lucie lucia lucy luca lucas louis louise luis luisa
+anna anne annie hanna hannah nina nadia natalie nathalie natacha natasha sophie sofia sonia sandra sandrine sarah sara laura laure lola lili lily lisa lise elise eliza
+elisa alice aline alicia alina celine helene elena helena emma emilie emily eva eve gabriel gabrielle daniel daniela danielle michel michelle michael mickael miguel
+paul paula paulo paulette pierre pedro peter jean jeanne jane janet joana john johnny jack jacques james jimmy joe joel jose josephine joseph joao carlos carla carole
+caroline carolina charles charlie charlotte claude claudia claudine christine christina christian cristina catherine katrina cathy frank francis france francois francoise
+francisco georges george georgia henri henry hugo isabelle isabel isabella leon leo lea leila lena nicolas nicole nicola olivier olivia oscar patrick patricia pauline
+philippe rita roberto robert roger romeo rosa rose rosalie simon simone stephane stephanie steven sylvie sylvia thomas teresa therese valerie victor victoria vincent
+virginie yves yvette zoe adele agathe antoine antonio antonia arthur aurelie barbara bernard bertrand billie bruno camille cecile cecilia chloe clara clement david denis denise
+diana diane diego dominique edith eric eleonore fabien fabienne felix fernand fernando gaston gerard gilbert gilles guy jesus judith karine kevin manon manuel manuela
+marguerite marianne marcel mathieu mathilde maxime monica monique myriam noel oceane roxane roxanne samuel serge suzanne suzette tony tonio veronique william
+paris londres london lisbonne lisboa lisbon porto madrid berlin rome roma venise venezia napoli naples milan milano marseille lyon lille nantes nice dijon bordeaux toulouse
+amsterdam bruxelles brussels geneve moscou vienne vienna tokyo pekin chicago memphis nashville boston texas dallas miami vegas hollywood brooklyn harlem manhattan york
+california californie florida alabama louisiane louisiana tennessee mexico havana cuba brasil brazil bresil portugal espagne france italie italia angleterre england allemagne germany
+amerique america africa afrique asie europe europa bretagne provence corse connemara irlande ireland japon japan chine china russie russia algerie tunisie maroc
+[fr]
+ouais ouaip nan bah ben beh euh hein hé ohé wesh kiffe kiffer kif reuf meuf keuf teuf relou chelou ouf zarbi t'as chuis pis ptit ptite jsuis aujourd aujourd'hui presqu quelqu lorsqu puisqu jusqu
+[en]
+gonna wanna gotta gimme lemme kinda sorta outta dunno cause cuz coz til till ain ya yeah yeh yep nope ooh oooh uh huh mmm na nah hey yo baby babe bae lovin livin nothin somethin runnin talkin walkin comin goin doin thinkin feelin lookin
+dancin singin rockin rollin burnin movin tryin cryin waitin believin stayin dreamin sayin gettin takin makin fallin callin playin drivin ridin lyin dyin i'm i'll i've i'd you're you'll you've you'd he's she's it's we're we'll we've they're they'll
+don't won't can't isn't aren't wasn't weren't didn't doesn't couldn't wouldn't shouldn't haven't hasn't hadn't that's what's there's let's o'clock mr mrs
+[pt]
+pra pro pras pros ta to ne tava tou tas pimba comboio autocarro telemovel miudo miuda miudos miudas giro gira fixe malta pá olá adeus bacalhau garagem cabritinha saudade saudades fado contigo comigo connosco convosco

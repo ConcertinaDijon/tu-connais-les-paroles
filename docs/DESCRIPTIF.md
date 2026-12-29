@@ -33,6 +33,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
 | `js/sons.js` | Sons de la TV : enregistrements CC0 de `sons/*.mp3` quand il y en a, sinon synthèse WebAudio (effets de réponse, ambiance, réactions) |
 | `sons/` | Enregistrements libres de droits (CC0) choisis par LiLoo, un mp3 par `kind` ; sources et passages gardés dans `sons/SOURCES.md` |
+| `js/dico.js` + `dico/*.bin` | Dictionnaires français, anglais, portugais (filtres de Bloom, animateur seulement), générés par `tools/make_dico.py` + `tools/dico-plus.txt` |
 | `js/journal.js` | Journal des problèmes (voir § Journal des problèmes) |
 | `js/common.js` | Outils partagés : code de salle, extraction ID YouTube, analyse `.lrc`, comparaison mot à mot, chargement API YouTube |
 | `js/paroles.js` | Recherche de `.lrc` en ligne : LRCLIB, puis Megalobiz (30/min, 1 000/jour, balise `[re:fiche]`), puis lrcmux (≈ 45 recherches/h, pause après un 429) ; puis LyricsPlus (lyricsplus.binimum.org, miroir prjktla.workers.dev) et LrcApi (api.lrc.cx) ; automatique = titre et artiste concordants ; lien vers Lyricsify (pas d'API, Cloudflare) |
@@ -211,7 +212,7 @@ Télécommande → TV (connexion) : `{t:'turn', list}` (relais personnel), `{t:'
   "teams": [{"name":"Équipe 1","score":0}],
   "settings": {"blindDuration":20,"blindMax":60,"buzzer":false,"buzzSec":8,"title":"","sub":"","kLyrics":true,"suggestOpen":true}, "players": {"id": {"id","pseudo","avatar","score","online"}},
   "cur": {"karaoke":null,"blind":null,"lyrics":null} }
-song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration (s), lrc (texte), offset (s), hideIndex, check ('ok'|'ko'), done}
+song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration (s), lrc (texte), offset (s), hideIndex, check ('ok'|'ko'), done, lang ('fr'|'en'|'pt', facultatif : choisi dans la fiche ; absent = langue des listes fournies, sinon 'fr')}
 ```
 
 ## Paroles automatiques (session 7)
@@ -293,3 +294,12 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Sauts : `seekRel` cumule les appuis dans `saut` pendant `SAUT_MS` (300), puis `faireSaut`. `load` / `seek` annulent le saut en attente ; `play` / `pause` l'exécutent avant.
 - Mesure : `suivre()` / `tickMesure()` (de l'ordre reçu à la position qui avance, ± 0,2 s) → journal et `{t:'reprise', at, ms}`. `rel` et `load` portent `at` (heure du téléphone, renvoyée telle quelle : les horloges ne sont jamais comparées entre appareils).
 - Test : `docs/test-e2e-reactif.mjs`.
+
+## Orthographe souple et langue de la dictée (session 76, P25)
+- `TCLP.fuzzy` (réponse écrite) et `TCLP.inText` (dictée) passent par `formes()` : sans articles ni parenthèses, avec les parenthèses, sans l'article portugais du début, et tel quel (sans droit à l'erreur). 1 faute par tranche de 5 lettres ; un nombre doit être exact (`nombre()` : français, anglais, portugais). **Ne pas changer `TCLP.simplify`** : c'est la clé des listes et de la synchro.
+- `TCLP.compare(proposition, vérité, {lang, dico})` : mot exact, sinon mots collés ou coupés (« jai », « 22 » = « vingt-deux »), sinon faute de frappe (1 faute de 4 à 7 lettres, 2 jusqu'à 12, 3 au-delà ; aucune sous 4 lettres) **si le mot dit n'existe pas** dans la langue de la chanson. `words` garde une entrée par mot caché. Sans dictionnaire : aucune faute de frappe admise.
+- L'animateur corrige (`verifierMots`, remote.js) et envoie le résultat : `scene.lyrics.check = {id, proposal, words}`. La TV ne compare elle-même que si `words` manque.
+- Langue : `langDe(song)` = `song.lang`, sinon `TCLP_LANGUES` (js/listes.js, « titre|artiste » par langue), sinon `fr`. Source : `LANGUES_THEMES` (tools/make_listes.py) et les exceptions de `docs/listes/langues.tsv`. Une correction dans la fiche vaut pour toutes les copies ; `lang` est synchronisé.
+- `pstate.blind.lang` et `pstate.lcand.lang` : langue seule, jamais la réponse. Joueur : pilules `[data-langues]`, choix oublié à la manche suivante ; codes `fr-FR`, `en-US`, `pt-PT` dans `TCLP.LANGUES`.
+- `maxAlternatives = 3` : `voice` et `lwords` portent `alts` (autres écoutes). Blind test : chaque écoute est comparée. Candidat : `alts` seulement si le texte dicté n'a pas été retouché ; une autre écoute remplace la proposition si elle donne toute la ligne juste, sans que le téléphone le sache.
+- Tests : `docs/test-ortho.mjs` (sans navigateur) et `docs/test-e2e-langues.mjs`.
