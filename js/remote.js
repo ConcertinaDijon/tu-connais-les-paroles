@@ -86,6 +86,7 @@
   /* Chanson lancée en dernier dans chaque jeu : elle continue (révélation, points, décalage) même si elle n'est plus dans la liste
      (« Vider la liste », 🗑, mélange, liste vidée sur un autre appareil). cours(jeu) = la chanson en cours. */
   const lancee = { karaoke: null, blind: null, lyrics: null };
+  let jeuCourant = null;                                  // dernier jeu lancé (jingle au changement de jeu, P24, voir withJingle)
   const cours = g => (data[g] && data.cur[g] != null ? data[g][data.cur[g]] : lancee[g]) || undefined;
   const playersArr = () => Object.values(data.players);
   /* Points par jeu : p.sc = {blind, lyrics, karaoke}. Le total (p.score) = blind + paroles ; les points de karaoké (votes) restent à part. */
@@ -1555,14 +1556,30 @@
   function announce(game, name, n) {
     const label = JINGLE_LABEL[game];
     send({ t: 'sfx', kind: 'jingle', jingle: { game, theme: name || '', n, title: name || label, sub: label } });
-    sfxBusy = Date.now() + 4500;
+    sfxBusy = Date.now() + JINGLE_MS; jeuCourant = game; saveSession();
   }
+  /* Changement de jeu (P24) : une chanson lancée dans un autre jeu que le dernier joué (jeuCourant, gardé dans tclp-session-v1)
+     part après le jingle. « Démarrer la session » l'a déjà joué : announce() met jeuCourant à jour, donc pas de second jingle. */
   function withJingle(game, v) {
-    const c = sessions()[game];
-    if (!v || !v.autoplay || !c || !c.active || !c.jingle) return v;
-    delete c.jingle; save(); sfxBusy = Date.now() + 4500;
+    if (!v || !v.autoplay) return v;
+    const s = sessions()[game], c = s && s.active ? s : null, change = !!jeuCourant && jeuCourant !== game;
+    jeuCourant = game; saveSession();
+    if (!change && !(c && c.jingle)) return v;
+    if (c && c.jingle) { delete c.jingle; save(); }
+    sfxBusy = Date.now() + JINGLE_MS;
     const label = JINGLE_LABEL[game];
-    return Object.assign({}, v, { jingle: c.name ? { title: c.name, sub: label } : { title: label } });
+    return Object.assign({}, v, { jingle: c && c.name ? { title: c.name, sub: label } : { title: label } });
+  }
+  // Fin de session ou de liste (P24) : jingle sans animation, pour laisser voir les scores (jingle:false)
+  function jingleScores() { send({ t: 'sfx', kind: 'jingle', jingle: false }); sfxBusy = Date.now() + JINGLE_MS; }
+  // Plus de chanson et aucune session en cours : scores sur la TV avec le jingle (rien si aucune chanson n'a été lancée)
+  function finDeListe(game, msg) {
+    if (!cours(game) || !conn || !conn.open) { alert(msg); return; }
+    if (scene.mode === 'home' && scene.showScores) { notice(msg); return; }      // déjà affichés : pas de second jingle
+    closeKVote(true);
+    send({ t: 'pause' }); setScene({ mode: 'home', showScores: true }); jingleScores();
+    $('now-label').textContent = 'Fin de la liste : scores sur la TV';
+    notice(msg); render();
   }
   function sessionRows(game, c) {
     return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: scOf(p)[game], delta: scOf(p)[game] - ((c.base || {})[p.id] || 0) }))
@@ -1603,7 +1620,7 @@
     c.active = false; c.endedAt = Date.now(); save();
     send({ t: 'pause' });
     setScene({ mode: 'recap', recap: { name: c.name || SGAMES[game], game: SGAMES[game], rows } });
-    cue('good');
+    jingleScores();
     $('now-label').textContent = 'Fin de session : ' + (c.name || SGAMES[game]);
     render();
     const suiv = programme(game).find(n => n !== c.name && sessionNames(game).includes(n) && !(themesInfo(game)[n] || {}).at);
@@ -1692,7 +1709,7 @@
     const list = data.karaoke, c = data.cur.karaoke;
     const i = indexKaraoke();
     if (i < 0 && sessions().karaoke && sessions().karaoke.active) { if (c != null && list[c]) { list[c].done = true; save(); } endSession('karaoke'); return; }
-    if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
+    if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } if (list.some(x => !x.done)) alert('Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.'); else finDeListe('karaoke', 'Plus de chanson dans la file 🎉'); render(); return; }
     if (autoPause('karaoke')) return;
     playKaraoke(i);
   };
@@ -1702,7 +1719,7 @@
     const n = indexLyrics();
     if (n < 0) {
       if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
-      alert('Plus de chanson dans la liste des paroles 🎉'); return;
+      finDeListe('lyrics', 'Plus de chanson dans la liste des paroles 🎉'); return;
     }
     if (autoPause('lyrics')) return;
     selectLyrics(n, true);
@@ -1725,8 +1742,8 @@
   /* ---------- Sons d'ambiance (P6) ----------
      Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
      par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
-  const SFX_DUR = { applause: 2.6, rires: 3.6, huees: 3.1, tambour: 4.7, suspense: 5.1, fanfare: 7.1, ohnon: 2.3, aww: 2.3, trombone: 2.7, buzzer: 1 };   // durées de sons/*.mp3
-  const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'aww', emo: '❤️' } };
+  const SFX_DUR = { applause: 2.6, rires: 3, huees: 3, tambour: 3, suspense: 3, fanfare: 3, ohnon: 2.3, bisou: 1, trombone: 2.7, buzzer: 1 };   // durées de sons/*.mp3 (3 s au plus)
+  const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'bisou', emo: '😘' } };
   let sfxBusy = 0; const reactAt = {};
   function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
   document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
@@ -1735,7 +1752,7 @@
     const c = sessions()[tab];
     if (c && c.active && JINGLE_LABEL[tab]) return announce(tab, c.name, data[tab].filter(s => inSession(tab, s)).length);
     send({ t: 'sfx', kind: 'jingle', jingle: { title: JINGLE_LABEL[tab] || 'C\'est parti !' } });
-    sfxBusy = Date.now() + 4500;
+    sfxBusy = Date.now() + JINGLE_MS;
   };
   const blindListening = () => scene.mode === 'blind' && scene.blind && !scene.blind.revealed;
   function reactRule() {
@@ -1745,11 +1762,11 @@
   }
   function onReact(pid, m) {
     const r = REACTS[m.k], p = data.players[pid]; if (!r || !p) return;
-    const nak = reason => toPlayer(pid, { t: 'ackReact', ok: false, reason });
+    const nak = (reason, wizz) => toPlayer(pid, { t: 'ackReact', ok: false, reason: wizz ? 'N\'abusez pas des Wizz ! ' + reason : reason, wizz: !!wizz });   // wizz : refus anti-abus (P24)
     const rule = reactRule(); if (!rule.ok) return nak(rule.reason);
     const wait = Math.ceil(((reactAt[pid] || 0) + 10000 - Date.now()) / 1000);
-    if (wait > 0) return nak('Encore ' + wait + ' s avant ta prochaine réaction.');
-    if (Date.now() < sfxBusy) return nak('Un autre son est en cours, réessaie juste après.');
+    if (wait > 0) return nak('Encore ' + wait + ' s avant ta prochaine réaction.', true);
+    if (Date.now() < sfxBusy) return nak('Un autre son est en cours, réessaie juste après.', true);
     reactAt[pid] = Date.now(); playSfx(r.kind, { pid, emo: r.emo });
     toPlayer(pid, { t: 'ackReact', ok: true, k: m.k });
   }
@@ -2080,7 +2097,7 @@
     if (n < 0) {
       if (auto) { notice('🏁 Dernière chanson jouée : touchez ⏭ Suivant pour terminer.'); return; }
       if (sessions().blind && sessions().blind.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('blind'); return; }
-      alert('Fin du blind test ! Affichez les scores 🏆'); return;
+      finDeListe('blind', 'Fin du blind test 🏆'); return;
     }
     if (autoPause('blind')) return;
     playBlind(n);
@@ -3022,7 +3039,7 @@
   let resume = null;                 // à faire une fois reconnecté à la TV
   function saveSession() {
     try {
-      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q, lancee: lancee[scene.mode] || null,
+      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q, jeu: jeuCourant, lancee: lancee[scene.mode] || null,
         scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { revealTimer: undefined }) }));
     } catch (e) {}                   // stockage plein : la partie continue, sans reprise possible
   }
@@ -3030,10 +3047,11 @@
   function lireLancees() {
     try {
       const s = JSON.parse(localStorage.getItem(SESSION) || 'null');
+      if (s && s.jeu in lancee && s.room === room && Date.now() - s.at <= 3 * 3600 * 1000) jeuCourant = s.jeu;
       if (s && s.lancee && s.scene && s.scene.mode in lancee && s.room === room && Date.now() - s.at <= 3 * 3600 * 1000) lancee[s.scene.mode] = s.lancee;
     } catch (e) {}
   }
-  function forgetSession() { Object.keys(lancee).forEach(g => { lancee[g] = null; }); cancelQuiz(); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
+  function forgetSession() { Object.keys(lancee).forEach(g => { lancee[g] = null; }); jeuCourant = null; cancelQuiz(); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
   function restoreSession() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}

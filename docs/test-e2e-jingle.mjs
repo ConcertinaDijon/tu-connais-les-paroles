@@ -67,6 +67,36 @@ await tv.evaluate(() => { window.__sons = []; });
 await rc('#sfx-jingle'); await tv.waitForTimeout(600);
 const man = await tv.evaluate(() => ({ sons: window.__sons.map(x => x.k), vis: !document.getElementById('jingle').classList.contains('hidden') }));
 check('bouton 🎺 Jingle : son et animation sur la TV', man.sons.includes('jingle') && man.vis, JSON.stringify(man));
+check('bouton 🎺 Jingle : gros, dans la barre « Sur la TV », hors des effets', await rm.$eval('#sfx-jingle', e => { const r = e.getBoundingClientRect(); return !!e.closest('.tr-main') && !e.closest('#sfx-bar') && r.height >= 48 && r.width > 200; }));
+await rm.screenshot({ path: '/tmp/p24-telecommande.png' });
+// P24 : fin de session = scores + jingle, sans l'animation qui les cacherait
+const raz = () => tv.evaluate(() => { window.__yt = []; window.__sons = []; });
+const etat = () => tv.evaluate(() => ({ jingles: window.__sons.filter(x => x.k === 'jingle').length, anim: !document.getElementById('jingle').classList.contains('hidden'), titre: document.querySelector('#jingle .jg-title') ? document.querySelector('#jingle .jg-title').textContent : '',
+  scores: !document.getElementById('scores').classList.contains('hidden') && document.getElementById('scores').textContent, yt: window.__yt.map(x => x.k) }));
+await raz(); await rc('#k-next'); await tv.waitForTimeout(700); let e = await etat();
+check('plus de chanson dans la session : scores et jingle ensemble, sans animation', e.jingles === 1 && !e.anim && /Fin de la session/.test(e.scores), JSON.stringify(e));
+await tv.screenshot({ path: '/tmp/p24-fin.png' });
+// Chanson d'un autre jeu : jingle, puis la chanson 3,2 s plus tard ; même jeu ensuite : rien
+const ajoute = async (jeu, id) => { await rc(`nav [data-tab=${jeu}]`); await rm.evaluate(() => [...document.querySelectorAll('[data-mode=prep]')].forEach(b => b.click())); await rc(`[data-bulk=${jeu}]`); await rm.$eval('#bulk-more', d => d.open = true);
+  await rm.fill('#bulk-text', `https://youtu.be/${id}1 | Titre A | Artiste A\nhttps://youtu.be/${id}2 | Titre B | Artiste B`); await rc('#dlg-bulk button[value=ok]'); await rm.evaluate(() => [...document.querySelectorAll('[data-mode=anim]')].forEach(b => b.click())); };
+await ajoute('blind', 'cccccccccc');
+await raz(); await rc('#list-blind [data-play="0"]'); await tv.waitForTimeout(700); e = await etat();
+check('karaoké → blind test : jingle avec le nom du jeu, vidéo pas encore lancée', e.jingles === 1 && e.anim && /Blind test/.test(e.titre) && !e.yt.includes('play') && !e.yt.includes('load'), JSON.stringify(e));
+await tv.waitForTimeout(3300); e = await etat();
+check('puis la vidéo démarre', e.yt.includes('play') && !e.anim, JSON.stringify(e));
+await raz(); await rc('#b-next'); await tv.waitForTimeout(700); e = await etat();
+check('chanson suivante du même jeu : pas de jingle', e.jingles === 0 && !e.anim, JSON.stringify(e));
+// Le jeu en cours survit au rechargement de la télécommande
+await rm.reload(); await rm.waitForSelector('#dot.on', { timeout: 15000 }); await rm.waitForTimeout(500); await rc('nav [data-tab=blind]');
+await raz(); await rc('#list-blind [data-play="1"]'); await tv.waitForTimeout(700); e = await etat();
+check('après rechargement, même jeu : pas de jingle', e.jingles === 0, JSON.stringify(e));
+await raz(); await rc('#b-next'); await tv.waitForTimeout(700); e = await etat();
+check('liste finie sans session : scores et jingle', e.jingles === 1 && !e.anim && /Scores/.test(e.scores), JSON.stringify(e));
+await raz(); await rc('#b-next'); await tv.waitForTimeout(500); e = await etat();
+check('nouvel appui : pas de second jingle', e.jingles === 0, JSON.stringify(e));
+// « Démarrer la session » d'un autre jeu : un seul jingle, pas de second au 1er morceau
+await rc('nav [data-tab=karaoke]'); await raz(); await rc('#sess-go-karaoke'); await tv.waitForTimeout(3400); await rc('#k-next'); await tv.waitForTimeout(700); e = await etat();
+check('nouvelle session d\'un autre jeu : un seul jingle', e.jingles === 1 && e.yt.includes('load'), JSON.stringify(e));
 check('TV et animateur : même version, pas d\'alerte', !/autre version/.test(await rm.textContent('#global-alert')));
 // TV restée ouverte sur une ancienne version : l'animateur prévient
 const rm2 = await mk({ width: 400, height: 860 }, true);

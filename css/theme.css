@@ -173,17 +173,18 @@ body[data-zone] #transport{position:fixed;left:0;right:0;bottom:calc(72px + env(
 #transport .tr-on{font-size:11px;font-weight:900;background:var(--z);color:var(--ink);border-radius:20px;padding:2px 8px;white-space:nowrap}
 #transport .now{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #transport .big-time{font-size:16px}
-.tr-main{display:flex;gap:6px;margin-top:6px}
+.tr-main{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tr-main .btn{flex:1;min-height:48px;padding:6px 4px;font-size:13px;font-weight:700}
+.tr-main #sfx-jingle{flex:1 1 100%;font-size:18px;font-weight:900;background:linear-gradient(90deg,#ffc83d,#ff9f1c);color:#1b1428;border-color:#ffc83d}
 #transport #btn-next{min-height:48px;font-size:13px}
 #tr-more{display:none}
 #transport.open #tr-more{display:block}
 #tr-more .row{margin-top:8px}
-body.remote{padding-bottom:210px}
+body.remote{padding-bottom:264px}
 @media (min-width:1000px){
   body.remote{padding-bottom:24px}
   body[data-zone] #transport{position:sticky;top:64px;bottom:auto;margin:12px 0 0 12px;border-radius:14px;max-height:calc(100vh - 80px)}
-  .tr-main{flex-wrap:wrap}.tr-main .btn{flex:1 1 45%}
+  .tr-main .btn{flex:1 1 45%}
   #tr-more{display:block}#btn-more{display:none}
 }
 

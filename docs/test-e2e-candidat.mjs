@@ -15,6 +15,9 @@ const tv = await mk({ viewport: { width: 1280, height: 720 } }, 'TV');
 await tv.goto(BASE + 'tv.html'); await tv.click('#start-btn');
 await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
 const code = await tv.textContent('#code');
+// Sons joués, avec le nombre de mots déjà verts à cet instant (P24 : un « ding » par mot juste)
+await tv.evaluate(() => { window.__sons = []; const p = TCLP.sons.play; TCLP.sons.play = (k, c) => { window.__sons.push({ k, at: performance.now(), verts: document.querySelectorAll('#lyrics .w.good').length }); return p(k, c); }; });
+const dings = () => tv.evaluate(() => window.__sons.filter(x => x.k === 'ding'));
 const mob = { viewport: { width: 400, height: 860 }, isMobile: true };
 const TRUTH = "je n'ai pas oublié ta voix";
 const preset = () => { if (localStorage.getItem('tclp-data-v1')) return; localStorage.setItem('tclp-data-v1', JSON.stringify({ karaoke: [], blind: [], teams: [], players: {},
@@ -48,9 +51,15 @@ await rm.waitForTimeout(700);
 const score = () => rm.evaluate(id => (JSON.parse(localStorage.getItem('tclp-data-v1')).players[id].sc || {}).lyrics || 0, bobId);
 await rm.$eval('#l-check', e => e.click());
 ok(await until(async () => (await score()) === 1, 12000), 'ligne juste : +1 automatique au candidat', await score());
+const d1 = await dings(), ec = d1.slice(1).map((x, i) => x.at - d1[i].at);
+ok(d1.length === 7 && d1.every((x, i) => x.verts === i + 1), '7 mots justes : 7 « ding », chacun avec son mot vert', d1.map(x => x.verts));
+ok(ec.every(e => e > 600 && e < 1500), 'au rythme des couleurs (environ 0,9 s)', ec.map(Math.round));
 ok(await rm.$eval('#l-award', e => !e.classList.contains('hidden') && /Bob/.test(e.textContent)), 'message avec Annuler');
 await rm.$eval('#l-award-undo', e => e.click());
 ok(await until(async () => (await score()) === 0, 3000), 'Annuler retire les points');
+await tv.evaluate(() => { window.__sons = []; });
+await rm.fill('#l-prop', "je n'ai pas mangé ta voix"); await rm.waitForTimeout(700); await rm.$eval('#l-check', e => e.click());
+ok(await until(() => tv.evaluate(() => window.__sons.some(x => x.k === 'bad')), 12000) && (await dings()).length === 6, 'un mot faux : pas de « ding » pour lui', (await dings()).length);
 ok(await P.Bob.$eval('#lc-box', e => e.classList.contains('hidden')), 'après Vérifier, le candidat ne peut plus envoyer');
 await P.Bob.$eval('nav [data-tab=board]', e => e.click());
 ok(/Qui donne les points/.test(await P.Bob.evaluate(() => document.body.innerText)), 'règle affichée chez le joueur');

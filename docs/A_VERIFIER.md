@@ -409,3 +409,9 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo, **avant le 31/12**) Recharger la TV et la télécommande, puis enchaîner 5 chansons en laissant jouer chacune au moins 15 s : la suivante démarre plus vite, avec le son, et la chanson en cours ne saccade pas vers la 6e seconde. Sinon, décocher ⚙️ Réglages › « ⚡ Chanson suivante préparée d'avance ».
 - [ ] (LiLoo) Toucher ⏩ trois fois de suite : la TV affiche « +30 s » et ne saute qu'une fois.
 - [ ] (LiLoo) Comparer : refaire 3 « Suivant » avec la case cochée puis décochée, toucher 🐞, et comparer dans le journal les lignes « Lancement : musique repartie en … ». L'ancienne version ne mesurait rien : la case décochée sert de référence pour « Suivant » ; pour ⏪ / ⏩, il n'y a pas de mesure « avant ».
+
+## Session 75 — 29/12/2026 (P24 : sons, réactions et jingle)
+- [x] (test auto) Durée de tous les sons (fichiers et synthèse de secours), « ding » au rythme des mots verts et muet pour un mot faux, messages « Wizz », jingle en fin de session, en fin de liste, au changement de jeu, après rechargement, jamais en double.
+- [ ] (LiLoo) Écouter les 3 bisous et les 3 cymbales, et choisir. A est installé pour les deux en attendant ; personne n'a encore écouté le résultat (réglé sur les formes d'onde).
+- [ ] (LiLoo) Sur la vraie TV : la fanfare raccourcie et le jingle coupé à 3 s finissent-ils bien ? Volume du bisou, de la cymbale et du « ding » ?
+- [ ] (LiLoo) Avec YouTube : passer du karaoké au blind test, la chanson démarre juste après le jingle, avec le son.

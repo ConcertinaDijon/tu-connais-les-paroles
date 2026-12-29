@@ -1,5 +1,5 @@
 /* Sons de la TV.
-   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | applause | rires | huees | tambour | suspense | fanfare | ohnon | aww | trombone.
+   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | applause | rires | huees | tambour | suspense | fanfare | ohnon | bisou | trombone | ding (mot juste au TCLP, P24). Aucun son ne dépasse 3 s (MAX_S).
    Les sons listés dans FICHIERS sont de vrais enregistrements libres de droits (CC0, sources dans sons/SOURCES.md), choisis par LiLoo ;
    les autres sont synthétisés en WebAudio. Si un fichier ne se charge pas (hors ligne, navigateur ancien), la synthèse prend le relais.
    TCLP.sons.preload(ctx) charge les fichiers (appelé au premier son ; docs/sons-wav.mjs l'attend avant de rendre).
@@ -133,29 +133,42 @@
   const swell = (a, s, r, dur, peak = .12) => (g, d) => { g.gain.setValueAtTime(0.0001, d); g.gain.linearRampToValueAtTime(peak, d + a); g.gain.setValueAtTime(peak, d + a + s); g.gain.linearRampToValueAtTime(0.0001, d + Math.min(dur, a + s + r)); };
   const SFX = {
     applause: (c, t) => { applause(t); applause(t + .9); },
+    ding: (c, t) => {                                       // mot juste (P24) : petite clochette, partiels inharmoniques
+      const out = c.createGain(); out.gain.value = .5; out.connect(c.destination);
+      [[1, .6, .8], [2.76, .22, .45], [5.4, .1, .2]].forEach(([r, v, d]) => {
+        const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 1568 * r;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(0.0005, t + d);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02);
+      });
+    },
+    bisou: (c, t) => {                                      // secours : petit « smack » (souffle aspiré puis claquement)
+      const n = noise(c), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.Q.value = 3;
+      bp.frequency.setValueAtTime(1500, t); bp.frequency.exponentialRampToValueAtTime(3500, t + .16);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .14); g.gain.linearRampToValueAtTime(1.6, t + .155); g.gain.exponentialRampToValueAtTime(0.001, t + .24);
+      n.connect(bp); bp.connect(g); g.connect(c.destination); n.start(t); n.stop(t + .26);
+    },
     rires: (c, t) => crowd(c, t, 2.2, { n: 9, f0: 210, spread: .45, form: [[800, 700, 5, 1.3], [1250, 1100, 6, .8]], pitch: [1.1, 1, .85], amp: 3.4,
       env: g => { const d0 = t + rnd(0, .25), step = rnd(.15, .21); for (let k = 0, tt = d0; tt < t + 2; k++, tt += step * rnd(.9, 1.1)) { const p = .14 * Math.max(.25, 1 - k * .07); g.gain.setTargetAtTime(p, tt, .008); g.gain.setTargetAtTime(0.0001, tt + .07, .025); } } }),
     huees: (c, t) => crowd(c, t, 2.1, { n: 12, f0: 115, spread: .35, form: [[300, 280, 4, 1.6], [750, 650, 6, .6]], pitch: [1, 1.03, .82], amp: 1.8, env: swell(.35, 1.1, .6, 2.1) }),
     ohnon: (c, t) => crowd(c, t, 1.7, { n: 10, f0: 190, spread: .4, form: [[500, 400, 5, 1.4], [850, 750, 6, .7]], pitch: [1.18, 1.05, .72], amp: 1.8, env: swell(.12, .7, .8, 1.7) }),
-    aww: (c, t) => crowd(c, t, 1.7, { n: 8, f0: 250, spread: .3, form: [[850, 320, 5, 1.3], [1300, 800, 6, .6]], pitch: [1, 1.12, .9], amp: 2.6, env: swell(.15, .6, .8, 1.7) }),
     tambour: (c, t) => {                                    // roulement de caisse claire qui monte, puis cymbale + grosse caisse
       const out = c.createGain(); out.gain.value = .36; out.connect(c.destination);
       const n = noise(c), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = .8;
       n.connect(bp); bp.connect(g); g.connect(out); g.gain.value = 0;
-      for (let tt = 0, k = 0; tt < 2.1; tt += .045, k++) { const p = .12 + .55 * (tt / 2.1); g.gain.setValueAtTime(p * rnd(.8, 1), t + tt); g.gain.setTargetAtTime(p * .15, t + tt + .005, .012); }
-      g.gain.setValueAtTime(0, t + 2.12); n.start(t); n.stop(t + 3.6);
+      for (let tt = 0, k = 0; tt < 1.65; tt += .045, k++) { const p = .12 + .55 * (tt / 1.65); g.gain.setValueAtTime(p * rnd(.8, 1), t + tt); g.gain.setTargetAtTime(p * .15, t + tt + .005, .012); }
+      g.gain.setValueAtTime(0, t + 1.67); n.start(t); n.stop(t + 3);
       const cy = noise(c), hp = c.createBiquadFilter(), cg = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 5000;
-      cy.connect(hp); hp.connect(cg); cg.connect(out); cg.gain.setValueAtTime(0.0001, t); cg.gain.setValueAtTime(.7, t + 2.15); cg.gain.exponentialRampToValueAtTime(0.001, t + 3.5); cy.start(t); cy.stop(t + 3.6);
-      const k = c.createOscillator(), kg = c.createGain(); k.frequency.setValueAtTime(110, t + 2.15); k.frequency.exponentialRampToValueAtTime(45, t + 2.5);
-      kg.gain.setValueAtTime(0.0001, t); kg.gain.setValueAtTime(1, t + 2.15); kg.gain.exponentialRampToValueAtTime(0.001, t + 2.8); k.connect(kg); kg.connect(out); k.start(t); k.stop(t + 2.9);
+      cy.connect(hp); hp.connect(cg); cg.connect(out); cg.gain.setValueAtTime(0.0001, t); cg.gain.setValueAtTime(.7, t + 1.7); cg.gain.exponentialRampToValueAtTime(0.001, t + 2.95); cy.start(t); cy.stop(t + 3);
+      const k = c.createOscillator(), kg = c.createGain(); k.frequency.setValueAtTime(110, t + 1.7); k.frequency.exponentialRampToValueAtTime(45, t + 2.05);
+      kg.gain.setValueAtTime(0.0001, t); kg.gain.setValueAtTime(1, t + 1.7); kg.gain.exponentialRampToValueAtTime(0.001, t + 2.35); k.connect(kg); kg.connect(out); k.start(t); k.stop(t + 2.45);
     },
     suspense: (c, t) => {                                   // cordes graves dissonantes, trémolo, crescendo
-      const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1600, t + 2.8);
-      out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(2.4, t + 2.6); out.gain.linearRampToValueAtTime(0.0001, t + 3.1);
+      const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1600, t + 2.6);
+      out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(2.4, t + 2.4); out.gain.linearRampToValueAtTime(0.0001, t + 2.9);
       const trem = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 9; lg.gain.value = .5; trem.gain.value = .5;
-      lfo.connect(lg); lg.connect(trem.gain); lfo.start(t); lfo.stop(t + 3.2);
+      lfo.connect(lg); lg.connect(trem.gain); lfo.start(t); lfo.stop(t + 2.95);
       out.connect(lp); lp.connect(trem); trem.connect(c.destination);
-      [55, 58.27, 82.41, 87.31, 116.54].forEach(f => [-7, 0, 7].forEach(dt => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; g.gain.value = .06; o.connect(g); g.connect(out); o.start(t); o.stop(t + 3.2); }));
+      [55, 58.27, 82.41, 87.31, 116.54].forEach(f => [-7, 0, 7].forEach(dt => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; g.gain.value = .06; o.connect(g); g.connect(out); o.start(t); o.stop(t + 2.95); }));
     },
     fanfare: (c, t) => {                                    // cuivres : ta-ta-ta-taaa (sol sol sol do)
       const out = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; out.gain.value = 1.6; out.connect(lp); lp.connect(c.destination);
@@ -193,8 +206,8 @@
     }
   };
   // Enregistrements : kind -> fichier (dans sons/). Volume déjà égalisé à l'export (ffmpeg loudnorm), VOL_FICHIER ajuste l'ensemble.
-  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', aww: 'aww.mp3', jingle: 'jingle.mp3' };
-  const VOL_FICHIER = .9;
+  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', bisou: 'bisou.mp3', jingle: 'jingle.mp3' };
+  const VOL_FICHIER = .9, MAX_S = 3;
   let bufs = {}, bufsCtx = null, chargement = null;
   function preload(ctx) {
     if (!ctx) return Promise.resolve();
@@ -210,6 +223,9 @@
   function jouerFichier(ctx, b, t) {
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = VOL_FICHIER;
     s.connect(g); g.connect(ctx.destination); s.start(t);
+    if (b.duration > MAX_S + .1) {                        // fichier remplacé par un son trop long : coupé en fondu à 3 s
+      g.gain.setValueAtTime(VOL_FICHIER, t + MAX_S - .5); g.gain.linearRampToValueAtTime(0.0001, t + MAX_S); s.stop(t + MAX_S);
+    }
   }
   function play(kind, ctx) {
     if (!ctx) return;

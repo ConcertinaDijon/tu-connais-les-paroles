@@ -598,7 +598,8 @@
       case 'load': hideJingle(); load(m.video, m.at); updateStill(); break;
       case 'precharge': precharger(m.video); break;
       case 'cue': playCue(m.kind); break;
-      case 'sfx': if (m.kind === 'jingle') { playJingleSound(); showJingle(m.jingle || true); } else playSfx(m); break;
+      // jingle:false = son seul, sans animation (scores de fin de session, P24)
+      case 'sfx': if (m.kind === 'jingle') { playJingleSound(); if (m.jingle === false) hideJingle(); else showJingle(m.jingle || true); } else playSfx(m); break;
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -1003,10 +1004,11 @@
     const ly = scene.lyrics; const L = lyricsData && lyricsData.lines;
     if (!L || ly.hideIndex == null) return;
     const c = cutOf(ly); if (!c) return;
-    const total = TCLP.compare(ly.check.proposal, c.truth).words.length;
+    const mots = TCLP.compare(ly.check.proposal, c.truth).words, total = mots.length;
     const tick = () => {
       checkAnim.step++;
       lastLyricsHtml = ''; renderLyrics();
+      if (mots[checkAnim.step] && mots[checkAnim.step].ok) { const a = audioCtx(); if (a) TCLP.sons.play('ding', a); }      // mot juste : clochette, avec la couleur (P24)
       if (checkAnim.step < total - 1) checkAnim.timer = setTimeout(tick, 900);
       else broadcast({ t: 'checkDone', id });
     };

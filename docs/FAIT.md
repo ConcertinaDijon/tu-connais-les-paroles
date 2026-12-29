@@ -582,3 +582,10 @@
 - Chanson suivante préparée dans un second lecteur caché et muet après 6 s de lecture (karaoké, blind test, TCLP). La TV y renonce toute seule jusqu'à son rechargement si la chanson en cours est gênée ou si la chanson préparée ne démarre pas. Case à cocher « ⚡ Chanson suivante préparée d'avance » dans ⚙️ Réglages.
 - Journal : « Lancement : musique repartie en 1,6 s (préchargée / chargement complet / déjà chargée / fichier) », « ⏩ +30 s (3 appuis) : musique repartie en … », alerte après 20 s sans reprise, et trajet téléphone ↔ TV noté s'il dépasse 1 s.
 - `TCLP.VERSION` = 2026-12-29e. Nouveau test `docs/test-e2e-reactif.mjs` (faux lecteur YouTube lent).
+
+## Session 75 — 29/12/2026 (P24 : sons, réactions et jingle)
+- Réactions des joueurs : « Cœur » devient 😘 Bisou (son et emoji), « Se moquer » devient 😜 Flop ; « N'abusez pas des Wizz ! » pendant les 10 s d'attente et si un autre son est en cours. Sons coupés par l'animateur ou extrait de blind test : anciens messages, car ce n'est pas un abus.
+- Tambour : roulement qui monte, puis cymbale. Tous les sons à 3 s au plus, jingle compris ; de la fanfare (7 s) il reste la fin.
+- TCLP : un « ding » par mot juste, en même temps que le vert.
+- Jingle avec les scores en fin de session (à la place du son « bonne réponse ») et quand la liste est finie sans session (les scores s'affichent alors tout seuls) ; jingle avant une chanson d'un autre jeu que le dernier lancé. Gros bouton doré dans la barre « Sur la TV ».
+- `TCLP.VERSION` = 2026-12-29f. Tests complétés : `-sons`, `-jingle`, `-candidat`.

@@ -15,10 +15,11 @@
 ## Retours du test du 29/12 (priorité haute, voir docs/PROMPTS.md)
 - [x] P20 (session 71) : réponse du candidat TCLP depuis son téléphone.
 - [x] P21 (session 72) : blind test (extrait, limite) et buzzer.
-- [ ] Réparer deux tests qui échouaient déjà avant P21 : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` (voir ECHECS, session 72).
+- [ ] Réparer deux tests qui échouaient déjà avant P21 : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` (voir ECHECS, session 72) ; et `test-e2e-relais.mjs`, qui échoue aussi sans P24 (ECHECS, session 75).
 - [x] P22 (session 73) : listes par jeu, vidage sans coupure, jamais deux fois de suite le même artiste.
 - [x] P23 (session 74) : lecture plus réactive. **À essayer par LiLoo sur la Freebox avant le 31/12** (A_VERIFIER, session 74).
-- [ ] P24 à P27, dans l'ordre : sons et jingle, orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
+- [x] P24 (session 75) : sons à 3 s, bisou, « Flop », « ding », jingle. Bisou et cymbale à confirmer par LiLoo (A_VERIFIER, session 75).
+- [ ] P25 à P27, dans l'ordre : orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
 
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).

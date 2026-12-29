@@ -221,3 +221,10 @@
 - Risque non vérifiable ici : la Freebox Pop peut mal supporter deux vidéos à la fois (décodeur). D'où l'arrêt automatique et la case dans les réglages.
 - Le journal est cherché avec `grave()` (rapport.js) : les durées sont notées en `info`, sinon chaque chanson déclencherait un envoi sur GitHub.
 - Série complète : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent toujours, comme noté en session 72 (mêmes étapes).
+
+## Session 75 — 29/12/2026 (P24 : sons, réactions et jingle)
+- Un commentaire `//` ajouté au milieu d'une ligne `case … else …; break;` de tv.js a supprimé la fin de la ligne sans erreur de syntaxe : plus aucun effet sonore. Vu par `test-e2e-sons.mjs` ; mettre le commentaire sur la ligne d'avant.
+- `loudnorm` sur un son très court avec un pic (cymbale) écrase le roulement qui précède : réglé avec des volumes fixes et `alimiter`.
+- Pages freesound.org inaccessibles depuis le bac à sable, mais les aperçus `cdn.freesound.org` passent ; licence et adresse de l'aperçu lues avec l'outil Firecrawl.
+- `test-e2e-relais.mjs` échoue à « relais collé et envoyé à la TV », de la même façon sur le code d'avant P24. `-liens` et `-fiche-unique` échouent toujours (session 72).
+- Série complète en 4 copies du dépôt avec d'autres ports : moins de 10 min.
