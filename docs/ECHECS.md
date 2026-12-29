@@ -214,3 +214,10 @@
 - `listMaj` change au moindre détail d'une chanson (durée, lien recopié par `harmoniser`) : ne pas s'en servir pour savoir si une liste a été chargée ou vidée, utiliser `listOrdre`.
 - Tests en parallèle avec `unshare` : ne marche pas ici (interface `lo` impossible à activer, `ip` absent). Refait avec 3 copies du dépôt et d'autres ports, comme noté en session 72.
 - Série complète : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent comme avant P22 (mêmes erreurs sur l'ancien code). `test-e2e-themes-proposees.mjs` a échoué une fois sous charge (délai après rechargement), puis réussi 7 fois sur 7.
+
+## Session 74 — 29/12/2026 (P23 : lecture plus réactive)
+- `cueVideoById` ne charge que la vignette : pour préparer vraiment une vidéo, il faut la lancer sans le son puis la mettre en pause.
+- Juste après « Suivant », l'état de la TV parle encore de l'ancienne chanson : la télécommande demandait alors de préparer la suivante trop tôt. Toujours comparer `tv.videoId` à `cours(jeu).yt`.
+- Risque non vérifiable ici : la Freebox Pop peut mal supporter deux vidéos à la fois (décodeur). D'où l'arrêt automatique et la case dans les réglages.
+- Le journal est cherché avec `grave()` (rapport.js) : les durées sont notées en `info`, sinon chaque chanson déclencherait un envoi sur GitHub.
+- Série complète : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent toujours, comme noté en session 72 (mêmes étapes).

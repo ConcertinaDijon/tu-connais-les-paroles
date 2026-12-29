@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -222,19 +222,36 @@
       : '<div class="hint">Les joueurs scannent le QR code de gauche avec leur téléphone</div>';
   }
 
-  /* ---------- Lecteur YouTube ---------- */
-  function initPlayer() {
-    TCLP.loadYouTube().then(YT => {
-      player = new YT.Player('yt', {
+  /* ---------- Lecteur YouTube ----------
+     Deux lecteurs (P23) : « player », celui qu'on voit et qu'on entend, dans le cadre #<cadre> ; et « prep », créé seulement au premier
+     préchargement, caché et muet, qui prépare la chanson suivante. Quand elle est lancée, les deux échangent leur rôle. */
+  let cadre = 'ec1', charge = null;  // charge : {id, start} réellement dans le lecteur visible
+  let prep = null;                   // {p, ready, cadre, id, start, etat: '' | 'charge' | 'pret' | 'ko', at}
+  let retenir = null;                // lecteur à mettre en pause dès qu'il démarre (préchargement)
+  let prepCoupe = false;             // préchargement abandonné jusqu'au rechargement de la page (gêne la chanson en cours)
+  let volume = 100;
+  function creerLecteur(id, pret) {
+    return TCLP.loadYouTube().then(YT => {
+      const p = new YT.Player(id, {
         width: '100%', height: '100%',
         playerVars: { autoplay: 0, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, modestbranding: 1 },
         events: {
-          onReady: () => {
-            playerReady = true;
-            if (pendingLoad) { const p = pendingLoad; pendingLoad = null; load(p); }
+          onReady: () => pret(p),
+          onStateChange: e => {
+            if (e && e.data === 1 && retenir === p) {           // assez chargé pour jouer : on revient au début et on attend
+              retenir = null; p.pauseVideo();
+              const start = prep && prep.p === p ? prep.start : (video && video.start) || 0;
+              p.seekTo(start, true);
+              if (prep && prep.p === p) prep.etat = 'pret';
+            }
+            if (p === player) sendStatus();
           },
-          onStateChange: () => sendStatus(),
           onError: e => {
+            if (p !== player) {                                  // chanson suivante impossible à préparer : elle sera chargée normalement
+              if (prep && prep.p === p) { prep.etat = 'ko'; if (retenir === p) retenir = null; }
+              return;
+            }
+            charge = null;
             lastError = { code: e.data, msg: TCLP.YT_ERRORS[e.data] || 'erreur ' + e.data, videoId: video && video.id };
             toast('Vidéo impossible à lire : ' + lastError.msg);
             J.log('video', 'YouTube : ' + lastError.msg + ' (code ' + e.data + ')', lastError.videoId);
@@ -242,7 +259,65 @@
           }
         }
       });
+      return p;
     });
+  }
+  function initPlayer() {
+    creerLecteur('yt', p => {
+      player = p; playerReady = true;
+      if (pendingLoad) { const v = pendingLoad; pendingLoad = null; load(v); }
+    });
+  }
+
+  /* Préchargement (P23) : {t:'precharge', video:{id, start}} ou video null. La vidéo est lancée sans le son puis mise en pause au
+     début dès qu'elle démarre : c'est le seul moyen de la faire vraiment charger (cueVideoById ne charge que la vignette). */
+  function precharger(v) {
+    if (prepCoupe) return;
+    if (!v || !v.id) { videPrep(); return; }
+    if (!playerReady || (prep && prep.id === v.id)) return;
+    if (!prep) {
+      prep = { p: null, ready: false, cadre: 'ec2', id: v.id, start: v.start || 0, etat: '', at: 0 };
+      creerLecteur('yt2', p => { prep.p = p; prep.ready = true; lancerPrep(); });
+      return;
+    }
+    prep.id = v.id; prep.start = v.start || 0; prep.etat = '';
+    lancerPrep();
+  }
+  function lancerPrep() {
+    if (!prep.ready || !prep.id) return;
+    prep.etat = 'charge'; prep.at = performance.now(); retenir = prep.p;
+    muet(prep.p, true);
+    prep.p.loadVideoById({ videoId: prep.id, startSeconds: prep.start });
+  }
+  function videPrep() {
+    if (!prep) return;
+    if (retenir === prep.p) retenir = null;
+    prep.id = null; prep.etat = '';
+    if (prep.ready) { try { prep.p.stopVideo(); } catch (e) {} }
+  }
+  function couperPrep(pourquoi) { prepCoupe = true; videPrep(); J.log('info', 'Préchargement de la chanson suivante arrêté : ' + pourquoi); }
+  const muet = (p, oui) => { try { oui ? p.mute && p.mute() : p.unMute(); } catch (e) {} };
+  // La chanson demandée est celle qui a été préparée : les deux lecteurs échangent leur rôle
+  function prendrePrep(v) {
+    if (!prep || !prep.ready || prep.id !== v.id || !(prep.etat === 'charge' || prep.etat === 'pret')) return false;
+    const ancien = { p: player, ready: true, cadre, id: null, start: 0, etat: '', at: 0 }, pret = prep.etat === 'pret';
+    const memeDebut = Math.abs(prep.start - (v.start || 0)) < 0.5;
+    player = prep.p; cadre = prep.cadre; prep = ancien;
+    try { ancien.p.stopVideo(); } catch (e) {}
+    $(ancien.cadre).classList.add('prep'); $(cadre).classList.remove('prep', 'hidden');
+    if (player.setVolume) player.setVolume(volume);
+    if (!memeDebut) player.seekTo(v.start || 0, true);
+    if (v.autoplay) retenir = null;
+    else if (pret && !memeDebut) player.pauseVideo();
+    return true;
+  }
+  // La chanson en cours passe avant tout : si elle se met à charger pendant un préchargement, on n'insiste pas
+  let gene = 0;
+  function surveillerPrep() {
+    const actif = prep && prep.etat && prep.etat !== 'ko' && performance.now() - prep.at < 15000;
+    if (!actif || mesure || saut || !isBuffering()) { gene = 0; return; }
+    if (!gene) gene = performance.now();
+    else if (performance.now() - gene > 700) { gene = 0; couperPrep('la chanson en cours a été gênée'); }
   }
 
   /* ---------- Fichiers audio/vidéo importés (reçus du téléphone, gardés dans IndexedDB) ---------- */
@@ -260,7 +335,7 @@
   async function loadMedia(v) {
     video = v;
     try { player && playerReady && player.stopVideo(); } catch (e) {}
-    $('yt').classList.add('hidden');
+    charge = null; $(cadre).classList.add('hidden');
     let blob = null;
     try { blob = await TCLP.media.get(v.media); } catch (e) {}
     if (video !== v) return;                        // un autre chargement est arrivé entre-temps
@@ -360,7 +435,7 @@
     });
   }
   function hideJingle() { clearTimeout(jingleHide); const el = $('jingle'); if (el) { el.classList.add('hidden'); el.innerHTML = ''; } }
-  function load(v) {
+  function load(v, at) {
     // v : {id, start, end, autoplay, jingle?} (YouTube), {media, kind, start, autoplay, jingle?} (fichier importé) ou null (horloge interne)
     clearTimeout(jingleTimer); jingleTimer = null;
     if (v && v.jingle && v.autoplay) {
@@ -368,14 +443,16 @@
       const w = Object.assign({}, v, { autoplay: false }); delete w.jingle;
       load(w);
       showJingle(v.jingle);
-      jingleTimer = setTimeout(() => { jingleTimer = null; if (video === w || (!video && !w.id && !w.media)) play(); }, JINGLE_MS);
+      jingleTimer = setTimeout(() => { jingleTimer = null; if (video === w || (!video && !w.id && !w.media)) { suivre('Lancement après le jingle', w.start || 0); play(); } }, JINGLE_MS);
       return;
     }
-    lastError = null;
-    if (v && v.media) { loadMedia(v); return; }
-    stopMedia(); $('yt').classList.remove('hidden');
+    const enErreur = !!lastError;
+    lastError = null; mesure = null; cacherSaut();
+    const mes = m => { if (v.autoplay) suivre('Lancement', v.start || 0, m, at); };
+    if (v && v.media) { mes('fichier'); loadMedia(v); return; }
+    stopMedia(); $(cadre).classList.remove('hidden');
     if (!v || !v.id) {
-      video = null;
+      video = null; charge = null;
       if (playerReady) { try { player.stopVideo(); } catch (e) {} }
       clock.base = v && v.start ? v.start : 0; clock.running = false;
       if (v && v.autoplay) play();
@@ -383,26 +460,77 @@
     }
     if (!playerReady) { pendingLoad = v; video = v; return; }
     video = v;
-    const opts = { videoId: v.id, startSeconds: v.start || 0 };
+    const start = v.start || 0, dedans = charge && charge.id === v.id && !enErreur && !v.end ? charge : null;
+    charge = { id: v.id, start };
+    // 1. Déjà dans le lecteur (TCLP : préparée puis « Lancer », ou même chanson relancée) : on se replace, sans tout recharger
+    const etat = dedans && player.getPlayerState ? player.getPlayerState() : -1;
+    if (dedans && (etat === 5 ? dedans.start === start : etat >= 0)) {
+      mes('déjà chargée');
+      if (etat !== 5 && Math.abs(now() - start) > 0.3) player.seekTo(start, true);
+      if (v.autoplay) play(); else if (etat !== 5) player.pauseVideo();
+      return;
+    }
+    // 2. Préparée dans le lecteur caché : on échange les lecteurs
+    if (!v.end && prendrePrep(v)) { mes('préchargée'); if (v.autoplay) play(); return; }
+    // 3. Chargement complet
+    const opts = { videoId: v.id, startSeconds: start };
     if (v.end) opts.endSeconds = v.end;
+    if (retenir === player) retenir = null;
+    mes('chargement complet');
     if (v.autoplay) player.loadVideoById(opts); else player.cueVideoById(opts);
-    player.unMute();
+    muet(player, false);
   }
+
+  /* Mesure (P23) : temps entre l'ordre reçu par la TV et la musique qui avance vraiment, noté dans le journal pour comparer.
+     La position lue sur YouTube est rafraîchie environ 5 fois par seconde : précision ≈ 0,2 s. */
+  let mesure = null;                 // {quoi, cible, methode, t0, at, ref}
+  function suivre(quoi, cible, methode, at, t0) { mesure = { quoi, cible, methode, at, t0: t0 || performance.now(), ref: null }; }
+  const sec = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  function tickMesure() {
+    const m = mesure; if (!m) return;
+    const ms = performance.now() - m.t0, t = now();
+    if (isPlaying() && ((t > m.cible - 1 && t < m.cible + ms / 1000 + 1.5) || ms > 5000)) {
+      if (m.ref == null) m.ref = t;
+      else if (t > m.ref + 0.05) {
+        mesure = null; finAttente();
+        J.log('info', m.quoi + ' : musique repartie en ' + sec(ms), m.methode);
+        broadcast({ t: 'reprise', at: m.at, ms: Math.round(ms) });
+        return;
+      }
+    }
+    if (ms > 4000 && m.methode === 'préchargée' && !isPlaying() && !isBuffering()) {       // l'échange n'a pas marché : chargement normal, et on n'y revient plus
+      couperPrep('la chanson préparée n\'a pas démarré');
+      m.methode = 'préchargement raté, chargement complet';
+      player.loadVideoById({ videoId: charge.id, startSeconds: charge.start }); muet(player, false);
+      return;
+    }
+    if (ms > 700 && $('saut').classList.contains('hidden')) montrerSaut('⏳ Chargement…', true);
+    if (ms > 20000) { mesure = null; finAttente(); J.log('video', m.quoi + ' : la musique n\'est pas repartie après 20 s', m.methode); }
+  }
+  let sautTimer = null, attente = false;       // attente : « ⏳ » affiché, à retirer dès que la musique repart
+  function montrerSaut(txt, reste) {
+    attente = !!reste; $('saut').textContent = txt; show('saut');
+    clearTimeout(sautTimer); if (!reste) sautTimer = setTimeout(cacherSaut, 1200);
+  }
+  function finAttente() { if (attente) cacherSaut(); }
+  function cacherSaut() { attente = false; clearTimeout(sautTimer); if ($('saut')) hide('saut'); }
 
   function play() {
     hideJingle();
+    if (video && !isMedia() && playerReady) { if (retenir === player) retenir = null; muet(player, false); }
     if (isMedia()) { mv.play().catch(() => {}); }
     else if (video) { playerReady && player.playVideo(); }
     else if (!clock.running) { clock.since = performance.now(); clock.running = true; }
   }
   function pause() {
     clearTimeout(jingleTimer); jingleTimer = null; hideJingle();
+    if (mesure) { mesure = null; finAttente(); }
     if (isMedia()) { mv.pause(); }
     else if (video) { playerReady && player.pauseVideo(); }
     else if (clock.running) { clock.base = clockNow(); clock.running = false; }
   }
   let lastSeek = { at: -1e9, s: 0 };
-  function seek(s) {
+  function seek(s, info) {          // info : {quoi, at, t0} pour un saut ⏪ / ⏩
     s = Math.max(0, s);
     // on note AVANT de sauter si la lecture doit continuer (en mémoire tampon, YouTube ne se dit pas « en lecture »)
     const resume = isPlaying() || isBuffering() || endedByUs(s);
@@ -411,17 +539,32 @@
     else if (video) { playerReady && player.seekTo(s, true); }
     else { clock.base = s; clock.since = performance.now(); }
     rearm(s);
-    if (resume) play();
+    if (resume) { play(); suivre(info ? info.quoi : 'Saut dans la chanson', s, null, info && info.at, info && info.t0); }
   }
-  /* ⏪ / ⏩ : deux appuis rapprochés s'additionnent (la position lue est en retard juste après un saut), et une avance
+  /* ⏪ / ⏩ : les appuis rapprochés (moins de SAUT_MS entre deux) ne font qu'un seul saut, car chaque saut oblige YouTube à recharger.
+     Le total s'affiche tout de suite. La position lue est en retard juste après un saut : on part alors de lastSeek. Une avance
      ne saute jamais par-dessus la ligne à trouver : on arrive quelques secondes avant, l'arrêt se fait normalement. */
-  function seekRel(d) {
-    const t = performance.now() - lastSeek.at < 1000 ? lastSeek.s : now();
-    let s = t + d;
+  const SAUT_MS = 300;
+  let saut = null;                   // saut en attente : {de, s, d, n, t0, at, timer}
+  function seekRel(d, at) {
+    const t = saut ? saut.s : mesure || performance.now() - lastSeek.at < 1000 ? lastSeekOuCible() : now();
+    let s = Math.max(0, t + d);
     const tStop = stopTime();
     if (d > 0 && armed && tStop != null && s > tStop - 3) s = Math.max(t, tStop - 3);
-    seek(s);
+    if (!saut) saut = { de: t, d: 0, n: 0, t0: performance.now(), at };
+    saut.s = s; saut.d += d; saut.n++;
+    montrerSaut(libelleSaut(saut.d));
+    clearTimeout(saut.timer); saut.timer = setTimeout(faireSaut, SAUT_MS);
   }
+  const lastSeekOuCible = () => mesure ? mesure.cible : lastSeek.s;
+  const libelleSaut = d => (d < 0 ? '⏪ −' : '⏩ +') + Math.abs(d) + ' s';
+  function faireSaut() {
+    const x = saut; if (!x) return;
+    annulerSaut();
+    if (Math.abs(x.s - x.de) < 0.5) return;                        // ⏩ puis ⏪, ou ligne à trouver toute proche : on n'a pas bougé
+    seek(x.s, { quoi: libelleSaut(x.d) + (x.n > 1 ? ' (' + x.n + ' appuis)' : ''), at: x.at, t0: x.t0 });
+  }
+  function annulerSaut() { if (saut) clearTimeout(saut.timer); saut = null; }
   const isBuffering = () => !isMedia() && !!video && !!(playerReady && player.getPlayerState && player.getPlayerState() === 3);
   function stopTime() {           // moment de l'arrêt automatique TCLP, ou null s'il n'y en a pas
     const ly = scene.lyrics;
@@ -448,17 +591,20 @@
   /* ---------- Messages de la télécommande ---------- */
   function onMsg(m) {
     if (!m || !m.t) return;
+    if (m.t === 'load' || m.t === 'seek') annulerSaut();                                            // remplacé par le nouvel ordre
+    else if (m.t === 'play' || m.t === 'pause' || m.t === 'toggle' || m.t === 'continue') faireSaut();   // dans l'ordre des appuis
     switch (m.t) {
       case 'scene': setScene(m.scene); break;
-      case 'load': hideJingle(); load(m.video); updateStill(); break;
+      case 'load': hideJingle(); load(m.video, m.at); updateStill(); break;
+      case 'precharge': precharger(m.video); break;
       case 'cue': playCue(m.kind); break;
       case 'sfx': if (m.kind === 'jingle') { playJingleSound(); showJingle(m.jingle || true); } else playSfx(m); break;
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
       case 'seek': seek(m.s); break;
-      case 'rel': seekRel(m.d); break;
-      case 'volume': mv.volume = Math.min(1, Math.max(0, m.v / 100)); if (playerReady) player.setVolume(m.v); break;
+      case 'rel': seekRel(m.d, m.at); break;
+      case 'volume': mv.volume = Math.min(1, Math.max(0, m.v / 100)); volume = m.v; if (playerReady) player.setVolume(m.v); break;
       case 'continue': armed = false; hide('stopflash'); play(); break;
       case 'ping': break;
       case 'mediaStart': case 'mediaChunk': case 'mediaEnd': case 'mediaList': case 'mediaDel': return void onMediaMsg(m._c, m);
@@ -479,6 +625,7 @@
       version: TCLP.VERSION, time: now(), playing: isPlaying(), videoId: video ? (video.media || video.id) : null,
       duration: isMedia() ? (mv.duration || 0) : (video && playerReady && player.getDuration ? player.getDuration() : 0),
       stopped: stoppedAt,
+      precharge: prepCoupe ? 'non' : (prep && prep.id) || null,      // chanson suivante préparée ('non' : plus de préchargement)
       error: lastError
     };
   }
@@ -879,7 +1026,9 @@
 
   /* ---------- Boucle : arrêts automatiques, compte à rebours, statut ---------- */
   let lastStatus = 0;
+  setInterval(tickMesure, 50);
   setInterval(() => {
+    surveillerPrep();
     const t = now();
     const ly = scene.lyrics;
     if (scene.mode === 'lyrics' && armed && ly && ly.hideIndex != null && lyricsData && lyricsData.timed) {

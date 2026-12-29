@@ -260,7 +260,44 @@
     return '<span class="tag ko">fichier à ré-importer (✎)</span>';
   }
 
-  function send(m) { lk.send(m); }
+  const ordres = new Set();                    // heures d'envoi des sauts et lancements de CE téléphone (mesure du trajet, P23)
+  function send(m) {
+    if (m.t === 'rel' || m.t === 'load') { m = Object.assign({ at: Date.now() }, m); ordres.add(m.at); if (ordres.size > 20) ordres.delete(ordres.values().next().value); }
+    lk.send(m);
+  }
+  // La TV annonce que la musique est repartie : on ne note que les trajets lents (la durée côté TV est déjà dans son journal)
+  function onReprise(m) {
+    if (!ordres.delete(m.at)) return;
+    const trajet = Date.now() - m.at - m.ms;
+    if (trajet > 1000) J.log('info', 'Trajet téléphone ↔ TV : ' + (trajet / 1000).toFixed(1).replace('.', ',') + ' s en plus de l\'attente sur la TV');
+  }
+  /* Préchargement (P23) : après PRECHARGE_MS de lecture sans coupure, la TV prépare la chanson que « Suivant » lancerait.
+     tv.precharge = ce que la TV prépare déjà (absent : ancienne version ; 'non' : elle y a renoncé). */
+  const PRECHARGE_MS = 6000;
+  let joueDepuis = 0, joueId = null, demandee = null;   // demandee : évite que deux télécommandes se contredisent sans fin
+  function suivante() {
+    const g = scene.mode, c = data.cur[g], l = data[g];
+    if (!l || !['karaoke', 'blind', 'lyrics'].includes(g)) return null;
+    let s = null;
+    if (g === 'karaoke') { const i = indexKaraoke(); s = l[i]; }
+    if (g === 'lyrics') s = l[indexLyrics()];
+    if (g === 'blind') {
+      s = l.find((x, j) => suiteBlind(x, j, c ?? -1));
+      const a = (cours('blind') || {}).artist;
+      if (s && a && TCLP.memeArtiste(a, s.artist)) return null;      // nextBlind changera l'ordre
+    }
+    return s && s.yt && !s.media ? { id: s.yt, start: g === 'karaoke' ? 0 : s.start || 0 } : null;
+  }
+  function preparerSuivante() {
+    if (!('precharge' in tv) || tv.precharge === 'non') return;
+    if (data.settings.precharge === false) { if (tv.precharge) send({ t: 'precharge', video: null }); return; }
+    // la TV joue bien la chanson lancée ici (juste après « Suivant », son état parle encore de la précédente)
+    const s = cours(scene.mode); if (!s || s.yt !== tv.videoId) { joueId = null; return; }
+    if (!tv.playing || tv.videoId !== joueId) { joueId = tv.videoId; joueDepuis = Date.now(); return; }
+    if (Date.now() - joueDepuis < PRECHARGE_MS) return;
+    const v = suivante();
+    if (v && v.id !== tv.precharge && v.id !== tv.videoId && !(tv.precharge && demandee === v.id)) { demandee = tv.precharge = v.id; send({ t: 'precharge', video: v }); }
+  }
   // La page de la TV reste souvent ouverte des heures : après une mise à jour de l'appli, elle garde l'ancien code.
   let tvVersionWarned = '';
   function checkTvVersion(st) {
@@ -278,6 +315,7 @@
     if (m.status) { tv = m.status; onStatus(); checkTvVersion(m.status); }
     if (m.t === 'hello' && m.status && m.status.stopped != null && !m.status.playing && L && !L.stopped) m = { t: 'stopped', index: m.status.stopped };   // arrêt survenu pendant une coupure
     if (m.t && m.t.startsWith('media')) onMediaTv(m);
+    if (m.t === 'reprise') onReprise(m);
     if (m.t === 'roster') applyRoster(m.list || []);
     if (m.t === 'themePick' || m.t === 'themeCancel') onTvTheme(m);
     if (m.t === 'tvRelay') { const el = $('t-tv'); if (el) el.textContent = '📺 TV : ' + (!m.own ? 'aucun relais (joueurs en 4G/5G : connexion souvent impossible).' : m.n ? '✓ relais joignable.' : '✗ relais injoignable depuis la TV.'); }
@@ -301,6 +339,7 @@
   function onStatus() {
     $('time').textContent = TCLP.fmt(tv.time) + (tv.duration ? ' / ' + TCLP.fmt(tv.duration) : '');
     noteDureeTV();
+    preparerSuivante();
     if (tab === 'lyrics') highlightLine();
   }
 
@@ -1642,20 +1681,25 @@
     alertMsg('');
     render();
   }
+  // Chanson que « Suivant » lancerait (-1 : aucune) : sert aussi au préchargement (suivante)
+  function indexKaraoke() {
+    const list = data.karaoke, c = data.cur.karaoke;
+    const ok = x => !x.done && !isPending(x) && inSession('karaoke', x);
+    const i = list.findIndex((x, j) => j > (c ?? -1) && ok(x));
+    return i >= 0 ? i : list.findIndex((x, j) => j !== c && ok(x));
+  }
   $('k-next').onclick = () => {
     const list = data.karaoke, c = data.cur.karaoke;
-    const ok = (x, j) => !x.done && !isPending(x) && inSession('karaoke', x);
-    let i = list.findIndex((x, j) => j > (c ?? -1) && ok(x, j));
-    if (i < 0) i = list.findIndex((x, j) => j !== c && ok(x, j));
+    const i = indexKaraoke();
     if (i < 0 && sessions().karaoke && sessions().karaoke.active) { if (c != null && list[c]) { list[c].done = true; save(); } endSession('karaoke'); return; }
     if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } alert(list.some(x => !x.done) ? 'Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.' : 'Plus de chanson dans la file 🎉'); render(); return; }
     if (autoPause('karaoke')) return;
     playKaraoke(i);
   };
   // Paroles (TCLP) : chanson suivante de la liste (ou de la session en cours)
+  const indexLyrics = () => data.lyrics.findIndex((x, j) => j > (data.cur.lyrics ?? -1) && inSession('lyrics', x) && (x.lrc || '').trim() && !(x.suggestedBy && isPending(x)));
   function nextLyrics() {
-    const c = data.cur.lyrics ?? -1;
-    const n = data.lyrics.findIndex((x, j) => j > c && inSession('lyrics', x) && (x.lrc || '').trim() && !(x.suggestedBy && isPending(x)));
+    const n = indexLyrics();
     if (n < 0) {
       if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
       alert('Plus de chanson dans la liste des paroles 🎉'); return;
@@ -2025,10 +2069,11 @@
   // « 🙈 Masquer la réponse » : remet la TV en mode caché après « Révéler » (grisé tant que rien n'est révélé)
   $('b-hide').onclick = () => { if (scene.mode !== 'blind' || !scene.blind.revealed) return; scene.blind.revealed = false; scene.banner = null; sendScene(); renderHideBtn(); };
   function renderHideBtn() { const b = $('b-hide'); if (b) b.disabled = !(scene.mode === 'blind' && scene.blind && scene.blind.revealed); }
+  const suiteBlind = (x, j, c) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x));
   function nextBlind(auto) {
     cancelAutoNext();
     const c = data.cur.blind ?? -1;
-    const suite = (x, j) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x));
+    const suite = (x, j) => suiteBlind(x, j, c);
     const n = data.blind.findIndex(suite), avant = (cours('blind') || {}).artist;
     // la suivante est du même artiste (chanson lancée à la main, ajoutée, plusieurs thèmes…) : on range la suite de la session
     if (n >= 0 && avant && TCLP.memeArtiste(avant, data.blind[n].artist)) { espacerBlind(suite, avant); save(); renderList('blind'); }
@@ -2047,6 +2092,8 @@
     l.forEach(s => s.done = false); save(); render();
   };
   const blindMax = () => { const v = data.settings.blindMax; return v == null ? 60 : Math.max(0, Math.min(600, Number(v) || 0)); };
+  $('d-precharge').checked = data.settings.precharge !== false;
+  $('d-precharge').onchange = e => { data.settings.precharge = e.target.checked; save(); };
   $('d-blindmax').value = blindMax();
   $('d-blindmax').onchange = e => { data.settings.blindMax = Math.max(0, Math.min(600, Number(e.target.value) || 0)); e.target.value = data.settings.blindMax; save(); if (scene.mode === 'blind' && scene.blind && !scene.blind.revealed) { scene.blind.limit = blindMax(); sendScene(); } };
   $('b-duration').value = data.settings.blindDuration;

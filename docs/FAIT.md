@@ -575,3 +575,10 @@
 - « 🗑 Vider la liste » ne met plus la TV en pause : la chanson en cours continue et « Révéler », points et décalage marchent encore, même après un rechargement du téléphone.
 - Blind test : jamais deux titres de suite du même artiste (accents, casse, « feat. », duos). 33 thèmes de `docs/listes/` réordonnés par `tools/make_listes.py`, sans titre perdu ; même règle au chargement, à « Démarrer la session », à « 🔀 Mélanger » et à « Suivant ». Exception : les 14 thèmes « Spécial … » d'un seul artiste, joués seuls.
 - Test `docs/test-e2e-listes-jeu.mjs` ; ses vérifications sur le vidage, les deux onglets et la synchro échouent bien sur l'ancien code. `TCLP.VERSION` inchangé (rien de nouveau sur la TV).
+
+## Session 74 — 29/12/2026 (P23 : lecture plus réactive)
+- Causes trouvées dans le code (pas mesurées sur la Freebox, YouTube étant bloqué ici) : chaque appui ⏪ / ⏩ faisait un saut, donc un rechargement YouTube ; « Suivant » chargeait toujours la vidéo depuis zéro ; au TCLP, « Lancer » rechargeait une vidéo déjà préparée. `seekTo(s, true)` était déjà utilisé, et aucun message n'était envoyé en double.
+- Appuis rapprochés (moins de 0,3 s entre deux) regroupés en un seul saut : trois appuis = +30 s. Contrepartie : un appui seul part 0,3 s plus tard. La TV affiche tout de suite « ⏩ +30 s », puis « ⏳ Chargement… » si l'attente dépasse 0,7 s.
+- Chanson suivante préparée dans un second lecteur caché et muet après 6 s de lecture (karaoké, blind test, TCLP). La TV y renonce toute seule jusqu'à son rechargement si la chanson en cours est gênée ou si la chanson préparée ne démarre pas. Case à cocher « ⚡ Chanson suivante préparée d'avance » dans ⚙️ Réglages.
+- Journal : « Lancement : musique repartie en 1,6 s (préchargée / chargement complet / déjà chargée / fichier) », « ⏩ +30 s (3 appuis) : musique repartie en … », alerte après 20 s sans reprise, et trajet téléphone ↔ TV noté s'il dépasse 1 s.
+- `TCLP.VERSION` = 2026-12-29e. Nouveau test `docs/test-e2e-reactif.mjs` (faux lecteur YouTube lent).

@@ -403,3 +403,9 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Recharger la télécommande sur **tous** les appareils animateur (un onglet resté sur l'ancienne version peut encore écraser les listes), puis charger et vider une liste : les deux autres jeux ne bougent pas.
 - [ ] (LiLoo) Si un autre jeu change encore : noter si la télécommande était ouverte ailleurs (autre onglet, tablette) et toucher 🐞.
 - [ ] (LiLoo) Vider la liste pendant une chanson sur la vraie TV : la musique continue.
+
+## Session 74 — 29/12/2026 (P23 : lecture plus réactive)
+- [x] (test auto, faux lecteur YouTube) Trois appuis = un saut, affichage immédiat, chanson suivante lancée sans rechargement, son rétabli, repli si elle ne démarre pas ou gêne la chanson en cours, case décochée, durées dans le journal.
+- [ ] (LiLoo, **avant le 31/12**) Recharger la TV et la télécommande, puis enchaîner 5 chansons en laissant jouer chacune au moins 15 s : la suivante démarre plus vite, avec le son, et la chanson en cours ne saccade pas vers la 6e seconde. Sinon, décocher ⚙️ Réglages › « ⚡ Chanson suivante préparée d'avance ».
+- [ ] (LiLoo) Toucher ⏩ trois fois de suite : la TV affiche « +30 s » et ne saute qu'une fois.
+- [ ] (LiLoo) Comparer : refaire 3 « Suivant » avec la case cochée puis décochée, toucher 🐞, et comparer dans le journal les lignes « Lancement : musique repartie en … ». L'ancienne version ne mesurait rien : la case décochée sert de référence pour « Suivant » ; pour ⏪ / ⏩, il n'y a pas de mesure « avant ».

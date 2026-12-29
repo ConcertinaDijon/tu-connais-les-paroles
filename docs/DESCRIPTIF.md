@@ -283,3 +283,11 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `cours(jeu)` = chanson en cours : `data[jeu][data.cur[jeu]]`, sinon `lancee[jeu]` (dernière lancée, plus dans la liste ; gardée dans `tclp-session-v1`). Toujours passer par `cours()`.
 - `TCLP.memeArtiste(a, b)` et `TCLP.espacer(liste, artisteDe, avant)` (common.js) ; `espacerBlind()` (remote.js) au chargement, au démarrage de session, au mélange et dans `nextBlind`. Même règle en Python dans `tools/make_listes.py`, qui réécrit le bloc « Blind test » des `.md` : garder les deux d'accord.
 - Test : `docs/test-e2e-listes-jeu.mjs`.
+
+## Lecture réactive et préchargement (session 74, P23)
+- TV : deux lecteurs YouTube, cadres `#ec1` / `#ec2` ; `player` (visible, cadre `cadre`) et `prep` (classe `.prep`, caché, muet, créé au premier préchargement). `prendrePrep` les échange ; ne jamais garder de référence à un lecteur, toujours passer par `player`. `retenir` = lecteur à mettre en pause dès qu'il démarre.
+- `load(v)` choisit : vidéo déjà dans le lecteur (`charge`) → on se replace ; préparée → échange ; sinon chargement complet.
+- Animateur → TV : `{t:'precharge', video:{id, start} | null}`, envoyé par `preparerSuivante()` (remote.js) après 6 s de lecture de la chanson en cours. `status.precharge` = id préparé, `null`, ou `'non'` (la TV y a renoncé) ; absent = ancienne version. `suivante()` utilise les mêmes fonctions que « Suivant » (`indexKaraoke`, `indexLyrics`, `suiteBlind`) : modifier celles-ci, pas une copie. Fichiers importés : jamais préchargés (déjà sur la TV). Réglage : `settings.precharge` (vrai par défaut).
+- Sauts : `seekRel` cumule les appuis dans `saut` pendant `SAUT_MS` (300), puis `faireSaut`. `load` / `seek` annulent le saut en attente ; `play` / `pause` l'exécutent avant.
+- Mesure : `suivre()` / `tickMesure()` (de l'ordre reçu à la position qui avance, ± 0,2 s) → journal et `{t:'reprise', at, ms}`. `rel` et `load` portent `at` (heure du téléphone, renvoyée telle quelle : les horloges ne sont jamais comparées entre appareils).
+- Test : `docs/test-e2e-reactif.mjs`.
