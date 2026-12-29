@@ -12,6 +12,9 @@
 - [ ] (24/12, décision de LiLoo) Karaoké = audio officiel + `.lrc` obligatoire : la veille, « ⬇ Paroles manquantes » sur les listes Karaoké et TCLP, retirer les chansons Karaoké restées sans paroles, puis exporter le JSON (LiLoo le fera).
 - [ ] (24/12) Répétition générale de 30 min (TV + animateur + 3 téléphones dont un en 4G, 3 chansons par jeu, une coupure Wi-Fi, une veille) : LiLoo dira quand.
 
+## Retours du test du 29/12 (priorité haute, voir docs/PROMPTS.md)
+- [ ] P20 à P27, dans l'ordre : réponse du candidat TCLP (panne), blind test et buzzer, listes par jeu, lecture réactive, sons et jingle, orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
+
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).
 - [ ] P18 : vote pour la prochaine chanson karaoké.

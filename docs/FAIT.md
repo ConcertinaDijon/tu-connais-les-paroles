@@ -549,3 +549,7 @@
 - Bouton 🐞 : animateur (en-tête + Réglages › Journal), joueur (écran d'inscription + en-tête), TV (coin haut gauche). La TV et les joueurs passent par l'animateur, seul à avoir la clé ; sans liaison, la demande attend la prochaine connexion.
 - Envoi automatique (`js/rapport.js`) : seulement après un nouveau problème, au plus toutes les 10 min.
 - `TCLP.VERSION` = 2026-12-29b. Test `docs/test-e2e-rapport.mjs` (PeerJS et GitHub simulés).
+
+## Session 70 — 29/12/2026 (retours du test du 29/12 rangés en prompts)
+- LiLoo a testé sur sa TV avec plusieurs téléphones et envoyé ses observations en vrac : rangées en 8 prompts indépendants P20 à P27 dans `docs/PROMPTS.md` (pistes tirées du code, sans reproduction). Aucun changement de code.
+- Bouton « 🙈 Cacher » du blind test expliqué à LiLoo : il remasque la réponse après « Révéler » ; renommage prévu en P21.
