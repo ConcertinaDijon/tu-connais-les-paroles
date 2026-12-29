@@ -239,3 +239,10 @@
 ## Session 77 — 29/12/2026 (P26 : note du karaoké sur 20)
 - Dans un test, une variable de page nommée `rm` fait refuser les commandes shell qui contiennent le code du test (prises pour une suppression) : l'appeler `anim` et écrire le fichier avec l'outil d'écriture.
 - Série complète (4 copies, autres ports, avant l'ajout de l'avertissement) : `-liens` et `-fiche-unique` échouent aux mêmes endroits qu'avant ; `-saut` a échoué une fois sur « reculer en lecture » avec 4 tests en parallèle, puis est passé relancé avec un seul autre test.
+
+## Session 78 — 29/12/2026 (P27 : écrans agrandis, catalogue, télécommande sur tablette)
+- `color-mix()` avec un `var()` dans la même déclaration : un vieux Chrome ne garde pas la règle précédente, il rend la propriété vide (fond transparent). Il faut un bloc `@supports not (color:color-mix(in srgb,red,blue))`, en fin de `theme.css` ; y ajouter les nouveaux fonds faits avec `color-mix`.
+- Essayer un vieux Chrome : archive `commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/827102/chrome-linux.zip` (Chromium 88). Le Playwright actuel ne sait pas le piloter, `playwright-core@1.20` oui : copier `test-e2e-ecrans.mjs` et `faux-peer.js` dans un dossier à part et lancer avec `CHROME=chemin`.
+- Tests en parallèle : `unshare -n` (réseau isolé) bloque les tests, copier le dépôt et changer les ports 8080 / 9000 marche.
+- Série complète (53 tests, 3 copies) : `-liens`, `-fiche-unique` et `-themes-proposees` échouent, et échouent aussi sur le code d'avant P27. `-saut` est instable : il passe ou échoue d'une fois à l'autre (« reculer après l'arrêt », « deux appuis »), sur l'ancien code comme sur le nouveau.
+- `-themes-proposees` : après le rechargement de la télécommande, le téléphone revient sur l'onglet « Jeu » alors que le test attend « Proposer ». À corriger dans le test.

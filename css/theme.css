@@ -69,7 +69,7 @@ body.remote,body.player{background:linear-gradient(color-mix(in srgb,var(--z) 14
 .remote header,.player header{background:color-mix(in srgb,var(--z) 16%,var(--bg2));border-bottom:3px solid var(--z)}
 .remote header h1{color:var(--txt);font-weight:800}
 .remote section>h2{display:flex;align-items:center;gap:10px;background:var(--z);color:var(--ink);font-weight:900;font-size:21px;padding:12px 16px;border-radius:16px;margin:0 0 12px;line-height:1.15}
-.remote section>.card,.player section .card{border-top:4px solid var(--z)}
+.remote section>.card,.remote [class^=col-]>.card,.player section .card{border-top:4px solid var(--z)}
 #tab-karaoke{--z:var(--c-kara)}#tab-blind{--z:var(--c-blind)}#tab-lyrics{--z:var(--c-lyrics)}#tab-scores{--z:var(--c-scores)}#tab-data{--z:var(--c-data)}
 #transport{border-top:4px solid var(--z)}
 #transport .grid .btn{min-height:54px}
@@ -115,7 +115,7 @@ body.player{padding-bottom:96px}
 /* repère du jeu en cours : liseré en haut + étiquette */
 .tv #zonebar{position:absolute;left:0;right:0;top:0;height:.7vh;background:var(--z);z-index:45;pointer-events:none}
 .tv #zonetag{position:absolute;left:1.5vw;top:2vh;z-index:30;background:var(--z);color:var(--ink);font-weight:900;font-size:1.5vw;padding:.5vh 1.4vw;border-radius:4vw;box-shadow:0 .5vh 2vw rgba(0,0,0,.4)}
-.tv #stage[data-zone=home] :is(#zonebar,#zonetag){display:none}
+.tv #stage[data-zone=home] #zonebar,.tv #stage[data-zone=home] #zonetag{display:none}
 .tv .games{margin-top:-1vh;gap:1vw}.tv .games span{font-size:1.7vw;padding:.6vh 1.6vw;gap:.5vw}
 .tv .codebox{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:0 2vh 6vh rgba(0,0,0,.35)}
 .tv #start button,.tv .addfile{font-weight:800}
@@ -193,7 +193,7 @@ body.remote{padding-bottom:264px}
 .modes button{flex:1;border:0;border-radius:11px;padding:10px;font:inherit;font-weight:700;background:none;color:var(--txt)}
 .modes button.act{background:var(--z);color:var(--ink);font-weight:900}
 section[data-mode=anim] .prep-only,section[data-mode=prep] .anim-only,section[data-mode=prep] [id^=sess-]{display:none!important}
-section[data-mode=anim] .list :is([data-edit],[data-del],[data-up]){display:none}
+section[data-mode=anim] .list [data-edit],section[data-mode=anim] .list [data-del],section[data-mode=anim] .list [data-up]{display:none}
 .step-box{margin-bottom:12px}
 .steps{display:flex;gap:4px;list-style:none;margin:0 0 6px;padding:0}
 .steps:empty{display:none}
@@ -320,3 +320,152 @@ section[data-mode=prep] .list li.replie{display:none}
 .tv #themes .th-fam h3{text-align:left}
 .tv #themes .th-grid{width:100%}
 .tv #themes:not(.hidden)~#joinqr{z-index:28}
+
+
+/* ========== P27 : téléphones des joueurs, textes agrandis (tient sur 360 px de large) ========== */
+.player{font-size:18px;line-height:1.35}
+.player .muted{font-size:16px}
+.player label{font-size:16px}
+.player input,.player select,.player textarea{font-size:19px;min-height:50px}
+.player input[type=range]{min-height:36px}
+.player h2{font-size:23px;line-height:1.2}
+.player h3{font-size:17px}
+.player .btn{font-size:18px}
+.player .btn.s{font-size:16px;min-height:44px}
+.player .btn.big{font-size:20px}
+.player header .who b{font-size:20px}
+.player header .who .muted{font-size:15px}
+.player header .score b{font-size:32px;line-height:1}
+.player nav button{font-size:15px}
+.player .phase{font-size:18px}
+.player #idle-txt{font-size:22px;margin:8px 0}
+.player #a-mic,.player #lc-mic{font-size:22px}
+.player #a-chips .chip{font-size:18px}
+.player #a-status,.player #bz-status,.player #qz-status,.player #a-heard{font-size:18px}
+.player .reveal{font-size:28px;line-height:1.2}
+.player .res{font-size:21px}
+.player .said{font-size:22px}
+.player .lc-text{font-size:23px}
+.player .qz{font-size:21px;line-height:1.2}
+.player #a-buzz{font-size:34px}
+.player #bz-chrono{font-size:56px}
+.player .react-btns .btn{font-size:19px;min-height:54px}
+.player .notes20 button{font-size:25px}
+.player .alerte-note{font-size:16px}
+.player .list .t b{font-size:19px}
+.player .list small{font-size:15px}
+.player .list .rk{font-size:19px}
+.player .list .pt{font-size:26px}
+.player .av-btn{font-size:14px}
+.player .tag{font-size:14px}
+.player .rules{font-size:17px}
+
+/* Catalogue des joueurs */
+.cat-h{margin:16px 0 8px!important;color:var(--txt)!important}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pills:empty{display:none}
+.pill{min-height:46px;padding:8px 14px;border-radius:24px;border:2px solid #5a5288;background:#2a2450;color:var(--txt);font:inherit;font-size:17px;font-weight:600;line-height:1.15;text-align:left}
+.pill small{opacity:.75;font-weight:400}
+.pill.on{background:var(--z);border-color:var(--z);color:var(--ink);font-weight:800}
+.pill.retour{background:none;border-style:dashed}
+.pills.sous{padding-left:10px;border-left:4px solid var(--z)}
+#cat-nav{scroll-margin-top:76px}
+#cat-songs .btn.big{margin-top:6px}
+#cat-songs .list li .t b{white-space:normal}
+#cat-songs .list .btn{flex:none}
+#cat-songs>.btn{width:100%;margin-top:10px}
+.player .cat-status{font-size:18px;min-height:0;margin:10px 0 0}
+
+/* ========== P27 : télécommande sur tablette et grand écran ==========
+   .col-jeu = boutons du jeu ; .col-liste = thème de la session et liste. Sur téléphone, ces deux blocs se suivent sans effet.
+   Portrait (Galaxy Tab A : 800×1280) : une colonne pleine largeur, barre « Sur la TV » complète en bas.
+   Paysage (1280×800) : barre et effets à gauche, boutons du jeu au milieu, liste à droite. min-height écarte un téléphone couché. */
+.sess-plus{display:none}
+@media (min-width:700px) and (max-width:999px) and (min-height:500px),(min-width:1000px){
+  .remote .btn,.remote .btn.s,.modes button,.ts-tile,.bk-item,.remote input,.remote select,.remote label.inline{min-height:48px}
+  .remote label.inline input[type=checkbox],.remote input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;vertical-align:middle}
+  .remote #b-host>label.inline:first-child,.remote #b-buzz>label.inline:first-child{display:block;line-height:1.4;padding:6px 0}
+  .remote .btn{font-size:16px}
+  .remote .bigbtn{min-height:76px;font-size:23px}
+  .remote .btn.s{font-size:15px;padding:6px 12px;min-width:48px}
+  .remote a.btn{display:inline-flex;align-items:center;justify-content:center}
+  .remote label{font-size:15px}
+  .remote .muted,.remote .off-help{font-size:15px}
+  .remote .now{font-size:17px}
+  .remote .list li,.remote .list .t b{font-size:17px}
+  .remote .list li.grp button,.remote summary,.remote .lrc-tag{min-height:48px}
+  .remote .lrc-tag{font-size:15px;padding:6px 12px}
+  .remote .lines div{padding:13px 10px;font-size:16px}
+  #lv-row .btn{flex:1}
+  .sfx-bar{display:grid;overflow:visible;gap:6px}
+  .remote .sfx-bar .btn.s{white-space:normal;font-size:14px;line-height:1.1;padding:4px;min-width:0}
+  #tr-more{display:block}
+  #btn-more{display:none}
+}
+@media (min-width:700px) and (max-width:999px) and (min-height:500px){
+  body.remote,.remote nav,body[data-zone] #transport{max-width:none}
+  body.remote{padding-bottom:376px}
+  .remote nav button{font-size:15px;min-height:50px}
+  .remote nav button span{display:inline;margin-right:8px}
+  body[data-zone] #transport{bottom:calc(62px + env(safe-area-inset-bottom));max-height:none}
+  .remote .tr-main .btn,.remote #transport #btn-next{min-height:56px;font-size:16px}
+  .tr-main #sfx-jingle{flex:1.3;font-size:18px}
+  .sfx-bar{grid-template-columns:repeat(5,1fr)}
+  #tr-more{display:flex;gap:16px;align-items:center}
+  #tr-more .row{flex:1;flex-wrap:nowrap;margin-top:4px}
+  #tr-more .btn{flex:1;white-space:nowrap}
+  .remote .grid3 .btn{min-height:60px;font-size:17px}
+  .ts-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1000px){
+  body.remote{grid-template-columns:330px minmax(0,1fr);column-gap:12px}
+  .remote header{padding:6px 12px}
+  .remote nav{top:64px;margin:8px 12px 0 0;padding:4px}
+  .remote nav button{padding:4px;min-height:48px;font-size:16px}
+  .remote nav button span{display:inline;font-size:20px;margin-right:8px}
+  body[data-zone] #transport{top:64px;margin:8px 0 0 12px!important;padding:8px;max-height:calc(100vh - 76px)}
+  .tr-main .btn{flex:1 1 40%}
+  .remote .tr-main #sfx-jingle{font-size:18px}
+  .sfx-bar{grid-template-columns:repeat(3,1fr)}
+  .sfx-bar #sfx-players{grid-column:span 2}
+  #tr-more .row{flex-wrap:nowrap;margin-top:6px}
+  #tr-more .btn{flex:1;font-size:14px;padding:6px 2px}
+  .remote section{padding:8px 12px 12px 0}
+  .remote section[data-mode=anim]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
+  .remote section[data-mode]>h2{display:none}                    /* l'onglet actif dit déjà le jeu */
+  .remote section[data-mode=anim]>.modes{grid-column:2;grid-row:1}
+  .remote section[data-mode=anim]>.col-liste{grid-column:2;grid-row:2}
+  .remote section[data-mode=anim]>.col-jeu{grid-column:1;grid-row:1 / span 2;position:sticky;top:132px;max-height:calc(100vh - 140px);overflow-y:auto;border-radius:18px}
+  .col-jeu .card{margin-bottom:8px;padding:10px}
+  .col-jeu .step-box{margin-bottom:8px}
+  .remote .col-jeu .bigbtn{min-height:62px;font-size:21px}
+  .remote #transport #btn-next{font-size:16px}
+  .remote .col-jeu .grid3 .btn{padding:6px 4px;font-size:15px}
+  .ts-grid{grid-template-columns:repeat(2,1fr)}
+  /* session en cours : le choix du thème se replie, la liste des chansons remonte */
+  .session-on .sess-plus{display:inline-block}
+  .session-on .sess-card:not(.ouvert) .ts-bar,.session-on .sess-card:not(.ouvert) .ts-fams,.session-on .sess-card:not(.ouvert) .ts-choix{display:none}
+  /* TCLP : d'abord ce qui sert pendant la chanson, puis les réglages (niveau, quiz, décalage, lignes) */
+  #l-panel{display:flex;flex-direction:column}
+  #l-panel>*{order:2;flex:none}
+  #l-panel>#lv-box{order:1;margin-top:10px}
+  #l-panel>#l-now,#l-panel>#l-lecture,#l-panel>#l-stop-alert,#l-panel>#l-chrono-box,#l-panel>#l-lecture~.prio,#l-panel>#l-actions,#l-panel>#l-award{order:0}
+}
+@media (min-width:1000px) and (hover:none){ .remote .kbd-hint{display:none} }
+
+/* ========== Navigateurs sans color-mix (Chrome avant 111) ==========
+   Une déclaration qui mélange var() et color-mix() y devient transparente : sans ce bloc, le bandeau laisse voir ce qui défile
+   dessous, et le masque du blind test laisse voir la vidéo. */
+@supports not (color:color-mix(in srgb,red,blue)){
+  .remote header,.player header{background:#17101f}
+  .btn.p{box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.45)}
+  .btn.g{background:#2a2440;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+  .list li.cur,.ts-tile.sel,.bk-item.sel,.list li.grp button,.lines div.sel{background:rgba(255,255,255,.16)}
+  .remote nav button.act,.player nav button.act{border-bottom-color:rgba(0,0,0,.45)}
+  .player #a-mic,.player #lc-mic{box-shadow:0 5px 0 rgba(0,0,0,.5)}
+  .tv #stage[data-zone],.tv #mask,.tv #scores{background:var(--zbg)}
+  .tv #stage[data-zone=home]{background:#1b1236}
+  .tv #themes .th-rnd,.tv #scores .row:first-child{background:rgba(255,255,255,.16)}
+  .tv .eq i{background:var(--z)}
+  .tv #quiz .ch,.tv #scorebar .pc,.tv #themes .th-tile.sel{border-color:var(--z)}
+}

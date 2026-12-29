@@ -209,7 +209,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {

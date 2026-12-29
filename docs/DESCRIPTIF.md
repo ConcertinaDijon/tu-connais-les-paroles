@@ -306,3 +306,10 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `pstate.blind.lang` et `pstate.lcand.lang` : langue seule, jamais la réponse. Joueur : pilules `[data-langues]`, choix oublié à la manche suivante ; codes `fr-FR`, `en-US`, `pt-PT` dans `TCLP.LANGUES`.
 - `maxAlternatives = 3` : `voice` et `lwords` portent `alts` (autres écoutes). Blind test : chaque écoute est comparée. Candidat : `alts` seulement si le texte dicté n'a pas été retouché ; une autre écoute remplace la proposition si elle donne toute la ligne juste, sans que le téléphone le sache.
 - Tests : `docs/test-ortho.mjs` (sans navigateur) et `docs/test-e2e-langues.mjs`.
+
+## Catalogue des joueurs et écrans (session 78, P27)
+- Le téléphone ne charge pas `js/listes.js`. Joueur → TV → animateur : `{t:'cat', n, game}` (familles), `{…, theme, de}` (chansons, 60 à la fois), `{…, q}` (recherche, 40 au plus). Retour (via `toPlayer`) `{t:'cat', n, game, fams | theme+de+total+l | q+total+l | closed}` : titres, artistes et catégories seulement, triés par ordre alphabétique ; `n` écarte les réponses en retard. `closed` = propositions fermées (`suggestRule`).
+- `catThemes(jeu)` (remote.js) = listes fournies + base (`synchro.toutes`), sans les chansons supprimées, gardé 5 s en mémoire.
+- `{t:'suggest', …, cat}` : `song.catProp` = catégorie choisie, ajoutée à `song.aussi`. `{t:'suggestCat', game, theme}` → `data.demandes[jeu][catégorie] = {pid, pseudo, at}` (12 h ; retirée par `startSession` ou ✖), réponse `ackSuggest{ok, cat}`. Les chansons d'une catégorie demandée n'ont pas de `suggestedBy`.
+- `remote.html` : dans chaque jeu, `.col-jeu` (boutons) puis `.col-liste` (session et liste) ; sans effet sur téléphone. Tablette et ordinateur : fin de `theme.css`, portrait 700 à 999 px de large (et 500 px de haut au moins, pour écarter un téléphone couché), paysage à partir de 1000 px. `section.session-on` = session en cours. Dans `#l-panel`, la classe `.prio` fait remonter un élément en paysage.
+- Test : `docs/test-e2e-ecrans.mjs` (`CAPTURES=dossier` pour les images).

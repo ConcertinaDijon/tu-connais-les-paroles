@@ -37,7 +37,7 @@
      faisait revenir (ou disparaître) les listes des autres jeux. Avant d'écrire, on reprend donc ce que l'autre onglet a changé et que
      celui-ci n'a pas touché, jeu par jeu. dernierStock = texte lu ou écrit en dernier par cet onglet. */
   let dernierStock = localStorage.getItem(STORE);
-  const PAR_CLE = ['cur', 'sessions', 'themes', 'programme', 'reserve', 'listMaj', 'listBase', 'listOrdre', 'settings', 'players', 'bannies'];
+  const PAR_CLE = ['cur', 'sessions', 'themes', 'programme', 'reserve', 'listMaj', 'listBase', 'listOrdre', 'settings', 'players', 'bannies', 'demandes'];
   function reprendreAutreOnglet() {
     const brut = localStorage.getItem(STORE);
     if (!brut || brut === dernierStock) return false;
@@ -492,6 +492,8 @@
     }
     if (m.t === 'quiz' || m.t === 'joker') { onQuizMsg(p, m); return; }
     if (m.t === 'kvote') { onKVote(pid, m); return; }
+    if (m.t === 'cat') { onCat(pid, m); return; }
+    if (m.t === 'suggestCat') { onSuggestCat(pid, p, m); return; }
     if (m.t === 'suggest') {
       const title = clip(m.title), artist = clip(m.artist);
       const game = SGAMES[m.game] ? m.game : 'karaoke';
@@ -518,16 +520,102 @@
         if (incomplete(game, deja)) aCompleter(game, deja.id, pid);
         return;
       }
-      const ses = sessions()[game];
+      const ses = sessions()[game], cat = clip(m.cat, 80), catOk = cat && catThemes(game).has(cat) ? cat : '';
       const s = { id: TCLP.uid(), yt: yt || '', title, artist, start: 0, singer: game === 'karaoke' ? p.pseudo : '', suggestedBy: pid, proposePar: p.pseudo,
         duration: 0, lrc: '', session: ses && ses.active && ses.name ? ses.name : PROPOSITIONS };
+      if (catOk) { s.catProp = catOk; if (catOk !== s.session) s.aussi = [catOk]; }      // jouée comme les autres propositions, et rangée aussi dans la catégorie choisie
       data[game].push(s); synchro.autoriser(synchro.nom(s));
       save(); render();
       const pos = data[game].filter(x => x.suggestedBy && !x.done && !x.joue).length;
       toPlayer(pid, { t: 'ackSuggest', ok: true, pos, jeu: SGAMES[game] });
-      notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]})`);
+      notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]}${catOk ? ' · 🏷 ' + catOk : ''})`);
       aCompleter(game, s.id, pid);
     }
+  }
+
+  /* ---------- Catalogue pour proposer (P27) ----------
+     Le téléphone du joueur ne charge pas js/listes.js : il demande ce qu'il affiche, par petits paquets, et ne reçoit que des titres et
+     des artistes (ni lien ni paroles), par ordre alphabétique pour ne pas trahir l'ordre du blind test.
+     {t:'cat', n, game}               → {t:'cat', n, game, fams:[{nom, l:[[catégorie, nb]]}]}
+     {t:'cat', n, game, theme, de}    → {t:'cat', n, game, theme, de, total, l:[[titre, artiste]]}   (CAT_PAGE titres à la fois)
+     {t:'cat', n, game, q}            → {t:'cat', n, game, q, total, l:[[titre, artiste, catégorie]]} (CAT_MAX résultats)
+     n = numéro de la demande, renvoyé tel quel ; closed = raison quand les propositions sont fermées (blind test en cours…). */
+  const CAT_PAGE = 60, CAT_MAX = 40, CAT_AUTRES = 'Autres chansons de l\'animateur';
+  const catCache = {};
+  const cleTitre = (t, a) => TCLP.simplify(t || '') + '|' + TCLP.simplify(a || '');
+  function catThemes(game) {                              // Map catégorie → [{title, artist, k}] : listes fournies + base de l'animateur
+    const c = catCache[game]; if (c && Date.now() - c.at < 5000) return c.m;
+    const m = new Map(), vus = new Set(), g = game === 'lyrics' ? 'tclp' : game;
+    const mettre = (nom, title, artist) => {
+      const k = cleTitre(title, artist); vus.add(k);
+      if (!m.has(nom)) m.set(nom, new Map());
+      if (!m.get(nom).has(k)) m.get(nom).set(k, { title, artist: artist || '', k });
+    };
+    LLIST.forEach(t => (g === 'blind' ? t.blind : allTitles(t, g)).forEach(l => { const s = champsLigne(l); if (s.title && !synchro.estBannie(s)) mettre(t.nom, s.title, s.artist); }));
+    const groupes = new Set([PROPOSITIONS, 'Tous les thèmes', ...LFAM.map(f => f.nom)]), reste = [];     // familles chargées entières : leurs titres sont déjà dans leurs thèmes
+    synchro.toutes(game).forEach(s => {
+      if (!s.title || synchro.estBannie(s)) return;
+      const noms = [s.session, ...(s.aussi || [])].filter(n => n && !groupes.has(n));
+      if (noms.length) noms.forEach(n => mettre(n, s.title, s.artist)); else reste.push(s);
+    });
+    reste.forEach(s => { if (!vus.has(cleTitre(s.title, s.artist))) mettre(CAT_AUTRES, s.title, s.artist); });
+    const r = new Map([...m].map(([nom, l]) => [nom, [...l.values()].sort((a, b) => a.title.localeCompare(b.title, 'fr'))]));
+    catCache[game] = { at: Date.now(), m: r };
+    return r;
+  }
+  function catFamilles(game) {
+    const m = catThemes(game), dans = new Set(), l = LFAM.map(f => ({ nom: f.nom, l: f.ids.map(id => (LLIST.find(t => t.id === id) || {}).nom).filter(n => m.has(n)) }));
+    l.forEach(f => f.l.forEach(n => dans.add(n)));
+    l.push({ nom: '📋 Listes de l\'animateur', l: [...m.keys()].filter(n => !dans.has(n)) });
+    return l.filter(f => f.l.length).map(f => ({ nom: f.nom, l: f.l.map(n => [n, m.get(n).length]) }));
+  }
+  function onCat(pid, m) {
+    const game = SGAMES[m.game] ? m.game : 'karaoke', r = { t: 'cat', n: m.n, game };
+    const rule = suggestRule(pid); if (!rule.ok) return toPlayer(pid, Object.assign(r, { closed: rule.reason }));
+    const themes = catThemes(game);
+    if (m.q != null) {
+      const q = TCLP.simplify(clip(m.q, 60)), mots = q.split(' ').filter(Boolean), vus = new Set(), l = [];
+      if (mots.length) themes.forEach((ss, nom) => ss.forEach(s => {
+        if (vus.has(s.k) || !mots.every(x => s.k.includes(x))) return;
+        vus.add(s.k); l.push([s.title, s.artist, nom]);
+      }));
+      l.sort((a, b) => a[0].localeCompare(b[0], 'fr'));
+      return toPlayer(pid, Object.assign(r, { q: m.q, total: l.length, l: l.slice(0, CAT_MAX) }));
+    }
+    if (m.theme != null) {
+      const l = themes.get(m.theme) || [], de = Math.max(0, Math.floor(Number(m.de)) || 0);
+      return toPlayer(pid, Object.assign(r, { theme: m.theme, de, total: l.length, l: l.slice(de, de + CAT_PAGE).map(s => [s.title, s.artist]) }));
+    }
+    toPlayer(pid, Object.assign(r, { fams: catFamilles(game) }));
+  }
+  /* Catégorie entière demandée par un joueur : data.demandes[jeu][catégorie] = {pid, pseudo, at}. Rappel dans la carte « Thème de la
+     session » jusqu'à son lancement. Les chansons ne sont PAS marquées suggestedBy : le joueur n'a choisi aucun titre, il garde ses points. */
+  const demandesDe = g => ((data.demandes || (data.demandes = {}))[g] || (data.demandes[g] = {}));
+  function demandes(g) {                                  // Map catégorie → {pid, pseudo, at, prete}, sans celles d'une ancienne soirée
+    const d = (data.demandes || {})[g] || {};
+    return new Map(Object.entries(d).filter(([, x]) => Date.now() - x.at < 12 * 3600 * 1000)
+      .map(([n, x]) => [n, Object.assign({ prete: data[g].some(s => estDans(s, n) && s.catProp !== n) }, x)]));
+  }
+  function onSuggestCat(pid, p, m) {
+    const game = SGAMES[m.game] ? m.game : 'karaoke', nom = clip(m.theme, 80), c = sessions()[game];
+    const nak = reason => toPlayer(pid, { t: 'ackSuggest', ok: false, reason });
+    const rule = suggestRule(pid); if (!rule.ok) return nak(rule.reason);
+    if (!catThemes(game).has(nom) || nom === CAT_AUTRES) return nak('Cette catégorie n\'existe plus.');
+    if (c && c.active && c.name === nom) return nak('Cette catégorie est déjà en cours !');
+    const deja = demandes(game).get(nom);
+    if (deja) return nak((deja.pid === pid ? 'Tu as' : deja.pseudo + ' a') + ' déjà proposé cette catégorie.');
+    if (Object.keys(SGAMES).some(g => [...demandes(g).values()].some(x => x.pid === pid))) return nak('Tu as déjà une catégorie en attente : laisse les autres proposer.');
+    demandesDe(game)[nom] = { pid, pseudo: p.pseudo, at: Date.now() };
+    save(); render();
+    toPlayer(pid, { t: 'ackSuggest', ok: true, jeu: SGAMES[game], cat: nom });
+    notice(`🙋 ${p.pseudo} propose toute la catégorie « ${nom} » (${SGAMES[game]}).`);
+  }
+  // Catégorie demandée mais pas encore chargée : même chargement que « 📋 Charger une liste » (sélection courte)
+  function chargerDemande(g, nom) {
+    const t = LLIST.find(x => x.nom === nom);
+    bulkGame = g; bulkSession = nom;
+    $('bulk-text').value = (t ? permises(t[themeKey()]) : synchro.toutes(g).filter(s => estDans(s, nom)).map(s => [s.yt ? 'https://youtu.be/' + s.yt : '', s.title, s.artist || ''].filter((x, i) => i || x).join(' | '))).join('\n');
+    chargerListe(); choisirTheme(g, nom);
   }
 
   /* ---------- Compléter une proposition : audio officiel et paroles .lrc ----------
@@ -1048,7 +1136,7 @@
     const ligne = (s, i) => `
       <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + grp(s)) ? 'replie' : ''}">
         <button class="btn s p" data-play="${i}">▶</button>
-        <div class="t"><b>${i + 1}. ${game === 'blind' && hostHides(s) ? '🙈 Titre caché (vous jouez aussi)' : esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
+        <div class="t"><b>${i + 1}. ${game === 'blind' && hostHides(s) ? '🙈 Titre caché (vous jouez aussi)' : esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.catProp ? '🏷 ' + esc(s.catProp) + ' · ' : ''}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
         ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
         <button class="btn s" data-up="${i}" title="Monter">↑</button>
         <button class="btn s" data-edit="${i}">✎</button>
@@ -1388,8 +1476,8 @@
   $('bulk-q').oninput = renderBulk;
   $('bulk-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });   // Entrée ne doit pas fermer la fenêtre
   $('bulk-text').addEventListener('input', bulkResume);
-  $('dlg-bulk').addEventListener('close', () => {
-    if ($('dlg-bulk').returnValue !== 'ok') return;
+  $('dlg-bulk').addEventListener('close', () => { if ($('dlg-bulk').returnValue === 'ok') chargerListe(); });
+  function chargerListe() {
     let n = 0, bad = 0, dups = 0, reprises = 0; const ecartees = [];
     const prevUndo = snapshot(bulkGame, 'chargement de la liste');
     let sname = bulkSession;
@@ -1419,7 +1507,7 @@
     alert((n || reprises ? '🎬 Nouvelle session « ' + sname + ' » : touchez « ▶ Démarrer la session » pour la jouer.\n' : '') + n + ' chanson(s) ajoutée(s)' + (reprises ? ', ' + reprises + ' reprise(s) de la base' : '') + (dups ? ', ' + dups + ' déjà présente(s)' : '') + (bad ? ', ' + bad + ' ligne(s) ignorée(s) (ni lien ni « titre | artiste »)' : '') + '.'
       + (ecartees.length ? '\n🗑 Supprimée(s) de la base, non rechargée(s) : ' + ecartees.join(', ') + '. Pour les reprendre : ⚙️ Réglages › Chansons supprimées.' : ''));
     if (bulkGame === 'lyrics' || bulkGame === 'karaoke') fetchMissingLrc(bulkGame);
-  });
+  }
 
   /* ---------- Sessions : une liste thématique = une session, avec un début, une fin et un récapitulatif des scores ----------
      data.sessions[game] = {name, base:{pid:score au départ}, active, endedAt} ; song.session = nom de la session de la chanson. */
@@ -1456,15 +1544,16 @@
   function ensureSessionUi() {
     for (const g of Object.keys(SGAMES)) {
       if ($('sess-' + g)) continue;
-      $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card" id="sess-${g}"><div class="row"><b>🎬 Thème de la session</b><select id="sess-sel-${g}" class="sr-only" aria-label="Thème"></select></div>
+      $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card sess-card" id="sess-${g}"><div class="row"><b>🎬 Thème de la session</b><select id="sess-sel-${g}" class="sr-only" aria-label="Thème"></select></div>
         <div class="ts-choix" id="sess-choix-${g}"></div>
-        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button><button class="btn" id="sess-tv-${g}" title="Afficher les thèmes sur la TV : on choisit avec les flèches et OK de la télécommande de la TV">📺 Choisir sur la TV</button></div>
+        <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button><button class="btn" id="sess-tv-${g}" title="Afficher les thèmes sur la TV : on choisit avec les flèches et OK de la télécommande de la TV">📺 Choisir sur la TV</button><button class="btn sess-plus" id="sess-plus-${g}" aria-expanded="false">🎬 Changer de thème</button></div>
         <div class="muted" id="sess-st-${g}"></div><div class="alert hidden" id="sess-ask-${g}" style="margin:8px 0 0"></div>
         <div class="ts-bar"><input type="search" id="sess-q-${g}" placeholder="🔎 Chercher un thème" autocomplete="off"><label class="inline"><input type="checkbox" id="sess-neuf-${g}"> Pas encore joués</label><button class="btn s" id="sess-rnd-${g}" title="Choisir un thème au hasard parmi ceux pas encore joués">🎲 Au hasard</button></div>
         <div id="sess-tiles-${g}" class="ts-fams"></div></div>`);
       $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
       $('sess-pause-' + g).onclick = () => showPause(g);
       $('sess-tv-' + g).onclick = () => themesOnTv(g);
+      $('sess-plus-' + g).onclick = e => { e.currentTarget.setAttribute('aria-expanded', $('sess-' + g).classList.toggle('ouvert')); };   // grand écran, session en cours
       $('sess-end-' + g).onclick = () => { if (confirm('Terminer la session et afficher le récapitulatif des scores ?')) endSession(g); };
       $('sess-sel-' + g).onchange = e => { e.target.dataset.v = e.target.value; renderSessions(); };
       $('sess-q-' + g).oninput = e => { tsState[g].q = e.target.value; renderSessions(); };
@@ -1532,8 +1621,8 @@
      (mêmes familles, états, avancement et programme que les tuiles ci-dessus, sans recherche ni filtre) ; la TV se déplace aux flèches
      et renvoie {t:'themePick', game, name} (name = '__hasard__' pour 🎲) ou {t:'themeCancel'}. Les données restent sur ce téléphone. */
   function themesForTv(g) {
-    const names = sessionNames(g), sel = $('sess-sel-' + g).value, aLancer = themesALancer(g), prog = programme(g).filter(n => names.includes(n));
-    const tuile = (n, num) => { const st = themeStats(g, n); return { n, total: st.total, played: st.played, cur: st.cur, at: st.at, num: num || 0, ask: aLancer.has(n) }; };
+    const names = sessionNames(g), sel = $('sess-sel-' + g).value, aLancer = themesALancer(g), dem = demandes(g), prog = programme(g).filter(n => names.includes(n));
+    const tuile = (n, num) => { const st = themeStats(g, n); return { n, total: st.total, played: st.played, cur: st.cur, at: st.at, num: num || 0, ask: aLancer.has(n) || dem.has(n) }; };
     const fams = FAMILLES.map(([id, titre]) => {
       const l = id === 'prog' ? prog.map((n, i) => tuile(n, i + 1)) : names.filter(n => familleDe(n) === id).map(n => tuile(n));
       if (id === 'perso') l.push({ n: '', total: data[g].length, played: 0, cur: false, at: 0, num: 0, all: true });
@@ -1578,12 +1667,17 @@
     for (const g of Object.keys(SGAMES)) {
       const sel = $('sess-sel-' + g), names = sessionNames(g), c = sessions()[g];
       const keep = 'v' in sel.dataset ? sel.dataset.v : sel.value || (c && c.name) || programme(g).find(n => names.includes(n) && !themeStats(g, n).at) || names.filter(n => n !== PROPOSITIONS).pop() || '';
-      const aLancer = themesALancer(g);
+      const aLancer = themesALancer(g), dem = demandes(g);
       sel.innerHTML = names.map(n => `<option value="${esc(n)}">${aLancer.has(n) ? '🙋 ' : ''}${esc(n)} (${data[g].filter(s => estDans(s, n)).length})</option>`).join('') + '<option value="">Toutes les chansons</option>';
       const ask = $('sess-ask-' + g);
-      ask.classList.toggle('hidden', !aLancer.size);
+      ask.classList.toggle('hidden', !aLancer.size && !dem.size);
       ask.innerHTML = aLancer.size ? '🙋 <b>Thématique' + (aLancer.size > 1 ? 's' : '') + ' à lancer</b> (chansons proposées par les joueurs) :<br>' + [...aLancer].map(([t, l]) =>
         `<button class="btn" data-lancer="${esc(t)}" title="Choisir cette session, puis ▶ Démarrer la session">🎯 ${esc(t)}</button> ` + l.map(s => `« ${esc(s.title)} » (${esc(s.proposePar || '?')})`).join(', ')).join('<br>') : '';
+      if (dem.size) ask.innerHTML += (aLancer.size ? '<br>' : '') + '🙋 <b>Catégorie' + (dem.size > 1 ? 's' : '') + ' demandée' + (dem.size > 1 ? 's' : '') + ' par les joueurs</b> :<br>' + [...dem].map(([n, d]) =>
+        `<button class="btn" ${d.prete ? 'data-lancer' : 'data-charger'}="${esc(n)}" title="${d.prete ? 'Choisir cette session, puis ▶ Démarrer la session' : 'Charger cette liste, puis ▶ Démarrer la session'}">${d.prete ? '🎯' : '＋ Charger'} ${esc(n)}</button> (${esc(d.pseudo)}) <button class="btn s" data-refuser="${esc(n)}" aria-label="Retirer la demande ${esc(n)}">✖</button>`).join('<br>');
+      ask.querySelectorAll('[data-charger]').forEach(b => b.onclick = () => chargerDemande(g, b.dataset.charger));
+      ask.querySelectorAll('[data-refuser]').forEach(b => b.onclick = () => { delete demandesDe(g)[b.dataset.refuser]; save(); renderSessions(); });
+      dem.forEach((d, n) => { if (d.prete && !aLancer.has(n)) aLancer.set(n, []); });        // 🙋 aussi sur la tuile
       ask.querySelectorAll('[data-lancer]').forEach(b => b.onclick = () => { choisirTheme(g, b.dataset.lancer); $('sess-go-' + g).focus(); });
       sel.value = names.includes(keep) || keep === '' ? keep : '';
       renderThemeTiles(g, names, sel.value, aLancer);
@@ -1593,6 +1687,7 @@
       }
       $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
       $('sess-end-' + g).disabled = !(c && c.active);
+      $('tab-' + g).classList.toggle('session-on', !!(c && c.active));
       $('sess-pause-' + g).disabled = !(c && c.active);
     }
   }
@@ -1610,6 +1705,7 @@
     if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
     const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
     sessions()[game] = { name, base, active: true, startedAt: Date.now() };
+    if (name) delete demandesDe(game)[name];                                  // catégorie demandée par un joueur : la voilà
     themesInfo(game)[name || ''] = { at: Date.now(), played: [] };            // avancement du thème (tuiles)
     if (game !== 'lyrics') list.forEach(s => s.done = false);
     else data.lv = { i: 0, played: [] };
@@ -1701,7 +1797,7 @@
     render();
     const suiv = programme(game).find(n => n !== c.name && sessionNames(game).includes(n) && !(themesInfo(game)[n] || {}).at);
     if (suiv) { choisirTheme(game, suiv); notice('⭐ Thème suivant du programme : « ' + suiv + ' ». Touchez ▶ Démarrer la session quand vous êtes prêts.'); }
-    const aLancer = [...themesALancer(game).keys()];
+    const aLancer = [...new Set([...themesALancer(game).keys(), ...demandes(game).keys()])];
     if (aLancer.length) notice('🙋 Des joueurs attendent leurs chansons : lancez ' + aLancer.map(t => '« ' + t + ' »').join(', ') + ' (' + SGAMES[game] + ').');
   }
 

@@ -124,12 +124,27 @@
       <div id="sg-closed" class="alert hidden">Les propositions sont fermées pour le moment.</div>
       <label for="sg-game">Pour quel jeu ?</label>
       <select id="sg-game"><option value="karaoke">🎤 Karaoké</option><option value="blind">🎧 Blind test</option><option value="lyrics">📝 Tu connais les paroles ?</option></select>
+      <h3 class="cat-h">📚 Dans le catalogue</h3>
+      <div id="cat-box">
+        <input type="search" id="cat-q" placeholder="🔎 Un titre ou un artiste" aria-label="Chercher un titre ou un artiste dans le catalogue" autocomplete="off" autocorrect="off" maxlength="60">
+        <div id="cat-nav">
+          <div class="pills" id="cat-fams" role="group" aria-label="Familles de catégories"></div>
+          <div class="pills sous" id="cat-themes" role="group" aria-label="Catégories"></div>
+        </div>
+        <div id="cat-songs"></div>
+      </div>
+      <p class="said cat-status" id="cat-status" aria-live="polite"></p>
+    </div>
+    <div class="card" id="sg-libre">
+      <h2>✍️ Elle n'y est pas ?</h2>
       <label for="sg-title">Titre</label>
       <input id="sg-title" maxlength="60" autocomplete="off">
       <label for="sg-artist">Artiste</label>
       <input id="sg-artist" maxlength="60" autocomplete="off">
       <label for="sg-yt">Lien YouTube, audio officiel (facultatif : l'appli le cherche)</label>
       <input id="sg-yt" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off">
+      <label for="sg-cat">Catégorie (facultatif)</label>
+      <select id="sg-cat"><option value="">Aucune</option></select>
       <button class="btn p big" id="sg-send">Proposer</button>
       <p class="muted" id="sg-status">L'appli cherche la vidéo et les paroles. Maximum 3 chansons en attente par personne.</p>
     </div>

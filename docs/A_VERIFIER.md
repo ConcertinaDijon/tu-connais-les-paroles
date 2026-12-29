@@ -429,3 +429,10 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Recharger la TV, la télécommande et les téléphones (nouvelle version).
 - [ ] (LiLoo) En vrai : boutons de note faciles à toucher, 30 s suffisantes, panneau de la TV lisible sans gêner les paroles.
 - [ ] (LiLoo) Si l'animateur chante, il doit avoir rejoint la partie (🎮 ou « Je joue aussi ») pour être choisi comme chanteur.
+
+## Session 78 — 29/12/2026 (P27 : écrans agrandis, catalogue, télécommande sur tablette)
+- [x] (test auto) Catalogue, recherche, chanson, catégorie entière, chargement, ni lien ni paroles envoyés, catalogue caché pendant une manche ; tablette 800×1280 et 1280×800 (et avec la barre de Chrome), mode soirée compris ; Chrome actuel et Chromium 88.
+- [ ] (LiLoo) **Recharger la TV**, la télécommande et les téléphones : sans cela, le catalogue ne répond pas.
+- [ ] (LiLoo) Sur la **Galaxy Tab A (SM-T510)** : ouvrir la télécommande en portrait puis en paysage ; boutons faciles à toucher, rien de coupé. Noter la version de Chrome (menu ⋮ › Paramètres › À propos).
+- [ ] (LiLoo) Tablette, clavier ouvert (proposition du candidat, recherche de thème) : le champ reste visible.
+- [ ] (LiLoo) Sur un vrai téléphone de joueur : taille des textes, parcours du catalogue, proposer une chanson puis une catégorie.

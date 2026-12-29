@@ -604,3 +604,11 @@
 - Choix faits : la notation ne se ferme pas toute seule quand tout le monde a noté (la note reste modifiable) ; les notes de chacun restent secrètes ; noter deux fois le même passage remplace ; passer à la suite pendant la notation compte les notes reçues.
 - Demande de LiLoo pendant la session : avertissement « Attention, la notation doit être honnête… » sur les téléphones, pas sur la TV.
 - `TCLP.VERSION` = 2026-12-29k. Nouveau test `docs/test-e2e-note-karaoke.mjs`, qui remplace `test-e2e-session10.mjs` (vote à étoiles).
+
+## Session 78 — 29/12/2026 (P27 : écrans agrandis, catalogue, télécommande sur tablette)
+- Téléphones des joueurs : textes agrandis (consignes 13 → 16 ou 18 px, réponses du quiz 21 px, score 32 px), rien ne dépasse sur 360 px.
+- Catalogue dans l'onglet Proposer : familles puis catégories en pilules, recherche, « Proposer » une chanson ou toute la catégorie ; formulaire libre avec catégorie facultative. Titres et artistes seulement, demandés à l'animateur au fur et à mesure.
+- Télécommande sur tablette (SM-T510) : paysage en trois zones, portrait en grands boutons, 48 px au moins, mode soirée compris. Vaut aussi sur PC et Chromebook (≥ 1000 px). Affichage du téléphone comparé avant/après : identique.
+- Chrome ancien : couleurs de secours pour les navigateurs sans `color-mix` (avant la version 111), où le bandeau devenait transparent et où le masque du blind test aurait pu laisser voir la vidéo. Essayé en entier sur Chromium 88.
+- Choix faits : une catégorie entière ne marque pas ses chansons comme « proposées » (sinon son proposeur n'aurait aucun point sur tout le thème) ; une par joueur en attente ; oubliée après 12 h. Une chanson proposée avec une catégorie passe comme les autres propositions, et reste aussi rangée dans cette catégorie.
+- `TCLP.VERSION` = 2026-12-29l (la TV relaie deux nouveaux messages). Nouveau test `docs/test-e2e-ecrans.mjs`.

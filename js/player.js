@@ -182,12 +182,15 @@
     }
     if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'ackKvote') onAckKvote(m);
-    if (m.t === 'sgInfo') $('sg-status').textContent = m.msg;
+    if (m.t === 'cat') onCat(m);
+    if (m.t === 'sgInfo') sgSay(m.msg);
     if (m.t === 'ackSuggest') {
-      $('sg-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Proposition refusée.')
+      sgSay(!m.ok ? '⚠ ' + (m.reason || 'Proposition refusée.')
+        : m.cat ? `✓ Toute la catégorie « ${m.cat} » est proposée (${m.jeu}) : l'animateur est prévenu.`
         : m.theme ? (m.aLancer ? `✓ Elle est déjà dans la thématique « ${m.theme} » (${m.jeu}) : l'animateur est prévenu, il lancera cette thématique.` : `✓ Elle est déjà dans la thématique « ${m.theme} », en cours (${m.jeu}) : elle passera bientôt !`)
-        : `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…`;
-      if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
+        : `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…`);
+      if (sgAtt) { if (m.ok) catFaits.add(sgAtt); sgAtt = null; renderCat(); }
+      else if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
     if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; lk.stop(); showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
   }
@@ -443,10 +446,92 @@
     if (!send({ t: 'react', k: b.dataset.react })) { $('react-status').textContent = '⚠ Pas de connexion.'; return; }
     reactUntil = Date.now() + 1500; reactOkAt = 0; $('react-status').textContent = 'Envoi…'; renderReact();         // en attendant la réponse de l'animateur
   });
+  /* ---------- Catalogue (P27) : demandé à l'animateur morceau par morceau (voir remote.js), jamais de lien ni de paroles ---------- */
+  let sgOu = 'sg-status', sgAtt = null;                     // où écrire la réponse de l'animateur ; clé de la proposition du catalogue en attente
+  const sgSay = t => { $(sgOu).textContent = t; };
+  const catFaits = new Set();                               // déjà proposées depuis ce téléphone
+  let cat = { game: '', fams: null, at: 0, fam: null, theme: null, l: null, total: 0, q: '' }, catN = 0, catT = null, catAttend = false, catQT = null, catPret = true;
+  const catCle = (t, a) => cat.game + '|' + t + '|' + (a || '');
+  function catAsk(o) {
+    clearTimeout(catT); catAttend = false;
+    if (!send(Object.assign({ t: 'cat', n: ++catN, game: cat.game }, o))) { sgOu = 'cat-status'; sgSay('⚠ Pas de connexion, réessaie dans un instant.'); return; }
+    catAttend = true;
+    catT = setTimeout(() => { catAttend = false; sgOu = 'cat-status'; sgSay('⚠ Le catalogue ne répond pas. Réessaie, ou écris ta chanson plus bas.'); cat.at = 0; }, 7000);
+  }
+  function loadCat() {
+    const game = $('sg-game').value;
+    if (cat.game === game && (catAttend || (cat.fams && Date.now() - cat.at < 60000))) return;
+    if (cat.game !== game) { cat = { game, fams: null, at: 0, fam: null, theme: null, l: null, total: 0, q: '' }; $('cat-q').value = ''; renderCat(); }
+    catAsk({});
+  }
+  function onCat(m) {
+    if (m.n !== catN || m.game !== cat.game) return;         // réponse à une ancienne demande
+    clearTimeout(catT); catAttend = false;
+    if (/^⚠ (Le catalogue|Pas de connexion)/.test($('cat-status').textContent)) $('cat-status').textContent = '';
+    if (m.closed) { cat.at = 0; return; }
+    if (m.fams) {
+      cat.fams = m.fams; cat.at = Date.now();
+      const choix = $('sg-cat').value;
+      $('sg-cat').innerHTML = '<option value="">Aucune</option>' + m.fams.map(f => `<optgroup label="${esc(f.nom)}">` + f.l.map(([n]) => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '</optgroup>').join('');
+      $('sg-cat').value = choix; if ($('sg-cat').selectedIndex < 0) $('sg-cat').value = '';
+    } else if (m.q != null) { if (m.q !== cat.q) return; cat.l = m.l; cat.total = m.total; }
+    else if (m.theme === cat.theme && m.de === (cat.l || []).length) { cat.l = (cat.l || []).concat(m.l); cat.total = m.total; }
+    renderCat(); if (!cat.fams) loadCat();
+  }
+  function renderCat() {
+    const pill = (n, on, nb) => `<button type="button" class="pill${on ? ' on' : ''}" data-n="${esc(n)}" aria-pressed="${on}">${esc(n)}${nb ? ` <small>${nb}</small>` : ''}</button>`;
+    const f = cat.fams && cat.fams.find(x => x.nom === cat.fam);
+    $('cat-nav').classList.toggle('hidden', !!cat.q);
+    $('cat-fams').innerHTML = cat.fams ? (f ? [f] : cat.fams).map(x => pill(x.nom, x === f)).join('') + (f ? '<button type="button" class="pill retour" data-retour>↩ Toutes les familles</button>' : '') : '<p class="muted">⏳ Chargement du catalogue…</p>';
+    $('cat-themes').innerHTML = f ? (cat.theme ? f.l.filter(([n]) => n === cat.theme) : f.l).map(([n, nb]) => pill(n, n === cat.theme, nb)).join('') + (cat.theme && f.l.length > 1 ? '<button type="button" class="pill retour" data-retour>↩ Autres catégories</button>' : '') : '';
+    let h = '';
+    if (cat.theme || cat.q) {
+      const toute = cat.theme && !cat.q && !/^Autres chansons/.test(cat.theme);
+      if (toute) h += `<button type="button" class="btn g big" data-toute ${!catPret || catFaits.has(catCle('', cat.theme)) ? 'disabled' : ''}>${catFaits.has(catCle('', cat.theme)) ? '✓ Catégorie proposée' : '🙋 Proposer toute la catégorie'}</button><p class="muted">…ou une seule chanson :</p>`;
+      if (!cat.l) h += '<p class="muted">⏳ Chargement…</p>';
+      else if (!cat.l.length) h += '<p class="muted">Pas dans le catalogue.</p>' + (cat.q ? '<button type="button" class="btn" data-libre>✍️ La proposer quand même</button>' : '');
+      else h += '<ul class="list">' + cat.l.map(([t, a, n], i) => { const fait = catFaits.has(catCle(t, a));
+        return `<li><span class="t"><b>${esc(t)}</b><small>${esc(a)}${n ? ' · 🏷 ' + esc(n) : ''}</small></span><button type="button" class="btn s${fait ? '' : ' p'}" data-i="${i}" ${fait || !catPret ? 'disabled' : ''} aria-label="Proposer ${esc(t)}">${fait ? '✓' : 'Proposer'}</button></li>`; }).join('') + '</ul>'
+        + (cat.q ? (cat.total > cat.l.length ? `<p class="muted">${cat.total} chansons trouvées : précise ta recherche.</p>` : '') : cat.total > cat.l.length ? `<button type="button" class="btn" data-suite>Voir la suite (${cat.total - cat.l.length})</button>` : '');
+    }
+    $('cat-songs').innerHTML = h;
+  }
+  $('sg-game').addEventListener('change', loadCat);
+  $('cat-fams').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cat.theme = null; cat.l = null; cat.fam = 'retour' in b.dataset || b.dataset.n === cat.fam ? null : b.dataset.n; renderCat();
+  };
+  $('cat-themes').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cat.l = null; cat.theme = 'retour' in b.dataset || b.dataset.n === cat.theme ? null : b.dataset.n; renderCat();
+    if (cat.theme) { $('sg-cat').value = cat.theme; $('cat-status').textContent = ''; catAsk({ theme: cat.theme, de: 0 }); $('cat-nav').scrollIntoView(); }
+  };
+  $('cat-q').oninput = () => {
+    clearTimeout(catQT);
+    catQT = setTimeout(() => {
+      const q = $('cat-q').value.trim();
+      if (q === cat.q) return;
+      $('cat-status').textContent = '';
+      cat.q = q.length > 1 ? q : ''; cat.l = null; renderCat();
+      if (cat.q) catAsk({ q: cat.q }); else if (cat.theme) catAsk({ theme: cat.theme, de: 0 });
+    }, 350);
+  };
+  $('cat-q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  $('cat-songs').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('suite' in b.dataset) { b.disabled = true; catAsk({ theme: cat.theme, de: cat.l.length }); return; }
+    if ('libre' in b.dataset) { $('sg-title').value = cat.q; $('sg-libre').scrollIntoView(); $('sg-title').focus(); return; }
+    const s = 'toute' in b.dataset ? null : cat.l[Number(b.dataset.i)];
+    const env = s ? { t: 'suggest', title: s[0], artist: s[1], yt: '', game: cat.game, cat: s[2] || cat.theme } : { t: 'suggestCat', theme: cat.theme, game: cat.game };
+    sgOu = 'cat-status'; b.disabled = true; sgAtt = s ? catCle(s[0], s[1]) : catCle('', cat.theme);
+    if (send(env)) { sgSay('Envoi…'); setTimeout(() => { if ($('cat-status').textContent === 'Envoi…') { sgAtt = null; sgSay('⚠ Pas de réponse, réessaie.'); renderCat(); } }, 6000); }
+    else { sgAtt = null; b.disabled = false; sgSay('⚠ Pas de connexion, réessaie dans un instant.'); }
+  };
   $('sg-send').onclick = () => {
+    sgOu = 'sg-status'; sgAtt = null;
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
-    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim(), game: $('sg-game').value }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
+    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim(), game: $('sg-game').value, cat: $('sg-cat').value }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
   };
   [$('a-title'), $('a-artist')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('a-send').click(); }));
 
@@ -455,7 +540,7 @@
     tab = t;
     document.querySelectorAll('.player nav button').forEach(b => b.classList.toggle('act', b.dataset.tab === t));
     for (const x of ['jeu', 'kara', 'board']) $('tab-' + x).classList.toggle('hidden', x !== t);
-    setZone();
+    setZone(); if (t === 'kara' && catPret) loadCat();
   }
   // Couleur de la zone (css/theme.css) : suit l'onglet, et le jeu lancé par l'animateur sur l'onglet « Jeu »
   function setZone() {
@@ -531,6 +616,9 @@
     $('sg-closed').textContent = singing ? 'Tu es en train de chanter : laisse les autres proposer !' : (state && state.suggestOpen === false) ? 'Les propositions sont fermées pour le moment.' : (rule.reason || 'Les propositions sont fermées pour le moment.');
     $('sg-closed').classList.toggle('hidden', open);
     $('sg-send').disabled = !open;
+    $('cat-box').classList.toggle('hidden', !open);           // fermé (blind test en cours…) : les titres sont cachés aussi
+    if (open !== catPret) { catPret = open; renderCat(); }
+    if (open && joined && tab === 'kara') loadCat();
     const q = (state && state.queue) || [];
     $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
       : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';

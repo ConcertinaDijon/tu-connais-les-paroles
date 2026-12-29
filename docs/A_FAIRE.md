@@ -15,13 +15,13 @@
 ## Retours du test du 29/12 (priorité haute, voir docs/PROMPTS.md)
 - [x] P20 (session 71) : réponse du candidat TCLP depuis son téléphone.
 - [x] P21 (session 72) : blind test (extrait, limite) et buzzer.
-- [ ] Réparer deux tests qui échouaient déjà avant P21 : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` (voir ECHECS, session 72) ; et `test-e2e-relais.mjs`, qui échoue aussi sans P24 (ECHECS, session 75).
+- [ ] Réparer deux tests qui échouaient déjà avant P21 : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` (voir ECHECS, session 72) ; et `test-e2e-relais.mjs`, qui échoue aussi sans P24 (ECHECS, session 75). Ajoutés en session 78 : `test-e2e-themes-proposees.mjs` (échoue) et `test-e2e-saut.mjs` (instable).
 - [x] P22 (session 73) : listes par jeu, vidage sans coupure, jamais deux fois de suite le même artiste.
 - [x] P23 (session 74) : lecture plus réactive. **À essayer par LiLoo sur la Freebox avant le 31/12** (A_VERIFIER, session 74).
 - [x] P24 (session 75) : sons à 3 s, bisou, « Flop », « ding », jingle. Bisou et cymbale choisis par LiLoo.
 - [x] P25 (session 76) : orthographe souple et dictée en 3 langues. **Dictée à essayer par LiLoo sur Android et iPhone** (A_VERIFIER, session 76).
 - [x] P26 (session 77) : note du karaoké sur 20.
-- [ ] P27 : écrans joueurs, télécommande sur tablette et catalogue.
+- [x] P27 (session 78) : écrans joueurs, télécommande sur tablette et catalogue. **À essayer par LiLoo sur la tablette SM-T510** (A_VERIFIER, session 78).
 
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).
