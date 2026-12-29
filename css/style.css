@@ -308,7 +308,6 @@ body.player{max-width:560px;margin:0 auto;padding-bottom:84px}
 .tv #scores .rleg{font-size:1.8vw;color:#9a93c9;margin-top:2vh}
 .tv #scores .best{display:flex;gap:3vw;font-size:2.6vw;color:#fff;margin-bottom:1vh;flex-wrap:wrap;justify-content:center}.tv #scores .best small{color:var(--gold)}
 .tv #scores .gs{font-size:1.9vw;color:#9a93c9;margin-left:1.5vw;align-self:center;white-space:nowrap}
-.player .stars{display:flex;gap:6px;justify-content:center;margin:10px 0}.player .stars button{font-size:34px;background:#2a2450;border:2px solid var(--line);border-radius:12px;padding:6px 10px;color:#ffd166}.player .stars button.on{background:#5a4a10;border-color:#ffd166}
 .player .gsl{font-size:12px;color:var(--muted);margin-left:6px}
 
 /* Résultats de recherche de paroles */
@@ -417,3 +416,16 @@ label.inline input[type=checkbox]{width:auto}
 .player .lc-text{min-height:84px;font-family:inherit;font-size:20px;line-height:1.35}
 .player #lc-mic.on{background:#e33;color:#fff}
 .player #lc-status.err{color:#ff8a8a}
+
+/* P26 : note du karaoké sur 20 (joueur et télécommande) ; 0 sur toute la largeur, puis 4 rangées de 5 */
+.notes20{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0}
+.notes20 button{min-height:52px;font-size:22px;font-weight:800;font-family:inherit;color:var(--txt);background:#2a2450;border:2px solid var(--line);border-radius:12px;padding:0;touch-action:manipulation}
+.notes20 button:first-child{grid-column:1/-1;min-height:44px}
+.notes20 button.on{background:#ffd166;border-color:#ffd166;color:#222}
+.notes20 button:disabled:not(.on){opacity:.5}
+.alerte-note{margin:6px 0 8px;padding:8px 10px;border-radius:10px;border:2px solid #ffd166;background:#3a2c08;color:#ffe7a6;font-size:14px;line-height:1.35;font-weight:600}
+.tv #knote{position:absolute;top:9.5vh;right:2vw;z-index:12;display:flex;align-items:center;gap:1.4vw;color:#fff;background:rgba(11,8,32,.9);border:.3vw solid var(--gold);border-radius:2vw;padding:1.2vh 1.8vw}
+.tv #knote img{width:6vw;height:6vw;border-radius:50%;object-fit:cover;background:#fff}
+.tv #knote b{display:block;font-size:2.6vw;color:var(--gold)}.tv #knote span{font-size:2vw}
+.tv #knote i{font-style:normal;font-size:5vw;font-weight:900;min-width:8vw;text-align:right;font-variant-numeric:tabular-nums}
+.tv #knote.urgent i{color:#ff4d6d}

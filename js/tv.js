@@ -703,6 +703,7 @@
     setZone();
     renderQuiz();
     renderChrono();
+    renderKNote();
     renderScores();
     renderBuzz();
     renderLyrics();
@@ -803,6 +804,24 @@
     const txt = c.done ? '⏰ Temps écoulé !' : (c.running ? '⏱ ' : '⏸ ') + r + ' s';
     if (el.textContent !== txt) el.textContent = txt;
     el.className = c.done ? 'fini' : r <= 10 && c.running ? 'urgent' : '';
+  }
+
+  /* Note du karaoké (P26) : scene.kvote = {open, singer, pseudo, left (ms), n, sur}. Temps restant et nombre de notes, jamais les notes
+     elles-mêmes ; la moyenne arrive ensuite dans le bandeau. Le temps est recalé à chaque scène reçue. */
+  let knFin = 0;
+  function renderKNote() {
+    const k = scene.mode === 'karaoke' && scene.kvote, el = $('knote');
+    if (!k || !k.open) { el.className = 'hidden'; el.innerHTML = ''; return; }
+    knFin = performance.now() + (k.left || 0);
+    const p = roster.get(k.singer) || (scene.players || []).find(q => q.id === k.singer);
+    el.innerHTML = (p ? `<img src="${srcOf(p.avatar, k.singer)}" alt="">` : '') + `<div><b>⭐ Notez ${TCLP.esc(k.pseudo)} !</b><span>${k.n} note${k.n > 1 ? 's' : ''} sur ${k.sur}</span></div><i></i>`;
+    el.className = ''; tickKNote();
+  }
+  function tickKNote() {
+    const c = document.querySelector('#knote i'); if (!c) return;
+    const r = Math.ceil(Math.max(0, knFin - performance.now()) / 1000), txt = r + ' s';
+    if (c.textContent !== txt) c.textContent = txt;
+    $('knote').classList.toggle('urgent', r <= 5);
   }
 
   /* Quiz à 4 choix : les réponses possibles et le temps restant (l'animateur décide de la clôture) */
@@ -1064,6 +1083,7 @@
     renderLyrics();
     tickQuiz();
     tickChrono();
+    tickKNote();
     tickBuzz();
     if (performance.now() - lastStatus > 500) { lastStatus = performance.now(); sendStatus(); }
   }, 100);

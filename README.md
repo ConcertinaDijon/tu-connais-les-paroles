@@ -123,7 +123,7 @@ Chaque jeu a deux modes, en haut de l'écran : **▶ Animer** (jouer) et **🛠 
 - 🎧 **Blind test** : l'appli, dès qu'une réponse arrive : titre + artiste, et bonus aux 3 plus rapides (barème dans ⚙️ Réglages). L'animateur corrige d'un toucher, même après la révélation.
 - 📝 **Tu connais les paroles ?** : l'appli, au candidat, si tous les mots cachés sont justes après ✔ Vérifier (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.
 - 🙈 **Chanson proposée par un joueur** : il connaît la réponse. Blind test : aucun point pour lui sur ce titre, ni bonus de rapidité (les bonus vont aux autres) ; il ne compte pas pour la révélation automatique, et son téléphone affiche « C'est ta chanson : pas de points pour toi ». Tu connais les paroles ? : il peut être candidat et répondre au quiz, mais avec la moitié des points (niveaux 1, 2, 3, Finale = 0,5 · 1 · 2,5 · 5) et sans bonus du plus rapide (il va au plus rapide des autres) ; l'animateur et le joueur sont prévenus. Karaoké : inchangé.
-- 🎤 **Karaoké** : les joueurs, en votant pour le chanteur (moyenne × 2).
+- 🎤 **Karaoké** : tout le monde, animateur compris, sauf le chanteur. Dans l'onglet Karaoké, vérifiez le chanteur (proposé tout seul s'il est connecté) et touchez **⭐ Noter le chanteur** : chacun a 30 s (durée réglable à côté) pour toucher une note de 0 à 20 sur son téléphone, et peut la changer jusqu'à la fin. La TV montre le temps et le nombre de notes, puis la moyenne arrondie au demi-point, ajoutée au score karaoké. Vous pouvez clore plus tôt ou annuler ; noter à nouveau le même passage remplace la note. Un petit avertissement d'honnêteté s'affiche sur les téléphones.
 
 ## Repères de couleur
 

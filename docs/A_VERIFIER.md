@@ -78,8 +78,8 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Les scores continuent-ils à s'additionner d'une session à l'autre (total de la soirée) ? C'est le comportement actuel.
 
 ## Session 10 — scores par jeu, vote karaoké
-- [ ] Vote du karaoké en vraie soirée : les étoiles sont-elles faciles à toucher ? Moyenne × 2 : barème correct (0 à 10 points) ?
-- [ ] Un chanteur ajouté par l'animateur avec un pseudo mal écrit n'est pas reconnu : le vote ne s'ouvre pas (comportement voulu, à signaler ?).
+- [x] (sans objet, étoiles remplacées en session 77) Vote du karaoké en vraie soirée : les étoiles sont-elles faciles à toucher ? Moyenne × 2 : barème correct (0 à 10 points) ?
+- [x] (sans objet, chanteur choisi dans une liste en session 77) Un chanteur ajouté par l'animateur avec un pseudo mal écrit n'est pas reconnu : le vote ne s'ouvre pas (comportement voulu, à signaler ?).
 - [ ] Lisibilité des détails 🎧📝🎤 sur la vraie TV (écran des scores).
 - [ ] Thèmes 15 à 21 : « 🔍 Tester les vidéos » et vérifier que les paroles s'affichent.
 
@@ -423,3 +423,9 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Sur **iPhone** (Safari) : la même chose ; noter le message affiché si une langue n'est pas disponible.
 - [ ] (LiLoo) TCLP en anglais et en portugais : le candidat dicte, le texte s'écrit dans la bonne langue ; une faute de frappe passe au vert.
 - [ ] (LiLoo) Correction trop sévère ou trop souple ? Noter les exemples (réponse donnée, réponse attendue).
+
+## Session 77 — 29/12/2026 (P26 : note du karaoké sur 20)
+- [x] (test auto) Chanteur proposé ou choisi, note changée, chanteur exclu, animateur compté, moyenne au demi-point, clore, annuler, minuteur, rechargement du téléphone et de la télécommande, avertissement absent de la TV.
+- [ ] (LiLoo) Recharger la TV, la télécommande et les téléphones (nouvelle version).
+- [ ] (LiLoo) En vrai : boutons de note faciles à toucher, 30 s suffisantes, panneau de la TV lisible sans gêner les paroles.
+- [ ] (LiLoo) Si l'animateur chante, il doit avoir rejoint la partie (🎮 ou « Je joue aussi ») pour être choisi comme chanteur.

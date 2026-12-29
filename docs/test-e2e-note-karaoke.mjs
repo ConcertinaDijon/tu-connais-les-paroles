@@ -1,0 +1,71 @@
+// Test session 77 (P26) : note du karaoké sur 20. Prérequis : voir test-e2e-media.mjs (ou node docs/test-tout.mjs note).
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] });
+const peerCfg = () => localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false }));
+const logs = [], fails = [];
+const check = (n, ok, extra = '') => { console.log((ok ? 'OK   ' : 'ECHEC') + ' ' + n + ' ' + extra); if (!ok) fails.push(n); };
+const page = async (vp, mobile) => { const c = await b.newContext({ viewport: vp, isMobile: mobile }); await c.addInitScript(peerCfg); const p = await c.newPage(); p.on('pageerror', e => logs.push(e.message)); p.on('dialog', d => d.accept()); return p; };
+const tv = await page({ width: 1280, height: 720 }); await tv.goto('http://localhost:8080/tv.html'); await tv.click('#start-btn');
+await tv.waitForFunction(() => document.getElementById('conn-state').textContent.includes('attente'), null, { timeout: 15000 });
+const code = await tv.textContent('#code');
+const anim = await page({ width: 400, height: 860 }, true); await anim.goto('http://localhost:8080/remote.html?room=' + code); await anim.waitForSelector('#dot.on', { timeout: 15000 });
+const touche = async sel => { await anim.$eval(sel, e => e.click()); await anim.waitForTimeout(250); };
+const join = async (n, av) => { const p = await page({ width: 360, height: 740 }, true); await p.goto('http://localhost:8080/player.html?room=' + code);
+  await p.fill('#pseudo', n); await p.click('.av-btn[data-id=' + av + ']'); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)'); return p; };
+const anna = await join('Anna', 'mj'), bob = await join('Bob', 'napoleon'), cat = await join('Cat', 'robot');
+const pause = ms => anim.waitForTimeout(ms);
+const note = (p, n) => p.click(`#kv-notes [data-n="${n}"]`);
+const kara = nom => anim.evaluate(n => { const p = Object.values(JSON.parse(localStorage.getItem('tclp-data-v1')).players).find(x => x.pseudo === n); return p ? [p.score, (p.sc || {}).karaoke || 0] : null; }, nom);
+const cleNote = () => anim.evaluate(() => (JSON.parse(localStorage.getItem('tclp-session-v1')).KV || {}).key);
+
+await touche('nav [data-tab=karaoke]');
+await touche('[data-add=karaoke]'); await anim.fill('#dlg-form [name=yt]', 'https://youtu.be/abcdefghijk'); await anim.fill('#dlg-form [name=title]', 'Chanson A'); await anim.fill('#dlg-form [name=singer]', 'Anna'); await touche('#dlg-ok');
+await touche('#tab-karaoke [data-mode=anim]');
+check('avant la chanson : bouton visible mais inactif', await anim.isVisible('#k-note-go') && await anim.isDisabled('#k-note-go'));
+await touche('#list-karaoke [data-play="0"]'); await pause(600);
+check('chanson lancée : la notation attend l\'animateur', !(await bob.isVisible('#kv-box')));
+check('chanteuse proposée par défaut, durée 30 s', await anim.$eval('#k-chanteur', e => e.selectedOptions[0].textContent) === 'Anna' && await anim.inputValue('#k-note-sec') === '30' && await anim.isEnabled('#k-note-go'));
+await touche('#k-note-go'); await pause(700);
+check('Bob voit 21 notes et le temps', await bob.isVisible('#kv-notes') && (await bob.$$('#kv-notes button')).length === 21 && /^(28|29|30) s$/.test(await bob.textContent('#kv-time')), await bob.textContent('#kv-time'));
+check('boutons assez gros à 360 px', await bob.$eval('#kv-notes [data-n="20"]', e => { const r = e.getBoundingClientRect(); return r.width >= 48 && r.height >= 48 && r.right <= innerWidth; }));
+check('Anna (chanteuse) ne peut pas noter', !(await anna.isVisible('#kv-notes')));
+check('TV : minuteur, 0 note sur 3 (animateur compris)', /Notez Anna.*0 note sur 3.*\d+ s/.test(await tv.textContent('#knote')), await tv.textContent('#knote'));
+const ALERTE = /Attention, la notation doit être honnête.*4 mariages pour une lune de miel.*éliminé \(de ce monde, pas seulement du jeu !\)/;
+check('alerte d\'honnêteté : joueur et animateur, ni la chanteuse ni la TV', !/honnête/.test(await tv.textContent('#stage')) && ALERTE.test(await bob.textContent('#kv-alerte')) && await bob.isVisible('#kv-alerte') && await anim.isVisible('#k-note-alerte') && !(await anna.isVisible('#kv-alerte')));
+await note(bob, 3); await pause(300); await note(bob, 15); await note(cat, 14); await touche('#k-note-grille [data-n="14"]'); await pause(500);
+check('Bob a changé sa note', /15 \/ 20/.test(await bob.textContent('#kv-status')) && (await bob.$$('#kv-notes button.on')).length === 1);
+check('TV : 3 notes sur 3, sans les notes', /3 notes sur 3/.test(await tv.textContent('#knote span')));
+check('tout le monde a noté : toujours ouvert, rien d\'ajouté', await bob.isVisible('#kv-notes') && (await kara('Anna'))[1] === 0);
+await bob.screenshot({ path: '/tmp/p26-joueur.png' }); await anim.$eval('#k-note', e => e.scrollIntoView({ block: 'center' })); await anim.screenshot({ path: '/tmp/p26-animateur.png' }); await tv.screenshot({ path: '/tmp/p26-tv.png' });
+check('grille dans l\'écran de la télécommande', await anim.$eval('#k-note-grille', e => e.getBoundingClientRect().right <= innerWidth));
+
+const cle = await cleNote();
+await bob.reload(); await bob.waitForSelector('#kv-notes button.on', { timeout: 15000 }).catch(() => {});
+check('joueur rechargé : sa note est retrouvée', await bob.$eval('#kv-notes button.on', e => e.textContent).catch(() => '') === '15');
+await anim.reload(); await anim.waitForSelector('#dot.on', { timeout: 15000 }); await pause(700);
+check('télécommande rechargée : la notation continue', await anim.isVisible('#k-note-live') && /3 note/.test(await anim.textContent('#k-note-etat')) && cle === await cleNote());
+await touche('#k-note-end'); await pause(700);
+check('moyenne 14,33 → 14,5 au score karaoké, total inchangé', JSON.stringify(await kara('Anna')) === '[0,14.5]', JSON.stringify(await kara('Anna')));
+check('TV : bandeau 14,5 / 20, panneau fermé', /14,5 \/ 20/.test(await tv.textContent('#bn-title')) && !(await tv.isVisible('#knote')), await tv.textContent('#bn-title'));
+check('joueurs : résultat', /14,5/.test(await bob.textContent('#kv-status')) && /14,5/.test(await anna.textContent('#kv-status')) && !(await bob.isVisible('#kv-notes')));
+await tv.waitForTimeout(700); await tv.screenshot({ path: '/tmp/p26-tv-resultat.png' });
+
+await touche('#k-note-go'); await pause(400); await note(bob, 10); await pause(300); await touche('#k-note-annuler'); await pause(400);
+check('annulée : score inchangé, plus rien sur la TV ni chez Bob', (await kara('Anna'))[1] === 14.5 && !(await tv.isVisible('#knote')) && !(await bob.isVisible('#kv-box')));
+await touche('#k-note-go'); await pause(400); await note(bob, 0); await note(cat, 11); await pause(300); await touche('#k-note-end'); await pause(400);
+check('nouvelle notation : 5,5 remplace 14,5 (le 0 compte)', (await kara('Anna'))[1] === 5.5, JSON.stringify(await kara('Anna')));
+
+await anim.fill('#k-note-sec', '10'); await anim.$eval('#k-note-sec', e => e.dispatchEvent(new Event('change')));
+await anim.selectOption('#k-chanteur', { label: 'Bob' }); await touche('#k-note-go'); await pause(400);
+check('Bob choisi comme chanteur : il ne note pas, Anna oui', !(await bob.isVisible('#kv-notes')) && await anna.isVisible('#kv-notes'));
+await note(anna, 20); await pause(6500);
+check('avant la fin : encore ouvert', (await kara('Bob'))[1] === 0);
+await pause(5000);
+check('fin du minuteur : 20 pour Bob, Anna garde 5,5', (await kara('Bob'))[1] === 20 && (await kara('Anna'))[1] === 5.5);
+check('durée gardée dans les réglages', await anim.evaluate(() => JSON.parse(localStorage.getItem('tclp-data-v1')).settings.kvSec) === 10);
+
+await touche('#list-karaoke [data-play="0"]'); await pause(500); await touche('#k-note-go'); await pause(400); await note(cat, 12); await pause(300);
+await touche('#btn-home'); await pause(600);
+check('retour à l\'accueil : nouveau passage ajouté (5,5 + 12)', (await kara('Anna'))[1] === 17.5 && !(await tv.isVisible('#knote')), JSON.stringify(await kara('Anna')));
+console.log(logs.length ? 'ECHEC ' + logs.join('\n') : 'aucune erreur JS');
+await b.close(); process.exit(fails.length || logs.length ? 1 : 0);

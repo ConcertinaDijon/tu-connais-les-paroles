@@ -146,7 +146,7 @@
     }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
     if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
-    if (m.t === 'pstate') { state = m.state; render(); }
+    if (m.t === 'pstate') { state = m.state; if (state && state.kvote) kvFin = Date.now() + (state.kvote.left || 0); render(); }
     if (m.t === 'lack') onLack(m);
     if (m.t === 'rapportAck') {
       if (m.ok) localStorage.removeItem(RAP);
@@ -181,7 +181,7 @@
       renderQuiz();
     }
     if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
-    if (m.t === 'ackKvote') { if (m.ok) myVote = m.n; $('kv-status').textContent = m.ok ? '✓ Merci pour ton vote (' + m.n + ' ★)' : '⚠ ' + m.reason; renderKvote(); }
+    if (m.t === 'ackKvote') onAckKvote(m);
     if (m.t === 'sgInfo') $('sg-status').textContent = m.msg;
     if (m.t === 'ackSuggest') {
       $('sg-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Proposition refusée.')
@@ -192,19 +192,42 @@
     if (m.t === 'kicked') { localStorage.removeItem(KEY); me = null; selAvatar = null; wantJoin = false; joined = false; lk.stop(); showJoin(); joinMsg('Tu as été retiré de la partie. Tu peux te réinscrire.'); }
   }
 
-  /* ---------- Vote du karaoké ---------- */
-  let kvKey = null, myVote = null;
+  /* ---------- Note du karaoké sur 20 (P26) ----------
+     state.kvote = {key, open, singer, pseudo, left (ms), dur, n, sur, result{avg, n}}. Un toucher envoie la note ; un autre la change. */
+  let kvKey = null, myVote = null, kvFin = 0;
+  const KV_MEM = 'tclp-kvote';                            // ma note, retrouvée si la page est rechargée pendant la notation
   function renderKvote() {
     const k = state && state.kvote, box = $('kv-box');
     box.classList.toggle('hidden', !k);
     if (!k) { kvKey = null; return; }
-    if (k.key !== kvKey) { kvKey = k.key; myVote = null; $('kv-status').textContent = ''; if (k.singer !== me.id) navigator.vibrate && navigator.vibrate(80); }
     const mine = k.singer === me.id;
-    $('kv-title').textContent = mine ? '🎤 C\'est toi qui chantes !' : '⭐ Note ' + k.pseudo;
-    if (mine) $('kv-status').textContent = k.open ? 'Les autres joueurs te notent…' : (k.result && k.result.n ? 'Résultat : ' + k.result.avg + ' / 5 → +' + k.result.pts + ' pts karaoké' : '');
-    else if (!k.open) $('kv-status').textContent = k.result && k.result.n ? 'Résultat : ' + k.result.avg + ' / 5 (+' + k.result.pts + ' pts)' : 'Vote terminé.';
-    $('kv-stars').innerHTML = mine ? '' : [1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${myVote >= n ? 'on' : ''}" ${k.open ? '' : 'disabled'}>★</button>`).join('');
-    $('kv-stars').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (!send({ t: 'kvote', key: k.key, n: Number(b.dataset.n) })) $('kv-status').textContent = '⚠ Pas de connexion, réessaie.'; });
+    if (k.key !== kvKey) {
+      kvKey = k.key; myVote = null; $('kv-status').textContent = '';
+      try { const v = JSON.parse(sessionStorage.getItem(KV_MEM) || 'null'); if (v && v.key === k.key) myVote = v.n; } catch (e) {}
+      if (k.open && !mine) { setTab('jeu'); navigator.vibrate && navigator.vibrate(120); }
+    }
+    const r = k.result, res = r && r.n ? '⭐ ' + TCLP.fmtPts(r.avg) + ' / 20 (' + r.n + ' note' + (r.n > 1 ? 's' : '') + ')' : '';
+    $('kv-title').textContent = mine ? '🎤 C\'est toi qui chantes !' : '⭐ Note ' + k.pseudo + ' sur 20';
+    if (mine) $('kv-status').textContent = k.open ? 'Les autres te notent… (' + k.n + ' sur ' + k.sur + ')' : res ? res + ', ajouté à ton score karaoké !' : 'Aucune note reçue.';
+    else if (!k.open) $('kv-status').textContent = res || 'Notation terminée.';
+    else if (!$('kv-status').textContent) $('kv-status').textContent = myVote != null ? noteOk() : 'Touche ta note.';
+    $('kv-notes').classList.toggle('hidden', mine || !k.open);
+    $('kv-alerte').textContent = TCLP.ALERTE_NOTE; $('kv-alerte').classList.toggle('hidden', mine || !k.open);
+    tickKvote();
+  }
+  const noteOk = () => '✓ Ta note : ' + myVote + ' / 20. Tu peux la changer jusqu\'à la fin.';
+  function tickKvote() {
+    const k = state && state.kvote; if (!k || !me) return;
+    const left = k.open ? Math.max(0, kvFin - Date.now()) : 0;
+    $('kv-time').textContent = k.open ? Math.ceil(left / 1000) + ' s' : '';
+    TCLP.notes20($('kv-notes'), myVote == null ? undefined : myVote, left > 0, n => { if (!send({ t: 'kvote', key: k.key, n })) $('kv-status').textContent = '⚠ Pas de connexion, réessaie.'; });
+  }
+  setInterval(tickKvote, 250);
+  function onAckKvote(m) {
+    if (m.key !== kvKey) return;
+    if (m.ok) { myVote = m.n; try { sessionStorage.setItem(KV_MEM, JSON.stringify({ key: m.key, n: m.n })); } catch (e) {} }
+    $('kv-status').textContent = m.ok ? noteOk() : '⚠ ' + m.reason;
+    tickKvote();
   }
 
   /* ---------- Quiz à 4 choix ---------- */
@@ -466,7 +489,7 @@
     if (moi && moi.jokers) jokers = moi.jokers;
     renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
     $('own-lyrics').classList.toggle('hidden', !(state && state.mode === 'lyrics' && state.lown === me.id));
-    $('idle').classList.toggle('hidden', !!b || !!(state && state.quiz) || cand);
+    $('idle').classList.toggle('hidden', !!b || !!(state && (state.quiz || (state.kvote && state.kvote.open))) || cand);
     $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
     if (b) {

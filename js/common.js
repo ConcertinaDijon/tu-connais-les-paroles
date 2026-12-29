@@ -508,11 +508,22 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-29j';
+  const VERSION = '2026-12-29k';
   return { VERSION, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */
+// Alerte affichée pendant la notation, sur les téléphones seulement, jamais sur la TV (texte et choix de LiLoo, 29/12/2026)
+TCLP.ALERTE_NOTE = '⚠️ Attention, la notation doit être honnête, nous ne sommes pas dans 4 mariages pour une lune de miel, en cas d\'abus vous prenez le risque d\'être éliminé (de ce monde, pas seulement du jeu !)';
+/* Grille de notes 0 à 20 (karaoké, P26), commune au joueur et à la télécommande : un toucher = une note envoyée. Reconstruite
+   seulement si elle n'existe pas encore, pour ne pas perdre un toucher pendant un rafraîchissement. */
+TCLP.notes20 = (el, choisie, ouverte, onNote) => {
+  if (!el.children.length) el.innerHTML = Array.from({ length: 21 }, (_, n) => `<button type="button" data-n="${n}" aria-label="${n} sur 20">${n}</button>`).join('');
+  for (const b of el.children) {
+    const n = Number(b.dataset.n), on = n === choisie;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = !ouverte; b.onclick = () => onNote(n);
+  }
+};
 TCLP.fmtPts = n => String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
 
 /* Relais personnel (TURN), collé dans ⚙️ Réglages › Relais : soit le lien de l'API Metered

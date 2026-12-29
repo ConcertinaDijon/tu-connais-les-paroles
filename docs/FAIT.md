@@ -597,3 +597,10 @@
 - Dictée en français, anglais ou portugais selon la chanson, boutons FR / EN / PT chez le joueur, jusqu'à 3 écoutes comparées. 313 chansons des listes en anglais, 32 en portugais ; les chansons déjà enregistrées sont reconnues sans rien refaire. Champ « Langue de la chanson » dans la fiche.
 - Choix faits : règle « jamais un autre mot réel » appliquée à la lettre, donc « chanter » pour « chantez » reste faux ; les chansons en espagnol ou en coréen restent en français (trois langues demandées).
 - `TCLP.VERSION` = 2026-12-29j. Nouveaux tests `docs/test-ortho.mjs` (166 vérifications) et `docs/test-e2e-langues.mjs`.
+
+## Session 77 — 29/12/2026 (P26 : note du karaoké sur 20)
+- « ⭐ Noter le chanteur » visible en haut de l'onglet Karaoké, à la place du vote à étoiles qui ne s'ouvrait que pour un chanteur reconnu : chanteur au choix parmi les joueurs, minuteur réglable (30 s), note de 0 à 20 d'un toucher, modifiable jusqu'à la fin, animateur compris.
+- TV : minuteur et nombre de notes, puis moyenne au demi-point (« 14,5 / 20 ») ajoutée au score karaoké. Clore ou annuler à tout moment.
+- Choix faits : la notation ne se ferme pas toute seule quand tout le monde a noté (la note reste modifiable) ; les notes de chacun restent secrètes ; noter deux fois le même passage remplace ; passer à la suite pendant la notation compte les notes reçues.
+- Demande de LiLoo pendant la session : avertissement « Attention, la notation doit être honnête… » sur les téléphones, pas sur la TV.
+- `TCLP.VERSION` = 2026-12-29k. Nouveau test `docs/test-e2e-note-karaoke.mjs`, qui remplace `test-e2e-session10.mjs` (vote à étoiles).

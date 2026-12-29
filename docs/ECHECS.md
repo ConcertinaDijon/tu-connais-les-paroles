@@ -235,3 +235,7 @@
 - Cumuler lettres doublées et distance d'édition sur les mots courts confondait « Adele » et « Axelle », et garder les articles confondait « Sur la route » et « Sur ma route » : limité aux mots de 8 lettres ou plus, et sans droit à l'erreur avec les articles.
 - Série complète (4 copies du dépôt, autres ports, 5 min 30) : seuls `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent, exactement comme avant P25 (relancés sur l'ancien code). `test-e2e-relais.mjs` est passé cette fois.
 - `git reset --soft origin/main` juste après un `fetch` a annulé le commit « Bisou G » d'un autre fil, arrivé entre la fusion et le `fetch` ; rétabli au commit suivant. Toujours fusionner `main`, ne jamais regrouper ses commits par un `reset` sur une branche distante qui a bougé.
+
+## Session 77 — 29/12/2026 (P26 : note du karaoké sur 20)
+- Dans un test, une variable de page nommée `rm` fait refuser les commandes shell qui contiennent le code du test (prises pour une suppression) : l'appeler `anim` et écrire le fichier avec l'outil d'écriture.
+- Série complète (4 copies, autres ports, avant l'ajout de l'avertissement) : `-liens` et `-fiche-unique` échouent aux mêmes endroits qu'avant ; `-saut` a échoué une fois sur « reculer en lecture » avec 4 tests en parallèle, puis est passé relancé avec un seul autre test.

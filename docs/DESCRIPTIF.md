@@ -106,7 +106,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 
 ## Animateur joueur au blind test (session 60)
 - `data.settings.hostPlays` (+ `hostPseudo`, `hostAvatar`, `autoNext` en s, 10 par défaut) : carte `#b-host` de l'onglet Blind test (mode Animer).
-- L'animateur est le joueur `HOST` = `'animateur'` dans `data.players` (`host: true`, `online` = mode actif ; ignoré par `applyRoster`, exclu du vote karaoké, du quiz et du choix du candidat TCLP). Sa réponse passe par `onPlayer(HOST, {t:'answer'})` comme celle d'un téléphone ; `toPlayer(HOST, …)` est intercepté (`onHostMsg`) au lieu de partir vers la TV.
+- L'animateur est le joueur `HOST` = `'animateur'` dans `data.players` (`host: true`, `online` = mode actif ; ignoré par `applyRoster`, exclu du quiz et du choix du candidat TCLP). Sa réponse passe par `onPlayer(HOST, {t:'answer'})` comme celle d'un téléphone ; `toPlayer(HOST, …)` est intercepté (`onHostMsg`) au lieu de partir vers la TV.
 - Tant que la chanson n'est pas révélée (`hostHides(s)` = mode actif et `!s.done`) : titres masqués dans la liste et dans `blindLabel()`, réponses des autres affichées sans texte dans `renderBlindPanel`. Fin d'extrait : pas de révélation (P21), voir « Blind test : fin d'extrait ».
 - `revealBlind` → `armAutoNext()` : `nextBlind(true)` après `autoNext` s (annulé par « Rester sur ce titre », un autre extrait, le mode buzzer ou si la révélation est cachée) ; en fin de liste, simple message (pas de `confirm`).
 
@@ -187,9 +187,12 @@ Télécommande → TV (connexion) : `{t:'turn', list}` (relais personnel), `{t:'
 - Bilan provisoire = scène `recap` avec `pause:true` ; la session reste active.
 - Listes : en-têtes `li.grp` par `song.session` (mode Préparer), replis dans `localStorage['tclp-replis']`.
 
-## Scores par jeu et vote karaoké (session 10)
+## Scores par jeu et note du karaoké (sessions 10 et 77)
 - `data.players[id].sc = {blind, lyrics, karaoke}` ; `score` = blind + lyrics (le karaoké est indépendant). `scene.players[].sc` et `pstate.board[].sc` les transmettent.
-- Vote : joueur → TV → animateur `{t:'kvote', key, n(1-5)}` ; retour `ackKvote{ok,n|reason}` ; `pstate.kvote = {key, open, singer, pseudo, result{avg,pts,n}}`. Points = round(moyenne × 2).
+- Note sur 20 (P26, session 77, remplace le vote à étoiles) : lancée par l'animateur (`openKVote`, carte `#k-note`), chanteur = `kvChanteur()` (choix à la main, sinon `singerPid`). `KV = {key, song, singer, open, dur, fin, votes{pid:n}, result{avg, n}}` et `kNotes{pid:pts}` (déjà donné pour ce passage : une nouvelle notation remplace), gardés dans `tclp-session-v1`. `settings.kvSec` (30 ; 10 à 180).
+  - Joueur → TV → animateur `{t:'kvote', key, n}` (entier 0 à 20, renvoyable) ; retour `ackKvote{ok, key, n|reason}`. `scene.kvote` et `pstate.kvote` = `kvVue()` = `{key, open, singer, pseudo, left (ms), dur, n, sur, result}` : jamais les notes de chacun.
+  - Votants : joueurs connectés + animateur (`animPid()` : son onglet joueur s'il est relié, sinon `HOST`, même s'il ne joue pas), sauf le chanteur. Points = moyenne arrondie au demi-point.
+  - Fin : minuteur de l'animateur (+0,7 s pour les notes de dernière seconde), « Clore », ou départ du karaoké / chanson suivante (les notes reçues comptent, sans bandeau). `TCLP.notes20` = grille commune ; `TCLP.ALERTE_NOTE` = avertissement, sur les téléphones seulement (choix de LiLoo).
 
 ## Listes par famille (session 11)
 - `js/listes.js` (généré) expose `TCLP_LISTES` (thèmes), `TCLP_FAMILLES` (`{nom, ids[]}`) et `TCLP_CIBLES` (`{blind:30, karaoke:5, tclp:5}`). Les familles se définissent dans `tools/make_listes.py` (chaque thème dans exactement une famille).

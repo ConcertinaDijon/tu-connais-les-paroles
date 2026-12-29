@@ -72,11 +72,25 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <h2>🎤 Karaoké</h2>
   <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
   <div class="step-box anim-only" id="step-karaoke"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div class="card anim-only" id="k-note">
+    <div id="k-note-prep">
+      <div class="row"><label for="k-chanteur" class="sr-only">Chanteur à noter</label><select id="k-chanteur" style="flex:1;min-width:9em"></select><label class="inline" style="margin:0">⏱ <input type="number" id="k-note-sec" min="10" max="180" step="5" style="width:4.5em" aria-label="Durée de la notation en secondes"> s</label></div>
+      <button class="btn p big" id="k-note-go" type="button" style="margin-top:8px;width:100%">⭐ Noter le chanteur</button>
+      <div class="muted" id="k-note-info" style="margin-top:6px"></div>
+    </div>
+    <div id="k-note-live" class="hidden">
+      <div class="row" style="justify-content:space-between"><b id="k-note-titre"></b><b id="k-note-temps" style="font-size:22px;color:var(--gold)"></b></div>
+      <div class="muted" id="k-note-etat" aria-live="polite"></div>
+      <div id="k-note-moi" style="margin:8px 0 4px"></div>
+      <p class="alerte-note" id="k-note-alerte"></p>
+      <div class="notes20" id="k-note-grille"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="k-note-end" type="button">✔ Clore maintenant</button><button class="btn" id="k-note-annuler" type="button">✖ Annuler</button></div>
+    </div>
+  </div>
   <div class="card anim-only">
     <div class="row">
       <button class="btn p" id="k-next" hidden>⏭ Chanson suivante</button>
       <button class="btn" id="k-lyrics">📝 Paroles à l'écran</button>
-      <button class="btn" id="k-vote-end">🗳 Clôturer le vote</button>
       <button class="btn" id="k-suggest">🙋 Propositions</button>
     </div>
     <div class="off-box"><div class="off-head"><span class="muted">Décalage des paroles de cette chanson</span><b id="k-offset">—</b></div>

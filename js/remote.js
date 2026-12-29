@@ -89,7 +89,7 @@
   let jeuCourant = null;                                  // dernier jeu lancé (jingle au changement de jeu, P24, voir withJingle)
   const cours = g => (data[g] && data.cur[g] != null ? data[g][data.cur[g]] : lancee[g]) || undefined;
   const playersArr = () => Object.values(data.players);
-  /* Points par jeu : p.sc = {blind, lyrics, karaoke}. Le total (p.score) = blind + paroles ; les points de karaoké (votes) restent à part. */
+  /* Points par jeu : p.sc = {blind, lyrics, karaoke}. Le total (p.score) = blind + paroles ; les points de karaoké (notes sur 20) restent à part. */
   const GAMES3 = ['blind', 'lyrics', 'karaoke'];
   function addPts(pid, game, pts) {
     const p = data.players[pid]; if (!p) return;
@@ -350,6 +350,7 @@
     return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, sc: scOf(p) }));
   }
   function sendScene() {
+    if (scene.mode !== 'karaoke') closeKVote(true);        // on quitte le karaoké pendant la notation : les notes reçues comptent
     laterStep(); renderHideBtn();
     scene.teams = data.teams;
     scene.players = scenePlayers();
@@ -358,6 +359,7 @@
     scene.cand = scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null && data.players[data.lcand] ? { id: data.lcand, v: L.verdict || null } : null;
     if (scene.mode !== 'lyrics') cancelQuiz();
     if (scene.mode === 'lyrics' && scene.lyrics) scene.lyrics.chrono = chronoVue();
+    scene.kvote = kvVue();
     scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
     schedulePush();
     if (scene.mode === 'home') { scene.title = scene.title || data.settings.title; scene.sub = scene.sub || data.settings.sub; }
@@ -438,7 +440,7 @@
       react: reactRule(),
       lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
       lcand: scene.mode === 'lyrics' && L && data.lcand && L.hideIndex != null ? { pid: data.lcand, key: candKey(), lang: langDe(cours('lyrics')), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(), ...lcandSize() } : null,
-      kvote: KV && scene.mode === 'karaoke' ? { key: KV.key, open: KV.open, singer: KV.singer, pseudo: (data.players[KV.singer] || {}).pseudo || '', result: KV.result } : null } });
+      kvote: kvVue() } });
   }
 
   let noticeTimer = null;
@@ -592,35 +594,100 @@
     }
     return m;
   }
-  /* Vote du karaoké (pour le fun) : les autres joueurs notent le chanteur de 1 à 5 étoiles ; moyenne × 2 = points de karaoké (indépendants des autres jeux). */
-  let KV = null;                     // {key, singer, open, votes{pid:n}, result}
-  const eligibleVoters = () => playersArr().filter(p => p.online && p.pseudo && KV && p.id !== KV.singer && p.id !== HOST);
-  function openKVote(s) {
-    closeKVote(true);
-    const sp = singerPid(s);
-    KV = sp && data.players[sp] ? { key: TCLP.uid(), singer: sp, open: true, votes: {}, result: null } : null;
+  /* Note du karaoké (P26, remplace le vote à étoiles) : l'animateur choisit le chanteur et lance la notation ; chaque joueur, animateur
+     compris, sauf le chanteur, donne une note de 0 à 20, modifiable jusqu'à la fin. Moyenne arrondie au demi-point, ajoutée au score karaoké.
+     KV = {key, song, singer, open, dur, fin (heure de fin sur CE téléphone), votes{pid:n}, result{avg, n}}, gardé dans tclp-session-v1.
+     kNotes = {pid: points} déjà donnés pour ce passage : noter à nouveau le même chanteur remplace sa note au lieu de l'ajouter. */
+  let KV = null, kNotes = {}, kvT = null, kvTick = null;
+  let kChoix = null;                                      // {song, pid} : chanteur choisi à la main pour cette chanson
+  const KV_GRACE = 700;                                   // une note touchée à la dernière seconde a le temps d'arriver
+  const kvSec = () => Math.max(10, Math.min(180, Math.round(Number(data.settings.kvSec)) || 30));
+  const kvReste = () => KV && KV.open ? Math.max(0, KV.fin - Date.now()) : 0;
+  // L'animateur note depuis la télécommande ; s'il joue aussi dans l'onglet joueur de ce navigateur, c'est le même votant (une seule note)
+  function animPid() {
+    let id = null;
+    try { id = (JSON.parse(localStorage.getItem('tclp-player') || 'null') || {}).id; } catch (e) {}
+    return id && data.players[id] && data.players[id].online ? id : HOST;
   }
+  const kvChanteurs = () => playersArr().filter(p => p.pseudo && p.online && (p.id !== HOST || animPid() === HOST));
+  const kvVotants = () => KV ? [...new Set([...playersArr().filter(p => p.pseudo && p.online && p.id !== HOST).map(p => p.id), animPid()])].filter(id => id !== KV.singer) : [];
+  const kvNom = pid => (data.players[pid] || {}).pseudo || (pid === HOST ? 'Animateur' : '?');
+  function kvChanteur() {                                 // choix de l'animateur, sinon le chanteur de la chanson s'il est connecté
+    const s = cours('karaoke'); if (!s) return null;
+    const pid = kChoix && kChoix.song === s.id ? kChoix.pid : singerPid(s);
+    return kvChanteurs().some(p => p.id === pid) ? pid : null;
+  }
+  function kvVue() {                                      // pour la TV et les joueurs : jamais les notes de chacun
+    if (!KV || scene.mode !== 'karaoke') return null;
+    const v = kvVotants();
+    return { key: KV.key, open: KV.open, singer: KV.singer, pseudo: kvNom(KV.singer), left: kvReste(), dur: KV.dur,
+      n: Object.keys(KV.votes).length, sur: new Set([...v, ...Object.keys(KV.votes)]).size, result: KV.result };
+  }
+  function kvArme() { clearTimeout(kvT); if (KV && KV.open) kvT = setTimeout(() => closeKVote(false), Math.max(0, KV.fin + KV_GRACE - Date.now())); }
+  function openKVote() {
+    const s = cours('karaoke'), pid = kvChanteur();
+    if (scene.mode !== 'karaoke' || !s || !pid || (KV && KV.open)) return;
+    const dur = kvSec();
+    KV = { key: TCLP.uid(), song: s.id, singer: pid, open: true, dur, fin: Date.now() + dur * 1000, votes: {}, result: null };
+    J.log('info', 'Karaoké : notation lancée (' + dur + ' s)');
+    kvArme(); sendScene(); render();
+  }
+  // silent : une autre chanson ou un autre écran arrive ; les notes reçues comptent, sans bandeau. L'appelant renvoie la scène.
   function closeKVote(silent) {
     if (!KV || !KV.open) return;
-    KV.open = false;
+    clearTimeout(kvT); KV.open = false;
     const v = Object.values(KV.votes), sp = data.players[KV.singer];
     if (v.length && sp) {
-      const avg = v.reduce((a, b) => a + b, 0) / v.length, pts = Math.round(avg * 2);
-      addPts(KV.singer, 'karaoke', pts); KV.result = { avg: Math.round(avg * 10) / 10, pts, n: v.length };
+      const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length * 2) / 2;
+      addPts(KV.singer, 'karaoke', avg - (kNotes[KV.singer] || 0)); kNotes[KV.singer] = avg;
+      KV.result = { avg, n: v.length };
       save();
-      notice('⭐ ' + sp.pseudo + ' : ' + KV.result.avg.toFixed(1) + '/5 (' + v.length + ' vote' + (v.length > 1 ? 's' : '') + ') → +' + pts + ' pts karaoké');
-      if (!silent) { flashBanner('⭐ ' + KV.result.avg.toFixed(1) + ' / 5', sp.pseudo + ' : +' + pts + ' points karaoké', 7000, sp.avatar, sp.id); cue('good'); }
-    } else KV.result = { n: 0 };
-    sendScene(); render();
+      notice('⭐ ' + sp.pseudo + ' : ' + fmt(avg) + ' / 20 (' + v.length + ' note' + (v.length > 1 ? 's' : '') + '), ajouté à son score karaoké');
+      if (!silent) { flashBanner('⭐ ' + fmt(avg) + ' / 20', sp.pseudo + ' · ' + v.length + ' note' + (v.length > 1 ? 's' : ''), 7000, sp.avatar, sp.id); cue('good'); }
+    } else { KV.result = { n: 0 }; if (!silent) { notice('⭐ Aucune note reçue.'); sendScene(); } }
+    if (silent) renderKNote(); else render();
+  }
+  function cancelKVote() {                                // aucune note comptée ; une note déjà donnée avant pour ce passage reste
+    if (!KV || !KV.open) return;
+    clearTimeout(kvT); KV = null; sendScene(); render();
   }
   function onKVote(pid, m) {
-    const nak = reason => toPlayer(pid, { t: 'ackKvote', ok: false, reason });
-    if (!KV || !KV.open || m.key !== KV.key) return nak('Le vote est terminé.');
-    if (pid === KV.singer) return nak('Tu ne peux pas voter pour toi-même !');
-    const n = Math.round(Number(m.n)); if (!(n >= 1 && n <= 5)) return;
+    const nak = reason => toPlayer(pid, { t: 'ackKvote', ok: false, key: m.key, reason });
+    if (!KV || !KV.open || m.key !== KV.key) return nak('La notation est terminée.');
+    if (pid === KV.singer) return nak('Tu ne peux pas te noter toi-même !');
+    const n = m.n; if (!Number.isInteger(n) || n < 0 || n > 20) return nak('Note non reconnue.');
     KV.votes[pid] = n; toPlayer(pid, { t: 'ackKvote', ok: true, key: KV.key, n });
-    if (eligibleVoters().every(p => KV.votes[p.id])) closeKVote(false); else { schedulePush(); render(); }
+    sendScene(); renderKNote();
   }
+  function renderKNote() {
+    const s = scene.mode === 'karaoke' ? cours('karaoke') : null, open = !!(KV && KV.open);
+    const pl = kvChanteurs(), pid = kvChanteur(), sel = $('k-chanteur');
+    $('k-note-prep').classList.toggle('hidden', open); $('k-note-live').classList.toggle('hidden', !open);
+    clearInterval(kvTick); kvTick = null;
+    if (!open) {
+      const h = '<option value="">— Qui chante ? —</option>' + pl.map(p => `<option value="${esc(p.id)}">${esc(p.pseudo)}</option>`).join('');
+      if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; }
+      sel.value = pid || ''; sel.disabled = !s || !pl.length;
+      $('k-note-go').disabled = !s || !pid;
+      const deja = s && KV && KV.song === s.id && KV.result;
+      $('k-note-info').textContent = !s ? 'Lancez d\'abord une chanson.' : !pl.length ? 'Aucun joueur connecté : le chanteur doit avoir rejoint la partie sur son téléphone.'
+        : !pid ? 'Choisissez le chanteur dans la liste.'
+        : deja && deja.n ? '✓ ' + kvNom(KV.singer) + ' : ' + fmt(deja.avg) + ' / 20 (' + deja.n + ' note' + (deja.n > 1 ? 's' : '') + '). Noter à nouveau remplace cette note.'
+        : deja ? 'Aucune note reçue : vous pouvez relancer.' : 'Tout le monde note, sauf le chanteur.';
+      return;
+    }
+    const moi = animPid(), attente = kvVotants().filter(id => KV.votes[id] == null);
+    $('k-note-titre').textContent = '⭐ ' + kvNom(KV.singer);
+    $('k-note-etat').textContent = Object.keys(KV.votes).length + ' note(s) reçue(s)' + (attente.length ? ' · en attente : ' + attente.map(id => id === moi ? 'vous' : kvNom(id)).join(', ') : ' · tout le monde a noté, vous pouvez clore');
+    const peut = KV.singer !== moi;
+    $('k-note-moi').textContent = !peut ? '🎤 Vous chantez : pas de note pour vous.' : KV.votes[moi] == null ? 'Votre note sur 20 :' : 'Votre note : ' + KV.votes[moi] + ' / 20 (modifiable)';
+    TCLP.notes20($('k-note-grille'), peut ? KV.votes[moi] : undefined, peut, n => onKVoteAnim(n));
+    $('k-note-grille').classList.toggle('hidden', !peut);
+    $('k-note-alerte').textContent = TCLP.ALERTE_NOTE; $('k-note-alerte').classList.toggle('hidden', !peut);
+    const maj = () => { $('k-note-temps').textContent = '⏱ ' + Math.ceil(kvReste() / 1000) + ' s'; };
+    maj(); kvTick = setInterval(maj, 250);
+  }
+  function onKVoteAnim(n) { if (KV) onKVote(animPid(), { key: KV.key, n }); }
 
   /* ---------- Réponses du blind test ----------
      Chaque réponse est corrigée dès son arrivée (TCLP.fuzzy / inText) ; l'animateur reste juge et corrige d'un toucher.
@@ -825,7 +892,7 @@
   const click = id => () => $(id).click();
   const empty = g => ({ label: '🛠 Ajouter des chansons', run: () => setMode(g, 'prep') });
   function karaokeStep() {
-    if (KV && KV.open) return { label: '🗳 Clôturer le vote', target: 'k-vote-end' };
+    if (KV && KV.open) return { label: '✔ Clore la notation', target: 'k-note-end' };
     if (!data.karaoke.length) return empty('karaoke');
     return { label: scene.mode === 'karaoke' ? '⏭ Chanson suivante' : '▶ Lancer une chanson', target: 'k-next', next: true };
   }
@@ -1697,7 +1764,7 @@
     if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
     data.cur.karaoke = i; lancee.karaoke = s; s.done = false; if (s.suggestedBy) s.joue = true; save();
     countPlayed('karaoke', s);
-    openKVote(s);
+    closeKVote(true); KV = null; kNotes = {}; kChoix = null;   // nouveau passage : la notation est lancée par l'animateur (P26)
     setScene(karaokeScene(s));
     send({ t: 'load', video: withJingle('karaoke', videoOf(s, true, 0)) });
     const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
@@ -1782,7 +1849,12 @@
   function renderSfxSwitch() { $('sfx-players').textContent = '📱 Sons des joueurs : ' + (data.settings.playerSfx === false ? 'non' : 'oui'); $('sfx-players').classList.toggle('ko', data.settings.playerSfx === false); }
   $('sfx-players').onclick = () => { data.settings.playerSfx = data.settings.playerSfx === false; save(); renderSfxSwitch(); schedulePush(); };
   renderSfxSwitch();
-  $('k-vote-end').onclick = () => { if (!KV || !KV.open) { alert('Aucun vote en cours (le chanteur doit être un joueur connecté).'); return; } closeKVote(false); };
+  $('k-note-go').onclick = () => { if (needTv()) return; openKVote(); };
+  $('k-note-end').onclick = () => closeKVote(false);
+  $('k-note-annuler').onclick = cancelKVote;
+  $('k-chanteur').onchange = e => { const s = cours('karaoke'); kChoix = s ? { song: s.id, pid: e.target.value } : null; renderKNote(); };
+  $('k-note-sec').value = kvSec();
+  $('k-note-sec').onchange = e => { data.settings.kvSec = Number(e.target.value) || 30; e.target.value = data.settings.kvSec = kvSec(); save(); };
   $('k-suggest').onclick = () => { data.settings.suggestOpen = data.settings.suggestOpen === false; save(); render(); };
   $('k-lyrics').onclick = () => {
     data.settings.kLyrics = !data.settings.kLyrics; save();
@@ -1959,7 +2031,7 @@
      « en ligne » tant que le mode est actif, absent de la liste des joueurs de la TV). Sur cette télécommande, titres (liste, « Réponse : »)
      et réponses des autres sont cachés jusqu'à la révélation ; il répond dans la carte 🙋 comme un joueur (même chemin que {t:'answer'} :
      points, rang, bulles sur la TV). Après la révélation, l'extrait suivant part seul data.settings.autoNext secondes plus tard (0 = non).
-     Pas de vote karaoké, de quiz ni de candidat TCLP pour HOST (il n'a pas de téléphone de joueur). */
+     Pas de quiz ni de candidat TCLP pour HOST (il n'a pas de téléphone de joueur). */
   const HOST = 'animateur';
   const hostOn = () => !!data.settings.hostPlays;
   const hostOnglet = () => data.settings.hostTab === 'onglet';      // l'animateur répond dans son onglet joueur
@@ -1973,6 +2045,7 @@
   }
   function onHostMsg(m) {
     if (m.t === 'ackBuzz') { if (!m.ok) notice('⚠ ' + (m.reason || 'Buzz refusé.')); renderHost(); return; }
+    if (m.t === 'ackKvote') { if (!m.ok) notice('⚠ ' + m.reason); return; }
     if (m.t === 'ackAnswer') hostAck = m.ok ? (m.good ? '✔ ' + [m.vt && 'titre', m.va && 'artiste'].filter(Boolean).join(' et ') + ' trouvé' + (m.vt && m.va ? 's' : '') + ' !' : '✘ Raté… vous pouvez retenter.') : '⚠ ' + (m.reason || 'Réponse refusée.');
     renderHost();
   }
@@ -2433,7 +2506,7 @@
     });
   }
   $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
-  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; }); if (B) B.applied = Object.fromEntries(Object.values(blindResults()).filter(r => r.pts).map(r => [r.id, r.pts])); data.lv = { i: 0, played: [] }; save(); sendScene(); render(); };
+  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; }); kNotes = {}; if (B) B.applied = Object.fromEntries(Object.values(blindResults()).filter(r => r.pts).map(r => [r.id, r.pts])); data.lv = { i: 0, played: [] }; save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
       <div class="team"><input value="${esc(t.name)}" data-name="${i}"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${t.score}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}">🗑</button></div>`).join('') || '<p class="muted">Aucune équipe.</p>';
@@ -3056,7 +3129,7 @@
   let resume = null;                 // à faire une fois reconnecté à la TV
   function saveSession() {
     try {
-      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q, jeu: jeuCourant, lancee: lancee[scene.mode] || null,
+      localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q, KV, kNotes, jeu: jeuCourant, lancee: lancee[scene.mode] || null,
         scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { revealTimer: undefined }) }));
     } catch (e) {}                   // stockage plein : la partie continue, sans reprise possible
   }
@@ -3068,7 +3141,7 @@
       if (s && s.lancee && s.scene && s.scene.mode in lancee && s.room === room && Date.now() - s.at <= 3 * 3600 * 1000) lancee[s.scene.mode] = s.lancee;
     } catch (e) {}
   }
-  function forgetSession() { Object.keys(lancee).forEach(g => { lancee[g] = null; }); jeuCourant = null; cancelQuiz(); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
+  function forgetSession() { Object.keys(lancee).forEach(g => { lancee[g] = null; }); jeuCourant = null; cancelQuiz(); clearTimeout(kvT); KV = null; kNotes = {}; B = null; L = null; scene = { mode: 'home' }; sendScene(); }
   function restoreSession() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}
@@ -3077,6 +3150,7 @@
     const cur = data[mode] ? cours(mode) : null;
     if (mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
     scene = s.scene; B = s.B || null;
+    if (mode === 'karaoke') { KV = s.KV && s.KV.votes ? s.KV : null; kNotes = s.kNotes || {}; }
     if (B) {                                            // ancienne manche (avant les points automatiques) : rien n'est redonné
       B.revealTimer = null; B.fix = B.fix || {}; B.doneIds = B.doneIds || []; if (B.bz) bzOf();
       if (!B.applied) B.applied = B.awarded && B.results ? Object.fromEntries(Object.entries(B.results).map(([k, v]) => [k, v.pts || 0])) : {};
@@ -3086,7 +3160,7 @@
     if (cur) $('now-label').innerHTML = ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' })[mode] + ' : <b>' + esc(songLine(cur)) + '</b>';
     if (mode === 'blind') $('b-now').innerHTML = '▶ ' + extrait() + '. ' + blindLabel();
     resume = () => {
-      armQuiz(); chronoArme();
+      armQuiz(); chronoArme(); kvArme();
       // révélation ou verdict qui attendaient un minuteur au moment du rechargement
       if (scene.mode === 'blind' && B && B.open) { checkAutoReveal(); bzArme(); }
       if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = (L.check.words ? L.check.words.every(r => r.ok) : verifierMots(L.check.proposal).win) ? 'good' : 'bad'; pushLyrics(); }
@@ -3095,7 +3169,7 @@
 
   /* ---------- Rendu ---------- */
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderSessions(); renderUndo(); renderBase(); renderMajLiens(); renderJournal();
+    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderKNote(); renderSessions(); renderUndo(); renderBase(); renderMajLiens(); renderJournal();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

@@ -20,7 +20,8 @@
 - [x] P23 (session 74) : lecture plus réactive. **À essayer par LiLoo sur la Freebox avant le 31/12** (A_VERIFIER, session 74).
 - [x] P24 (session 75) : sons à 3 s, bisou, « Flop », « ding », jingle. Bisou et cymbale choisis par LiLoo.
 - [x] P25 (session 76) : orthographe souple et dictée en 3 langues. **Dictée à essayer par LiLoo sur Android et iPhone** (A_VERIFIER, session 76).
-- [ ] P26 et P27, dans l'ordre : note karaoké sur 20, écrans joueurs et catalogue.
+- [x] P26 (session 77) : note du karaoké sur 20.
+- [ ] P27 : écrans joueurs, télécommande sur tablette et catalogue.
 
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).
