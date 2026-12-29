@@ -13,7 +13,7 @@ Si un fichier manque ou ne se charge pas, `js/sons.js` joue l'ancienne synthèse
 | suspense.mp3 | Suspense | Freesound n°879275 « Suspense Sting Cellos » — https://freesound.org/s/879275/ | 0 → 2,95 s |
 | fanfare.mp3 | Fanfare | Freesound n°350428 « Trumpet Fanfare » — https://freesound.org/s/350428/ | 3,62 → 6,56 s (fin de la fanfare, avec son accord final) |
 | ohnon.mp3 | Oh non (foule déçue) | Freesound n°619007 « crowd oh - disappointed » — https://freesound.org/s/619007/ | 0,2 → 2,4 s |
-| bisou.mp3 | Bisou (réaction des joueurs, choix A de LiLoo, 29/12/2026, sans le gémissement ; remplace « aww ») | Freesound n°486626 « Kiss sound effect », cabled_mess — https://freesound.org/s/486626/ | 0,575 → 0,78 s (le « smack » seul), graves coupés sous 700 Hz |
+| bisou.mp3 | Bisou (réaction des joueurs, choix A de LiLoo, 29/12/2026, sans le gémissement ; remplace « aww ») | Freesound n°486626 « Kiss sound effect », cabled_mess — https://freesound.org/s/486626/ | 0,575 → 0,78 s (le « smack » seul), joué deux fois à 0,35 s d'écart, graves coupés sous 700 Hz |
 
 Restent synthétisés (validés par LiLoo) : trombone (« Flop »), bonne réponse, mauvaise réponse. Aussi synthétisés : buzzer, temps écoulé, « ding » d'un mot juste (P24).
 
