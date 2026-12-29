@@ -13,14 +13,14 @@ https://youtu.be/PfZoEhHbnJk | A Dança da Mãozinha | Saúl
 https://youtu.be/4YNT7uYDVfc | O Ritmo do Amor | Emanuel
 https://youtu.be/9ZNtHXN-qLQ | O bacalhau quer alho | Saul Ricardo
 https://youtu.be/OZgdVxQmIy0 | Eu sei, tu és | Santamaria
-https://youtu.be/gVFdNDzILQA | Falésia do amor | Santamaria
 https://youtu.be/fWb5DdBqYnY | Vai ter que rezar | José Malhoa
+https://youtu.be/gVFdNDzILQA | Falésia do amor | Santamaria
 https://youtu.be/U1wIpbWURaY | Festa portuguesa | Bandalusa
 https://youtu.be/7lyJPEoVsTI | Bendito seja Agosto | Jorge Ferreira
-https://youtu.be/j7X-8Eb8fa8 | Zumba na caneca | Os Carrapatos
-https://youtu.be/Wv0bNGWW424 | A cabritinha | Quim Barreiros
 https://youtu.be/iQ5PM_pl3Q0 | Vagabundo por amor | Tony Carreira
+https://youtu.be/j7X-8Eb8fa8 | Zumba na caneca | Os Carrapatos
 https://youtu.be/IPs92lyrptA | Depois de ti (mais nada) | Tony Carreira
+https://youtu.be/Wv0bNGWW424 | A cabritinha | Quim Barreiros
 https://youtu.be/kT9tG3BBU6I | Ai destino | Tony Carreira
 ```
 

@@ -378,8 +378,45 @@ const TCLP = (() => {
 
   // Version des fichiers de l'appli : à changer quand la TV doit être rechargée pour profiter d'une nouveauté.
   // La TV l'envoie dans son statut ; l'animateur prévient si la TV a une version différente (page restée ouverte).
+  /* ---------- Blind test : jamais deux titres de suite du même artiste (P22) ----------
+     « Rihanna feat. Jay-Z » et « Jay-Z », ou « Maître Gims » et « Gims », comptent comme le même artiste.
+     Même règle dans tools/make_listes.py : garder les deux d'accord. */
+  const artistes = a => { const l = String(a || '').toLowerCase().replace(/[()\[\]]/g, ' ')
+    .split(/\s*[\/;&+,]\s*|\s+(?:et|and|avec|with|feat|ft|featuring|vs|x)\b\.?\s*/).map(x => simplify(x)).filter(Boolean); return l.length ? l : [simplify(a)].filter(Boolean); };
+  const memeNom = (a, b) => { if (a === b) return true;
+    const x = a.split(' '), y = b.split(' '), [c, l] = x.length <= y.length ? [x, y] : [y, x];
+    return c.some(m => m.length >= 4) && c.every(m => l.includes(m)); };
+  const memeArtiste = (a, b) => { const y = artistes(b); return artistes(a).some(n => y.some(m => memeNom(n, m))); };
+  /* Réordonne une liste en la changeant le moins possible. nom(x) = artiste ; avant = artiste du titre qui précède la liste.
+     Un artiste trop présent (thème « Spécial … ») peut encore se suivre : il n'y a alors pas d'autre ordre possible. */
+  function espacer(liste, nom, avant) {
+    const noms = [...new Set(liste.map(x => nom(x) || ''))], ix = new Map(noms.map((n, i) => [n, i]));
+    const decoupe = noms.map(artistes), pareil = noms.map((_, i) => decoupe.map(b => decoupe[i].some(n => b.some(m => memeNom(n, m)))));
+    const reste = liste.map(x => ({ x, k: ix.get(nom(x) || '') })), sortie = [];
+    const compte = noms.map((_, i) => reste.reduce((n, e) => n + (pareil[i][e.k] ? 1 : 0), 0));      // titres restants du même artiste
+    const suit = (a, b) => !!a && pareil[a.k][b.k];
+    const debut = e => avant != null && memeArtiste(avant, nom(e.x));
+    while (reste.length) {
+      const der = sortie[sortie.length - 1], libre = e => der ? !suit(der, e) : !debut(e);
+      let i = reste.findIndex(e => libre(e) && compte[e.k] * 2 > reste.length);      // artiste à placer maintenant, sinon il en restera trop
+      if (i < 0) i = reste.findIndex(libre);
+      if (i < 0) i = 0;
+      const [e] = reste.splice(i, 1); sortie.push(e);
+      noms.forEach((_, j) => { if (pareil[j][e.k]) compte[j]--; });
+    }
+    for (let i = 1; i < sortie.length; i++) {            // reste un voisinage : chercher une autre place
+      if (!suit(sortie[i - 1], sortie[i])) continue;
+      const e = sortie[i], sans = sortie.filter((_, j) => j !== i);
+      if (i < sans.length && suit(sans[i - 1], sans[i])) continue;
+      for (let j = 0; j <= sans.length; j++) {
+        if ((j ? suit(sans[j - 1], e) : debut(e)) || (j < sans.length && suit(e, sans[j]))) continue;
+        sans.splice(j, 0, e); sortie.splice(0, sortie.length, ...sans); break;
+      }
+    }
+    return sortie.map(e => e.x);
+  }
   const VERSION = '2026-12-29d';
-  return { VERSION, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { VERSION, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */

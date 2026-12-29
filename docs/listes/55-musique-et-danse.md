@@ -5,19 +5,19 @@ Mélange de chansons déjà présentes dans les autres listes (mêmes liens, aud
 ## Blind test (30 titres)
 ```
 https://youtu.be/UB-ycjnAfd0 | Musique | France Gall
-https://youtu.be/bkdg2gaZu_s | Tout pour la musique | France Gall
-https://youtu.be/SEsKJ20TP9g | Il jouait du piano debout | France Gall
 https://youtu.be/XavPcnd9Imk | Quand la musique est bonne | Jean-Jacques Goldman
+https://youtu.be/bkdg2gaZu_s | Tout pour la musique | France Gall
 https://youtu.be/WaLJTYlXnbI | La musique que j'aime | Johnny Hallyday
+https://youtu.be/SEsKJ20TP9g | Il jouait du piano debout | France Gall
 https://youtu.be/f30s93UrwNg | Chanter | Florent Pagny
 https://youtu.be/lDl7oclJcrw | Le Chanteur | Daniel Balavoine
 https://youtu.be/oHseDxgZpl8 | Chanter pour ceux qui sont loin de chez eux | Michel Berger
-https://youtu.be/KxTr58C9CHg | Celui qui chante | Michel Berger
-https://youtu.be/-jg2iBGknXk | Écoute la musique | Michel Berger
-https://youtu.be/_hQrpgVK-r0 | La Groupie du pianiste | Michel Berger
 https://youtu.be/YkLLcIKhJ64 | Dancing Queen | ABBA
+https://youtu.be/KxTr58C9CHg | Celui qui chante | Michel Berger
 https://youtu.be/C75J03JXz24 | Don't Stop the Music | Rihanna
+https://youtu.be/-jg2iBGknXk | Écoute la musique | Michel Berger
 https://youtu.be/yILr8KdTPsU | Play That Funky Music | Wild Cherry
+https://youtu.be/_hQrpgVK-r0 | La Groupie du pianiste | Michel Berger
 https://youtu.be/xZatdZ_bqOc | Sultans of Swing | Dire Straits
 https://youtu.be/ACNwMzZejQQ | Just Dance | Lady Gaga
 https://youtu.be/7ceFOzXwFiU | La Danse des canards | J.J. Lionel

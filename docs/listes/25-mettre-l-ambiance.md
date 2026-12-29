@@ -3,12 +3,12 @@
 ## Blind test (30 titres, ~20 min avec extraits courts)
 ```
 https://youtu.be/teqb8W3Zapk | Il est vraiment phénoménal | Patrick Sébastien
-https://youtu.be/mNYlzaoQ7Tg | Les Sardines | Patrick Sébastien
-https://youtu.be/Bfmd5zWvYQs | Le petit bonhomme en mousse | Patrick Sébastien
 https://youtu.be/7ceFOzXwFiU | La Danse des canards | J.J. Lionel
+https://youtu.be/mNYlzaoQ7Tg | Les Sardines | Patrick Sébastien
 https://youtu.be/4sXksRgF5RM | La Chenille | La Bande à Basile
-https://youtu.be/OLZm5wekIEo | Tourner les serviettes | Patrick Sébastien
+https://youtu.be/Bfmd5zWvYQs | Le petit bonhomme en mousse | Patrick Sébastien
 https://youtu.be/0rRlaNqU_jQ | I Gotta Feeling | The Black Eyed Peas
+https://youtu.be/OLZm5wekIEo | Tourner les serviettes | Patrick Sébastien
 https://youtu.be/Z_slTWayFK0 | Waka Waka | Shakira
 https://youtu.be/GcYF1xnmZTI | Timber | Pitbull
 https://youtu.be/wO2TLZ6Pqo4 | Party Rock Anthem | LMFAO
@@ -26,8 +26,8 @@ https://youtu.be/9d5_eWVecaM | Djadja | Aya Nakamura
 https://youtu.be/E8HkC5RzK-Q | On va s'aimer | Gilbert Montagné
 https://youtu.be/7dYVHXtut80 | Big Bisous | Carlos
 https://youtu.be/86s4NEmJ6uA | Chaud cacao | Annie Cordy
-https://youtu.be/tVXmxaMayDY | La Bonne du curé | Annie Cordy
 https://youtu.be/vb5a-GYty-o | Born to Be Alive | Patrick Hernandez
+https://youtu.be/tVXmxaMayDY | La Bonne du curé | Annie Cordy
 https://youtu.be/7fwUH0oRmkQ | La Camisa negra | Juanes
 https://youtu.be/QkB5KGoY5G8 | Magic in the Air | Magic System
 https://youtu.be/GmK5_lnQUbE | Sweet Caroline | Neil Diamond

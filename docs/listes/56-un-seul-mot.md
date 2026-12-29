@@ -11,14 +11,14 @@ https://youtu.be/OLX5d9l6N4Y | Libertine | Mylène Farmer
 https://youtu.be/tN__1cr2JIU | Aïcha | Khaled
 https://youtu.be/rgg3R2tEXJI | Zen | Zazie
 https://youtu.be/uzC0k2M8vjg | Formidable | Stromae
-https://youtu.be/bWWyKpUSDGQ | Papaoutai | Stromae
 https://youtu.be/NF9kUPK-mLI | Babacar | France Gall
+https://youtu.be/bWWyKpUSDGQ | Papaoutai | Stromae
 https://youtu.be/d6R6PZxu9Bs | Débranche | France Gall
 https://youtu.be/jPxu1u0UI5w | Gabrielle | Johnny Hallyday
 https://youtu.be/Pesye8CpYpY | Octobre | Francis Cabrel
 https://youtu.be/04-apGVRIT8 | Désenchantée | Mylène Farmer
-https://youtu.be/CpGIvRSxlG4 | Rêver | Mylène Farmer
 https://youtu.be/8WELZT4_P4Y | Larsen | Zazie
+https://youtu.be/CpGIvRSxlG4 | Rêver | Mylène Farmer
 https://youtu.be/9RfVp-GhKfs | Creep | Radiohead
 https://youtu.be/yGxHDmHoqXc | Zombie | The Cranberries
 https://youtu.be/dGJfoztZhuQ | Torn | Natalie Imbruglia

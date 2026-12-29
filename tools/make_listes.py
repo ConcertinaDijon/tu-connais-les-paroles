@@ -1,8 +1,38 @@
 #!/usr/bin/env python3
 """Génère js/listes.js à partir de docs/listes/*.md (source de vérité : les .md).
 Usage : python3 tools/make_listes.py   (à relancer après toute modification d'une liste)"""
-import json, re, glob, os
+import json, re, glob, os, unicodedata
 racine = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+# Blind test : jamais deux titres de suite du même artiste (P22). Même règle que TCLP.memeArtiste / TCLP.espacer (js/common.js).
+def simplifie(t):
+    t = re.sub(r'\(.*?\)|\[.*?\]', ' ', t.lower())
+    t = ''.join(c for c in unicodedata.normalize('NFD', t) if not '\u0300' <= c <= '\u036f').replace('œ', 'oe')
+    t = re.sub(r'[^a-z0-9 ]', ' ', t)
+    return ' '.join(re.sub(r'\b(le|la|les|l|un|une|the|a|de|du|des|d)\b', ' ', t).split())
+def artistes(a):
+    l = re.split(r'\s*[/;&+,]\s*|\s+(?:et|and|avec|with|feat|ft|featuring|vs|x)\b\.?\s*', re.sub(r'[()\[\]]', ' ', a.lower()))
+    return [x for x in map(simplifie, l) if x] or [x for x in [simplifie(a)] if x]
+def meme_nom(a, b):
+    c, l = sorted((a.split(), b.split()), key=len)
+    return a == b or (any(len(m) >= 4 for m in c) and all(m in l for m in c))
+def meme_artiste(a, b):
+    return any(meme_nom(x, y) for x in artistes(a) for y in artistes(b))
+def artiste(ligne):
+    p = [x.strip() for x in ligne.split('|')]
+    i = 2 if p[0].startswith('http') else 1
+    return p[i] if len(p) > i else ''
+def voisins(l):
+    return sum(meme_artiste(artiste(a), artiste(b)) for a, b in zip(l, l[1:]))
+def espace(l):
+    reste, sortie = list(l), []
+    while reste:
+        libre = [x for x in reste if not sortie or not meme_artiste(artiste(sortie[-1]), artiste(x))]
+        presse = [x for x in libre if 2 * sum(meme_artiste(artiste(x), artiste(y)) for y in reste) > len(reste)]
+        x = (presse or libre or reste)[0]
+        reste.remove(x); sortie.append(x)
+    return sortie
+
 themes = []
 for f in sorted(glob.glob(os.path.join(racine, 'docs/listes/[0-9]*.md'))):
     txt = open(f, encoding='utf-8').read()
@@ -11,6 +41,16 @@ for f in sorted(glob.glob(os.path.join(racine, 'docs/listes/[0-9]*.md'))):
     for cle, titre in (('karaoke', 'Karaoké'), ('blind', 'Blind test'), ('tclp', 'TCLP')):
         m = re.search(r'^## ' + titre + r'.*?\n```\n(.*?)```', txt, re.M | re.S)
         t[cle] = [l.strip() for l in m.group(1).splitlines() if l.strip()] if m else []
+    if voisins(t['blind']):                              # réécrit le bloc « Blind test » du .md dans le nouvel ordre
+        ordre = espace(t['blind'])
+        assert sorted(ordre) == sorted(t['blind']), 'titre perdu : ' + nom
+        if voisins(ordre) < voisins(t['blind']):
+            txt = re.sub(r'(^## Blind test.*?\n```\n)(.*?)```', lambda m: m.group(1) + '\n'.join(ordre) + '\n```', txt, count=1, flags=re.M | re.S)
+            open(f, 'w', encoding='utf-8').write(txt)
+            t['blind'] = ordre
+            print('réordonné :', nom)
+        if voisins(t['blind']):
+            print('même artiste à la suite, inévitable :', nom)
     themes.append(t)
 # Familles : regroupements de thèmes. Un blind test passe vite (≈ 30 titres pour 20 min), un karaoké ou un TCLP beaucoup moins (≈ 5).
 # Les thèmes courts en blind test se jouent donc plutôt via leur famille.

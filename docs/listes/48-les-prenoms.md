@@ -5,14 +5,14 @@ Mélange de chansons déjà présentes dans les autres listes (mêmes liens, aud
 ## Blind test (30 titres)
 ```
 https://youtu.be/jPxu1u0UI5w | Gabrielle | Johnny Hallyday
-https://youtu.be/oaBgKo104CU | Marie | Johnny Hallyday
-https://youtu.be/zO_E9Bv9h4I | Laura | Johnny Hallyday
-https://youtu.be/NrVOQpsWnHc | Oh ! Ma jolie Sarah | Johnny Hallyday
-https://youtu.be/cb8fgimtnz0 | Diego libre dans sa tête | Johnny Hallyday
 https://youtu.be/Wg6m15-djqA | Petite Marie | Francis Cabrel
+https://youtu.be/oaBgKo104CU | Marie | Johnny Hallyday
 https://youtu.be/0cuOaeTgHV4 | Lucie | Pascal Obispo
+https://youtu.be/zO_E9Bv9h4I | Laura | Johnny Hallyday
 https://youtu.be/ANmNxEn1HJ0 | Rosa | Pascal Obispo
+https://youtu.be/NrVOQpsWnHc | Oh ! Ma jolie Sarah | Johnny Hallyday
 https://youtu.be/H7TNEwsZKhc | Aline | Christophe
+https://youtu.be/cb8fgimtnz0 | Diego libre dans sa tête | Johnny Hallyday
 https://youtu.be/9PazM7nBILo | Nathalie | Gilbert Bécaud
 https://youtu.be/fZheUzgIFEk | Roxanne | The Police
 https://youtu.be/aVLBF-UKevY | Angie | The Rolling Stones

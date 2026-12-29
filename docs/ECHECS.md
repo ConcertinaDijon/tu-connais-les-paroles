@@ -208,3 +208,9 @@
 - Les téléphones reçoivent l'état avec 150 ms de retard (envois regroupés) : dans un test, attendre le texte affiché avant de cliquer.
 - `test-e2e-minuteur.mjs` échouait presque toujours, avant P21 aussi, pour cette raison (« Temps écoulé ! » lu trop tôt sur le téléphone) : le test attend maintenant jusqu'à 3 s.
 - Échecs déjà présents avant P21, non corrigés : `test-e2e-liens.mjs` (durée du .lrc) et `test-e2e-fiche-unique.mjs` (clic impossible : bouton caché sous l'en-tête et la barre du bas).
+
+## Session 73 — 29/12/2026 (P22 : listes par jeu, vidage sans coupure, artistes espacés)
+- Toute donnée de `tclp-data-v1` est écrite en bloc : avant d'écrire, `reprendreAutreOnglet()` reprend ce que l'autre onglet a changé. Ne jamais appeler `localStorage.setItem` sur cette clé sans passer par `persist` / `save`.
+- `listMaj` change au moindre détail d'une chanson (durée, lien recopié par `harmoniser`) : ne pas s'en servir pour savoir si une liste a été chargée ou vidée, utiliser `listOrdre`.
+- Tests en parallèle avec `unshare` : ne marche pas ici (interface `lo` impossible à activer, `ip` absent). Refait avec 3 copies du dépôt et d'autres ports, comme noté en session 72.
+- Série complète : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent comme avant P22 (mêmes erreurs sur l'ancien code). `test-e2e-themes-proposees.mjs` a échoué une fois sous charge (délai après rechargement), puis réussi 7 fois sur 7.

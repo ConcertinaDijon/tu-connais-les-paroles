@@ -27,8 +27,8 @@ https://youtu.be/RUBvqz3ozv8 | Mambo No. 5 | Lou Bega
 https://youtu.be/98B9ZHOlk2E | Livin' la Vida Loca | Ricky Martin
 https://youtu.be/Z_slTWayFK0 | Waka Waka | Shakira
 https://youtu.be/CnV02nVcpns | Samba mambo | France Gall
-https://youtu.be/HVYC5B_QOUY | Calypso | France Gall
 https://youtu.be/doduWsm0pWE | Baile de Verão | José Malhoa
+https://youtu.be/HVYC5B_QOUY | Calypso | France Gall
 https://youtu.be/mJLDjIWuPXU | Havana | Camila Cabello
 https://youtu.be/RvzW5RdK1cs | Tomber la chemise | Zebda
 https://youtu.be/ygu00ll2A4A | Ça fait rire les oiseaux | La Compagnie Créole

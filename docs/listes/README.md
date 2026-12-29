@@ -16,7 +16,7 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Hits des années 2010-2020](09-hits-2010-2020.md) : 30 blind test, 5 karaoké, 5 TCLP
 - [Soirée, danse et réveillon](10-soiree-et-danse.md) : 30 blind test, 5 karaoké, 5 TCLP
 
-> **Après toute modification d'un fichier de cette liste, relancer `python3 tools/make_listes.py`** : il régénère `js/listes.js`, utilisé par le menu « charger un thème » de l'appli.
+> **Après toute modification d'un fichier de cette liste, relancer `python3 tools/make_listes.py`** : il range le blind test pour que deux titres de suite ne soient pas du même artiste (il réécrit le `.md`), puis il régénère `js/listes.js`, utilisé par le menu « charger un thème » de l'appli.
 - [Noël et réveillon](11-noel-et-reveillon.md) : 21 blind test, 5 karaoké, 5 TCLP
 - [Années 60 et yéyé](12-annees-60-yeye.md) : 18 blind test, 5 karaoké, 5 TCLP
 - [Comédies musicales françaises](13-comedies-musicales.md) : 15 blind test, 5 karaoké, 5 TCLP

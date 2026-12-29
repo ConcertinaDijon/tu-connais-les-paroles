@@ -9,8 +9,8 @@ https://youtu.be/4flCGuzCGOc | Que je t'aime | Johnny Hallyday
 https://youtu.be/7gFmEP-b124 | La Déclaration d'amour | France Gall
 https://youtu.be/3Z4hhmOtAMM | Quelques mots d'amour | Michel Berger
 https://youtu.be/F5RxIkD8mFY | L'Hymne à l'amour | Édith Piaf
-https://youtu.be/qPU8mENUBXk | La Vie en rose | Édith Piaf
 https://youtu.be/zAxiURf7SDg | Ne me quitte pas | Jacques Brel
+https://youtu.be/qPU8mENUBXk | La Vie en rose | Édith Piaf
 https://youtu.be/hNakp3gZtUw | Pour que tu m'aimes encore | Céline Dion
 https://youtu.be/vz0OIwXOOYE | Je t'aime | Lara Fabian
 https://youtu.be/8O9ffGmV8vw | Belle | Garou
@@ -18,10 +18,10 @@ https://youtu.be/fTQmZerqKps | Aimer | Damien Sargue et Cécilia Cara / Roméo e
 https://youtu.be/srgmEYIrnMY | L'Envie d'aimer | Daniel Lévi
 https://youtu.be/Fv6i329xxQE | Je te promets | Johnny Hallyday
 https://youtu.be/gYQ05GF-clk | Encore et encore | Francis Cabrel
-https://youtu.be/BVYzIY8t_HA | C'est écrit | Francis Cabrel
-https://youtu.be/qf0kEInVwAQ | L'Encre de tes yeux | Francis Cabrel
 https://youtu.be/VCzc5C6Gu5M | Mon amour | Slimane
+https://youtu.be/BVYzIY8t_HA | C'est écrit | Francis Cabrel
 https://youtu.be/lKE5viqKYMI | Amour censure | Hoshi
+https://youtu.be/qf0kEInVwAQ | L'Encre de tes yeux | Francis Cabrel
 https://youtu.be/rC49e8Bh3jE | Avant toi | Vitaa et Slimane
 https://youtu.be/XhHjpfU99Bw | Dis, quand reviendras-tu ? | Barbara
 https://youtu.be/Gg_3RhDlEI4 | S'il suffisait d'aimer | Céline Dion

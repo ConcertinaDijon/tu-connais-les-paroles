@@ -397,3 +397,9 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto) Fin d'extrait et limite avec et sans buzzer, décompte, temps écoulé, rebuzz, priorité, titre / artiste séparés, points, rechargement de l'animateur, animateur joueur (télécommande et onglet), « Masquer la réponse ».
 - [ ] (LiLoo) Sur la vraie TV avec YouTube : la musique continue après l'extrait, reprend seule après un buzz, et la réponse est révélée à 60 s.
 - [ ] (LiLoo) 8 s suffisent-elles pour répondre et pour que l'animateur juge, surtout s'il doit passer de l'onglet joueur à la télécommande ? Sinon, augmenter la durée sous la case 🔔 Mode buzzer.
+
+## Session 73 — 29/12/2026 (P22 : listes par jeu, vidage sans coupure, artistes espacés)
+- [x] (test auto) Un seul jeu change au chargement, au vidage et au choix sur la TV ; deux onglets ; deux appareils synchronisés ; vidage pendant la lecture ; aucun artiste deux fois de suite.
+- [ ] (LiLoo) Recharger la télécommande sur **tous** les appareils animateur (un onglet resté sur l'ancienne version peut encore écraser les listes), puis charger et vider une liste : les deux autres jeux ne bougent pas.
+- [ ] (LiLoo) Si un autre jeu change encore : noter si la télécommande était ouverte ailleurs (autre onglet, tablette) et toucher 🐞.
+- [ ] (LiLoo) Vider la liste pendant une chanson sur la vraie TV : la musique continue.

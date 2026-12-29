@@ -23,13 +23,19 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   };
   const liste = g => data()[g].filter(s => !skip.has(s.id)).map(partage);
   const sigListe = g => JSON.stringify(liste(g));
-  let vuListes = {};
+  // Contenu d'une liste sans ses détails : quelles chansons, dans quel ordre, dans quels thèmes
+  const sigOrdre = g => JSON.stringify(liste(g).map(s => [s.id, s.session || '', s.aussi || []]));
+  let vuListes = {}, vuOrdre = {};
   const sig = s => (s.lrc || '') + '\u0000' + (s.lrc ? s.offset || 0 : 0);
   const key = s => { const t = TCLP.simplify(s.title); return t ? t + '|' + TCLP.simplify(s.artist) : ''; };
   let vu = new Map(), minuteur = null, file = Promise.resolve();
   const reinit = () => {
     vu = new Map(songs().map(s => [s.id, sig(s)]));
-    JEUX.forEach(g => { vuListes[g] = sigListe(g); });
+    JEUX.forEach(g => {
+      vuListes[g] = sigListe(g); vuOrdre[g] = sigOrdre(g);
+      const d = data(), o = d.listOrdre || (d.listOrdre = {});
+      if (o[g] === undefined) o[g] = (d.listMaj || {})[g] || 0;
+    });
   };
 
   /* ---------- Base : chansons retirées des listes ---------- */
@@ -146,6 +152,8 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     for (const g of JEUX) {
       const v = sigListe(g);
       if (v !== vuListes[g]) { (data().listMaj || (data().listMaj = {}))[g] = Date.now(); vuListes[g] = v; change = true; }
+      const o = sigOrdre(g);
+      if (o !== vuOrdre[g]) { (data().listOrdre || (data().listOrdre = {}))[g] = Date.now(); vuOrdre[g] = o; }
     }
     if (change) programmer();
   }
@@ -225,8 +233,10 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     d[g] = d[g].filter(s => skip.has(s.id)).concat(nouvelle);     // les chansons de démo restent
     const i = d[g].findIndex(s => s.id === enCours);
     d.cur[g] = i < 0 ? null : i;
-    vuListes[g] = sigListe(g);
+    vuListes[g] = sigListe(g); vuOrdre[g] = sigOrdre(g);
   }
+  // Liste d'un jeu reprise d'un autre onglet (déjà datée là-bas) : ce n'est pas une modification faite ici
+  function adopter(g) { data()[g].forEach(s => vu.set(s.id, sig(s))); vuListes[g] = sigListe(g); vuOrdre[g] = sigOrdre(g); }
   const reunir = (a, b) => {
     const cle = s => (s.yt || '') + '|' + (key(s) || s.id), ids = new Set(a.map(s => s.id)), pris = new Set(a.map(cle));
     return a.concat(b.filter(s => !ids.has(s.id) && !pris.has(cle(s))));
@@ -234,7 +244,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
 
   // Compare les listes de l'appareil et celles en ligne ; renvoie ce qu'il faut envoyer
   function fusionListes(distantes) {
-    const d = data(), maj = d.listMaj || (d.listMaj = {}), base = d.listBase || (d.listBase = {});
+    const d = data(), maj = d.listMaj || (d.listMaj = {}), base = d.listBase || (d.listBase = {}), ordre = d.listOrdre || (d.listOrdre = {});
     const envois = [];
     let recu = 0;
     for (const g of JEUX) {
@@ -252,6 +262,12 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
         const tout = reunir(r.songs, local.filter(s => !(reserve(g)[s.id] || {}).suppr));
         appliquer(g, tout); recu++;
         if (tout.length > r.songs.length) envoyer = true; else base[g] = maj[g] = r.maj;
+      } else if (r.maj !== base[g] && (maj[g] || 0) > base[g] && (ordre[g] || 0) <= base[g]) {
+        /* Ici, seuls des détails ont changé (durée mesurée, lien ou vérification recopiés d'un autre jeu), alors que la liste a été
+           chargée, vidée ou rangée sur un autre appareil : on garde sa composition, sinon une action sur un jeu annulerait celle-là. */
+        const ici = new Map(maj[g] >= r.maj ? local.map(s => [s.id, s]) : []);
+        appliquer(g, r.songs.map(s => ici.has(s.id) ? Object.assign({}, ici.get(s.id), { session: s.session, aussi: s.aussi }) : s)); recu++;
+        if (sigListe(g) === JSON.stringify(r.songs.map(partage))) base[g] = maj[g] = r.maj; else envoyer = true;
       } else if ((maj[g] || 0) > base[g] && (maj[g] || 0) >= r.maj) envoyer = true;
       else if (r.maj !== base[g]) { appliquer(g, r.songs); base[g] = maj[g] = r.maj; recu++; }
       if (envoyer || purge) {
@@ -376,5 +392,5 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     if (appliquer && faits.length) programmer();
     return faits;
   }
-  return { ajouterLignes, majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, estBannie, supprimees, autoriser, DEPOT };
+  return { adopter, ajouterLignes, majLiens, note, sync, effacer, reinit, config, setConfig, ranger, retirees, reprendre, supprimer, toutes, jeuxDe, nom, estBannie, supprimees, autoriser, DEPOT };
 };

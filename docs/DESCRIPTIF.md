@@ -276,3 +276,10 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Vérifications (session 64)
 `song.lienOk` = identifiant YouTube testé avec succès ; `song.verif` = titre validé (effacé si lien ou paroles changent) ; `song.dureeVue` = durée des paroles déjà recherchée. `aTester()` et `faite()` (remote.js) excluent ce qui est déjà vérifié.
+
+## Listes par jeu, chanson en cours et artistes espacés (session 73, P22)
+- Deux onglets animateur : `dernierStock` = texte lu ou écrit en dernier ; `reprendreAutreOnglet()` (avant chaque écriture et sur l'événement `storage`) fusionne clé par clé et jeu par jeu : ce que cet onglet n'a pas changé est repris de l'autre.
+- Synchro : `data.listOrdre[jeu]` = date du dernier changement de composition (chansons, ordre, thèmes) ; `data.listMaj[jeu]` = tout changement. Si la liste en ligne a changé et qu'ici seuls des détails ont bougé, on garde la composition en ligne et les détails d'ici.
+- `cours(jeu)` = chanson en cours : `data[jeu][data.cur[jeu]]`, sinon `lancee[jeu]` (dernière lancée, plus dans la liste ; gardée dans `tclp-session-v1`). Toujours passer par `cours()`.
+- `TCLP.memeArtiste(a, b)` et `TCLP.espacer(liste, artisteDe, avant)` (common.js) ; `espacerBlind()` (remote.js) au chargement, au démarrage de session, au mélange et dans `nextBlind`. Même règle en Python dans `tools/make_listes.py`, qui réécrit le bloc « Blind test » des `.md` : garder les deux d'accord.
+- Test : `docs/test-e2e-listes-jeu.mjs`.

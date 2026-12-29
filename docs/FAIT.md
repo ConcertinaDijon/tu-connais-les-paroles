@@ -569,3 +569,9 @@
 - Animateur qui joue : par défaut il répond sur la télécommande, où aucun bouton de buzz n'existait (le code l'interdisait, car il juge). Bouton ajouté ; la réponse reste masquée jusqu'à « 👁 Voir la réponse pour juger », qui lui retire ses buzz sur ce titre. Le buzz depuis l'onglet joueur est maintenant testé aussi.
 - « 🙈 Cacher » devient « 🙈 Masquer la réponse », grisé si rien n'est révélé.
 - `TCLP.VERSION` = 2026-12-29d. Tests complétés : `-buzzer`, `-blind-auto`, `-saut`, `-onglet-joueur`.
+
+## Session 73 — 29/12/2026 (P22 : listes par jeu, vidage sans coupure, artistes espacés)
+- Charger ou vider une liste dans un seul onglet ne touchait déjà qu'un jeu (vérifié, tuiles de la TV comprises). Deux cas reproduits où un autre jeu changeait : **télécommande ouverte dans deux onglets** (chacun réécrivait toutes les données depuis sa copie) et **synchro entre deux appareils** (un détail recopié d'un jeu à l'autre, lien ou durée, faisait passer une vieille liste pour la plus récente). Les deux sont corrigés. Cause exacte du test du 29/12 non confirmée (journaux non lus).
+- « 🗑 Vider la liste » ne met plus la TV en pause : la chanson en cours continue et « Révéler », points et décalage marchent encore, même après un rechargement du téléphone.
+- Blind test : jamais deux titres de suite du même artiste (accents, casse, « feat. », duos). 33 thèmes de `docs/listes/` réordonnés par `tools/make_listes.py`, sans titre perdu ; même règle au chargement, à « Démarrer la session », à « 🔀 Mélanger » et à « Suivant ». Exception : les 14 thèmes « Spécial … » d'un seul artiste, joués seuls.
+- Test `docs/test-e2e-listes-jeu.mjs` ; ses vérifications sur le vidage, les deux onglets et la synchro échouent bien sur l'ancien code. `TCLP.VERSION` inchangé (rien de nouveau sur la TV).
