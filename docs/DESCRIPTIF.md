@@ -82,7 +82,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 ## Candidat TCLP (session 29)
 - `data.lcand` = id du joueur candidat (exporté avec les données) ; `settings.lDirect` = envoi direct de la proposition à la TV.
 - Proposeur (P10) : `pstate.blind.own` = pid du joueur qui a proposé l'extrait (pas de points pour lui, réponses refusées) ; `pstate.lown` = pid du proposeur de la chanson TCLP en cours (moitié des points, pas de bonus au quiz). Calculés depuis `song.suggestedBy`. Scores avec demi-points possibles, affichés par `TCLP.fmtPts` (virgule).
-- `pstate.lcand = {pid, key, open}` ; `key` = id de la chanson + `:` + ligne cachée (stable pour ▶ / Rejouer). Le téléphone n'a jamais la ligne.
+- `pstate.lcand = {pid, key, open}` (complété en session 79) ; `key` = id de la chanson + `:` + ligne cachée (stable pour ▶ / Rejouer). Le téléphone n'a jamais la ligne.
 - Joueur → TV → animateur : `{t:'lwords', key, text}` (texte complet, envoyé par le bouton « Envoyer » du candidat après dictée et/ou correction dans `#lc-text`, P20). L'animateur le met dans `#l-prop` (remplace la proposition) et répond `{t:'lack', key, ok, text?, reason?}` (accusé de réception ou refus : plus candidat, ligne changée, déjà vérifié).
 - `L.award = {pid, pts}` : points donnés au candidat quand la vérification est juste ; « Annuler » les retire.
 - TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
@@ -313,3 +313,12 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `{t:'suggest', …, cat}` : `song.catProp` = catégorie choisie, ajoutée à `song.aussi`. `{t:'suggestCat', game, theme}` → `data.demandes[jeu][catégorie] = {pid, pseudo, at}` (12 h ; retirée par `startSession` ou ✖), réponse `ackSuggest{ok, cat}`. Les chansons d'une catégorie demandée n'ont pas de `suggestedBy`.
 - `remote.html` : dans chaque jeu, `.col-jeu` (boutons) puis `.col-liste` (session et liste) ; sans effet sur téléphone. Tablette et ordinateur : fin de `theme.css`, portrait 700 à 999 px de large (et 500 px de haut au moins, pour écarter un téléphone couché), paysage à partir de 1000 px. `section.session-on` = session en cours. Dans `#l-panel`, la classe `.prio` fait remonter un élément en paysage.
 - Test : `docs/test-e2e-ecrans.mjs` (`CAPTURES=dossier` pour les images).
+
+## Chanteurs, TCLP à plusieurs et fin de soirée (session 79)
+- Total `p.score` = blind + paroles + karaoké (+ points à la main). `p.k20` : total déjà converti ; `totauxKaraoke()` au chargement et à l'import.
+- `{t:'suggest', …, sing}` : `'tous'` ou `[ids]` (karaoké). `song.singers = [ids]`, `song.tous`, `song.singer` = texte. Toujours passer par `chanteursDe(song)`. `pstate.singing` = liste d'ids ; `pstate.queue[].avec`.
+- Note : `KV.singers` (et `KV.singer` = le premier) ; `kvote.singers`. Même moyenne pour chacun.
+- `data.lmode` = `solo` (`data.lcand`), `equipe` (`data.lteam`) ou `tous`. `candIds()` = qui répond. `pstate.lcand = {pid, ids, mode, key, open, prop, res, …}` : `prop` = réponse de l'équipe, `res` = résultats seulement après « Vérifier ».
+- `tous` : `L.multi = {rep:{pid:{t, alts}}, res}` ; `checkMulti()`, `multiCorrige(pid)`. TV : `scene.multi = {sur, rep, on, res}` (textes absents avant la vérification). Équipe : `scene.cand.ids`.
+- Propositions : `propos(jeu)`, `renderPropos()`, `poserVideo()` ; `TCLP_YT.liste(titre, artiste)`. `song.rattachee` : chanson de l'animateur, gardée si la proposition est retirée.
+- Fin : scène `{mode:'fin', fin}` et `pstate.fin` = `finVue()` = `{at, sub, rows, prix, chiffres}`. Compteurs `p.st` et `data.joues`, effacés avec « Scores à 0 ». `js/souvenir.js` dessine l'image (canvas) et le PDF sur place ; le téléphone garde l'image dans `tclp-souvenir`. Photos des joueurs comprises dans l'image, jamais envoyées par l'appli.

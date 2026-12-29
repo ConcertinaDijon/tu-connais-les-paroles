@@ -612,3 +612,14 @@
 - Chrome ancien : couleurs de secours pour les navigateurs sans `color-mix` (avant la version 111), où le bandeau devenait transparent et où le masque du blind test aurait pu laisser voir la vidéo. Essayé en entier sur Chromium 88.
 - Choix faits : une catégorie entière ne marque pas ses chansons comme « proposées » (sinon son proposeur n'aurait aucun point sur tout le thème) ; une par joueur en attente ; oubliée après 12 h. Une chanson proposée avec une catégorie passe comme les autres propositions, et reste aussi rangée dans cette catégorie.
 - `TCLP.VERSION` = 2026-12-29l (la TV relaie deux nouveaux messages). Nouveau test `docs/test-e2e-ecrans.mjs`.
+
+## Session 79 — 29/12/2026 (retours de la soirée d'essai : blind test, propositions, 12 joueurs, TCLP à plusieurs, fin de soirée)
+Demandes de LiLoo après un vrai essai à 4 joueurs (fil « P27 »). Version `2026-12-29m`.
+- **Blind test** : la vidéo ne se voit plus au début de l'extrait. Le masque arrivait en fondu (0,8 s) ; il est maintenant immédiat, et l'image de la vidéo est coupée (`#player-wrap.cache`) jusqu'à la révélation.
+- **Score total** : les notes de karaoké comptent. Les scores déjà enregistrés sont corrigés une seule fois (`p.k20`).
+- **12 joueurs** : pastilles du bas de la TV en colonnes égales, une seule ligne jusqu'à 14 joueurs (7 % de la hauteur environ), deux au-delà.
+- **Propositions, joueur** : au karaoké, « Qui va chanter ? » (moi, d'autres joueurs, tout le monde). **Animateur** : carte « 🙋 Propositions des joueurs » en tête de chaque liste (qui propose, qui chante, vidéo et paroles trouvées ou non), compteur sur l'onglet, bouton sous le gros bouton ; « 🔎 Trouver la vidéo » (5 choix, avec la clé YouTube), lien à coller, « 📝 Trouver les paroles ».
+- **Karaoké à plusieurs** : note unique donnée à chaque chanteur ; « 👥 Plusieurs » pour cocher les chanteurs à la main.
+- **TCLP** : à chaque chanson, un candidat, une équipe (une réponse, points pour chaque membre) ou chacun pour soi (chacun écrit ou dicte, réponses montrées ensemble après « Vérifier », corrigeables d'un toucher). Choix de LiLoo : le mode se décide à chaque chanson, avec dictée.
+- **Fin de soirée** (onglet Scores) : remerciements, podium, meilleurs de chaque jeu, chiffres sur la TV ; tableau souvenir en image ou PDF, fabriqué sur chaque téléphone (`js/souvenir.js`).
+- Test `docs/test-e2e-douze.mjs` : 12 joueurs, tout ce qui précède ; vérifié qu'il échoue bien avec l'ancien masque.

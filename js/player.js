@@ -189,6 +189,7 @@
         : m.cat ? `✓ Toute la catégorie « ${m.cat} » est proposée (${m.jeu}) : l'animateur est prévenu.`
         : m.theme ? (m.aLancer ? `✓ Elle est déjà dans la thématique « ${m.theme} » (${m.jeu}) : l'animateur est prévenu, il lancera cette thématique.` : `✓ Elle est déjà dans la thématique « ${m.theme} », en cours (${m.jeu}) : elle passera bientôt !`)
         : `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…`);
+      if (m.ok) { chante = null; renderChante(); }              // la prochaine proposition repart sur « Moi »
       if (sgAtt) { if (m.ok) catFaits.add(sgAtt); sgAtt = null; renderCat(); }
       else if (m.ok) { $('sg-title').value = ''; $('sg-artist').value = ''; $('sg-yt').value = ''; }
     }
@@ -203,15 +204,15 @@
     const k = state && state.kvote, box = $('kv-box');
     box.classList.toggle('hidden', !k);
     if (!k) { kvKey = null; return; }
-    const mine = k.singer === me.id;
+    const mine = (k.singers || [k.singer]).includes(me.id);
     if (k.key !== kvKey) {
       kvKey = k.key; myVote = null; $('kv-status').textContent = '';
       try { const v = JSON.parse(sessionStorage.getItem(KV_MEM) || 'null'); if (v && v.key === k.key) myVote = v.n; } catch (e) {}
       if (k.open && !mine) { setTab('jeu'); navigator.vibrate && navigator.vibrate(120); }
     }
     const r = k.result, res = r && r.n ? '⭐ ' + TCLP.fmtPts(r.avg) + ' / 20 (' + r.n + ' note' + (r.n > 1 ? 's' : '') + ')' : '';
-    $('kv-title').textContent = mine ? '🎤 C\'est toi qui chantes !' : '⭐ Note ' + k.pseudo + ' sur 20';
-    if (mine) $('kv-status').textContent = k.open ? 'Les autres te notent… (' + k.n + ' sur ' + k.sur + ')' : res ? res + ', ajouté à ton score karaoké !' : 'Aucune note reçue.';
+    $('kv-title').textContent = mine ? ((k.singers || []).length > 1 ? '🎤 C\'est vous qui chantez !' : '🎤 C\'est toi qui chantes !') : '⭐ Note ' + k.pseudo + ' sur 20';
+    if (mine) $('kv-status').textContent = k.open ? 'Les autres te notent… (' + k.n + ' sur ' + k.sur + ')' : res ? res + ', ajouté à ton score !' : 'Aucune note reçue.';
     else if (!k.open) $('kv-status').textContent = res || 'Notation terminée.';
     else if (!$('kv-status').textContent) $('kv-status').textContent = myVote != null ? noteOk() : 'Touche ta note.';
     $('kv-notes').classList.toggle('hidden', mine || !k.open);
@@ -277,7 +278,8 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   /* Langue de la dictée (P25) : celle de la chanson, envoyée par l'animateur ; un toucher sur FR / EN / PT la change jusqu'à la chanson suivante */
   let langCle = null, langChoisie = null;
-  const manche = () => state && (state.lcand && state.lcand.pid === me.id ? state.lcand : state.blind);
+  const suisCand = lc => !!lc && (lc.ids ? lc.ids.includes(me.id) : lc.pid === me.id);      // candidat, membre de l'équipe ou chacun pour soi
+  const manche = () => state && (suisCand(state.lcand) ? state.lcand : state.blind);
   function langue() {
     const m = manche(), cle = m ? m.key : null;
     if (cle !== langCle) { langCle = cle; langChoisie = null; }
@@ -398,7 +400,7 @@
   lcTxt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('lc-send').click(); } });
   $('lc-clear').onclick = () => { lcStop(); lcAlts = null; lcBase = ''; lcTxt.value = ''; lcSay(''); lcTxt.focus(); };
   $('lc-send').onclick = () => {
-    const lc = state && state.lcand; if (!lc || lc.pid !== me.id || !lc.open) { lcSay('⚠ Ce n\'est plus le moment de répondre : regarde la télé.', true); return; }
+    const lc = state && state.lcand; if (!suisCand(lc) || !lc.open) { lcSay('⚠ Ce n\'est plus le moment de répondre : regarde la télé.', true); return; }
     lcStop();
     const t = lcTxt.value.replace(/\s+/g, ' ').trim();
     if (!t) { lcSay('Dicte ou écris d\'abord ta réponse.', true); return; }
@@ -423,9 +425,16 @@
     $('lc-chrono').classList.remove('hidden'); maj(); if (lcC.running && !lcC.done) lcT = setInterval(maj, 250);
   }
   function renderCand() {
-    const lc = state && state.lcand, mine = !!(lc && lc.pid === me.id && lc.open);
+    const lc = state && state.lcand, mine = suisCand(lc) && lc.open;
+    const r = lc && lc.res && lc.res[me.id];                 // chacun pour soi : mon résultat après « Vérifier »
+    $('lc-res').classList.toggle('hidden', !(lc && lc.res && suisCand(lc)));
+    if (lc && lc.res) $('lc-res').textContent = !r ? 'Tu n\'as pas répondu cette fois.' : r.win ? '🎉 Bravo ! +' + TCLP.fmtPts(r.pts) + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté ! Regarde la bonne réponse sur la télé.';
     $('lc-box').classList.toggle('hidden', !mine);
-    if (!mine) { lcStop(); lcChrono(null); return false; }
+    if (!mine) { lcStop(); lcChrono(null); return !!(lc && lc.res && suisCand(lc)); }
+    const eq = lc.mode === 'equipe' && lc.ids.length > 1, noms = eq ? lc.ids.filter(x => x !== me.id).map(x => ((state.board || []).find(p => p.id === x) || {}).pseudo).filter(Boolean).join(', ') : '';
+    $('lc-title').textContent = eq ? '👥 À votre équipe ! Chantez la suite' : lc.mode === 'tous' ? '⚔️ Chacun pour soi ! Donne la suite' : '🎤 C\'est à toi ! Chante la suite';
+    $('lc-aide').textContent = eq ? 'Avec ' + noms + '. Une seule réponse pour l\'équipe : la dernière envoyée compte.' : lc.mode === 'tous' ? 'Personne ne voit ta réponse avant la vérification. Tu peux la corriger et la renvoyer jusque-là.' : 'L\'animateur reçoit ta réponse et l\'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu\'il n\'a pas vérifié.';
+    $('lc-equipe').textContent = eq && lc.prop ? '📝 ' + (lc.prop.pid === me.id ? 'Ta réponse' : 'Réponse de ' + lc.prop.nom) + ' pour l\'équipe : « ' + lc.prop.txt + ' »' : '';
     // P11 : combien de mots chercher (jamais les mots eux-mêmes)
     const n = lc.mots || 0, pl = n > 1 ? 's' : '';
     $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
@@ -496,6 +505,24 @@
     }
     $('cat-songs').innerHTML = h;
   }
+  /* Qui va chanter (karaoké seulement) : moi par défaut, d'autres joueurs à cocher, ou tout le monde. Envoyé avec la proposition : sing = 'tous' ou [ids]. */
+  let chante = null;                                        // null = moi ; 'tous' ; ou [ids]
+  const quiChante = () => $('sg-game').value !== 'karaoke' ? undefined : chante || [me.id];
+  function renderChante() {
+    $('sg-chante').classList.toggle('hidden', $('sg-game').value !== 'karaoke');
+    const l = ((state && state.board) || []).filter(p => p.id !== me.id && p.on !== false), ids = chante === 'tous' ? [] : chante || [me.id];
+    const b = (v, on, t) => `<button type="button" class="pill${on ? ' on' : ''}" data-ch="${esc(v)}" aria-pressed="${on}">${t}</button>`;
+    const h = b(me.id, ids.includes(me.id), '🎤 Moi') + l.map(p => b(p.id, ids.includes(p.id), `<img class="av s" src="${srcOf(p.id, p.avatar)}" alt="">${esc(p.pseudo)}`)).join('') + b('tous', chante === 'tous', '👥 Tout le monde');
+    if ($('sg-qui').dataset.h !== h) { $('sg-qui').innerHTML = h; $('sg-qui').dataset.h = h; }
+  }
+  $('sg-qui').onclick = e => {
+    const b = e.target.closest('[data-ch]'); if (!b) return;
+    const v = b.dataset.ch;
+    if (v === 'tous') chante = chante === 'tous' ? null : 'tous';
+    else { const l = chante === 'tous' ? [] : (chante || [me.id]).slice(), i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); chante = l.length ? l : null; }
+    renderChante();
+  };
+  $('sg-game').addEventListener('change', renderChante);
   $('sg-game').addEventListener('change', loadCat);
   $('cat-fams').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -522,7 +549,7 @@
     if ('suite' in b.dataset) { b.disabled = true; catAsk({ theme: cat.theme, de: cat.l.length }); return; }
     if ('libre' in b.dataset) { $('sg-title').value = cat.q; $('sg-libre').scrollIntoView(); $('sg-title').focus(); return; }
     const s = 'toute' in b.dataset ? null : cat.l[Number(b.dataset.i)];
-    const env = s ? { t: 'suggest', title: s[0], artist: s[1], yt: '', game: cat.game, cat: s[2] || cat.theme } : { t: 'suggestCat', theme: cat.theme, game: cat.game };
+    const env = s ? { t: 'suggest', title: s[0], artist: s[1], yt: '', game: cat.game, cat: s[2] || cat.theme, sing: quiChante() } : { t: 'suggestCat', theme: cat.theme, game: cat.game };
     sgOu = 'cat-status'; b.disabled = true; sgAtt = s ? catCle(s[0], s[1]) : catCle('', cat.theme);
     if (send(env)) { sgSay('Envoi…'); setTimeout(() => { if ($('cat-status').textContent === 'Envoi…') { sgAtt = null; sgSay('⚠ Pas de réponse, réessaie.'); renderCat(); } }, 6000); }
     else { sgAtt = null; b.disabled = false; sgSay('⚠ Pas de connexion, réessaie dans un instant.'); }
@@ -531,7 +558,7 @@
     sgOu = 'sg-status'; sgAtt = null;
     const title = $('sg-title').value.trim();
     if (!title) { $('sg-status').textContent = 'Il faut au moins un titre.'; return; }
-    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim(), game: $('sg-game').value, cat: $('sg-cat').value }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
+    $('sg-status').textContent = send({ t: 'suggest', title, artist: $('sg-artist').value.trim(), yt: $('sg-yt').value.trim(), game: $('sg-game').value, cat: $('sg-cat').value, sing: quiChante() }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
   };
   [$('a-title'), $('a-artist')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('a-send').click(); }));
 
@@ -551,14 +578,14 @@
   document.querySelectorAll('.player nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
   /* ---------- Affichage ---------- */
-  const MODES = { lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Proposer !',
+  const MODES = { fin: '🎉 Merci d\'avoir joué ! Ton tableau souvenir est dans l\'onglet Scores.', lobby: 'La partie va commencer…', home: 'La partie va commencer…', recap: '🏁 La session est terminée : regarde les scores sur l\'écran !', karaoke: '🎤 Karaoké en cours : chante, ou propose ta chanson dans l\'onglet Proposer !',
     lyrics: '📝 Tu connais les paroles ? Regarde l\'écran !', blind: '🎧 Blind test' };
   function render() {
     if (!me || !joined) return;
     $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo;
     if (state && state.mode !== lastMode) {                        // l'animateur change de jeu : le téléphone suit
       const first = lastMode === null; lastMode = state.mode;
-      setTab('jeu'); if (!first) navigator.vibrate && navigator.vibrate(120);
+      setTab(state.mode === 'fin' ? 'board' : 'jeu'); if (!first) navigator.vibrate && navigator.vibrate(120);
     }
     setZone();
     const ph = $('phase'), PH = PHASES[state ? state.mode : 'lobby'];
@@ -572,6 +599,7 @@
     const b = state && state.blind;
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
+    renderChante(); renderSouvenir();
     renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
     $('own-lyrics').classList.toggle('hidden', !(state && state.mode === 'lyrics' && state.lown === me.id));
     $('idle').classList.toggle('hidden', !!b || !!(state && (state.quiz || (state.kvote && state.kvote.open))) || cand);
@@ -611,7 +639,7 @@
       }
     }
     const rule = (state && state.suggest) || { ok: true };
-    const singing = !!(state && state.singing && state.singing === me.id);
+    const singing = !!(state && [].concat(state.singing || []).includes(me.id));
     const open = (!state || state.suggestOpen !== false) && rule.ok && !singing;
     $('sg-closed').textContent = singing ? 'Tu es en train de chanter : laisse les autres proposer !' : (state && state.suggestOpen === false) ? 'Les propositions sont fermées pour le moment.' : (rule.reason || 'Les propositions sont fermées pour le moment.');
     $('sg-closed').classList.toggle('hidden', open);
@@ -620,7 +648,7 @@
     if (open !== catPret) { catPret = open; renderCat(); }
     if (open && joined && tab === 'kara') loadCat();
     const q = (state && state.queue) || [];
-    $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
+    $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id || (s.avec || []).includes(me.id) ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
       : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';
   }
 
@@ -655,6 +683,24 @@
     navigator.vibrate && navigator.vibrate(40);
     $('bz-status').textContent = send({ t: 'buzz', key: b.key }) ? '🔔 Buzz envoyé…' : '⚠ Pas de connexion, réessaie dans un instant.';
   };
+
+  /* ---------- Tableau souvenir de la soirée (29/12/2026) ----------
+     L'animateur affiche la fin de soirée : state.fin (scores, meilleurs, chiffres). L'image est dessinée ici, sur ce téléphone (js/souvenir.js), puis
+     gardée dans le navigateur : on la retrouve dans l'onglet Scores même quand la télé est éteinte. Jamais envoyée sur Internet. */
+  const SOUV = 'tclp-souvenir';
+  let souvCle = '';
+  try { if (localStorage.getItem(SOUV)) $('sv-img').src = localStorage.getItem(SOUV); } catch (e) {}
+  const svMontre = () => $('sv-box').classList.toggle('hidden', !$('sv-img').getAttribute('src'));
+  svMontre();
+  function renderSouvenir() {
+    const f = state && state.fin; if (!f) return;
+    const cle = JSON.stringify(f) + Object.keys(photos).length; if (cle === souvCle) return;
+    souvCle = cle;
+    TCLP_SOUVENIR.creer(f, r => srcOf(r.id, r.avatar), 'url').then(u => { $('sv-img').src = u; svMontre(); try { localStorage.setItem(SOUV, u); } catch (e) {} })
+      .catch(e => J.log('warn', 'Tableau souvenir impossible : ' + e.message));
+  }
+  const svPartage = type => TCLP_SOUVENIR.depuis($('sv-img').src, type).then(TCLP_SOUVENIR.partager).then(t => { $('sv-status').textContent = t; }).catch(e => { $('sv-status').textContent = '⚠ ' + e.message; });
+  $('sv-image').onclick = () => svPartage('image'); $('sv-pdf').onclick = () => svPartage('pdf');
 
   /* ---------- Démarrage ---------- */
   if (me && room) { wantJoin = true; selAvatar = me.avatar; $('s-join').classList.add('hidden'); $('s-game').classList.remove('hidden'); $('me-av').src = avatarSrc(me.avatar, me.photo); $('me-name').textContent = me.pseudo; connect(); }

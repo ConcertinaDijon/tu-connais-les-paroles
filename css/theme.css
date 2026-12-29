@@ -453,6 +453,104 @@ section[data-mode=prep] .list li.replie{display:none}
 }
 @media (min-width:1000px) and (hover:none){ .remote .kbd-hint{display:none} }
 
+/* ========== Retours du 29/12/2026 ========== */
+/* TV, plus de 6 joueurs : une pastille = une colonne (avatar et points, pseudo dessous), sur une seule ligne jusqu'à 14 */
+.tv #scorebar.many{display:grid;grid-template-columns:repeat(var(--nb),minmax(0,11vw));justify-content:center;gap:.6vh .5vw;padding:.8vh 1vw}
+.tv #scorebar.many .pc{display:grid;grid-template-columns:2.6vw minmax(0,1fr);column-gap:.4vw;row-gap:0;align-items:center;border-radius:.9vw;padding:.3vh .5vw;font-size:1.25vw;line-height:1.1}
+.tv #scorebar.many .pc img{width:2.6vw;height:2.6vw}
+.tv #scorebar.many .pc span{grid-row:2;grid-column:1/3;max-width:none;text-align:center}
+.tv #scorebar.many .pc b{grid-row:1;grid-column:2;margin:0;font-size:1.6vw}
+.tv #scorebar.many .ck{right:auto;left:-.2vw}
+.tv #scorebar.many .pc .pts{position:absolute;right:.2vw;top:.3vh;font-size:1.1vw;padding:0 .4vw}
+/* TCLP : équipe, chacun pour soi */
+.tv #multi{position:absolute;z-index:13;left:50%;transform:translateX(-50%);bottom:calc(var(--sbh,0px) + 1.5vh);font-size:2vw;font-weight:800;background:rgba(12,10,23,.85);border-radius:3vw;padding:.8vh 2vw}
+.tv #multi.res{left:2vw;right:2vw;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh 1vw;background:none;padding:0;font-size:1.9vw}
+.tv #multi.res.many{grid-template-columns:repeat(3,minmax(0,1fr));font-size:1.45vw}
+.tv #multi .mr{display:flex;align-items:center;gap:.8vw;background:#3a1020;border:.25vw solid #ff5a6e;border-radius:1vw;padding:.6vh .8vw}
+.tv #multi .mr.ok{background:#0c3d28;border-color:#2ee88f}
+.tv #multi .mr img{width:2.2em;height:2.2em;border-radius:50%;flex:none}
+.tv #multi .mr span{flex:1;min-width:0;text-align:left}
+.tv #multi .mr b,.tv #multi .mr q{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #multi .mr q{font-weight:500}
+.tv #multi .mr i{font-style:normal;font-weight:900;color:#ff8d9b}
+.tv #multi .mr.ok i{color:#2ee88f}
+.tv .multires #lyrics{justify-content:flex-start;padding-top:12vh}
+.tv .multires #lyrics .l.past,.tv .multires #lyrics .l:empty{display:none}
+/* Fin de soirée */
+.tv #fin{z-index:41;background:radial-gradient(circle at 50% 0,#4a1c86,#170d2e 65%,#0c0a17);gap:1.2vh;padding:2vh 2.5vw;overflow:hidden}
+.tv #fin h2{font-size:4.6vw;margin:0;color:#ffd166;font-weight:900;line-height:1.1}
+.tv #fin .fsub{font-size:2.2vw}
+.tv #fin .fgrid{display:flex;gap:2.5vw;width:100%;align-items:center;justify-content:center}
+.tv #fin .fg{flex:1.25;min-width:0;max-width:56vw}
+.tv #fin .podium{display:flex;justify-content:center;align-items:flex-end;gap:2vw}
+.tv #fin .pod{width:15vw;display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.1);border-radius:1.4vw;padding:1.2vh .5vw}
+.tv #fin .p1{order:2;padding-bottom:5vh;background:rgba(255,209,102,.22)}.tv #fin .p2{order:1;padding-bottom:3vh}.tv #fin .p3{order:3}
+.tv #fin .pod img{width:7.5vw;height:7.5vw;border-radius:50%;background:#fff}
+.tv #fin .p1 img{width:10vw;height:10vw}
+.tv #fin .pod b{font-size:2vw;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #fin .pod span{font-size:2.6vw;font-weight:900;color:#ffd166}
+.tv #fin .freste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vh .8vw;margin-top:1.6vh;font-size:1.6vw}
+.tv #fin .freste.serre{grid-template-columns:repeat(4,minmax(0,1fr));font-size:1.25vw}
+.tv #fin .freste div{display:flex;align-items:center;gap:.5vw;background:rgba(255,255,255,.1);border-radius:.8vw;padding:.4vh .7vw}
+.tv #fin .freste img{width:2.2em;height:2.2em;border-radius:50%;background:#fff}
+.tv #fin .freste span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #fin .freste b{color:#ffd166}
+.tv #fin .fprix{flex:1;min-width:0;display:grid;gap:1vh}
+.tv #fin .fprix div{display:flex;align-items:center;gap:1.2vw;background:rgba(255,255,255,.1);border-radius:1vw;padding:.7vh 1.2vw;text-align:left}
+.tv #fin .fprix i{font-style:normal;font-size:2.8vw}
+.tv #fin .fprix span{min-width:0}
+.tv #fin .fprix small,.tv #fin .fprix b,.tv #fin .fprix em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #fin .fprix small{font-size:1.3vw;color:#ffd166}.tv #fin .fprix b{font-size:2vw;line-height:1.15}.tv #fin .fprix em{font-size:1.3vw}
+.tv #fin .fpied{font-size:1.6vw}
+.tv #fin .cf{position:absolute;top:-4vh;width:1vw;height:1.6vw;opacity:.8;animation:cf 6s linear infinite}
+@keyframes cf{to{transform:translateY(108vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.tv #fin .cf{display:none}}
+/* Télécommande : propositions des joueurs */
+nav button{position:relative}
+nav .nb{position:absolute;top:3px;left:calc(50% + 12px);min-width:20px;padding:1px 5px;border-radius:12px;background:#2ee88f;color:#04130b;font-style:normal;font-size:13px;font-weight:900;line-height:18px}
+nav .nb.ko{background:#ff5a6e;color:#1a0408}
+.prop-lien{display:block;width:100%;margin-bottom:12px}
+.prop-lien.haut{display:none}
+.prop{padding:12px 0;border-top:1px solid rgba(255,255,255,.18)}
+.prop .row{margin-top:8px}
+.prop-h{display:flex;gap:10px;align-items:center}
+.prop-h>div{min-width:0}
+.prop-h small{display:block;font-size:14px;color:#d3cee4}
+.prop-t{display:block;font-size:18px;line-height:1.25}
+.prop .tag{font-size:14px;padding:4px 10px;font-weight:700}
+.prop input{flex:1;min-width:9em}
+.prop-vids>div{display:flex;gap:6px;margin-top:6px}
+.prop-vids .btn:first-child{flex:1;text-align:left;min-width:0}
+.prop-vids small{display:block;font-weight:400}
+.coches{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.coche{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 12px;min-height:44px;border:2px solid #5a5288;border-radius:22px;color:var(--txt);font-size:15px}
+.coche input{width:20px;height:20px;min-height:0!important;margin:0}
+@media (min-width:1000px){       /* tablette en paysage, ordinateur : la carte est déjà en haut à droite ; elle défile seule pour laisser voir la liste */
+  .prop-lien{display:none}
+  .remote .prop-card{max-height:42vh;overflow-y:auto}
+  /* pendant une session, la liste passe avant : un bouton en haut de la colonne mène aux propositions */
+  .remote section.session-on[data-mode=anim]>.col-liste{display:flex;flex-direction:column}
+  .remote section.session-on[data-mode=anim] .prop-card{order:1;max-height:none;margin-top:12px;flex:none}
+  .remote section.session-on[data-mode=anim] .prop-lien.haut{display:block;margin-bottom:8px}
+  nav .nb{left:auto;right:10px;top:12px}
+  #l-panel>.lm-lbl{display:none}
+  #l-panel>#l-solo{margin-top:4px}
+}
+/* Télécommande : qui répond au TCLP */
+.lm-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lm-choix .btn{min-height:48px;padding:6px 4px}
+.lm-choix .btn.ok{background:var(--z);color:var(--ink);font-weight:900}
+#l-panel:not([data-lm=equipe]) #l-equipe,#l-panel:not([data-lm=tous]) #l-tous,#l-panel[data-lm=equipe] #l-cand,#l-panel[data-lm=tous] #l-solo,#l-panel[data-lm=tous] #l-prop,#l-panel[data-lm=tous] #l-prop-lbl,#l-panel[data-lm=tous] #l-showprop,#l-panel[data-lm=tous] #l-heard{display:none}
+.rep{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:6px 10px;border:2px solid #5a5288;border-radius:12px;background:#1b1630;color:var(--txt);font:inherit;text-align:left}
+.rep span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rep i{font-style:normal;font-weight:900}
+.rep.ok{border-color:#2ee88f}.rep.ko{border-color:#ff5a6e}
+/* Joueur : souvenir */
+#lc-equipe:empty{display:none}
+.prop a.btn{text-decoration:none}
+#sv-img{display:block;width:100%;border-radius:12px;margin-bottom:10px}
+.pill .av{margin-right:6px}
+
 /* ========== Navigateurs sans color-mix (Chrome avant 111) ==========
    Une déclaration qui mélange var() et color-mix() y devient transparente : sans ce bloc, le bandeau laisse voir ce qui défile
    dessous, et le masque du blind test laisse voir la vidéo. */

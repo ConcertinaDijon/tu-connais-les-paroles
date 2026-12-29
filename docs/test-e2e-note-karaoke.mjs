@@ -45,7 +45,7 @@ check('joueur rechargé : sa note est retrouvée', await bob.$eval('#kv-notes bu
 await anim.reload(); await anim.waitForSelector('#dot.on', { timeout: 15000 }); await pause(700);
 check('télécommande rechargée : la notation continue', await anim.isVisible('#k-note-live') && /3 note/.test(await anim.textContent('#k-note-etat')) && cle === await cleNote());
 await touche('#k-note-end'); await pause(700);
-check('moyenne 14,33 → 14,5 au score karaoké, total inchangé', JSON.stringify(await kara('Anna')) === '[0,14.5]', JSON.stringify(await kara('Anna')));
+check('moyenne 14,33 → 14,5 au score karaoké et au total', JSON.stringify(await kara('Anna')) === '[14.5,14.5]', JSON.stringify(await kara('Anna')));
 check('TV : bandeau 14,5 / 20, panneau fermé', /14,5 \/ 20/.test(await tv.textContent('#bn-title')) && !(await tv.isVisible('#knote')), await tv.textContent('#bn-title'));
 check('joueurs : résultat', /14,5/.test(await bob.textContent('#kv-status')) && /14,5/.test(await anna.textContent('#kv-status')) && !(await bob.isVisible('#kv-notes')));
 await tv.waitForTimeout(700); await tv.screenshot({ path: '/tmp/p26-tv-resultat.png' });

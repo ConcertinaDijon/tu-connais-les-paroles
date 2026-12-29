@@ -246,3 +246,8 @@
 - Tests en parallèle : `unshare -n` (réseau isolé) bloque les tests, copier le dépôt et changer les ports 8080 / 9000 marche.
 - Série complète (53 tests, 3 copies) : `-liens`, `-fiche-unique` et `-themes-proposees` échouent, et échouent aussi sur le code d'avant P27. `-saut` est instable : il passe ou échoue d'une fois à l'autre (« reculer après l'arrêt », « deux appuis »), sur l'ancien code comme sur le nouveau.
 - `-themes-proposees` : après le rechargement de la télécommande, le téléphone revient sur l'onglet « Jeu » alors que le test attend « Proposer ». À corriger dans le test.
+
+## Session 79 — 29/12/2026 (retours de la soirée d'essai : blind test, propositions, 12 joueurs, TCLP à plusieurs, fin de soirée)
+- Blind test, vidéo visible une fraction de seconde : le masque avait une transition d'opacité **dans les deux sens**. Ne jamais faire apparaître en fondu ce qui cache une réponse ; seulement le faire disparaître en fondu.
+- Copies du dépôt pour lancer des tests en parallèle : `rsync` n'est pas installé, utiliser `tar`. Chaque copie a ses ports (8080 et 9000 remplacés dans `docs/*.mjs`).
+- Tablette en paysage : la carte des propositions, placée avant la liste, la repoussait hors de l'écran (vu par `test-e2e-ecrans`). Pendant une session elle passe après la liste, et un bouton en haut de la colonne y mène.

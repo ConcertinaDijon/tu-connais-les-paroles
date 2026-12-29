@@ -50,5 +50,15 @@ window.TCLP_YT = (function () {
     }
     return null;
   }
-  return { cle, setCle, chercher, note };
+  // Choix à la main (propositions des joueurs) : les 5 vidéos les plus plausibles, audio officiel d'abord. Ni clip, ni paroles, ni reprise, ni live.
+  async function liste(title, artist) {
+    const s = await api('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '20', regionCode: 'FR', q: [artist, title, 'audio'].filter(Boolean).join(' ') });
+    const ids = (s.items || []).map(x => x.id && x.id.videoId).filter(Boolean);
+    if (!ids.length) return [];
+    const v = await api('videos', { part: 'snippet,contentDetails,status', id: ids.join(',') });
+    return (v.items || []).map(x => ({ yt: x.id, titre: x.snippet.title || '', chaine: x.snippet.channelTitle || '', duree: secondes(x.contentDetails && x.contentDetails.duration), n: note(x, title, artist), ko: x.status && x.status.embeddable === false }))
+      .filter(x => x.n || (!x.ko && x.duree >= 60 && x.duree <= 600 && !INTERDITS.test(simple(x.titre).replace(nu(title), ' '))))
+      .sort((p, q) => q.n - p.n).slice(0, 5).map(x => ({ yt: x.yt, titre: x.titre, chaine: x.chaine, duree: x.duree, officiel: x.n > 0 }));
+  }
+  return { cle, setCle, chercher, liste, note };
 })();

@@ -436,3 +436,12 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Sur la **Galaxy Tab A (SM-T510)** : ouvrir la télécommande en portrait puis en paysage ; boutons faciles à toucher, rien de coupé. Noter la version de Chrome (menu ⋮ › Paramètres › À propos).
 - [ ] (LiLoo) Tablette, clavier ouvert (proposition du candidat, recherche de thème) : le champ reste visible.
 - [ ] (LiLoo) Sur un vrai téléphone de joueur : taille des textes, parcours du catalogue, proposer une chanson puis une catégorie.
+
+## Session 79 — 29/12/2026 (retours de la soirée d'essai : blind test, propositions, 12 joueurs, TCLP à plusieurs, fin de soirée)
+Recharger la page de la TV, la télécommande et les téléphones avant d'essayer.
+- [ ] (LiLoo) Vraie TV, vraies vidéos : aucune image de la vidéo au début des extraits, y compris juste après une révélation (YouTube est inaccessible depuis Claude : vérifié seulement sur l'affichage de la page).
+- [ ] (LiLoo) « 🔎 Trouver la vidéo » avec la vraie clé YouTube, et « 📋 Coller » sur le téléphone ou la tablette.
+- [ ] (LiLoo) TCLP « Chacun pour soi » : dictée au micro sur plusieurs téléphones **en même temps** (Android et iPhone) ; les voix des voisins peuvent gêner.
+- [ ] (LiLoo) Partage de l'image et du PDF souvenir sur Android et iPhone.
+- [ ] (LiLoo) Totaux de la soirée d'essai : karaoké bien ajouté.
+- [x] (test auto) 12 joueurs, scores, propositions, équipe, chacun pour soi, écran de fin, image et PDF.

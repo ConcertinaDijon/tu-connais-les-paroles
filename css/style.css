@@ -27,6 +27,7 @@ body.tv{overflow:hidden;background:#000}
 .tv #saut{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:40;padding:2vh 3vw;border-radius:2vw;background:rgba(0,0,0,.72);color:#fff;font-size:5vw;font-weight:800;pointer-events:none}
 .tv #player-wrap.dim{opacity:.25;filter:blur(2px)}
 .tv #player-wrap.off{opacity:0}
+.tv #player-wrap.cache{opacity:0;transition:none}   /* blind test pas encore révélé : la vidéo joue mais ne peut pas se voir, même sous le masque */
 .tv .layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .tv #start{z-index:50;background:rgba(11,8,32,.96);gap:2vh}
 .tv #start button{font-size:3vw;padding:2vh 4vw;border-radius:2vw;border:0.4vw solid var(--gold);background:var(--pink);color:#fff}
@@ -69,8 +70,8 @@ body.tv{overflow:hidden;background:#000}
 .tv #titlecard{z-index:6;gap:2vh}
 .tv #titlecard h2{font-size:5vw;margin:0;color:var(--gold)}
 .tv #titlecard p{font-size:2.6vw;margin:0}
-.tv #mask{z-index:8;background:radial-gradient(circle at 50% 40%,#341a7a 0,#0b0820 70%);gap:3vh;transition:opacity .8s}
-.tv #mask.gone{opacity:0;pointer-events:none}
+.tv #mask{z-index:8;background:radial-gradient(circle at 50% 40%,#341a7a 0,#0b0820 70%);gap:3vh}      /* le masque arrive d'un coup : en fondu, la vidéo se voyait au début de l'extrait (29/12) */
+.tv #mask.gone{opacity:0;pointer-events:none;transition:opacity .8s}
 .tv #mask .label{font-size:3vw;color:var(--muted);letter-spacing:.4vw;text-transform:uppercase}
 .tv #mask .num{font-size:7vw;font-weight:800;color:var(--gold)}
 .tv .eq{display:flex;gap:.8vw;height:18vh;align-items:flex-end}

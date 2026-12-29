@@ -73,8 +73,10 @@
       <p class="muted" id="qz-status"></p>
     </div>
 
+    <div id="lc-res" class="card center said hidden" aria-live="polite"></div>
     <div id="lc-box" class="card hidden">
-      <h2>🎤 C'est à toi ! Chante la suite</h2>
+      <h2 id="lc-title">🎤 C'est à toi ! Chante la suite</h2>
+      <p id="lc-equipe" class="said" aria-live="polite"></p>
       <p id="lc-size" class="said"></p>
       <p id="lc-chrono" class="said hidden" aria-live="off"></p>
       <div class="row langues" data-langues></div>
@@ -84,7 +86,7 @@
       <textarea id="lc-text" class="lc-text" maxlength="200" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Les paroles qui manquent"></textarea>
       <div class="row"><button class="btn p big" id="lc-send" type="button">📤 Envoyer à l'animateur</button><button class="btn s" id="lc-clear" type="button">✖ Effacer</button></div>
       <p class="said" id="lc-status" aria-live="polite"></p>
-      <p class="muted">L'animateur reçoit ta réponse et l'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu'il n'a pas vérifié.</p>
+      <p class="muted" id="lc-aide">L'animateur reçoit ta réponse et l'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu'il n'a pas vérifié.</p>
     </div>
 
     <div id="blind-box" class="card hidden">
@@ -124,6 +126,7 @@
       <div id="sg-closed" class="alert hidden">Les propositions sont fermées pour le moment.</div>
       <label for="sg-game">Pour quel jeu ?</label>
       <select id="sg-game"><option value="karaoke">🎤 Karaoké</option><option value="blind">🎧 Blind test</option><option value="lyrics">📝 Tu connais les paroles ?</option></select>
+      <div id="sg-chante"><label>Qui va chanter ? (plusieurs choix possibles)</label><div class="pills" id="sg-qui" role="group" aria-label="Qui va chanter"></div></div>
       <h3 class="cat-h">📚 Dans le catalogue</h3>
       <div id="cat-box">
         <input type="search" id="cat-q" placeholder="🔎 Un titre ou un artiste" aria-label="Chercher un titre ou un artiste dans le catalogue" autocomplete="off" autocorrect="off" maxlength="60">
@@ -152,13 +155,17 @@
   </section>
 
   <section id="tab-board" class="hidden">
+    <div class="card hidden" id="sv-box"><h2>🎉 Souvenir de la soirée</h2>
+      <img id="sv-img" alt="Tableau souvenir : scores, meilleurs de chaque jeu et chiffres de la soirée">
+      <div class="row"><button class="btn p big" id="sv-image" type="button">🖼 Garder ou partager l'image</button><button class="btn" id="sv-pdf" type="button">📄 En PDF</button></div>
+      <p class="said" id="sv-status" aria-live="polite"></p></div>
     <div class="card"><h2>🏆 Classement</h2><ol id="board" class="list"></ol></div>
     <div class="card"><h2>📏 Qui donne les points ?</h2>
       <ul class="rules">
         <li><b>🎧 Blind test</b> : l'appli, dès que tu réponds (titre, artiste, bonus aux 3 plus rapides). L'animateur peut corriger.</li>
         <li><b>📝 Tu connais les paroles ?</b> : l'appli donne les points du niveau au candidat si tous les mots cachés sont justes ; l'animateur peut annuler. Quiz : l'appli.</li>
         <li><b>🙈 Ta chanson</b> (celle que tu as proposée) : tu connais la réponse ! Blind test : pas de points pour toi sur ce titre. Tu connais les paroles ? : moitié des points et pas de bonus du plus rapide au quiz.</li>
-        <li><b>🎤 Karaoké</b> : vous, en votant pour le chanteur.</li>
+        <li><b>🎤 Karaoké</b> : vous ! Chacun note sur 20, sauf ceux qui chantent. La moyenne s'ajoute au score total.</li>
       </ul></div>
     <button class="btn" id="change-me" style="margin:8px 12px">Changer de pseudo ou d'avatar</button>
   </section>
@@ -174,6 +181,7 @@
 <script src="js/common.js"></script>
 <script src="js/journal.js"></script>
 <script src="js/avatars.js"></script>
+<script src="js/souvenir.js"></script>
 <script src="js/player.js"></script>
 </body>
 </html>

@@ -77,7 +77,8 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <div class="step-box anim-only" id="step-karaoke"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
   <div class="card anim-only" id="k-note">
     <div id="k-note-prep">
-      <div class="row"><label for="k-chanteur" class="sr-only">Chanteur à noter</label><select id="k-chanteur" style="flex:1;min-width:9em"></select><label class="inline" style="margin:0">⏱ <input type="number" id="k-note-sec" min="10" max="180" step="5" style="width:4.5em" aria-label="Durée de la notation en secondes"> s</label></div>
+      <div class="row"><label for="k-chanteur" class="sr-only">Chanteur à noter</label><select id="k-chanteur" style="flex:1;min-width:9em"></select><button class="btn s" type="button" id="k-plusieurs" aria-pressed="false">👥 Plusieurs</button><label class="inline" style="margin:0">⏱ <input type="number" id="k-note-sec" min="10" max="180" step="5" style="width:4.5em" aria-label="Durée de la notation en secondes"> s</label></div>
+      <div class="coches hidden" id="k-qui"></div>
       <button class="btn p big" id="k-note-go" type="button" style="margin-top:8px;width:100%">⭐ Noter le chanteur</button>
       <div class="muted" id="k-note-info" style="margin-top:6px"></div>
     </div>
@@ -180,13 +181,16 @@ body:not(.soiree) .soiree-only { display: none !important; }
     </div>
     <div id="l-stop-alert" class="alert hidden" style="margin-top:10px">⏸ Arrêt ! Le candidat chante la suite. Tapez sa proposition.</div>
     <div id="l-chrono-box" class="row hidden" style="margin-top:8px"><span class="muted">⏱ Minuteur du candidat</span><b id="l-chrono" style="font-size:22px;color:var(--gold)">—</b><button class="btn s" id="l-chrono-pause">⏸ Pause</button><button class="btn s" id="l-chrono-plus">+15 s</button></div>
-    <label class="prio" for="l-cand">Candidat (il dicte ou écrit sur son téléphone)</label>
-    <div class="row prio"><select id="l-cand" style="flex:1"></select><label class="inline"><input type="checkbox" id="l-direct"> Envoi direct à la TV</label></div>
+    <label class="prio lm-lbl">Qui répond ? (réponse dictée ou écrite sur le téléphone)</label>
+    <div class="lm-choix prio" role="group" aria-label="Qui répond"><button type="button" class="btn s" data-lm="solo">🎤 Un candidat</button><button type="button" class="btn s" data-lm="equipe">👥 Une équipe</button><button type="button" class="btn s" data-lm="tous">⚔️ Chacun pour soi</button></div>
+    <div class="coches prio" id="l-equipe"></div>
+    <div class="prio" id="l-tous" aria-live="polite"></div>
+    <div class="row prio" id="l-solo"><select aria-label="Candidat" id="l-cand" style="flex:1"></select><label class="inline"><input type="checkbox" id="l-direct"> Envoi direct à la TV</label></div>
     <div id="l-own" class="alert hidden prio" style="margin-top:6px"></div>
     <div id="l-heard" class="muted hidden prio"></div>
     <label class="prio">Paroles attendues (visible par vous seul)</label>
     <div id="l-truth" class="muted prio" style="font-size:16px;color:var(--gold)"></div>
-    <label class="prio">Proposition du candidat</label>
+    <label class="prio" id="l-prop-lbl">Proposition du candidat ou de l'équipe</label>
     <input class="prio" id="l-prop" placeholder="Tapez ce que le candidat a chanté">
     <div class="grid3" id="l-actions" style="margin-top:8px">
       <button class="btn" id="l-showprop">📺 Afficher</button>
@@ -228,13 +232,19 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <div class="row"><button class="btn p" id="p-qr">📺 QR code joueurs sur la TV</button><button class="btn" id="p-reset">Scores à 0</button></div>
     <p class="muted">Les joueurs scannent le QR code de la TV, choisissent un pseudo et un avatar. S'il y a des joueurs, ce sont eux qui sont affichés et comptés ; sinon, les équipes ci-dessous.</p>
   </div>
+  <div class="card" id="fin-card">
+    <h2 style="margin-top:0">🎉 Fin de soirée</h2>
+    <p class="muted">Remerciements, podium, meilleurs de chaque jeu et chiffres de la soirée sur la TV. Chaque joueur peut alors garder le tableau souvenir depuis son téléphone.</p>
+    <div class="row"><button class="btn p" id="fin-go">🎉 Afficher sur la TV</button><button class="btn" id="fin-image">🖼 Image souvenir</button><button class="btn" id="fin-pdf">📄 PDF</button></div>
+    <p class="muted" id="fin-status" aria-live="polite"></p>
+  </div>
   <div class="card" id="rules-card">
     <h2 style="margin-top:0">📏 Qui donne les points ?</h2>
     <ul class="rules">
       <li><b>🎧 Blind test</b> : l'appli, dès qu'une réponse arrive (titre, artiste, bonus aux 3 plus rapides). L'animateur corrige d'un toucher.</li>
-      <li><b>📝 Tu connais les paroles ?</b> : l'appli, au candidat, si tous les mots cachés sont justes après « Vérifier » (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.</li>
+      <li><b>📝 Tu connais les paroles ?</b> : l'appli, au candidat, à chaque membre de l'équipe ou à chaque joueur (chacun pour soi), si tous les mots cachés sont justes après « Vérifier » (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.</li>
       <li><b>🙈 Chanson proposée par un joueur</b> : il connaît la réponse. Blind test : aucun point pour lui sur ce titre (les bonus vont aux autres). Tu connais les paroles ? : moitié des points (0,5 · 1 · 2,5 · 5) et pas de bonus du plus rapide au quiz.</li>
-      <li><b>🎤 Karaoké</b> : les joueurs, par leur vote (moyenne × 2).</li>
+      <li><b>🎤 Karaoké</b> : la moyenne des notes sur 20 données par tout le monde, sauf ceux qui chantent. Elle compte dans le score total.</li>
     </ul>
   </div>
 
@@ -366,9 +376,9 @@ body:not(.soiree) .soiree-only { display: none !important; }
 </section>
 
 <nav>
-  <button data-tab="karaoke" class="act"><span>🎤</span>Karaoké</button>
-  <button data-tab="blind"><span>🎧</span>Blind test</button>
-  <button data-tab="lyrics"><span>📝</span>Paroles</button>
+  <button data-tab="karaoke" class="act"><span>🎤</span>Karaoké<i class="nb hidden"></i></button>
+  <button data-tab="blind"><span>🎧</span>Blind test<i class="nb hidden"></i></button>
+  <button data-tab="lyrics"><span>📝</span>Paroles<i class="nb hidden"></i></button>
   <button data-tab="scores"><span>🏆</span>Scores</button>
 </nav>
 
@@ -451,6 +461,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/paroles.js"></script>
 <script src="js/recherche.js"></script>
 <script src="js/synchro.js"></script>
+<script src="js/souvenir.js"></script>
 <script src="js/remote.js"></script>
 </body>
 </html>
