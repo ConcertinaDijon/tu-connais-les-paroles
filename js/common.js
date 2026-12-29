@@ -508,8 +508,10 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-29m';
-  return { VERSION, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  const VERSION = '2026-12-29n';
+  /* Date d'une partie ('2026-12-31', ou un instant) en toutes lettres : « jeudi 31 décembre 2026 » */
+  const jourLong = d => { const j = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T12:00:00' : d); return isNaN(j) ? '' : j.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+  return { VERSION, jourLong, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */

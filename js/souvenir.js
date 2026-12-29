@@ -1,5 +1,5 @@
 /* Tableau souvenir de la soirée : dessiné sur place (canvas), sans rien envoyer sur Internet. Utilisé par les joueurs et l'animateur.
-   fin = {at, sub, rows: [{id, pseudo, avatar, score, sc, rang}], prix: [{ico, t, qui, v}], chiffres: [texte]} (finVue dans remote.js).
+   fin = {at, nom, date, sub, rows: [{id, pseudo, avatar, score, sc, rang}], prix: [{ico, t, qui, v}], chiffres: [texte]} (finVue dans remote.js).
    creer(fin, src(row), type) → adresse data: ('url') ou fichier ('image', 'pdf') ; depuis(adresse, type) → fichier ; partager(fichier) → message. */
 window.TCLP_SOUVENIR = (function () {
   const W = 1080, M = 60, POLICE = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif';
@@ -23,10 +23,10 @@ window.TCLP_SOUVENIR = (function () {
     };
     const boite = (x, y, w, h, coul) => { const r = 24; g.fillStyle = coul; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); };
     const rond = (r, x, y, d, bord) => { const i = im.get(r.id); g.save(); g.beginPath(); g.arc(x, y, d / 2, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); if (i) g.drawImage(i, x - d / 2, y - d / 2, d, d); g.restore(); if (bord) { g.lineWidth = 8; g.strokeStyle = bord; g.beginPath(); g.arc(x, y, d / 2, 0, 7); g.stroke(); } };
-    const jour = new Date(fin.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const jour = TCLP.jourLong(fin.date || fin.at);
     txt('🎤 Tu connais les paroles ?', W / 2, 90, 44, { al: 'center', coul: '#ffd166' });
     txt('Merci à toutes et à tous !', W / 2, 175, 70, { al: 'center', gras: 900 });
-    txt('Soirée du ' + jour + (fin.sub ? ' · ' + fin.sub : ''), W / 2, 235, 34, { al: 'center', gras: 500, coul: '#e4dcf7' });
+    txt(fin.nom ? fin.nom + ' · ' + jour : 'Soirée du ' + jour + (fin.sub ? ' · ' + fin.sub : ''), W / 2, 235, 34, { al: 'center', gras: 500, coul: '#e4dcf7' });
     let y = 290;
     if (top.length) {
       const col = ['#ffd166', '#d5dbe6', '#e0975a'], med = ['🥇', '🥈', '🥉'], X = top.length === 1 ? [W / 2] : top.length === 2 ? [350, 730] : [W / 2, 220, 860];

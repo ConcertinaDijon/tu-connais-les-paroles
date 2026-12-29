@@ -445,3 +445,7 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 - [ ] (LiLoo) Partage de l'image et du PDF souvenir sur Android et iPhone.
 - [ ] (LiLoo) Totaux de la soirée d'essai : karaoké bien ajouté.
 - [x] (test auto) 12 joueurs, scores, propositions, équipe, chacun pour soi, écran de fin, image et PDF.
+
+## Session 80 — 29/12/2026 (lancer et terminer une partie, avec nom et date)
+- [ ] (LiLoo) Lancer une partie avec un nom sur la vraie TV (jingle, nom, date), puis la terminer : le souvenir porte le nom et la date.
+- [x] (test auto) Lancement, correction du nom, fin, reprise, parties précédentes, téléphone de 360 px.

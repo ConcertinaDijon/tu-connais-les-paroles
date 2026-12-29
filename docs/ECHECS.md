@@ -251,3 +251,6 @@
 - Blind test, vidéo visible une fraction de seconde : le masque avait une transition d'opacité **dans les deux sens**. Ne jamais faire apparaître en fondu ce qui cache une réponse ; seulement le faire disparaître en fondu.
 - Copies du dépôt pour lancer des tests en parallèle : `rsync` n'est pas installé, utiliser `tar`. Chaque copie a ses ports (8080 et 9000 remplacés dans `docs/*.mjs`).
 - Tablette en paysage : la carte des propositions, placée avant la liste, la repoussait hors de l'écran (vu par `test-e2e-ecrans`). Pendant une session elle passe après la liste, et un bouton en haut de la colonne y mène.
+
+## Session 80 — 29/12/2026 (lancer et terminer une partie, avec nom et date)
+- En-tête de la télécommande sur téléphone (360 px) : aucune place pour un bouton de plus, il était écrasé sans que la page déborde. « Soirée » n'y montre plus que 🎉. Vérifier `scrollWidth <= clientWidth` du bouton, pas seulement la largeur de la page.

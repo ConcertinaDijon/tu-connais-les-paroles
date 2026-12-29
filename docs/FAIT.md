@@ -623,3 +623,11 @@ Demandes de LiLoo après un vrai essai à 4 joueurs (fil « P27 »). Version `20
 - **TCLP** : à chaque chanson, un candidat, une équipe (une réponse, points pour chaque membre) ou chacun pour soi (chacun écrit ou dicte, réponses montrées ensemble après « Vérifier », corrigeables d'un toucher). Choix de LiLoo : le mode se décide à chaque chanson, avec dictée.
 - **Fin de soirée** (onglet Scores) : remerciements, podium, meilleurs de chaque jeu, chiffres sur la TV ; tableau souvenir en image ou PDF, fabriqué sur chaque téléphone (`js/souvenir.js`).
 - Test `docs/test-e2e-douze.mjs` : 12 joueurs, tout ce qui précède ; vérifié qu'il échoue bien avec l'ancien masque.
+
+## Session 80 — 29/12/2026 (lancer et terminer une partie, avec nom et date)
+Demande de LiLoo. Version `2026-12-29n`.
+- Bouton **▶ Partie** en haut à gauche de la télécommande et carte « 🎉 La partie » en tête de l'onglet Scores : nom facultatif, date (celle du jour par défaut), remise à zéro des scores cochée d'avance.
+- Au lancement : sessions fermées, jingle au nom de la partie, nom et date sur l'accueil et le salon de la TV, nom sur les téléphones des joueurs. Nom et date modifiables en cours de partie.
+- **🏁 Terminer la partie** : écran de fin sur la TV et tableau souvenir sur les téléphones, avec nom et date ; « ↩ Reprendre la dernière partie » en cas d'erreur.
+- **🗂 Parties précédentes** (onglet Scores) : les 20 dernières, avec leur souvenir en image ou PDF. Des scores jamais terminés y sont aussi gardés avant une remise à zéro.
+- Test `docs/test-e2e-partie.mjs`.

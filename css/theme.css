@@ -536,6 +536,20 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
   #l-panel>.lm-lbl{display:none}
   #l-panel>#l-solo{margin-top:4px}
 }
+/* Partie : bouton de l'en-tête, fenêtre, parties précédentes */
+.remote header h1{min-width:0}
+#partie-date{color-scheme:dark}
+.remote header .court{display:none}
+@media (max-width:480px){
+  .remote header{gap:6px}
+  .remote header .btn{padding-left:8px;padding-right:8px}
+  .remote header .court{display:inline}
+}
+#btn-partie{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#dlg-partie .inline{display:flex;align-items:center;gap:8px;margin-top:12px}
+#dlg-partie .prio{display:block;margin:10px 0 4px}
+.partie-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.partie-l span{flex:1 1 170px;min-width:0}.partie-l b,.partie-l small{display:block}
 /* Télécommande : qui répond au TCLP */
 .lm-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .lm-choix .btn{min-height:48px;padding:6px 4px}

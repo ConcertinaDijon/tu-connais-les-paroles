@@ -603,7 +603,8 @@
     renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
     $('own-lyrics').classList.toggle('hidden', !(state && state.mode === 'lyrics' && state.lown === me.id));
     $('idle').classList.toggle('hidden', !!b || !!(state && (state.quiz || (state.kvote && state.kvote.open))) || cand);
-    $('idle-txt').textContent = MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
+    const pa = state && state.partie;                       // partie lancée par l'animateur : son nom sur l'écran d'attente
+    $('idle-txt').textContent = pa && /^(home|lobby)$/.test(state.mode) ? '🎉 ' + (pa.nom || 'La partie') + (pa.nom ? ' : la partie est lancée !' : ' est lancée !') + ' Regarde l\'écran.' : MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
     if (b) {
       $('blind-title').textContent = '🎧 Blind test — titre n°' + b.n;

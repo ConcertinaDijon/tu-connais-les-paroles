@@ -27,11 +27,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
 </head>
 <body class="remote" data-zone="karaoke">
 <header>
-  <h1 title="Télécommande">🎤</h1>
+  <h1><button class="btn s" id="btn-partie" aria-haspopup="dialog"></button></h1>
   <button class="btn s" id="btn-room"><span class="dot" id="dot"></span> <span id="room-text">Connecter la TV</span> <span id="room-label"></span></button>
   <a class="btn s" id="btn-joueur" href="player.html" target="tclp-joueur" title="Ouvrir mon onglet joueur (la télécommande continue dans celui-ci)">🎮<span class="lbl"> Jouer</span></a>
   <button class="btn s" id="btn-rapport" aria-label="Envoyer le journal des problèmes sur GitHub" title="Envoyer le journal des problèmes sur GitHub">🐞</button>
-  <button class="btn s" id="btn-soiree" aria-pressed="false" title="Mode soirée : écran simplifié pour animer">🎉 Soirée</button>
+  <button class="btn s" id="btn-soiree" aria-pressed="false" title="Mode soirée : écran simplifié pour animer" aria-label="Mode soirée">🎉<span class="lbl"> Soirée</span></button>
   <button class="btn s" data-tab="data" aria-label="Données et réglages">⚙️<span class="lbl"> Réglages</span></button>
 </header>
 
@@ -226,17 +226,20 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <!-- SCORES -->
 <section id="tab-scores" class="hidden">
   <h2>🏆 Scores</h2>
+  <div class="card" id="fin-card">
+    <h2 style="margin-top:0">🎉 La partie</h2>
+    <p id="partie-etat"></p>
+    <div class="row"><button class="btn g" id="partie-go"></button></div>
+    <p class="muted">Terminer la partie affiche sur la TV les remerciements, le podium, les meilleurs de chaque jeu et les chiffres de la soirée. Chaque joueur peut alors garder le tableau souvenir depuis son téléphone. Vous pouvez aussi montrer cet écran sans terminer :</p>
+    <div class="row"><button class="btn" id="fin-go">🎉 Afficher sur la TV</button><button class="btn" id="fin-image">🖼 Image souvenir</button><button class="btn" id="fin-pdf">📄 PDF</button></div>
+    <p class="muted" id="fin-status" aria-live="polite"></p>
+    <details id="parties-box" class="hidden"><summary>🗂 Parties précédentes</summary><div id="parties"></div></details>
+  </div>
   <div class="card">
     <h2 style="margin-top:0">📱 Joueurs</h2>
     <div id="players"></div>
     <div class="row"><button class="btn p" id="p-qr">📺 QR code joueurs sur la TV</button><button class="btn" id="p-reset">Scores à 0</button></div>
     <p class="muted">Les joueurs scannent le QR code de la TV, choisissent un pseudo et un avatar. S'il y a des joueurs, ce sont eux qui sont affichés et comptés ; sinon, les équipes ci-dessous.</p>
-  </div>
-  <div class="card" id="fin-card">
-    <h2 style="margin-top:0">🎉 Fin de soirée</h2>
-    <p class="muted">Remerciements, podium, meilleurs de chaque jeu et chiffres de la soirée sur la TV. Chaque joueur peut alors garder le tableau souvenir depuis son téléphone.</p>
-    <div class="row"><button class="btn p" id="fin-go">🎉 Afficher sur la TV</button><button class="btn" id="fin-image">🖼 Image souvenir</button><button class="btn" id="fin-pdf">📄 PDF</button></div>
-    <p class="muted" id="fin-status" aria-live="polite"></p>
   </div>
   <div class="card" id="rules-card">
     <h2 style="margin-top:0">📏 Qui donne les points ?</h2>
@@ -419,6 +422,26 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <div class="row" style="margin-top:12px;justify-content:flex-end">
       <button class="btn" value="cancel">Annuler</button>
       <button class="btn g" value="ok" id="dlg-ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Lancement et fin d'une partie -->
+<dialog id="dlg-partie">
+  <form method="dialog" id="partie-form">
+    <h2 id="partie-titre"></h2>
+    <p class="muted" id="partie-info"></p>
+    <label class="prio" for="partie-nom">Nom de la partie ou de l'événement (facultatif)</label>
+    <input id="partie-nom" maxlength="40" placeholder="Ex. : Réveillon du Nouvel An" autocomplete="off">
+    <label class="prio" for="partie-date">Date</label>
+    <input id="partie-date" type="date">
+    <label class="inline" id="partie-zero-l"><input type="checkbox" id="partie-zero" checked> Remettre les scores à zéro (joueurs et équipes)</label>
+    <p class="muted" id="partie-garde"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button type="button" class="btn" id="partie-annuler">Fermer</button>
+      <button type="button" class="btn" id="partie-reprendre">↩ Reprendre la dernière partie</button>
+      <button type="button" class="btn ko" id="partie-fin">🏁 Terminer la partie</button>
+      <button type="submit" class="btn g" id="partie-ok"></button>
     </div>
   </form>
 </dialog>

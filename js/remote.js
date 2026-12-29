@@ -369,7 +369,8 @@
     scene.kvote = kvVue();
     scene.quiz = Q ? { key: Q.key, choices: Q.choices, open: Q.open, left: quizLeft(), dur: Q.dur, answer: Q.open ? null : Q.answer, answered: Object.keys(Q.answers), results: Q.resultsArr } : null;
     schedulePush();
-    if (scene.mode === 'home') { scene.title = scene.title || data.settings.title; scene.sub = scene.sub || data.settings.sub; }
+    const pa = scene.partie = partieVue();
+    if (scene.mode === 'home') { scene.title = scene.title || (pa && pa.nom ? '🎉 ' + pa.nom : data.settings.title); scene.sub = scene.sub || (pa ? TCLP.jourLong(pa.date) : data.settings.sub); }
     send({ t: 'scene', scene });
     saveSession();
   }
@@ -464,7 +465,7 @@
       lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
       lcand: scene.mode === 'lyrics' && L && candIds().length && L.hideIndex != null && !(lmode() === 'tous' && Q) ? { pid: candIds()[0], ids: candIds(), mode: lmode(), key: candKey(), lang: langDe(cours('lyrics')), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(),
         prop: lmode() === 'equipe' ? L.propDe || null : null, res: lmode() === 'tous' && L.multi && L.multi.res || null, ...lcandSize() } : null,
-      kvote: kvVue(), fin: scene.mode === 'fin' ? scene.fin : null } });
+      kvote: kvVue(), partie: partieVue(), fin: scene.mode === 'fin' ? scene.fin : null } });
   }
 
   let noticeTimer = null;
@@ -1928,15 +1929,101 @@
     if (pl.length) chiffres.push(pl.length + ' joueur' + (pl.length > 1 ? 's' : ''));
     if (tot) chiffres.push(tot + ' chanson' + (tot > 1 ? 's' : ''));
     if (nb('karaoke')) chiffres.push(nb('karaoke') + ' au karaoké'); if (nb('blind')) chiffres.push(nb('blind') + ' au blind test'); if (nb('lyrics')) chiffres.push(nb('lyrics') + ' au TCLP');
-    return { at: j.at || Date.now(), sub: data.settings.sub || '', rows, prix, chiffres };
+    const pa = data.partie || {};
+    return { at: j.at || Date.now(), nom: pa.nom || '', date: pa.date || '', sub: data.settings.sub || '', rows, prix, chiffres };
   }
+  /* Partie (demande de LiLoo, 29/12/2026) : data.partie = {id, nom, date 'AAAA-MM-JJ', debut, fin} ; fin = 0 tant qu'elle est en cours.
+     data.parties = les 20 dernières parties terminées, la plus récente d'abord : {id, vue} où vue = finVue() (sans photos), pour refaire
+     le tableau souvenir. Lancer : scores à 0 (si coché), accueil de la TV avec nom et date, jingle. Terminer : écran de fin partout. */
+  const enCours = () => !!(data.partie && !data.partie.fin);
+  function partieVue() { return enCours() ? { nom: data.partie.nom, date: data.partie.date } : null; }
+  const auj = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+  const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const aDesScores = () => playersArr().some(p => p.pseudo && p.score > 0);
+  function archiver(id) {
+    const vue = finVue(); if (!vue.rows.length) return;
+    if (!vue.date) { const d = new Date(vue.at); vue.date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }
+    data.parties = [{ id, vue }].concat((data.parties || []).filter(x => x.id !== id)).slice(0, 20);
+  }
+  function scoresAZero() {
+    playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; delete p.st; }); delete data.joues; kNotes = {};
+    if (B) B.applied = Object.fromEntries(Object.values(blindResults()).filter(r => r.pts).map(r => [r.id, r.pts])); data.lv = { i: 0, played: [] };
+  }
+  function finirSessions() { for (const c of Object.values(sessions())) if (c && c.active) { c.active = false; c.endedAt = Date.now(); } }
+  function lancerPartie(nom, date, zero) {
+    if (zero) {
+      if (aDesScores() && !(data.partie && data.partie.fin)) archiver(data.partie ? data.partie.id : TCLP.uid());   // scores jamais « terminés » : gardés aussi
+      if (conn && conn.open) send({ t: 'pause' });
+      scoresAZero(); data.teams.forEach(t => { t.score = 0; });
+    }
+    finirSessions(); Object.keys(SGAMES).forEach(g => { data.cur[g] = null; });
+    data.partie = { id: TCLP.uid(), nom, date: date || auj(), debut: Date.now(), fin: 0 };
+    J.log('info', 'partie lancée' + (zero ? ', scores à zéro' : ''));
+    save(); forgetSession(); setScene({ mode: 'home' });
+    if (conn && conn.open) { send({ t: 'sfx', kind: 'jingle', jingle: { title: nom || 'C\'est parti !', sub: TCLP.jourLong(data.partie.date) } }); notice('🎺 La partie est lancée : choisissez un jeu et un thème.'); }
+    else notice('▶ La partie est lancée. Connectez la TV pour l\'afficher.');
+    $('now-label').textContent = nom ? 'Partie : ' + nom : 'Partie lancée'; render();
+  }
+  function terminerPartie() {
+    closeKVote(true); cancelQuiz(); finirSessions();
+    data.partie.fin = Date.now(); archiver(data.partie.id); J.log('info', 'partie terminée'); save();
+    if (conn && conn.open) { send({ t: 'pause' }); playSfx('fanfare'); }
+    setScene({ mode: 'fin', fin: finVue() });
+    $('now-label').textContent = 'Partie terminée : merci à tous !'; render();
+  }
+  function reprendrePartie() {
+    data.partie.fin = 0; data.parties = (data.parties || []).filter(x => x.id !== data.partie.id); save();
+    setScene({ mode: 'home' }); $('now-label').textContent = 'Partie reprise'; render();
+  }
+  const nomPartie = p => p.nom || 'Partie sans nom';
+  function renderPartie() {
+    const p = data.partie, on = enCours(), b = $('btn-partie');
+    b.innerHTML = on ? `🏁<span class="lbl"> ${esc(p.nom || 'Partie en cours')}</span><span class="court"> Fin</span>` : '▶ Partie';
+    b.title = on ? 'Partie en cours : modifier ou terminer' : 'Lancer une partie'; b.setAttribute('aria-label', b.title);
+    b.classList.toggle('g', !on);
+    $('partie-etat').innerHTML = on ? `▶ En cours : <b>${esc(nomPartie(p))}</b>, ${esc(TCLP.jourLong(p.date))} (lancée à ${heure(p.debut)})` : p ? `✔ Terminée : <b>${esc(nomPartie(p))}</b>, ${esc(TCLP.jourLong(p.date))}` : 'Aucune partie lancée.';
+    const go = $('partie-go'); go.textContent = on ? '🏁 Terminer la partie' : '▶ Lancer une partie'; go.classList.toggle('g', !on); go.classList.toggle('ko', on);
+    const l = data.parties || []; $('parties-box').classList.toggle('hidden', !l.length);
+    $('parties').innerHTML = l.map(x => `<div class="partie-l" data-pa="${esc(x.id)}"><span><b>${esc(nomPartie(x.vue))}</b><small>${esc(TCLP.jourLong(x.vue.date))} · 🥇 ${esc(x.vue.rows.filter(r => r.rang === 1).map(r => r.pseudo).join(', '))}</small></span>
+      <button class="btn s" data-pa-t="image">🖼 Image</button><button class="btn s" data-pa-t="pdf">📄 PDF</button><button class="btn s" data-pa-t="suppr" aria-label="Supprimer">🗑</button></div>`).join('');
+  }
+  function ouvrirPartie() {
+    const p = data.partie, on = enCours();
+    $('partie-titre').textContent = on ? '🏁 Partie en cours' : '▶ Lancer une partie';
+    $('partie-info').textContent = on ? 'Lancée à ' + heure(p.debut) + '. Vous pouvez corriger le nom ou la date.' : 'Le nom et la date s\'affichent sur la TV, puis sur le tableau souvenir.';
+    $('partie-nom').value = on ? p.nom : ''; $('partie-date').value = on ? p.date : auj();
+    $('partie-ok').textContent = on ? '✔ Enregistrer' : '▶ Lancer la partie';
+    $('partie-zero').checked = true; $('partie-zero-l').classList.toggle('hidden', on);
+    $('partie-garde').textContent = !on && aDesScores() ? 'Le tableau des scores actuels est gardé dans «\u00a0Parties précédentes\u00a0» (onglet Scores).' : '';
+    $('partie-fin').classList.toggle('hidden', !on); $('partie-reprendre').classList.toggle('hidden', on || !p);
+    $('dlg-partie').showModal();
+  }
+  const demanderFin = () => { if (!confirm('Terminer la partie et afficher l\'écran de fin sur la TV ?')) return; $('dlg-partie').close(); terminerPartie(); };
+  $('btn-partie').onclick = ouvrirPartie;
+  $('partie-go').onclick = () => enCours() ? demanderFin() : ouvrirPartie();
+  $('partie-fin').onclick = demanderFin;
+  $('partie-annuler').onclick = () => $('dlg-partie').close();
+  $('partie-reprendre').onclick = () => { $('dlg-partie').close(); reprendrePartie(); };
+  $('partie-form').onsubmit = () => {
+    const nom = $('partie-nom').value.trim(), date = $('partie-date').value;
+    if (!enCours()) return lancerPartie(nom, date, $('partie-zero').checked);
+    data.partie.nom = nom; data.partie.date = date || data.partie.date; save();
+    if (scene.mode === 'home') setScene({ mode: 'home' }); else sendScene();
+    renderPartie();
+  };
+  $('parties').onclick = e => {
+    const b = e.target.closest('[data-pa-t]'); if (!b) return;
+    const id = b.closest('[data-pa]').dataset.pa, x = data.parties.find(y => y.id === id); if (!x) return;
+    if (b.dataset.paT !== 'suppr') return souvenir(b.dataset.paT, x.vue);
+    if (confirm('Supprimer cette partie et son tableau souvenir ?')) { data.parties = data.parties.filter(y => y !== x); save(); renderPartie(); }
+  };
   $('fin-go').onclick = () => {
     if (needTv()) return;
     closeKVote(true); send({ t: 'pause' });
     setScene({ mode: 'fin', fin: finVue() }); playSfx('fanfare');
     $('now-label').textContent = 'Fin de soirée : merci à tous !';
   };
-  const souvenir = type => TCLP_SOUVENIR.creer(finVue(), r => pSrc(data.players[r.id] || r), type).then(TCLP_SOUVENIR.partager).then(t => { $('fin-status').textContent = t; }).catch(e => { $('fin-status').textContent = '⚠ ' + e.message; });
+  const souvenir = (type, vue) => TCLP_SOUVENIR.creer(vue || finVue(), r => pSrc(data.players[r.id] || r), type).then(TCLP_SOUVENIR.partager).then(t => { $('fin-status').textContent = t; }).catch(e => { $('fin-status').textContent = '⚠ ' + e.message; });
   $('fin-image').onclick = () => souvenir('image'); $('fin-pdf').onclick = () => souvenir('pdf');
 
   /* ---------- Test des vidéos (lecteur caché sur le téléphone) ---------- */
@@ -2801,6 +2888,7 @@
     el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.pt)].score += n; save(); sendScene(); render(); });
   }
   function renderPlayers() {
+    renderPartie();
     const pl = playersArr().filter(p => p.pseudo).sort((a, b) => b.score - a.score);
     $('players').innerHTML = pl.length ? pl.map(p => `
       <div class="team"><img class="av" src="${pSrc(p)}" alt=""><span style="flex:1;min-width:0"><b>${esc(p.pseudo)}</b> <span class="dot ${p.online ? 'on' : ''}" style="width:8px;height:8px"></span></span>
@@ -2814,7 +2902,7 @@
     });
   }
   $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'lobby' }); };
-  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; delete p.st; }); delete data.joues; kNotes = {}; if (B) B.applied = Object.fromEntries(Object.values(blindResults()).filter(r => r.pts).map(r => [r.id, r.pts])); data.lv = { i: 0, played: [] }; save(); sendScene(); render(); };
+  $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; scoresAZero(); save(); sendScene(); render(); };
   function renderTeams() {
     $('teams').innerHTML = data.teams.map((t, i) => `
       <div class="team"><input value="${esc(t.name)}" data-name="${i}"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${t.score}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}">🗑</button></div>`).join('') || '<p class="muted">Aucune équipe.</p>';

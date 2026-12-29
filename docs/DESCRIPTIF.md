@@ -321,4 +321,8 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `data.lmode` = `solo` (`data.lcand`), `equipe` (`data.lteam`) ou `tous`. `candIds()` = qui répond. `pstate.lcand = {pid, ids, mode, key, open, prop, res, …}` : `prop` = réponse de l'équipe, `res` = résultats seulement après « Vérifier ».
 - `tous` : `L.multi = {rep:{pid:{t, alts}}, res}` ; `checkMulti()`, `multiCorrige(pid)`. TV : `scene.multi = {sur, rep, on, res}` (textes absents avant la vérification). Équipe : `scene.cand.ids`.
 - Propositions : `propos(jeu)`, `renderPropos()`, `poserVideo()` ; `TCLP_YT.liste(titre, artiste)`. `song.rattachee` : chanson de l'animateur, gardée si la proposition est retirée.
-- Fin : scène `{mode:'fin', fin}` et `pstate.fin` = `finVue()` = `{at, sub, rows, prix, chiffres}`. Compteurs `p.st` et `data.joues`, effacés avec « Scores à 0 ». `js/souvenir.js` dessine l'image (canvas) et le PDF sur place ; le téléphone garde l'image dans `tclp-souvenir`. Photos des joueurs comprises dans l'image, jamais envoyées par l'appli.
+- Fin : scène `{mode:'fin', fin}` et `pstate.fin` = `finVue()` = `{at, nom, date, sub, rows, prix, chiffres}`. Compteurs `p.st` et `data.joues`, effacés avec « Scores à 0 ». `js/souvenir.js` dessine l'image (canvas) et le PDF sur place ; le téléphone garde l'image dans `tclp-souvenir`. Photos des joueurs comprises dans l'image, jamais envoyées par l'appli.
+
+## Partie : lancement et fin (session 80)
+- `data.partie = {id, nom, date 'AAAA-MM-JJ', debut, fin}` (`fin` = 0 en cours). `data.parties = [{id, vue}]` : 20 parties terminées, `vue` = `finVue()`, sans photos (elles sont reprises de `data.players` si le joueur existe encore).
+- `lancerPartie()`, `terminerPartie()`, `reprendrePartie()`, `archiver()`, `scoresAZero()` (aussi utilisé par « Scores à 0 ») dans `js/remote.js`. `scene.partie` et `pstate.partie` = `{nom, date}` ou null. Dates en toutes lettres : `TCLP.jourLong()`.

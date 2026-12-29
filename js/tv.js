@@ -660,7 +660,7 @@
     $('joinqr').classList.toggle('hidden', mode !== 'home' && mode !== 'themes');
     if (mode === 'home' || mode === 'lobby') {
       pw.classList.add('off');
-      if (mode === 'lobby') { show('lobby'); hide('corner-code'); }
+      if (mode === 'lobby') { show('lobby'); hide('corner-code'); document.querySelector('#lobby h1.logo').textContent = scene.partie && scene.partie.nom ? '🎉 ' + scene.partie.nom : '🎤 Tu connais les paroles ?'; }
       else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
     }
 
@@ -802,13 +802,13 @@
       return `<div class="mr ${r.win ? 'ok' : 'ko'}"><img src="${srcOf(p.avatar, r.id)}" alt=""><span><b>${TCLP.esc(p.pseudo)}</b><q>${TCLP.esc(r.t)}</q></span><i>${r.win ? '+' + TCLP.fmtPts(r.pts) : '✘'}</i></div>`; }).join('');
   }
 
-  /* Fin de soirée : scene.fin = {at, sub, rows, prix, chiffres} (voir finVue dans remote.js) */
+  /* Fin de soirée : scene.fin = {at, nom, date, sub, rows, prix, chiffres} (voir finVue dans remote.js) */
   function renderFin() {
     const f = scene.mode === 'fin' && scene.fin, el = $('fin');
     if (!f) { el.classList.add('hidden'); el.innerHTML = ''; return; }
     const e = TCLP.esc, img = r => `<img src="${srcOf(r.avatar, r.id)}" alt="">`, top = f.rows.slice(0, 3), reste = f.rows.slice(3), med = ['🥇', '🥈', '🥉'];
     const conf = Array.from({ length: 40 }, (_, i) => `<i class="cf" style="left:${(i * 37) % 100}%;background:${['#ff5cae', '#2fd8f5', '#ffb627', '#a98bff', '#2ee88f'][i % 5]};animation-delay:${-(i * 0.73 % 7).toFixed(2)}s;animation-duration:${5 + i % 5}s"></i>`).join('');
-    el.innerHTML = conf + `<h2>🎉 Merci à toutes et à tous !</h2><div class="fsub">${top[0] ? 'Bravo ' + e(f.rows.filter(r => r.rang === 1).map(r => r.pseudo).join(', ')) + ' ! ' : ''}${e(f.sub)}</div>
+    el.innerHTML = conf + `<h2>🎉 Merci à toutes et à tous !</h2><div class="fsub">${top[0] ? 'Bravo ' + e(f.rows.filter(r => r.rang === 1).map(r => r.pseudo).join(', ')) + ' ! ' : ''}${e([f.nom || f.sub, f.date && TCLP.jourLong(f.date)].filter(Boolean).join(' · '))}</div>
       <div class="fgrid"><div class="fg"><div class="podium">${top.map((r, i) => `<div class="pod p${i + 1}">${img(r)}<b>${med[r.rang - 1] || ''} ${e(r.pseudo)}</b><span>${TCLP.fmtPts(r.score)}</span></div>`).join('')}</div>
       ${reste.length ? `<div class="freste ${reste.length > 9 ? 'serre' : ''}">${reste.map(r => `<div>${r.rang}. ${img(r)}<span>${e(r.pseudo)}</span><b>${TCLP.fmtPts(r.score)}</b></div>`).join('')}</div>` : ''}</div>
       ${f.prix.length ? `<div class="fprix">${f.prix.map(p => `<div><i>${p.ico}</i><span><small>${e(p.t)}</small><b>${e(p.qui)}</b><em>${e(p.v)}</em></span></div>`).join('')}</div>` : ''}</div>
