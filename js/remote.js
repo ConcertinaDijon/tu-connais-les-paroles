@@ -89,7 +89,7 @@
   const lk = TCLP.link({
     room: () => room,
     onConn: c => { conn = c; },
-    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } },
+    onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
     onData: m => onTv(m),
     onState: s => {
       if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
@@ -776,6 +776,7 @@
     document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
     render();
     if (stepFns[tab]) setMode(tab); else renderStep();
+    if (stepFns[tab] && (scene.mode === 'home' || scene.mode === 'themes') && !themesAuto() && scene.mode === 'themes') setScene({ mode: 'home' });
   });
 
   /* ---------- Barre de lecture ---------- */
@@ -787,7 +788,7 @@
     $('btn-more').textContent = open ? '▼ Moins' : '▲ Plus';
     $('btn-more').setAttribute('aria-expanded', open);
   };
-  function goHome() { if (needTv()) return; send({ t: 'pause' }); setScene({ mode: 'home' }); $('now-label').textContent = 'Écran d\'accueil'; }
+  function goHome() { if (needTv()) return; send({ t: 'pause' }); if (!themesAuto()) setScene({ mode: 'home' }); $('now-label').textContent = 'Écran d\'accueil'; }
   $('btn-room').onclick = () => { $('connect-box').classList.toggle('hidden'); $('room-input').value = room; };
   $('room-go').onclick = () => {
     const v = $('room-input').value.trim().toUpperCase();
@@ -1374,6 +1375,15 @@
     setScene({ mode: 'themes', themes: themesForTv(g) });
     notice('📺 Choix du thème sur la TV : flèches pour se déplacer, OK pour lancer (ou choisissez ici).');
   }
+  /* Tuiles affichées d'elles-mêmes (demande de LiLoo, 29/12/2026) : quand la TV serait sur l'accueil et qu'aucune session n'est
+     en cours pour le jeu de l'onglet ouvert. « Retour » sur la TV rend l'écran d'accueil. */
+  function themesAuto() {
+    const g = SGAMES[tab] ? tab : 'karaoke', c = sessions()[g];
+    if (!conn || !conn.open || !data[g].length || (c && c.active)) return false;
+    ensureSessionUi(); renderSessions();
+    setScene({ mode: 'themes', themes: themesForTv(g) });
+    return true;
+  }
   function onTvTheme(m) {
     if (scene.mode !== 'themes' || !scene.themes) return;
     const g = scene.themes.game;
@@ -1404,6 +1414,10 @@
       ask.querySelectorAll('[data-lancer]').forEach(b => b.onclick = () => { choisirTheme(g, b.dataset.lancer); $('sess-go-' + g).focus(); });
       sel.value = names.includes(keep) || keep === '' ? keep : '';
       renderThemeTiles(g, names, sel.value, aLancer);
+      if (scene.mode === 'themes' && scene.themes && scene.themes.game === g) {       // liste chargée ou modifiée : tuiles de la TV à jour
+        const t = themesForTv(g);
+        if (JSON.stringify(t) !== JSON.stringify(scene.themes)) { scene.themes = t; sendScene(); }
+      }
       $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
       $('sess-end-' + g).disabled = !(c && c.active);
       $('sess-pause-' + g).disabled = !(c && c.active);

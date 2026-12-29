@@ -184,3 +184,7 @@
 
 ## Session 66 — 28/12/2026 (« Charger une liste » plus lisible)
 - La zone de texte de la fenêtre est repliée : un test doit ouvrir `#bulk-more` avant `fill('#bulk-text', …)`.
+
+## Session 67 — 29/12/2026 (tuiles de thèmes affichées seules sur la TV)
+- Le QR `#joinqr` (z-index 7) passait sous les tuiles (z-index 25) alors que le test ne vérifiait que la classe `hidden` : toujours regarder la capture.
+- Tests déjà en échec sans ce changement : `-liens` (LRCLIB bloqué dans le bac à sable) ; `-minuteur` « candidat : Temps écoulé » aléatoire (le test lit le téléphone sans attendre).

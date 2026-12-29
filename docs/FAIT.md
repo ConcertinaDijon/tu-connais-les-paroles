@@ -533,3 +533,7 @@
 - Demande de LiLoo (capture d'écran) : la liste déroulante des thèmes était illisible sur téléphone (chaque thème en double).
 - Remplacée par des familles repliables avec grandes lignes, bouton « Sélection courte / Tous les titres » (Karaoké et TCLP), recherche, thème choisi et « Ajouter » toujours visibles en bas ; la zone de texte (voir / coller) est repliée.
 - `TCLP.VERSION` = 2026-12-28e. Test `docs/test-e2e-charger-liste.mjs` ; 12/12 tests liés aux listes et thèmes réussis (Chrome de test).
+
+## Session 67 — 29/12/2026 (tuiles de thèmes affichées seules sur la TV)
+- Demande de LiLoo : les tuiles s'affichent d'elles-mêmes sur la TV quand aucune session n'est en cours pour le jeu de l'onglet ouvert sur le téléphone animateur (à la connexion, au changement d'onglet, par « Accueil TV »). Retour sur la TV rend l'écran d'accueil. QR des joueurs et code de la salle visibles sur l'écran des tuiles. Le téléphone reste nécessaire (les chansons y sont).
+- `TCLP.VERSION` = 2026-12-29a. Test `docs/test-e2e-themes-tv.mjs` complété.

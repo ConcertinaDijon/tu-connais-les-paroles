@@ -488,7 +488,7 @@
     pw.classList.remove('off', 'dim');
 
     // Écran d'accueil / carte titre
-    $('joinqr').classList.toggle('hidden', mode !== 'home');
+    $('joinqr').classList.toggle('hidden', mode !== 'home' && mode !== 'themes');
     if (mode === 'home' || mode === 'lobby') {
       pw.classList.add('off');
       if (mode === 'lobby') { show('lobby'); hide('corner-code'); }
@@ -496,7 +496,7 @@
     }
 
     if (mode === 'recap') pw.classList.add('off');
-    if (mode === 'themes') { pw.classList.add('off'); hide('corner-code'); renderThemes(prev); }
+    if (mode === 'themes') { pw.classList.add('off'); renderThemes(prev); }
     // Blind test : masque tant que la réponse n'est pas révélée
     const blind = mode === 'blind' ? (scene.blind || {}) : null;
     $('mask').classList.toggle('gone', !(blind && !blind.revealed));

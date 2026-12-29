@@ -17,6 +17,14 @@ for (const t of ['t01', 't11', 't27', 't08']) { await rc('[data-bulk=blind]'); a
 await rm.evaluate(() => document.querySelector('#tab-blind [data-mode=anim]').click()); await rm.waitForTimeout(300);
 await rm.$$eval('#sess-tiles-blind details', l => l.forEach(d => d.open = true));
 await rc('[data-star][data-t="Noël et réveillon"]');
+// tuiles affichées seules (session 67) : retour à l'accueil sans session en cours, puis changement de jeu
+await rc('#btn-home'); await tv.waitForTimeout(600);
+check('accueil sans session : tuiles affichées seules, QR des joueurs visible', await tv.evaluate(() => !document.getElementById('themes').classList.contains('hidden') && !document.getElementById('joinqr').classList.contains('hidden')));
+await tv.screenshot({ path: '/tmp/themes-auto.png' });
+await rc('nav [data-tab=karaoke]'); await tv.waitForTimeout(500);
+check('jeu sans chanson : pas de tuiles', await tv.evaluate(() => document.getElementById('themes').classList.contains('hidden')));
+await rc('nav [data-tab=blind]'); await tv.waitForTimeout(500);
+check('retour au blind test : tuiles de nouveau', await tv.evaluate(() => !document.getElementById('themes').classList.contains('hidden')));
 // 📺 Choisir sur la TV
 await rc('#sess-tv-blind'); await tv.waitForTimeout(600);
 const vis = () => tv.evaluate(() => !document.getElementById('themes').classList.contains('hidden'));

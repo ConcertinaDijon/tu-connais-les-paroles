@@ -373,3 +373,6 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 66 — 28/12/2026 (« Charger une liste » plus lisible)
 - [ ] LiLoo : « 📋 Charger une liste » sur le téléphone (lisibilité, choix d'un thème, « Tous les titres », recherche).
+
+## Session 67 — 29/12/2026 (tuiles de thèmes affichées seules sur la TV)
+- [ ] (LiLoo) Après rechargement de la TV et du téléphone : les tuiles apparaissent seules à la connexion, le QR en bas à droite ne gêne pas et se scanne.
