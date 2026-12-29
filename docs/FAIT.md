@@ -588,12 +588,12 @@
 - Tambour : roulement qui monte, puis cymbale. Tous les sons à 3 s au plus, jingle compris ; de la fanfare (7 s) il reste la fin.
 - TCLP : un « ding » par mot juste, en même temps que le vert.
 - Jingle avec les scores en fin de session (à la place du son « bonne réponse ») et quand la liste est finie sans session (les scores s'affichent alors tout seuls) ; jingle avant une chanson d'un autre jeu que le dernier lancé. Gros bouton doré dans la barre « Sur la TV ».
-- Choix de LiLoo : cymbale B (orchestre) et bisou A réduit au seul « smack », joué deux fois (le gémissement est coupé).
-- `TCLP.VERSION` = 2026-12-29h. Tests complétés : `-sons`, `-jingle`, `-candidat`.
+- Choix de LiLoo : cymbale B (orchestre) et bisou G, un gros bisou long de 1 s (après essai de six autres).
+- `TCLP.VERSION` = 2026-12-29i. Tests complétés : `-sons`, `-jingle`, `-candidat`.
 
 ## Session 76 — 29/12/2026 (P25 : orthographe souple et dictée en 3 langues)
 - Blind test : réponses écrites et dictées plus tolérantes (lettres doublées ou inversées, « & » / « et » / « and », chiffres en lettres dans les trois langues, articles portugais, parenthèses, « Céline Dion » suffit pour un duo, « AC/DC »). Un mauvais nombre est désormais refusé (« Song 3 » pour « Song 2 » passait).
 - TCLP : un mot presque juste compte juste, jamais un autre mot réel. Trois dictionnaires (780 000 formes, 760 Ko en tout, chargés par la télécommande). Apostrophe oubliée (« jai ») acceptée.
 - Dictée en français, anglais ou portugais selon la chanson, boutons FR / EN / PT chez le joueur, jusqu'à 3 écoutes comparées. 313 chansons des listes en anglais, 32 en portugais ; les chansons déjà enregistrées sont reconnues sans rien refaire. Champ « Langue de la chanson » dans la fiche.
 - Choix faits : règle « jamais un autre mot réel » appliquée à la lettre, donc « chanter » pour « chantez » reste faux ; les chansons en espagnol ou en coréen restent en français (trois langues demandées).
-- `TCLP.VERSION` = 2026-12-29i. Nouveaux tests `docs/test-ortho.mjs` (166 vérifications) et `docs/test-e2e-langues.mjs`.
+- `TCLP.VERSION` = 2026-12-29j. Nouveaux tests `docs/test-ortho.mjs` (166 vérifications) et `docs/test-e2e-langues.mjs`.

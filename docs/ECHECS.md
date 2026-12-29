@@ -234,3 +234,4 @@
 - Chercher aussi les mots collés (« mapelles ») dans les trois dictionnaires les faisait refuser à tort : pour eux, seule la langue de la chanson compte.
 - Cumuler lettres doublées et distance d'édition sur les mots courts confondait « Adele » et « Axelle », et garder les articles confondait « Sur la route » et « Sur ma route » : limité aux mots de 8 lettres ou plus, et sans droit à l'erreur avec les articles.
 - Série complète (4 copies du dépôt, autres ports, 5 min 30) : seuls `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` échouent, exactement comme avant P25 (relancés sur l'ancien code). `test-e2e-relais.mjs` est passé cette fois.
+- `git reset --soft origin/main` juste après un `fetch` a annulé le commit « Bisou G » d'un autre fil, arrivé entre la fusion et le `fetch` ; rétabli au commit suivant. Toujours fusionner `main`, ne jamais regrouper ses commits par un `reset` sur une branche distante qui a bougé.

@@ -508,7 +508,7 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-29i';
+  const VERSION = '2026-12-29j';
   return { VERSION, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 

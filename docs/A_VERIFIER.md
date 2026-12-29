@@ -412,8 +412,7 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 75 — 29/12/2026 (P24 : sons, réactions et jingle)
 - [x] (test auto) Durée de tous les sons (fichiers et synthèse de secours), « ding » au rythme des mots verts et muet pour un mot faux, messages « Wizz », jingle en fin de session, en fin de liste, au changement de jeu, après rechargement, jamais en double.
-- [x] (LiLoo, 29/12) Choix : cymbale B, bisou A réduit au « smack », joué deux fois.
-- [ ] (LiLoo) Le bisou recoupé : plus de gémissement, assez fort (deux « smacks » en 0,55 s ; coupé d'après la forme d'onde) ?
+- [x] (LiLoo, 29/12) Choix : cymbale B, bisou G (gros bisou long).
 - [ ] (LiLoo) Sur la vraie TV : la fanfare raccourcie et le jingle coupé à 3 s finissent-ils bien ? Volume du bisou, de la cymbale et du « ding » ?
 - [ ] (LiLoo) Avec YouTube : passer du karaoké au blind test, la chanson démarre juste après le jingle, avec le son.
 
