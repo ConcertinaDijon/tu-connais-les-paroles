@@ -1,6 +1,8 @@
-// P17 : buzzer du blind test (facultatif) + avatar du candidat TCLP sur la TV (vert / rouge).
-// Buzzer : désactivé par défaut ; 1er buzz = pause + son + grand avatar ; les suivants refusés ; faux = reprise + joueur bloqué
-// jusqu'à la chanson suivante ; juste = points du barème ; le proposeur ne peut pas buzzer ; rechargements (animateur, joueur).
+// P17 + P21 : buzzer du blind test (facultatif) + avatar du candidat TCLP sur la TV (vert / rouge).
+// Buzzer : désactivé par défaut ; 1er buzz = pause + son + grand avatar + compte à rebours (TV, téléphone) ; titre et artiste jugés
+// séparément ; faux ou temps écoulé = reprise automatique, avatar retiré de la TV ; rebuzz après un délai, priorité à qui n'a pas eu
+// la main ; révélation quand tout est trouvé ; animateur joueur (« Voir la réponse » le prive de buzz) ; « Masquer la réponse » ;
+// le proposeur ne peut pas buzzer ; rechargements. Fin d'extrait et limite : test-e2e-blind-auto.mjs et test-e2e-saut.mjs.
 // Sans serveur PeerJS (faux-peer.js). Prérequis : python3 -m http.server 8080 à la racine.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -45,7 +47,7 @@ await host.evaluate(({ own, LRC }) => {
   d.blind = [{ id: 'b1', yt: 'aaaaaaaaaaa', title: 'Zorglub Express', artist: 'Les Zorgs', start: 0, suggestedBy: own, proposePar: 'Proposeur' },
     { id: 'b2', yt: 'ccccccccccc', title: 'Deuxième Chanson', artist: 'Groupe Deux', start: 0 }];
   d.lyrics = [{ id: 'ly1', yt: 'bbbbbbbbbbb', title: 'Chanson TCLP', artist: 'Zorg', lrc: LRC, hideIndex: 1, hideManual: true }];
-  d.settings.levels = false; d.settings.blindScore = { t: 1, a: 1, b: [3, 2, 1] };
+  d.settings.levels = false; d.settings.blindScore = { t: 1, a: 1, b: [3, 2, 1] }; d.settings.buzzSec = 8;
   localStorage.setItem('tclp-data-v1', JSON.stringify(d));
 }, { own, LRC });
 await host.reload(); ok(await until(() => host.$('#dot.on')), 'animateur reconnecté');
@@ -62,6 +64,8 @@ await host.$eval('#b-buzzer', e => { e.checked = true; e.dispatchEvent(new Event
 ok(await until(() => P.Bea.$eval('#blind-buzz', e => !e.classList.contains('hidden'))), 'Bea : bouton 🔔 à la place des réponses, sur sa page habituelle');
 ok(await P.Bea.$eval('#blind-form', e => e.classList.contains('hidden')), 'Bea : plus de formulaire');
 ok(await until(async () => /ta chanson/.test(await P.Proposeur.textContent('#blind-closed')) && await P.Proposeur.isHidden('#blind-buzz')), 'proposeur : pas de bouton buzzer');
+ok(await host.isVisible('#b-buzz-cfg') && (await host.inputValue('#b-buzzsec')) === '8', 'animateur : temps pour répondre réglable (8 s)');
+ok(await host.isVisible('#b-buzz-aide'), 'animateur qui ne joue pas : l\'appli explique pourquoi il ne buzze pas');
 await cmds();
 // le proposeur tente quand même (message forgé)
 await P.Proposeur.evaluate(() => { document.getElementById('blind-buzz').classList.remove('hidden'); const x = document.getElementById('a-buzz'); x.disabled = false; x.click(); });
@@ -73,46 +77,97 @@ ok(await until(async () => /a buzzé/.test(await host.textContent('#b-buzz-etat'
 const premier = /Bea a buzzé/.test(await host.textContent('#b-buzz-etat')) ? 'Bea' : 'Cali', second = premier === 'Bea' ? 'Cali' : 'Bea';
 const idP = premier === 'Bea' ? bea : cali, idS = premier === 'Bea' ? cali : bea;
 ok(await until(async () => /Tu as la main/.test(await P[premier].textContent('#bz-status'))), premier + ' : « Tu as la main »');
+ok(await until(async () => /⏱ [1-8]/.test(await P[premier].textContent('#bz-chrono'))), premier + ' : compte à rebours sur son téléphone', await P[premier].textContent('#bz-chrono'));
 ok(await until(async () => /a buzzé/.test(await P[second].textContent('#bz-status')) && await P[second].$eval('#a-buzz', e => e.disabled)), second + ' : refusé, bouton bloqué', await P[second].textContent('#bz-status'));
 const c1 = await cmds();
-ok(c1.includes('pause'), 'la musique est mise en pause', c1.filter(t => t !== 'pstate' && t !== 'scene'));
+ok(c1.includes('pause'), 'la musique est mise en pause');
 ok(await until(() => tv.evaluate(() => window.__sons.includes('buzzer'))), 'TV : son du buzzer');
 ok(await until(() => tv.$eval('#buzz', (e, n) => e.className === 'wait' && e.textContent.includes(n), premier)), 'TV : grand avatar de ' + premier + ' (cercle doré)');
-await tv.screenshot({ path: '/tmp/p17-tv-buzz.png' });
-await P[premier].screenshot({ path: '/tmp/p17-tel-main.png' });
-await P[second].screenshot({ path: '/tmp/p17-tel-attente.png' });
-await host.screenshot({ path: '/tmp/p17-animateur.png' });
+ok(await until(async () => /^[1-8]$/.test(await tv.textContent('#buzz .bz-chrono'))), 'TV : compte à rebours du joueur', await tv.textContent('#buzz .bz-chrono'));
+ok(await host.isVisible('[data-bzj=t]') && await host.isVisible('[data-bzj=a]') && /Zorglub/.test(await host.textContent('#b-buzz-etat')), 'animateur : titre et artiste jugés séparément, réponse affichée');
+const vis = await host.$$eval('[data-bzj]', l => l.map(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t === e; }));
+ok(vis.length === 4 && vis.every(Boolean), 'animateur : les 4 boutons de jugement visibles sans défiler', vis);
+await tv.waitForTimeout(500); await tv.screenshot({ path: '/tmp/p21-tv-buzz.png' });
+await P[premier].screenshot({ path: '/tmp/p21-tel-main.png' });
+await host.screenshot({ path: '/tmp/p21-animateur.png' });
 // rechargement de l'animateur pendant le buzz : il est toujours à juger
 await host.reload(); ok(await until(() => host.$('#dot.on')), 'animateur rechargé'); await host.$eval('nav [data-tab=blind]', e => e.click());
 ok(await until(async () => new RegExp(premier + ' a buzzé').test(await host.textContent('#b-buzz-etat'))), 'rechargement : le buzz attend toujours le verdict');
-// faux
+// faux sur les deux
 await cmds();
-await host.$eval('#bz-ko', e => e.click());
+await host.$eval('[data-bzj=t][data-v="0"]', e => e.click());
+ok(await until(async () => /✗ faux/.test(await host.textContent('#b-buzz-etat'))) && /a buzzé/.test(await host.textContent('#b-buzz-etat')), 'titre jugé faux : l\'artiste reste à juger');
+await host.$eval('[data-bzj=a][data-v="0"]', e => e.click());
 ok(await until(() => tv.$eval('#buzz', e => e.className === 'ko')), 'faux : avatar cerclé de rouge sur la TV');
-ok((await cmds()).includes('play'), 'faux : la musique reprend');
-ok(await until(async () => /Raté/.test(await P[premier].textContent('#bz-status')) && await P[premier].$eval('#a-buzz', e => e.disabled)), premier + ' : bloqué');
+ok(await until(async () => (await cmds()).includes('play'), 4000), 'faux : l\'extrait reprend tout seul');
+ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden')), 1500), 'la lecture reprend : l\'avatar disparaît de la TV');
 ok(await until(() => tv.$eval('#found', (e, n) => !!e.querySelector('.fd.ko') && e.textContent.includes(n), premier)), 'TV : bulle rouge de ' + premier);
-ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden')), 5000), 'le rouge disparaît après quelques secondes');
-// le joueur bloqué recharge sa page : toujours bloqué
-await P[premier].reload(); ok(await until(async () => /Raté/.test(await P[premier].textContent('#bz-status'))), premier + ' rechargé : toujours bloqué');
-await P[premier].evaluate(() => { const x = document.getElementById('a-buzz'); x.disabled = false; x.click(); });
-ok(await until(async () => /chanson suivante/.test(await P[premier].textContent('#bz-status'))), 'nouveau buzz du bloqué refusé');
-// le second buzze : juste
-ok(await until(async () => !(await P[second].$eval('#a-buzz', e => e.disabled))), second + ' : peut buzzer à son tour');
-await P[second].click('#a-buzz');
-ok(await until(async () => new RegExp(second + ' a buzzé').test(await host.textContent('#b-buzz-etat'))), second + ' a la main');
-await host.$eval('#bz-ok', e => e.click());
-ok(await until(() => tv.$eval('#buzz', (e, n) => e.className === 'ok' && e.textContent.includes(n), second)), 'juste : avatar cerclé de vert');
-ok(await until(async () => (await blindPts(idS)) === 5), 'juste : titre + artiste + bonus du 1er (barème) = 5', await blindPts(idS));
-ok((await blindPts(idP)) === 0 && (await blindPts(own)) === 0, 'aucun point pour le faux ni pour le proposeur');
-ok(!/Zorglub|Zorgs/.test(await P[second].textContent('body')), 'toujours pas de solution sur les téléphones avant la révélation');
-await tv.screenshot({ path: '/tmp/p17-tv-juste.png' });
-await host.$eval('#b-reveal', e => e.click());
-ok(await until(async () => /Zorglub/.test(await P[second].textContent('#blind-closed'))), 'révélation possible ensuite');
+ok(await until(async () => /rebuzzer/.test(await P[premier].textContent('#bz-status')) || /Attends un instant/.test(await P[premier].textContent('#bz-status'))) && await P[premier].$eval('#a-buzz', e => e.disabled), premier + ' : petit délai anti-spam', await P[premier].textContent('#bz-status'));
+ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled)), 6000), premier + ' : peut rebuzzer après le délai');
+// buzz simultanés : priorité à qui n'a pas encore eu la main
+await P[premier].$eval('#a-buzz', e => e.click()); await P[second].waitForTimeout(150); await P[second].$eval('#a-buzz', e => e.click());
+ok(await until(async () => new RegExp(second + ' a buzzé').test(await host.textContent('#b-buzz-etat'))), 'buzz en même temps : ' + second + ' (pas encore eu la main) passe devant');
+ok(await until(async () => /priorité/.test(await P[premier].textContent('#bz-status'))), premier + ' : prévenu de la priorité', await P[premier].textContent('#bz-status'));
+// titre juste, artiste faux : points du titre, l'artiste reste à prendre
+await host.$eval('[data-bzj=t][data-v="1"]', e => e.click()); await host.$eval('[data-bzj=a][data-v="0"]', e => e.click());
+ok(await until(() => tv.$eval('#buzz', (e, n) => e.className === 'ok part' && /titre trouvé/.test(e.textContent), second)), 'titre seul : verdict vert « titre trouvé »');
+ok(await until(async () => (await blindPts(idS)) === 4), 'titre seul : 1 point + bonus du 1er (3) = 4', await blindPts(idS));
+ok(await until(() => tv.$eval('#buzz-reste', e => !e.classList.contains('hidden') && /Titre ✔/.test(e.textContent) && /Artiste à trouver/.test(e.textContent))), 'TV : « Titre ✔ / Artiste à trouver »');
+await tv.waitForTimeout(300); await tv.screenshot({ path: '/tmp/p21-tv-titre.png' });
+ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden')), 4000), 'reprise : l\'avatar disparaît');
+ok(!(await tv.evaluate(() => document.getElementById('mask').classList.contains('gone'))), 'pas encore de révélation (artiste à trouver)');
+ok(await until(async () => /Reste à trouver : 🎤 l'artiste/.test(await P.Proposeur.textContent('body')) || /artiste/.test(await P[premier].textContent('#bz-status')), 6000), 'téléphones : ce qui reste à trouver');
+// temps écoulé sans jugement (durée ramenée à 4 s)
+await host.$eval('#b-buzzsec', e => { e.value = 4; e.dispatchEvent(new Event('change')); });
+ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled)), 6000), premier + ' peut rebuzzer');
+await P[premier].$eval('#a-buzz', e => e.click());
+ok(await until(async () => new RegExp(premier + ' a buzzé').test(await host.textContent('#b-buzz-etat')), 3000), premier + ' a la main');
+ok(!(await host.$('[data-bzj=t]')) && await host.isVisible('[data-bzj=a]'), 'animateur : seul l\'artiste reste à juger');
+await cmds();
+ok(await until(() => tv.$eval('#buzz', e => e.className === 'ko' && /Temps écoulé/.test(e.textContent)), 7000), 'à zéro : « Temps écoulé » sur la TV');
+ok(await until(async () => (await cmds()).includes('play'), 4000), 'à zéro : l\'extrait reprend tout seul');
+// artiste juste au buzz suivant → révélation automatique
+ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled)), 7000), premier + ' peut rebuzzer');
+await P[premier].$eval('#a-buzz', e => e.click());
+ok(await until(async () => new RegExp(premier + ' a buzzé').test(await host.textContent('#b-buzz-etat')), 3000), premier + ' a de nouveau la main');
+ok(!/Zorglub|Zorgs/.test(await P[premier].textContent('body')) && !/Zorglub|Zorgs/.test(await tv.textContent('body')), 'toujours pas de solution sur les téléphones ni la TV avant la révélation');
+await host.$eval('[data-bzj=a][data-v="1"]', e => e.click());
+ok(await until(async () => (await blindPts(idP)) === 3), premier + ' : artiste 1 + bonus du 2e (2) = 3', await blindPts(idP));
+ok(await until(async () => /Zorglub/.test(await P[second].textContent('#blind-closed')), 5000), 'titre et artiste trouvés : révélation automatique');
+ok((await blindPts(own)) === 0, 'aucun point pour le proposeur');
 ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden'))), 'TV : plus de grand avatar après la révélation');
-// chanson suivante : plus personne n'est bloqué, le proposeur peut buzzer
+// « 🙈 Masquer la réponse »
+ok(!(await host.$eval('#b-hide', e => e.disabled)) && /Masquer la réponse/.test(await host.textContent('#b-hide')), '« 🙈 Masquer la réponse » actif après la révélation');
+await host.$eval('#b-hide', e => e.click());
+ok(await until(() => tv.$eval('#mask', e => !e.classList.contains('gone'))), 'Masquer : la TV repasse en mode caché');
+ok(await host.$eval('#b-hide', e => e.disabled), 'Masquer : grisé quand rien n\'est révélé');
+
+console.log('Animateur joueur et buzzer');
+await host.$eval('#b-hostplay', e => { e.checked = true; e.dispatchEvent(new Event('change')); });
 await host.$eval('#b-next', e => e.click());
-ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled)) && !(await P.Proposeur.isHidden('#blind-buzz'))), 'chanson suivante : tout le monde peut buzzer (le proposeur aussi)');
+ok(await until(async () => !(await P.Proposeur.isHidden('#blind-buzz')) && !(await P.Proposeur.$eval('#a-buzz', e => e.disabled))), 'chanson suivante : tout le monde peut buzzer (le proposeur aussi)');
+ok(await until(() => host.$eval('#b-host-buzz', e => !e.classList.contains('hidden') && !e.disabled)), 'animateur qui joue : bouton 🔔 BUZZ ! sur la télécommande');
+ok(!/Deuxième|Groupe Deux/.test(await host.textContent('#tab-blind')), 'animateur qui joue : réponse masquée sur la télécommande');
+await host.$eval('#b-host-buzz', e => e.click());
+ok(await until(async () => /Animateur a buzzé/.test(await host.textContent('#b-buzz-etat'))), 'l\'animateur a la main');
+ok(await host.isVisible('#bz-voir') && !/Deuxième/.test(await host.textContent('#b-buzz-etat')), 'réponse cachée : bouton « 👁 Voir la réponse pour juger »');
+await host.$eval('#bz-voir', e => e.click());
+ok(await until(async () => /Deuxième Chanson/.test(await host.textContent('#b-buzz-etat'))), 'réponse visible pour juger');
+await host.$eval('[data-bzj=t][data-v="1"]', e => e.click()); await host.$eval('[data-bzj=a][data-v="0"]', e => e.click());
+ok(await until(async () => ((await data()).players.animateur.sc || {}).blind === 4), 'animateur : titre + bonus = 4', (await data()).players.animateur);
+ok(await until(() => host.$eval('#b-host-buzz', e => e.disabled)) && /vu la réponse/.test(await host.textContent('#b-host-etat')), 'après avoir vu la réponse : plus de buzz pour l\'animateur sur ce titre');
+ok(await until(async () => /Reste à trouver/.test(await P.Bea.textContent('#bz-status')) && !(await P.Bea.$eval('#a-buzz', e => e.disabled)), 7000), 'Bea peut buzzer pour l\'artiste');
+await P.Bea.$eval('#a-buzz', e => e.click());
+ok(await until(async () => /Bea a buzzé/.test(await host.textContent('#b-buzz-etat'))), 'Bea a la main', [await P.Bea.textContent('#bz-status'), await host.textContent('#b-buzz-etat')]);
+await host.$eval('[data-cmd=toggle]', e => e.click());
+ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden'))) && !/a buzzé/.test(await host.textContent('#b-buzz-etat')), 'lecture relancée à la main (⏯) : tour abandonné, avatar retiré');
+await P.Bea.waitForTimeout(400); await P.Bea.$eval('#a-buzz', e => e.click());
+ok(await until(async () => /Bea a buzzé/.test(await host.textContent('#b-buzz-etat'))), 'Bea a de nouveau la main');
+await host.$eval('[data-bzj=a][data-v="1"]', e => e.click());
+ok(await until(() => tv.$eval('#mask', e => e.classList.contains('gone')), 5000), 'tout trouvé : révélation');
+await host.$eval('#b-hostplay', e => { e.checked = false; e.dispatchEvent(new Event('change')); });
+
+await host.$eval('#b-buzzer', e => { e.checked = false; e.dispatchEvent(new Event('change')); });      // fin d'extrait sans buzzer : voir test-e2e-blind-auto.mjs
 
 console.log('Candidat TCLP sur la TV');
 await host.$eval('nav [data-tab=lyrics]', e => e.click());

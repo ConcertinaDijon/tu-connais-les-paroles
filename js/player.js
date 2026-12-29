@@ -161,7 +161,7 @@
       if (m.ok && !m.good) navigator.vibrate && navigator.vibrate([60, 60, 60]);
     }
     if (m.t === 'ackBuzz') {
-      if (!m.ok) $('bz-status').textContent = '⚠ ' + (m.reason || 'Buzz refusé.');
+      if (!m.ok) { bzMsg = { txt: '⚠ ' + (m.reason || 'Buzz refusé.'), at: Date.now() }; $('bz-status').textContent = bzMsg.txt; }
       else navigator.vibrate && navigator.vibrate([120, 60, 120]);
     }
     if (m.t === 'voiceAck') {
@@ -489,20 +489,32 @@
       : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';
   }
 
-  /* ---------- Buzzer du blind test (P17) : l'animateur décide de l'ordre (heure de réception) ---------- */
+  /* ---------- Buzzer du blind test (P17, revu en P21) : l'animateur décide de l'ordre (heure de réception) ----------
+     b.buzz = {cur, left, sec, ft, fa, art, last, cool, nob} : ids seulement, jamais la solution. */
+  let bzFin = 0, bzMsg = null;
   function renderBuzz(b) {
     const z = b.buzz, nom = id => ((state.board || []).find(p => p.id === id) || {}).pseudo || 'Quelqu\'un';
-    let txt = 'Touche le buzzer dès que tu reconnais la chanson, puis réponds à voix haute.', libre = false;
+    const reste = [!z.ft && '🎵 le titre', z.art && !z.fa && '🎤 l\'artiste'].filter(Boolean);
+    const L = z.last;
+    let txt = 'Touche le buzzer dès que tu reconnais la chanson, puis réponds à voix haute en ' + (z.sec || 8) + ' s.', libre = false;
     if (z.cur === me.id) txt = '🔔 Tu as la main ! Donne ta réponse à voix haute.';
-    else if (z.ok === me.id) txt = '✔ Bonne réponse ! Attends la révélation sur l\'écran.';
-    else if (z.locked.includes(me.id)) txt = '✘ Raté… Tu pourras rebuzzer à la chanson suivante.';
-    else if (z.ok) txt = '✔ ' + nom(z.ok) + ' a trouvé.';
+    else if (L && L.id === me.id) txt = L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ Bien joué : ' + [L.t && 'titre', L.a && 'artiste'].filter(Boolean).join(' et ') + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé… Tu pourras rebuzzer dans quelques secondes.' : '✘ Raté… Tu pourras rebuzzer dans quelques secondes.';
     else if (z.cur) txt = '🔔 ' + nom(z.cur) + ' a buzzé… Attends le verdict.';
+    else if (L) txt = '⏳ La musique va reprendre…';
+    else if (!reste.length) txt = '✔ Tout est trouvé ! Attends la révélation sur l\'écran.';
+    else if ((z.nob || []).includes(me.id)) txt = '👁 Tu as vu la réponse pour juger : pas de buzz pour toi sur ce titre.';
+    else if ((z.cool || []).includes(me.id)) txt = '⏳ Attends un instant avant de rebuzzer…';
     else libre = true;
+    if (libre && (z.ft || z.fa)) txt = 'Reste à trouver : ' + reste.join(' et ') + '. Buzze !';
     $('a-buzz').disabled = !libre;
     $('a-buzz').classList.toggle('on', z.cur === me.id);
+    if (bzMsg && Date.now() - bzMsg.at < 4000 && z.cur !== me.id) txt = bzMsg.txt + ' ' + txt;     // refus gardé quelques secondes
     $('bz-status').textContent = txt;
+    bzFin = z.cur === me.id && z.left != null ? Date.now() + z.left : 0;
+    tickBuzz();
   }
+  function tickBuzz() { const c = $('bz-chrono'); if (c) c.textContent = bzFin ? '⏱ ' + Math.max(0, Math.ceil((bzFin - Date.now()) / 1000)) : ''; }
+  setInterval(tickBuzz, 250);
   $('a-buzz').onclick = () => {
     const b = state && state.blind; if (!b || !b.open || !b.buzz) return;
     navigator.vibrate && navigator.vibrate(40);

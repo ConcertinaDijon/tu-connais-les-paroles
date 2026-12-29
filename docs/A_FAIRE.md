@@ -14,7 +14,9 @@
 
 ## Retours du test du 29/12 (priorité haute, voir docs/PROMPTS.md)
 - [x] P20 (session 71) : réponse du candidat TCLP depuis son téléphone.
-- [ ] P21 à P27, dans l'ordre : blind test et buzzer, listes par jeu, lecture réactive, sons et jingle, orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
+- [x] P21 (session 72) : blind test (extrait, limite) et buzzer.
+- [ ] Réparer deux tests qui échouaient déjà avant P21 : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` (voir ECHECS, session 72).
+- [ ] P22 à P27, dans l'ordre : listes par jeu, lecture réactive, sons et jingle, orthographe et langues, note karaoké sur 20, écrans joueurs et catalogue.
 
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).

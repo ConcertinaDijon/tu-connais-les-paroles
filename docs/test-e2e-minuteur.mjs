@@ -42,7 +42,7 @@ ok(await P.Alice.$eval('#lc-chrono', e => e.checkVisibility()) === false, 'les a
 ok(await rm.$eval('#l-chrono-box', e => !e.classList.contains('hidden')), 'animateur : minuteur et boutons visibles');
 ok(await until(async () => /Temps écoulé/.test(await tvChrono()), 8000), 'TV : « Temps écoulé ! » à zéro', await tvChrono());
 ok(await until(() => tv.evaluate(() => window.__sons.includes('temps')), 3000), 'TV : un son à zéro');
-ok(/Temps écoulé/.test(await P.Bob.textContent('#lc-chrono')), 'candidat : « Temps écoulé ! »');
+ok(await until(async () => /Temps écoulé/.test(await P.Bob.textContent('#lc-chrono')), 3000), 'candidat : « Temps écoulé ! »');
 ok((await blancs()) === 7 && (await score()) === 0, 'rien révélé, aucun point retiré', [await blancs(), await score()]);
 await rm.$eval('#l-chrono-plus', e => e.click());
 ok(await until(async () => { const s = secondes(await tvChrono()); return s >= 13 && s <= 15; }, 3000), '+15 s après zéro : repart', await tvChrono());

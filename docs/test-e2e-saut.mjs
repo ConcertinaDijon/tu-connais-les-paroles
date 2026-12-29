@@ -47,8 +47,12 @@ await send({ t: 'rel', d: -10 }); s = await st(); ok(s.playing && s.stopped == n
 
 await send({ t: 'scene', scene: { mode: 'blind', blind: { key: 'b', duration: 3, start: 60 } } });
 await send({ t: 'load', video: { id: 'abcdefghijk', start: 60, autoplay: true } }, 4000);
-ok(!(await st()).playing, 'fin de l\'extrait');
-await send({ t: 'rel', d: -10 }); ok((await st()).playing, 'reculer après la fin de l\'extrait : repart');
-await rm.waitForTimeout(13000); s = await st(); ok(!s.playing && s.time < 64, 'et s\'arrête de nouveau à la fin de l\'extrait (' + s.time.toFixed(1) + ' s)');
+ok((await st()).playing, 'fin de l\'extrait : la musique continue (P21)');
+await send({ t: 'rel', d: -10 }); ok((await st()).playing, 'reculer après la fin de l\'extrait : la lecture continue');
+ok((await rm.evaluate(() => window.log)).includes('blindEnd'), 'TV : fin de l\'extrait annoncée à l\'animateur');
+await rm.evaluate(() => { window.log = []; });
+await send({ t: 'scene', scene: { mode: 'blind', blind: { key: 'c', duration: 2, start: 60, limit: 6 } } });
+await send({ t: 'load', video: { id: 'abcdefghijk', start: 60, autoplay: true } }, 7500);
+ok((await rm.evaluate(() => window.log)).includes('blindLimit'), 'TV : limite de révélation atteinte (6 s) → blindLimit');
 ok(!errors.length, 'aucune erreur JS ' + errors.join(' | '));
 await b.close();

@@ -105,7 +105,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 ## Animateur joueur au blind test (session 60)
 - `data.settings.hostPlays` (+ `hostPseudo`, `hostAvatar`, `autoNext` en s, 10 par défaut) : carte `#b-host` de l'onglet Blind test (mode Animer).
 - L'animateur est le joueur `HOST` = `'animateur'` dans `data.players` (`host: true`, `online` = mode actif ; ignoré par `applyRoster`, exclu du vote karaoké, du quiz et du choix du candidat TCLP). Sa réponse passe par `onPlayer(HOST, {t:'answer'})` comme celle d'un téléphone ; `toPlayer(HOST, …)` est intercepté (`onHostMsg`) au lieu de partir vers la TV.
-- Tant que la chanson n'est pas révélée (`hostHides(s)` = mode actif et `!s.done`) : titres masqués dans la liste et dans `blindLabel()`, réponses des autres affichées sans texte dans `renderBlindPanel`. Fin d'extrait : révélation même sans réponse.
+- Tant que la chanson n'est pas révélée (`hostHides(s)` = mode actif et `!s.done`) : titres masqués dans la liste et dans `blindLabel()`, réponses des autres affichées sans texte dans `renderBlindPanel`. Fin d'extrait : pas de révélation (P21), voir « Blind test : fin d'extrait ».
 - `revealBlind` → `armAutoNext()` : `nextBlind(true)` après `autoNext` s (annulé par « Rester sur ce titre », un autre extrait, le mode buzzer ou si la révélation est cachée) ; en fin de liste, simple message (pas de `confirm`).
 
 ## Animateur dans un 2e onglet (session 68)
@@ -207,7 +207,7 @@ Télécommande → TV (connexion) : `{t:'turn', list}` (relais personnel), `{t:'
 ```json
 { "karaoke": [song], "blind": [song], "lyrics": [song],
   "teams": [{"name":"Équipe 1","score":0}],
-  "settings": {"blindDuration":20,"title":"","sub":"","kLyrics":true,"suggestOpen":true}, "players": {"id": {"id","pseudo","avatar","score","online"}},
+  "settings": {"blindDuration":20,"blindMax":60,"buzzer":false,"buzzSec":8,"title":"","sub":"","kLyrics":true,"suggestOpen":true}, "players": {"id": {"id","pseudo","avatar","score","online"}},
   "cur": {"karaoke":null,"blind":null,"lyrics":null} }
 song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration (s), lrc (texte), offset (s), hideIndex, check ('ok'|'ko'), done}
 ```
@@ -263,11 +263,13 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Buzzer du blind test et candidat TCLP sur la TV (session 59, P17)
 - `data.settings.buzzer` (faux par défaut ; case `#b-buzzer` en haut de l'onglet Blind test, visible en mode soirée). Joueur → TV → animateur : `{t:'buzz', key}` ; retour `ackBuzz{ok, key, reason?}` (via `toPlayer`).
-- L'ordre est décidé par le seul téléphone de l'animateur, à l'heure de réception (la TV transmet dans l'ordre où elle reçoit). `B.bz = {cur, ms, ok, locked[], ko}` (dans `B`, donc gardé dans `tclp-session-v1`) : `cur` a la main (la TV reçoit `pause` + `sfx` `buzzer`), `ok` a trouvé, `locked` bloqués jusqu'à la chanson suivante (nouveau `B`), `ko` = dernier faux (2,5 s). Refus : buzzer coupé, manche close ou révélée, proposeur (`ownerOf('blind')`), bloqué, quelqu'un a la main ou a trouvé. Même joueur qui renvoie son buzz : accepté sans effet.
-- Juste / faux (`buzzJuge`) : réponse rangée dans `B.answers[pid] = {title:'🔔 buzzer : juste|faux', ms, buzz:true}` et `B.grade` (juste = titre + artiste) → mêmes points (`blindResults`, bonus du rang 1), bulles et corrections que les réponses écrites. Faux : `play`. Révéler abandonne un buzz pas jugé. Pas de révélation automatique en mode buzzer (sauf fin de l'extrait avec réponses). En mode buzzer, `answer` / `voice` sont refusés.
-- `scene.blind.buzz` et `pstate.blind.buzz` = `{cur, ok, ko, locked}` (ids seulement, jamais la solution) ou `null` sans buzzer. TV : `#buzz` (grand avatar, classes `wait` / `ok` / `ko`), caché après la révélation. Téléphone : `#blind-buzz` (`#a-buzz`, `#bz-status`) à la place de `#blind-form`.
+- L'ordre est décidé par le seul téléphone de l'animateur, à l'heure de réception. `B.bz = {cur, ms, until, j, found{t,a}, last, cool, tries, saw}` (dans `B`, donc gardé dans `tclp-session-v1` ; ancien format converti par `bzOf`) : `cur` a la main (TV : `pause` + `sfx` `buzzer`) jusqu'à `until` (`settings.buzzSec`, 8 s ; 0 = l'animateur juge), `j` = jugements du tour, `found` = pid qui a trouvé titre / artiste, `last` = verdict montré 1,5 s (`ok`, `part`, `ko`, `temps`), `cool` = anti-spam (3 s après la reprise), `tries` = nombre de tours, `saw` = l'animateur joueur a vu la réponse. Joueur ayant déjà eu la main : son buzz attend 0,6 s (`bzHold`), un joueur qui ne l'a pas encore eue passe devant. Refus : buzzer coupé, manche close, proposeur, anti-spam, quelqu'un a la main, tout est trouvé, `saw`.
+- `buzzJuge(k, ok)` juge `t` ou `a` ; quand tout ce qui restait est jugé (ou temps écoulé), `finTour` écrit `B.answers[pid]` / `B.grade[pid]` (cumulés sur plusieurs tours, mêmes points que les réponses écrites), puis `bzReprise` : `play`, ou `revealBlind` si tout est trouvé. Relancer la lecture à la main abandonne le tour (`bzAbandon`). Corriger dans « Réponses des joueurs » remet l'élément à trouver. En mode buzzer, `answer` / `voice` sont refusés.
+- `scene.blind.buzz` et `pstate.blind.buzz` = `{cur, left (ms), sec, ft, fa, art, last, cool, nob}` (ids seulement, jamais la solution) ou `null` sans buzzer ; TV et téléphones décomptent `left` avec leur propre horloge. TV : `#buzz` (avatar, décompte, verdict ; caché dès la reprise) et `#buzz-reste` (ce qui est trouvé / à trouver). Téléphone : `#blind-buzz` (`#a-buzz`, `#bz-chrono`, `#bz-status`). Télécommande : jugement dans `#b-juge`, tout en haut.
+- Animateur joueur : `hostPid()` = `HOST` (bouton `#b-host-buzz`) ou l'identité `tclp-player` du même navigateur (onglet joueur). Réponse masquée jusqu'à « 👁 Voir la réponse pour juger » (`saw`).
+- **Blind test : fin d'extrait (P21)** : à `duration`, la TV envoie `{t:'blindEnd'}` sans s'arrêter. À `scene.blind.limit` s depuis le début (`settings.blindMax`, 0 = jamais) ou à la fin du morceau, elle envoie `{t:'blindLimit', why}` (répété toutes les 3 s) et l'animateur révèle. Le temps est celui de la musique : une pause ou un buzz ne le consomme pas.
 - Candidat TCLP : `scene.cand = {id, v}` (`v` = `L.verdict` : `good` / `bad` / `null`) en mode `lyrics` quand un candidat est choisi et une ligne cachée ; TV : `#cand` en haut à gauche (avatar entouré de vert / rouge). La TV retrouve l'avatar dans son roster, sinon dans `scene.players`.
-- `TCLP.VERSION` = 2026-12-28a. Test : `docs/test-e2e-buzzer.mjs`.
+- Tests : `docs/test-e2e-buzzer.mjs`, `-blind-auto`, `-saut`, `-onglet-joueur`.
 
 ## Chansons dans plusieurs thèmes (session 63)
 `song.session` = thématique d'origine ; `song.aussi = [noms]` = autres thématiques (ajoutées au chargement d'une liste contenant une chanson déjà présente, synchronisées). Filtrer avec `estDans(song, nom)`.

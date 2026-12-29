@@ -68,6 +68,20 @@ await rm.$eval('#list-blind [data-play="1"]', e => e.click());
 await P.Alice.waitForTimeout(800);
 for (const n of ['Dede', 'Chloe', 'Alice']) await answer(n, 'Thriller', 'Michael Jackson');
 ok(await until(() => rm.evaluate(() => JSON.parse(localStorage.getItem('tclp-session-v1')).scene.blind.revealed), 6000), '3 joueurs ont tout trouvé : révélation automatique');
+// P21 : fin de l'extrait = la musique continue, sans révélation ; la limite de ⚙️ Réglages révèle (sans puis avec le buzzer)
+await rm.$eval('#b-duration', e => { e.value = 5; e.dispatchEvent(new Event('change')); });
+await rm.$eval('#d-blindmax', e => { e.value = 10; e.dispatchEvent(new Event('change')); });
+const masque = () => tv.$eval('#mask', e => !e.classList.contains('gone')), joue = () => tv.$eval('#mv', v => !v.paused);
+for (const buzz of [false, true]) {
+  const nom = buzz ? 'avec buzzer : ' : 'sans buzzer : ';
+  await rm.$eval('#b-buzzer', (e, v) => { e.checked = v; e.dispatchEvent(new Event('change')); }, buzz);
+  await rm.$eval('#list-blind [data-play="1"]', e => e.click());
+  if (!buzz) await answer('Bob', 'nimporte quoi', '');
+  ok(await until(async () => /la musique continue/.test(await rm.textContent('#b-now')), 9000), nom + 'fin de l\'extrait annoncée');
+  ok(await masque() && await joue(), nom + 'la musique continue, rien n\'est révélé');
+  ok(/⏳/.test(await tv.textContent('#countdown')), nom + 'TV : décompte jusqu\'à la révélation', await tv.textContent('#countdown'));
+  ok(await until(async () => !(await masque()), 9000) && await joue(), nom + 'limite atteinte : révélation');
+}
 ok(!jsErr.length, 'aucune erreur JS', jsErr);
 await tv.waitForTimeout(1500); await tv.screenshot({ path: '/tmp/p3-tv.png' }); await rm.evaluate(() => document.querySelector('nav [data-tab=blind]').click()); await rm.screenshot({ path: '/tmp/p3-host.png', fullPage: true });
 console.log(fails ? 'ÉCHECS : ' + fails : 'TOUT OK');

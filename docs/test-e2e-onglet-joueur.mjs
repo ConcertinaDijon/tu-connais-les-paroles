@@ -54,6 +54,16 @@ await pl.fill('#a-title', 'Words'); await pl.fill('#a-artist', 'Indochine'); awa
 ok(await until(async () => /Words/.test(await rm.textContent('#b-now')), 8000), 'arrière-plan : révélation automatique');
 ok(await until(async () => /Extrait 2\//.test(await rm.textContent('#b-now')), 10000), 'arrière-plan : extrait suivant lancé tout seul');
 ok(await pl.waitForSelector('#blind-form:not(.hidden)', { timeout: 8000 }).then(() => true, () => false), 'onglet joueur : nouvelle manche affichée');
+// P21 : mode buzzer, l'animateur buzze dans son onglet joueur, puis se juge sur la télécommande
+await rm.$eval('#b-buzzer', e => e.click());
+ok(await until(async () => pl.$eval('#blind-buzz', e => !e.classList.contains('hidden')), 5000), 'buzzer : bouton 🔔 dans l\'onglet joueur');
+await pl.click('#a-buzz');
+ok(await until(async () => /Lili a buzzé/.test(await rm.textContent('#b-buzz-etat')), 5000), 'buzzer : le buzz de l\'onglet joueur est pris');
+ok(!/Thriller|Michael/.test(await rm.textContent('#list-blind') + await rm.textContent('#b-now') + await rm.textContent('#b-buzz-etat')), 'buzzer : réponse masquée sur la télécommande');
+await rm.$eval('#bz-voir', e => e.click());
+ok(/Thriller/.test(await rm.textContent('#b-buzz-etat')), 'buzzer : « 👁 Voir la réponse pour juger »');
+await rm.$eval('[data-bzj=t][data-v="0"]', e => e.click()); await rm.$eval('[data-bzj=a][data-v="0"]', e => e.click());
+ok(await until(async () => /vu la réponse/.test(await pl.textContent('#bz-status')) && await pl.$eval('#a-buzz', e => e.disabled), 8000), 'buzzer : réponse vue, l\'onglet joueur ne peut plus buzzer sur ce titre');
 const joueurs = await rm.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tclp-data-v1')).players).filter(p => p.online).map(p => p.pseudo));
 ok(JSON.stringify(joueurs) === '["Lili"]', 'un seul animateur-joueur (pas de doublon)', joueurs);
 const [jp, jr] = await rm.evaluate(() => ['tclp-journal-joueur', 'tclp-journal'].map(k => JSON.parse(localStorage.getItem(k) || '[]').map(e => e.r)));

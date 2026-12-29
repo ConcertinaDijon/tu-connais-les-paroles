@@ -201,3 +201,10 @@
 - Journaux du 29/12 inaccessibles : le dépôt privé `ConcertinaDijon/tclp-paroles` n'a pas pu être ajouté à ce fil (« pas d'accès »). La panne a été analysée sur le code seul ; une prochaine session doit pouvoir l'ajouter pour lire `journaux/`.
 - Les messages PeerJS sont sérialisés en binaire : un espion sur `RTCDataChannel` ne voit rien de lisible. Espionner plutôt les gestionnaires `on('data')` de `Peer.prototype.connect` (voir `test-e2e-candidat-tel.mjs`).
 - Un bouton « maintenir appuyé » sur téléphone doit avoir `touch-action:none` et `user-select:none` (comme `#a-mic`), sinon Chrome Android annule l'appui (`pointercancel`).
+
+## Session 72 — 29/12/2026 (P21 : extrait, buzzer et « Masquer la réponse »)
+- Lancer plusieurs tests à la fois dans des espaces réseau isolés (`unshare`) bloque ceux qui utilisent le vrai WebRTC (aucune interface réseau). Solution : une copie du dépôt par file, avec d'autres ports à la place de 8080 et 9000 (4 files : quelques minutes au lieu de 15).
+- `test-e2e-buzzer.mjs` : YouTube y est bloqué, le temps n'avance pas ; la fin d'extrait se teste donc avec un vrai fichier son dans `test-e2e-blind-auto.mjs`.
+- Les téléphones reçoivent l'état avec 150 ms de retard (envois regroupés) : dans un test, attendre le texte affiché avant de cliquer.
+- `test-e2e-minuteur.mjs` échouait presque toujours, avant P21 aussi, pour cette raison (« Temps écoulé ! » lu trop tôt sur le téléphone) : le test attend maintenant jusqu'à 3 s.
+- Échecs déjà présents avant P21, non corrigés : `test-e2e-liens.mjs` (durée du .lrc) et `test-e2e-fiche-unique.mjs` (clic impossible : bouton caché sous l'en-tête et la barre du bas).

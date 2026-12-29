@@ -15,7 +15,7 @@
   let lyricsKey = '';
   let armed = false;               // arrêt automatique sur la ligne cachée
   let stoppedAt = null;            // index de la ligne où la chanson s'est arrêtée
-  let blindArmed = false;
+  let blindArmed = false, limitSent = 0, blindKeyAt = 0;     // fin d'extrait annoncée une fois ; limite de révélation (P21), répétée toutes les 3 s si l'animateur était coupé
   let lastError = null;
   let checkAnim = { id: null, step: -1, timer: null };
   // horloge interne utilisée quand il n'y a pas de vidéo (paroles seules)
@@ -432,7 +432,7 @@
   // lecture arrêtée par l'appli (ligne à trouver, fin d'extrait) et on revient avant cet arrêt : elle doit repartir
   function endedByUs(s) {
     const tStop = stopTime(), end = blindEndTime();
-    return (stoppedAt != null && tStop != null && s < tStop - 0.2) || (end != null && !blindArmed && s < end - 0.2);
+    return stoppedAt != null && tStop != null && s < tStop - 0.2;     // P21 : la fin d'extrait n'arrête plus la musique
   }
   function now() {
     if (isMedia()) return mv.currentTime || 0;
@@ -523,6 +523,7 @@
       $('mask-label').textContent = 'Blind test';
       $('mask-num').textContent = blind.label || '';
       if (!prev.blind || prev.blind.key !== blind.key || prev.blind.duration !== blind.duration) blindArmed = !!blind.duration;
+      if (!prev.blind || prev.blind.key !== blind.key || prev.blind.limit !== blind.limit) { limitSent = 0; blindKeyAt = performance.now(); }
     }
 
     // Karaoké
@@ -597,20 +598,37 @@
     while (box.children.length > 4) box.firstChild.remove();
   }
 
-  /* Buzzer du blind test (P17) : scene.blind.buzz = {cur, ok, ko, locked} décidé par l'animateur. Grand avatar au centre :
-     or (a buzzé, en attente du jugement), vert (juste), rouge (faux, 2,5 s). Rien après la révélation.
+  /* Buzzer du blind test (P17, revu en P21) : scene.blind.buzz = {cur, left, sec, ft, fa, art, last, cool, nob} décidé par l'animateur.
+     Grand avatar au centre : or + compte à rebours (a buzzé, left ms pour répondre), puis verdict 1,5 s : vert (tout trouvé),
+     vert clair (titre ou artiste), rouge (faux ou temps écoulé). Dès que la musique reprend, l'avatar disparaît. Rien après la révélation.
+     Pastilles « 🎵 Titre ✔ / 🎤 Artiste à trouver » en bas quand un élément est déjà trouvé.
      Candidat TCLP : scene.cand = {id, v} → avatar en haut à gauche, vert / rouge selon le verdict. */
+  let bzFin = 0, bzSig = '';
   function renderBuzz() {
     const b = scene.mode === 'blind' && scene.blind, z = b && !b.revealed && b.buzz, el = $('buzz');
-    const id = z && (z.cur || z.ok || z.ko), st = !z ? '' : z.cur ? 'wait' : z.ok ? 'ok' : 'ko';
+    const L = z && z.last, id = z && (z.cur || (L && L.id)), st = !z ? '' : z.cur ? 'wait' : L ? (L.v === 'ok' ? 'ok' : L.v === 'part' ? 'ok part' : 'ko') : '';
     const who = x => roster.get(x) || (scene.players || []).find(q => q.id === x);   // TV rechargée : joueurs pas encore revenus
     const p = id && who(id);
+    if (z && z.cur && z.left != null) bzFin = performance.now() + z.left; else bzFin = 0;
     if (!p) { el.className = 'hidden'; el.dataset.sig = ''; }
     else {
-      const sig = id + ':' + st;
+      const quoi = L ? [L.t && '🎵 titre', L.a && '🎤 artiste'].filter(Boolean).join(' + ') : '';
+      const txt = st === 'wait' ? '🔔 a buzzé !' : L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ ' + quoi + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé' : '✘ Mauvaise réponse';
+      const sig = id + ':' + st + ':' + txt;
       if (el.dataset.sig !== sig) {
         el.dataset.sig = sig; el.className = st;
-        el.innerHTML = `<img src="${srcOf(p.avatar, id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${st === 'wait' ? '🔔 a buzzé !' : st === 'ok' ? '✔ Bonne réponse !' : '✘ Mauvaise réponse'}</span>`;
+        el.innerHTML = `<img src="${srcOf(p.avatar, id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${txt}</span><i class="bz-chrono"></i>`;
+      }
+    }
+    tickBuzz();
+    const re = $('buzz-reste'), une = z && (z.ft || z.fa);
+    const sig2 = une ? [z.ft, z.fa, z.art].join(':') : '';
+    if (sig2 !== bzSig) {
+      bzSig = sig2;
+      re.className = une ? '' : 'hidden';
+      if (une) {
+        const nom = x => { const q = who(x); return q ? TCLP.esc(q.pseudo) : '?'; };
+        re.innerHTML = `<span class="${z.ft ? 'ok' : ''}">🎵 Titre ${z.ft ? '✔ ' + nom(z.ft) : 'à trouver'}</span>` + (z.art ? `<span class="${z.fa ? 'ok' : ''}">🎤 Artiste ${z.fa ? '✔ ' + nom(z.fa) : 'à trouver'}</span>` : '');
       }
     }
     const c = scene.mode === 'lyrics' && scene.cand, ce = $('cand'), cp = c && who(c.id);
@@ -847,6 +865,10 @@
     };
     checkAnim.timer = setTimeout(tick, 700);
   }
+  function tickBuzz() {                 // compte à rebours du joueur qui a la main (horloge de la TV, recalée à chaque scène)
+    const c = document.querySelector('#buzz .bz-chrono'); if (!c) return;
+    c.textContent = bzFin ? Math.max(0, Math.ceil((bzFin - performance.now()) / 1000)) : '';
+  }
   function stopCheckAnim() { clearTimeout(checkAnim.timer); checkAnim = { id: null, step: -1, timer: null }; }
 
   function rearm(s) {
@@ -872,15 +894,24 @@
       const b = scene.blind;
       const end = (b.start || 0) + (b.duration || 0);
       const left = b.duration ? Math.max(0, end - t) : null;
-      $('countdown').textContent = left != null && !b.revealed ? Math.ceil(left) : '';
+      // P21 : à la fin de l'extrait, la musique continue ; le décompte passe à la limite de révélation (b.limit, depuis le début)
+      const lim = b.limit ? (b.start || 0) + Math.max(b.limit, b.duration || 0) : null;
+      const apres = left === 0 && lim != null;
+      $('countdown').textContent = b.revealed ? '' : apres ? '⏳ ' + Math.ceil(Math.max(0, lim - t)) : left != null ? Math.ceil(left) : '';
+      $('countdown').classList.toggle('limite', apres);
       $('eq').classList.toggle('paused', !isPlaying());
       if (blindArmed && !b.revealed && b.duration && t >= end && isPlaying()) {
-        pause(); blindArmed = false; broadcast({ t: 'blindEnd' });
+        blindArmed = false; broadcast({ t: 'blindEnd' });
+      }
+      const fini = isMedia() ? mv.ended : !!(video && playerReady && player.getPlayerState && player.getPlayerState() === 0);
+      if (performance.now() - limitSent > 3000 && !b.revealed && performance.now() - blindKeyAt > 3000 && ((lim != null && t >= lim && isPlaying()) || fini)) {
+        limitSent = performance.now(); broadcast({ t: 'blindLimit', why: fini ? 'fin de la chanson' : 'limite' });
       }
     }
     renderLyrics();
     tickQuiz();
     tickChrono();
+    tickBuzz();
     if (performance.now() - lastStatus > 500) { lastStatus = performance.now(); sendStatus(); }
   }, 100);
 

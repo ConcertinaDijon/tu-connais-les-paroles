@@ -392,3 +392,8 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Sur Chrome Android : maintenir 🎤 et chanter ; le texte s'écrit dans le champ sans mots répétés, le bouton reste rouge tant que le doigt est posé ; corriger un mot puis « Envoyer » ; « ✔ Reçue » s'affiche et la proposition arrive chez l'animateur.
 - [ ] (LiLoo) Sur Firefox Android et sur iPhone : message « dictée pas disponible » ou micro du clavier, réponse écrite reçue.
 - [ ] (LiLoo) Si ça bloque encore : toucher 🐞 sur le téléphone du candidat, la prochaine session lira le journal (erreurs de dictée notées).
+
+## Session 72 — 29/12/2026 (P21 : extrait, buzzer et « Masquer la réponse »)
+- [x] (test auto) Fin d'extrait et limite avec et sans buzzer, décompte, temps écoulé, rebuzz, priorité, titre / artiste séparés, points, rechargement de l'animateur, animateur joueur (télécommande et onglet), « Masquer la réponse ».
+- [ ] (LiLoo) Sur la vraie TV avec YouTube : la musique continue après l'extrait, reprend seule après un buzz, et la réponse est révélée à 60 s.
+- [ ] (LiLoo) 8 s suffisent-elles pour répondre et pour que l'animateur juge, surtout s'il doit passer de l'onglet joueur à la télécommande ? Sinon, augmenter la durée sous la case 🔔 Mode buzzer.

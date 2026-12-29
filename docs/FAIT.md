@@ -561,3 +561,11 @@
 - Animateur : la réponse envoyée remplace la « Proposition du candidat » ; « 📝 Bob a envoyé … » + alerte « touchez 📺 Afficher » (sauf Envoi direct).
 - Cas de l'animateur candidat dans son onglet joueur (session 68) : testé, il fonctionne comme un joueur ordinaire.
 - `TCLP.VERSION` = 2026-12-29c (css). Test `docs/test-e2e-candidat-tel.mjs` (Alice sans dictée, Lili = onglet joueur de l'animateur avec micro refusé, Bob en dictée simulée corrigée à la main ; espion des messages PeerJS : jamais la solution) ; `-candidat` adapté ; `-minuteur`, `-niveaux-mots`, `-paroles`, `-onglet-joueur`, `-session8`, `-quiz`, `-joueurs` relancés : 9/9.
+
+## Session 72 — 29/12/2026 (P21 : extrait, buzzer et « Masquer la réponse »)
+- Blind test : à la fin de l'extrait la musique continue, rien n'est dévoilé. Révélation par les bonnes réponses (3 ont tout trouvé, tous ont fini), l'animateur, ou une limite réglable dans ⚙️ Réglages (60 s, 0 = jamais).
+- Buzzer : 8 s pour répondre (réglable), décompte sur la TV et le téléphone ; reprise automatique à zéro ou sur « faux » ; on peut rebuzzer après 3 s, priorité à qui n'a pas encore eu la main ; titre et artiste jugés et comptés séparément ; révélation quand tout est trouvé ; l'avatar quitte la TV dès la reprise.
+- Boutons de jugement en haut de l'onglet : ils étaient sous la barre fixe du téléphone, il fallait défiler.
+- Animateur qui joue : par défaut il répond sur la télécommande, où aucun bouton de buzz n'existait (le code l'interdisait, car il juge). Bouton ajouté ; la réponse reste masquée jusqu'à « 👁 Voir la réponse pour juger », qui lui retire ses buzz sur ce titre. Le buzz depuis l'onglet joueur est maintenant testé aussi.
+- « 🙈 Cacher » devient « 🙈 Masquer la réponse », grisé si rien n'est révélé.
+- `TCLP.VERSION` = 2026-12-29d. Tests complétés : `-buzzer`, `-blind-auto`, `-saut`, `-onglet-joueur`.
