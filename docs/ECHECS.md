@@ -316,7 +316,18 @@ Rien à signaler.
 - Mêmes limites que la session 93 pour les liens. `youtubei.googleapis.com` refuse (403) après 40 à 100 requêtes et ne revient pas en une heure : grouper toutes les recherches au début, noter les réponses dans un fichier, puis laisser le reste sans lien.
 - Une chanson peut être un tube l'année d'après sa sortie (Soirée mondaine, sortie le 12/12/2025, tube de 2026) : ranger par date de sortie, pas par classement.
 
+## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
+- Écran plein écran ajouté sur le téléphone (`#prep`) : les tests qui lancent une session puis touchent un téléphone doivent d'abord y répondre.
+- Un test qui recharge la TV doit attendre que les téléphones soient revenus chez l'animateur **et** dans la liste `#react-to` : sinon la réaction part à la TV au lieu du joueur.
+- Paroles du blind test : ne pas les mettre dans `song.lrc` (la base ne copie jamais de paroles vers le blind test, et l'export grossirait) ; elles sont à part, dans `tclp-chant-v1`.
+- « Déjà dans la liste » ou « déjà jouée » pendant un extrait révélait la chanson en cours (elle compte comme jouée dès son lancement) : réponse unique pendant une manche.
+- Audio d'origine inconnue (« c'est trop injuste ») : ne pas le publier dans ce dépôt public ; « 📁 Fichier » le garde sur le téléphone de l'animateur. Le nom Caliméro ne suffit pas à savoir d'où vient un son : je ne peux pas l'écouter.
+
 ## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
 - Génériques écartés car non chantés en français à la télévision : One Piece et Naruto (japonais), Yu-Gi-Oh! (musique seule), Totally Spies (anglais), Les Zinzins de l'espace (anglais). Ne pas les remettre.
 - Années 2020 : très peu de sources sur les interprètes. Tara Duncan date de 2010 et non de 2021.
 - Interprètes : Planète Jeunesse (fiches et pages d'interprètes) est la source la plus sûre ; la recherche web ne rend que des titres de pages.
+
+## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
+- La recherche web ne rend que des titres de pages : les années viennent des discographies de Wikipédia (en anglais). Surprises : Popopop, Moulaga, 40% et Adieu datent de 2019, pas de 2020.
+- Écartés, date contradictoire ou introuvable : Sous la lune et Émotif (deux années), Madrina, Praud, Khalé, Sensationnel, Loin, Toxic.

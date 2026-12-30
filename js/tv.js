@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'sonsPerso', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -209,7 +209,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'equipe' || m.t === 'eqMode') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'equipe' || m.t === 'eqMode' || m.t === 'prep') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -420,7 +420,7 @@
         + `<div class="jg-game">${cut(ZONES[game])}</div>`
         + `<div class="jg-theme-lbl">${o.theme ? 'Thème' : 'Session'}</div>`
         + `<div class="jg-title">${cut(o.theme || 'Toutes les chansons')}</div>`
-        + (o.n ? `<div class="jg-sub">${+o.n} chanson${o.n > 1 ? 's' : ''}</div>` : '')
+        + '<div class="jg-sub">Préparez-vous !</div>'
       : '<div class="jg-logo">🎤 Tu connais les paroles ?</div>'
         + `<div class="jg-title">${cut(o.title || 'C\'est parti !')}</div>`
         + (o.sub ? `<div class="jg-sub">${cut(o.sub)}</div>` : ''));
@@ -600,6 +600,7 @@
       case 'cue': playCue(m.kind); break;
       // jingle:false = son seul, sans animation (scores de fin de session, P24)
       case 'sfx': if (m.kind === 'jingle') { playJingleSound(); if (m.jingle === false) hideJingle(); else showJingle(m.jingle || true); } else playSfx(m); break;
+      case 'sonsPerso': TCLP.sons.setPerso(m.map); break;                          // voix enregistrées par LiLoo (P35)
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -661,7 +662,7 @@
     if (mode === 'home' || mode === 'lobby') {
       pw.classList.add('off');
       if (mode === 'lobby') { show('lobby'); hide('corner-code'); document.querySelector('#lobby h1.logo').textContent = scene.partie && scene.partie.nom ? '🎉 ' + scene.partie.nom : '🎤 Tu connais les paroles ?'; }
-      else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
+      else if (scene.prep && !scene.showScores) hide('titlecard'); else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
     }
 
     if (mode === 'recap' || mode === 'fin') pw.classList.add('off');
@@ -678,12 +679,14 @@
     }
 
     // Karaoké
-    if (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn) pw.classList.add('dim');
+    const chant = !!(blind && blind.revealed && blind.chant);           // P38 : on chante la suite du titre révélé, paroles comme au karaoké
+    if (chant || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) pw.classList.add('dim');
+    $('stage').classList.toggle('chant', chant);
     // Sans .lrc, l'audio officiel n'a pas de texte : on le dit plutôt que de laisser croire à une panne
     $('nolyrics').classList.toggle('hidden', !(mode === 'karaoke' && scene.karaoke && scene.karaoke.noLyrics));
 
     // Paroles
-    const ly = (mode === 'lyrics' || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;
+    const ly = (mode === 'lyrics' || chant || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;
     if (ly) {
       show('lyrics');
       if (mode === 'lyrics' && !ly.showVideo) pw.classList.add('off');      // la vidéo continue (son) mais ne se voit pas : image fixe à la place
@@ -740,6 +743,7 @@
   function playSfx(m) {
     const c = audioCtx(); if (!c || !TCLP.sons.has(m.kind)) return;
     TCLP.sons.play(m.kind, c);
+    if (m.kind === 'paillettes') TCLP.paillettes(80);
     if (m.pid || m.emo) showReact(m);
   }
   function showReact(m) {                                 // petit avatar du joueur (ou seulement l'emoji) qui monte en bas à gauche
@@ -784,7 +788,7 @@
       }
     }
     const c = scene.mode === 'lyrics' && scene.cand, ce = $('cand'), cp = c && who(c.id);
-    renderMulti(); renderMises(); renderBinomes();
+    renderMulti(); renderMises(); renderBinomes(); renderPrep();
     if (!cp) { ce.className = 'hidden'; return; }
     const eq = (c.ids || [c.id]).map(who).filter(Boolean);        // équipe : tous les avatars, une seule réponse
     ce.className = c.v === 'good' ? 'ok' : c.v === 'bad' ? 'ko' : '';
@@ -799,6 +803,16 @@
     $('stage').classList.toggle('miseon', !!m); el.classList.toggle('hidden', !m); if (!m) { el.innerHTML = ''; return; }
     el.innerHTML = `<h2>🎲 Faites vos mises !</h2><p class="mt"><b>${e(m.title)}</b>${m.artist ? ' · ' + e(m.artist) : ''}</p><div class="mg">` + m.niv.map((l, i) => { const q = Object.keys(m.bets).filter(id => m.bets[id] === i);
       return `<div class="mn n${i}"><b>${e(l.nom)}</b><em>${l.pts} points</em><small>${e(l.mots)}</small><div class="mq ${q.length > 4 ? 'many' : ''}">${q.map(imgDe).join('')}</div></div>`; }).join('') + `</div><p class="mf">📱 ${m.n} mise${m.n > 1 ? 's' : ''} sur ${m.sur}</p>`;
+  }
+  // « Préparez-vous ! » (P37) : jeu, thème, et le choix de chacun (scene.prep.j = [{id, ok, eq, coul}])
+  function renderPrep() {
+    const P = scene.mode === 'home' && !scene.showScores && scene.prep, el = $('prep'), e = TCLP.esc;
+    el.classList.toggle('hidden', !P); if (!P) { el.innerHTML = ''; return; }
+    const J = P.j || [], n = J.filter(x => x.ok).length, av = id => { const p = roster.get(id) || (scene.players || []).find(q => q.id === id); return p ? `<img src="${srcOf(p.avatar, id)}" alt=""><b>${e(p.pseudo)}</b>` : ''; };
+    el.dataset.zone = P.g;
+    el.innerHTML = `<h2>Préparez-vous !</h2><p class="pj">${e(ZONES[P.g])}</p><p class="pt">${e(P.theme || 'Toutes les chansons')}</p><p class="ps">${P.n} chanson${P.n > 1 ? 's' : ''}</p>`
+      + (P.mode === 'binomes' ? '' : P.mode === 'solo' ? '<p class="pc">🙋 Chacun joue en solo</p>' : `<p class="pc">📱 Sur votre téléphone : <b>solo</b> ou <b>équipe</b> ?${J.length ? ` · ${n} sur ${J.length}` : ''}</p><div class="pl2 ${J.length > 8 ? 'many' : ''}">`
+        + J.map(x => `<div class="${x.ok ? 'ok' : ''}" ${x.ok && x.coul ? `style="--eq:${x.coul}"` : ''}>${av(x.id)}<em>${x.ok ? (x.eq ? '👥 ' + e(x.eq) : '🙋 Solo') : '…'}</em></div>`).join('') + '</div>');
   }
   // Début de session en binômes : scene.binomes = [{coul, ids}]
   function renderBinomes() {

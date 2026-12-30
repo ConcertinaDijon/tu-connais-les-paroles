@@ -4,7 +4,7 @@
 
 ## Demandes du 30/12 (voir docs/PROMPTS.md)
 - [x] P34 : « +10 s » en haut du blind test, nom proposé (session 92).
-- [ ] P35 à P39 : code (réactions, « Préparez-vous », chanter la suite, propositions).
+- [x] P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions (session 95 ; reste à LiLoo : essais de A_VERIFIER, choix des sons).
 - [x] P40 : thème « Chansons Disney ».
 - [x] P41 : trois thèmes français 2000, 2010, 2020.
 - [x] P42 : années 2020 à 2023 (reste à LiLoo : chercher 32 liens dans l'appli).

@@ -331,8 +331,22 @@ label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
 .sfx-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sfx-bar::-webkit-scrollbar{display:none}
 .sfx-bar .btn{flex:0 0 auto;white-space:nowrap}
-.react-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.react-btns .btn{font-size:17px;padding:12px 6px}
+.react-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.react-btns .btn{font-size:15px;padding:8px 2px;line-height:1.15}
+.react-btns .btn i{display:block;font-style:normal;font-size:26px}
+#react-to{width:100%}
+#react-status.verrou{color:#ffd166;font-weight:700}
+#react-in{position:fixed;left:50%;top:22%;z-index:60;translate:-50% 0;pointer-events:none;background:rgba(10,6,18,.92);border:3px solid #ffd166;border-radius:26px;padding:16px 24px;text-align:center;max-width:86vw}
+#react-in.on{animation:recu 3.5s ease-out forwards}
+#react-in i{display:block;font-style:normal;font-size:84px;line-height:1.1}
+#react-in b{display:block;font-size:22px;overflow-wrap:anywhere}
+#react-in small{display:block;margin-top:6px;font-size:14px;color:#d3cee4}
+@keyframes recu{0%{transform:scale(.3);opacity:0}10%{transform:scale(1.12);opacity:1}18%{transform:none}85%{opacity:1}100%{opacity:0}}
+.paillettes{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+.paillettes i{position:absolute;top:-4vh;width:max(7px,.7vw);height:max(7px,.7vw);border-radius:2px;opacity:0;animation:paillette 2s linear both}
+@keyframes paillette{0%{translate:0 0;rotate:0deg;opacity:0}8%{opacity:1}50%{opacity:.6}60%{opacity:1}100%{translate:3vw 108vh;rotate:720deg;opacity:.8}}
+.vr-l{display:flex;align-items:center;gap:10px;margin:8px 0}.vr-l .av{width:42px;height:42px}.vr-l b{flex:1;min-width:0;overflow-wrap:anywhere}
+.ms-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.ms-l b{flex:1 1 60%}.ms-l .muted{flex:0 0 auto}
 .react-btns .btn:disabled{opacity:.45}
 
 /* Karaoké sans .lrc (P7) : bandeau discret en bas de la TV */
@@ -759,7 +773,7 @@ section[data-mode=prep] .list li.replie{display:none}
 .player .qz{font-size:21px;line-height:1.2}
 .player #a-buzz{font-size:34px}
 .player #bz-chrono{font-size:56px}
-.player .react-btns .btn{font-size:19px;min-height:54px}
+.player .react-btns .btn{font-size:16px;min-height:66px}
 .player .notes20 button{font-size:25px}
 .player .alerte-note{font-size:16px}
 .player .list .t b{font-size:19px}
@@ -820,7 +834,8 @@ section[data-mode=prep] .list li.replie{display:none}
   body[data-zone] #transport{bottom:calc(62px + env(safe-area-inset-bottom));max-height:none}
   .remote .tr-main .btn,.remote #transport #btn-next{min-height:56px;font-size:16px}
   .tr-main #sfx-jingle{flex:1.3;font-size:18px}
-  .sfx-bar{grid-template-columns:repeat(5,1fr)}
+  .sfx-bar{grid-template-columns:repeat(6,1fr)}
+  .sfx-bar #sfx-players{grid-column:span 2}
   #tr-more{display:flex;gap:16px;align-items:center}
   #tr-more .row{flex:1;flex-wrap:nowrap;margin-top:4px}
   #tr-more .btn{flex:1;white-space:nowrap}
@@ -959,7 +974,6 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 .eq-bas .btn{padding:8px 10px;min-height:44px}
 .eq-bas .act{background:var(--z);color:var(--ink);font-weight:900}
 #eq-box{padding:10px 12px}
-#eq-box.neuf{border:2px solid #ffd166}
 #eq-modes .eq-ligne{margin:6px 0}
 #eq-status:empty{display:none}
 #eq-status{font-size:16px;margin:6px 0 0}
@@ -1059,3 +1073,35 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
   .tv .eq i{background:var(--z)}
   .tv #quiz .ch,.tv #scorebar .pc,.tv #themes .th-tile.sel{border-color:var(--z)}
 }
+
+/* « Préparez-vous ! » (P37) : plein écran sur le téléphone et la télécommande, liste chez l'animateur, écran de la TV */
+.prep{position:fixed;inset:0;z-index:60;overflow:auto;display:flex;background:var(--bg);background-image:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--z) 35%,transparent),transparent 60%)}
+.prep.hidden{display:none}
+.pr-in{margin:auto;width:100%;max-width:480px;padding:20px 16px;text-align:center;box-sizing:border-box}
+.pr-in h1{font-size:34px;margin:0 0 10px;color:var(--gold)}.pr-in p{margin:6px 0}
+.pr-jeu{font-size:20px;font-weight:800}.pr-th{font-size:24px;font-weight:900;color:var(--z);overflow-wrap:anywhere}
+.pr-in .pr-q{font-size:20px;font-weight:700;margin-top:18px}
+.pr-deux{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pr-deux .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;font-size:22px;padding:10px;min-width:0}
+.pr-deux i{font-style:normal;font-size:44px}.pr-deux small{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-deux em,.pr-l em{font-style:normal;font-size:13px;font-weight:700}.pr-deux em{color:var(--gold)}
+.prep .dernier{border:3px solid var(--gold)}
+.pr-in .pr-moi{font-size:24px;margin:22px 0}.pr-moi small{display:block;font-size:16px;opacity:.85}
+.pr-in>.btn{width:100%;margin-top:10px;min-height:52px}.pr-l{max-height:44vh;overflow:auto;margin:8px 0}.pr-l .btn{min-height:56px}
+.pr-in label{display:block;text-align:left;margin-top:10px}.pr-in .row input{flex:1;min-width:0}
+.prep-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.prep-l li{opacity:.75}.prep-l li.ok{opacity:1}
+.tv #prep{z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:4vh 4vw calc(var(--sbh,0px) + 4vh);text-align:center}
+.tv #prep.hidden{display:none}.tv #prep p,.tv #prep h2{margin:0}
+.tv #prep h2{font-size:6.4vw;line-height:1.05;color:var(--gold)}.tv #prep .pj{font-size:3vw;font-weight:800}
+.tv #prep .pt{font-size:4.6vw;font-weight:900;color:var(--z);line-height:1.1;max-width:88vw}.tv #prep .ps{font-size:1.9vw;color:var(--muted)}
+.tv #prep .pc{font-size:2.6vw;margin-top:2vh}
+.tv #prep .pl2{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vh 1.2vw;margin-top:1.5vh}
+.tv #prep .pl2 div{display:flex;flex-direction:column;align-items:center;width:10vw;font-size:1.7vw;opacity:.55}.tv #prep .pl2 .ok{opacity:1}
+.tv #prep .pl2 img{width:6vw;height:6vw;border-radius:50%;border:.4vw solid var(--eq,transparent);box-sizing:border-box}.tv #prep .pl2 .ok img{border-color:var(--eq,#fff)}
+.tv #prep .pl2 b,.tv #prep .pl2 em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}.tv #prep .pl2 em{font-size:1.5vw}
+.tv #prep .many div{width:8.4vw;font-size:1.4vw}.tv #prep .many img{width:4.4vw;height:4.4vw}
+.tv #stage.binon #prep{padding-bottom:26vh}
+
+/* Blind test : chanter la suite (P38) */
+.tv #stage.chant #found{display:none}
+#b-chant{margin-top:10px}#b-chant .row{align-items:center}#b-chant .btn:not(.s){flex:1 1 150px;min-height:52px}#b-chant-etat{flex:1}#b-chant .off-box{margin-top:8px}

@@ -526,8 +526,24 @@ Rien à vérifier (documentation seulement).
 - [ ] (LiLoo) Recharger la télécommande, charger « Année 2024 », « Année 2025 », « Année 2026 » (et les suites), puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 22 titres n'ont pas encore de lien. Contrôler que l'appli a bien pris l'audio officiel.
 - [ ] (LiLoo) « 🔍 Tester les vidéos » en blind test, et « ⬇ Paroles manquantes » en karaoké et TCLP (les titres de 2026 sont récents : leurs paroles synchronisées peuvent manquer).
 
+## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
+- [ ] (LiLoo) Exporter le JSON, puis recharger la TV, la télécommande et tous les téléphones.
+- [ ] (LiLoo) Sons des réactions choisis par LiLoo (30/12/2026) ; les écouter sur la TV (volume).
+- [ ] (LiLoo) « 🎙 Mes sons » : charger l'audio Caliméro avec « 📁 Fichier » ; l'entendre sur la TV et sur un téléphone.
+- [ ] (LiLoo) Réaction envoyée à un joueur : le son sort sur un vrai iPhone et un vrai Android (l'iPhone en mode silencieux peut rester muet).
+- [ ] (LiLoo) 🔇 Verrou sur un joueur pendant 5 minutes.
+- [ ] (LiLoo) « Préparez-vous ! » sur la Freebox, avec les vrais téléphones, y compris un lancement depuis les tuiles de la TV. En « solo » et « binômes », rien à choisir : dire si cela convient.
+- [ ] (LiLoo) « 🎤 Chanter la suite » sur une vraie vidéo : la musique continue sans coupure, les paroles tombent juste, « Depuis le refrain ».
+- [ ] (LiLoo) Proposer une chanson juste après avoir trouvé un titre de blind test.
+
 ## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
 - [ ] (LiLoo) Recharger la télécommande, charger les quatre thèmes et leurs suites, puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 112 titres n'ont pas de lien. Pour ceux qui restent, « 🔎 ». La recherche automatique refuse les vidéos de moins d'une minute : certains génériques courts seront à choisir à la main.
 - [ ] (LiLoo) Écouter les titres dont l'artiste est « Générique » : l'interprète n'a pas été confirmé par une source, et la version trouvée doit être chantée en français.
 - [ ] (LiLoo) Une famille « ★ Toute la famille : Écran et scène » chargée avant ce changement garde son ancien nom et passe dans « Mes listes ».
 - [x] (test auto) Chargement des listes, tuiles et nom de la famille : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.
+
+## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
+- [ ] (LiLoo) Recharger la télécommande, charger les quatre thèmes de la famille « Hits récents, rap et R&B », puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 101 titres n'ont pas de lien. Contrôler que l'audio trouvé est l'officiel.
+- [ ] (LiLoo) Certaines paroles de rap sont crues : retirer ce qui ne convient pas à la soirée, surtout en karaoké et TCLP.
+- [ ] (LiLoo) « ⬇ Paroles manquantes » en karaoké et TCLP.
+- [x] (test auto) Chargement des listes et tuiles : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.

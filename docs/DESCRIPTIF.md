@@ -90,7 +90,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 
 ## Sons d'ambiance (session 29)
 - Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `bisou|trombone` (réactions) ; 3 s au plus (`MAX_S`). `js/sons.js` : `FICHIERS` (kind → `sons/*.mp3`, chargés une fois par contexte audio par `TCLP.sons.preload(ctx)`, appelé à la création du contexte de la TV) ; un son sans fichier chargé est synthétisé en WebAudio (`TCLP.sons.play(kind, ctx)`, aussi `good`/`bad`, utilisable avec un OfflineAudioContext : `docs/sons-wav.mjs`), avatar + emoji dans `#reacts` (tv.js). `SFX_DUR` (js/animateur/) = durée de chaque son pour l'anti-cascade : à ajuster si un mp3 change.
-- Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
+- Joueur → TV → animateur : `{t:'react', k, to?}` (12 réactions : `REACTS`, js/animateur/karaoke.js) ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Mot juste à la vérification TCLP : `startCheckAnim` (tv.js) joue `ding` avec chaque mot vert (son local à la TV, aucun message).
 - Anti-abus côté animateur (`ackReact.wizz` = refus anti-abus, « N'abusez pas des Wizz ! ») : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
 
@@ -344,3 +344,23 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Karaoké : `KV.votes = {votant: {chanteur: n}}`, `KV.result = {n, par: {chanteur: {avg, n}}}`, message `{t:'kvote', key, qui, n}`, retour `ackKvote{ok, key, v}`. `p.kar = {passage: {n, at}}`, `noterKar()`, `kPass` (passage en cours). `p.sc.karaoke` = moyenne × 5. Équipe : `karEq(id)`, calculé, jamais enregistré. `p.k100` = joueur converti.
 - Mises : `data.lmode = 'mises'`, `L.mises = {open, bets, ordre, plan, k, eqs}`, `fermerMises()`, `miseNiveau(k)`, `miseSuivante()`. Message `{t:'mise', key: id de la chanson, n}`. `scene.mises` (avant la chanson seulement) et `pstate.mises` = `misesVue()`, sans la ligne à trouver. Une réponse se traite comme en « chacun pour soi » (`chacun()`).
 - `rondSup()` : score final, dans `finVue()` seulement.
+
+## Réactions ciblées, verrou et « Mes sons » (session 95, P35 et P36)
+- `js/animateur/reactions.js`. `to` = pid visé : `toPlayer(to, {t:'reaction', kind, emo, de, son?})`, joué par `TCLP.sons.jouerSeul(kind, ctx, son)` sur ce seul téléphone ; `recuAt[pid]` évite deux sons à la fois. Sans `to` : la TV, comme avant.
+- Verrou : `data.players[pid].verrou` = heure de fin (`VERROU_MS`, 5 min) ; `pstate.verrous`. Ne bloque que `react`.
+- « Mes sons » : `tclp-sons-perso` (localStorage, data-URL audio), envoyés à la TV à chaque connexion (`{t:'sonsPerso', map}`, `TCLP.sons.setPerso`). Hors export JSON et hors synchro.
+
+## « Préparez-vous ! » (session 95, P37)
+- `startSession` pose `scene.prep = {at, g, theme, n, mode, ok: {pid: 1}, j: [{id, ok, eq, coul}]}` sur l'écran d'accueil ; tout autre écran le ferme (`setScene`). `prepAvant()` (appelé par `sendScene`) recalcule `j` pour la TV (`#prep`, `renderPrep` dans tv.js).
+- `pstate.prep = {at, g, theme, n, mode, ok, sur}`. Écran commun aux téléphones et à l'animateur joueur : `TCLP.prep(boite, envoyer)` (js/prep.js) ; télécommande : `js/animateur/preparation.js`.
+- Joueur → animateur : `{t:'prep', at, v:'solo'}` ou `{t:'prep', at, v:'equipe', id | nom}` ; réponse `ackEquipe`. Écrit `p.em[jeu]` (et `p.eq`) : sans réponse, rien ne change, donc dernier choix gardé. `p.pr` : l'animateur joueur a déjà choisi une fois.
+- `solo` et `binomes` : écran d'information, fermé seul après 9 s. Pas de nouveau binôme au karaoké.
+
+## Blind test : « Chanter la suite » (session 95, P38)
+- `js/animateur/chant.js`. La scène reste `mode:'blind'` : `scene.blind.chant = true` et `scene.lyrics = {key, lrc, offset}` (TV seulement, après la révélation ; `pstate` n'en dit rien). `playBlind` efface tout.
+- `chercherChant(s)` au lancement du titre : même chanson au karaoké ou au TCLP (`fiches()`, même vidéo = décalage partagé), sinon `tclp-chant-v1` (localStorage, 60 chansons), sinon `TCLP_PAROLES.meilleure`. Les chansons de blind test n'ont toujours pas de `lrc` dans `data`.
+
+## Proposer pendant une session (session 95, P39)
+- `suggestRule(pid)` est individuelle : `enManche()` et `resteARepondre(pid)` (js/animateur/joueurs.js). `pstate.suggest = {ok, reason, manche, par: {pid: raison ou ''}}`. `L.envoye` = candidat qui a envoyé sa réponse.
+- Pendant une manche, propositions pour le blind test ou le TCLP : `proposerDiscret()`, toujours la même réponse `ackSuggest{ok, jeu, discret}` ; la chanson en cours n'est jamais rattachée au joueur (cela la dévoilerait) ; `discretes[pid]` compte ces propositions pour la limite de 3. Aucun `sgInfo`. Catalogue : `catThemes(jeu, true)`, listes fournies seulement.
+- Hors manche, la règle d'avant reste (thématique annoncée au joueur, demande de LiLoo du 25/12).

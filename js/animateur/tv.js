@@ -20,7 +20,7 @@ lienJoueur();
 const lk = TCLP.link({
   room: () => room,
   onConn: c => { conn = c; },
-  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
+  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); envoyerSons(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
   onData: m => onTv(m),
   onState: s => {
     if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
@@ -243,7 +243,7 @@ function sendScene() {
   if (scene.mode !== 'karaoke') closeKVote(true);        // on quitte le karaoké pendant la notation : les notes reçues comptent
   laterStep(); renderHideBtn();
   scene.teams = equipesVue();
-  scene.players = scenePlayers();
+  scene.players = scenePlayers(); prepAvant();
   if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); scene.blind.buzz = buzzVue(); }
   // Candidat TCLP sur la TV (demande de LiLoo, 28/12/2026) : son avatar, entouré de vert (bonne réponse) ou de rouge (mauvaise) après « Vérifier »
   const cands = scene.mode === 'lyrics' && L && L.hideIndex != null ? candIds() : [];
@@ -258,7 +258,7 @@ function sendScene() {
   const pa = scene.partie = partieVue();
   if (scene.mode === 'home') { scene.title = scene.title || (pa && pa.nom ? '🎉 ' + pa.nom : data.settings.title); scene.sub = scene.sub || (pa ? TCLP.dateFr(pa.date) : data.settings.sub); }
   send({ t: 'scene', scene });
-  saveSession();
+  saveSession(); renderPrep(); renderChant();
 }
 const cue = kind => send({ t: 'cue', kind });            // son + lumière verte (good) ou rouge (bad) sur la TV
 function setScene(s) { scene = Object.assign({ showScores: false }, s); sendScene(); }

@@ -64,12 +64,17 @@ document.querySelectorAll('[data-koff]').forEach(b => b.onclick = () => {
 });
 $('cue-good').onclick = () => { cue('good'); sfxBusy = Date.now() + 2500; }; $('cue-bad').onclick = () => { cue('bad'); sfxBusy = Date.now() + 1000; };
 /* ---------- Sons d'ambiance (P6) ----------
-   Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 4 réactions, filtrées ici : interrupteur, un effet toutes les 10 s
-   par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test. */
-const SFX_DUR = { applause: 2.6, rires: 3, huees: 3, tambour: 3, suspense: 3, fanfare: 3, ohnon: 2.3, bisou: 1.2, trombone: 2.7, buzzer: 1 };   // durées de sons/*.mp3 (3 s au plus)
-const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'bisou', emo: '😘' } };
-let sfxBusy = 0; const reactAt = {};
-function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + (SFX_DUR[kind] || 2) * 1000; }
+   Animateur : 7 effets, joués par la TV (WebAudio). Joueurs : 12 réactions (P35), filtrées ici : interrupteur, verrou (P36, reactions.js),
+   un effet toutes les 10 s par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test.
+   {t:'react', k, to?} : sans « to », la TV joue le son ; avec, seul le téléphone de ce joueur le joue ({t:'reaction', kind, emo, de, son?}). */
+const SFX_DUR = { applause: 2.6, rires: 3, huees: 3, tambour: 3, suspense: 3, fanfare: 3, ohnon: 2.3, bisou: 1.2, trombone: 2.7, buzzer: 1,
+  prout: 1.3, peutetre: .8, klaxon: 1, woohoo: 2.3, paillettes: 3, colere: 1.8, calimero: 1.5, what: .9 };   // durées de sons/*.mp3 (3 s au plus)
+const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'bisou', emo: '😘' },
+  prout: { kind: 'prout', emo: '💨' }, peutetre: { kind: 'peutetre', emo: '🤔' }, klaxon: { kind: 'klaxon', emo: '🚗' }, woohoo: { kind: 'woohoo', emo: '🥳' },
+  paillettes: { kind: 'paillettes', emo: '✨' }, colere: { kind: 'colere', emo: '😡' }, calimero: { kind: 'calimero', emo: '🐣' }, what: { kind: 'what', emo: '🤨' } };
+let sfxBusy = 0; const reactAt = {}, recuAt = {};           // recuAt : fin du son en cours sur le téléphone d'un joueur
+const dureeSon = kind => sonsPerso[kind] ? 3 : SFX_DUR[kind] || 2;
+function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + dureeSon(kind) * 1000; }
 document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
 $('sfx-jingle').onclick = () => {                     // jingle + animation à la demande, sans retarder la chanson
   if (needTv()) return;
@@ -87,9 +92,19 @@ function reactRule() {
 function onReact(pid, m) {
   const r = REACTS[m.k], p = data.players[pid]; if (!r || !p) return;
   const nak = (reason, wizz) => toPlayer(pid, { t: 'ackReact', ok: false, reason: wizz ? 'N\'abusez pas des Wizz ! ' + reason : reason, wizz: !!wizz });   // wizz : refus anti-abus (P24)
+  if (verrouReste(pid)) return nak('L\'animateur a verrouillé tes réactions.');
   const rule = reactRule(); if (!rule.ok) return nak(rule.reason);
   const wait = Math.ceil(((reactAt[pid] || 0) + 10000 - Date.now()) / 1000);
   if (wait > 0) return nak('Encore ' + wait + ' s avant ta prochaine réaction.', true);
+  if (m.to != null) {
+    const c = data.players[m.to];
+    if (m.to === pid || !c || !c.pseudo || !c.online) return nak('Ce joueur n\'est plus connecté.');
+    if (Date.now() < (recuAt[m.to] || 0)) return nak(c.pseudo + ' reçoit déjà une réaction, réessaie juste après.', true);
+    reactAt[pid] = Date.now(); recuAt[m.to] = Date.now() + Math.max(3, dureeSon(r.kind)) * 1000;
+    toPlayer(m.to, { t: 'reaction', kind: r.kind, emo: r.emo, de: p.pseudo, son: sonsPerso[r.kind] });
+    toPlayer(pid, { t: 'ackReact', ok: true, k: m.k, to: c.pseudo });
+    return;
+  }
   if (Date.now() < sfxBusy) return nak('Un autre son est en cours, réessaie juste après.', true);
   reactAt[pid] = Date.now(); playSfx(r.kind, { pid, emo: r.emo });
   toPlayer(pid, { t: 'ackReact', ok: true, k: m.k });

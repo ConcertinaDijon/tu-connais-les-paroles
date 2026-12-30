@@ -39,6 +39,8 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <p class="muted">Tapez le code affiché sur la télé (ou scannez son QR code).</p>
   <div class="row"><input id="room-input" maxlength="6" placeholder="ABCD" style="text-transform:uppercase;font-size:24px;letter-spacing:6px;flex:1"><button class="btn p" id="room-go">Connecter</button></div>
 </div>
+<div id="prep-moi" class="prep hidden" role="dialog" aria-label="Préparez-vous"></div>
+<div id="prep-anim" class="card hidden" style="margin:12px" aria-live="polite"></div>
 <div id="global-alert" class="alert hidden" style="margin:12px"></div>
 
 <!-- Mini-barre : ce qui passe sur la TV -->
@@ -56,7 +58,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <button class="btn" id="sfx-jingle">🎺 Jingle</button>
   </div>
   <div id="sfx-bar" class="sfx-bar" aria-label="Effets sonores sur la TV">
-    <button class="btn s ok" id="cue-good">🎺 Bonne</button><button class="btn s ko" id="cue-bad">📯 Mauvaise</button>
+    <button class="btn s ok" id="cue-good">🎺 Bonne</button><button class="btn s ko" id="cue-bad">📯 Mauvaise</button><button class="btn s" id="btn-verrou" aria-haspopup="dialog">🔇 Verrou</button>
     <button class="btn s" data-sfx="applause">👏 Bravo</button><button class="btn s" data-sfx="rires">😂 Rires</button><button class="btn s" data-sfx="huees">👎 Huées</button>
     <button class="btn s" data-sfx="tambour">🥁 Tambour</button><button class="btn s" data-sfx="suspense">😱 Suspense</button><button class="btn s" data-sfx="fanfare">🎉 Fanfare</button>
     <button class="btn s" data-sfx="ohnon">😩 Oh non</button><button class="btn s" id="sfx-players">📱 Sons des joueurs : oui</button>
@@ -125,6 +127,12 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <button class="btn g" id="b-reveal">👁 Révéler</button>
       <button class="btn" id="b-next">⏭ Suivant</button>
       <button class="btn" id="b-hide" disabled title="Remet la réponse en mode caché sur la TV après « Révéler »">🙈 Masquer la réponse</button>
+    </div>
+    <div id="b-chant" class="hidden">
+      <div class="row"><button type="button" class="btn p" id="b-chanter">🎤 Chanter la suite</button><button type="button" class="btn" id="b-chanter-refrain">🎵 Depuis le refrain</button></div>
+      <div class="row"><span class="muted" id="b-chant-etat" aria-live="polite"></span><button type="button" class="btn s hidden" id="b-chant-re">↻ Chercher encore</button></div>
+      <div class="off-box hidden" id="b-chant-deca"><div class="off-head"><span class="muted">Décalage des paroles : <b>+</b> si elles sont en avance, <b>−</b> si elles sont en retard</span><b id="b-chant-offset">0 s</b></div>
+        <div class="off-btns"><button type="button" class="btn s" data-boff="-5">−5 s</button><button type="button" class="btn s" data-boff="-0.25">−0,25</button><button type="button" class="btn s" data-boff="0">0</button><button type="button" class="btn s" data-boff="0.25">+0,25</button><button type="button" class="btn s" data-boff="5">+5 s</button></div></div>
     </div>
     <div id="b-teams" class="row" style="margin-top:10px"></div>
   </div>
@@ -357,6 +365,13 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <div id="j-list" class="journal"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">📋 Copier</button><button class="btn g" id="j-export">⬇ Exporter (.txt)</button><button class="btn ko" id="j-clear">Vider</button></div>
   </details>
+  <details class="card" id="r-sons">
+    <summary>🎙 Mes sons pour les réactions</summary>
+    <p class="muted">Enregistrez votre voix au micro (🎙) ou choisissez un fichier audio de ce téléphone (📁), 3 secondes au plus. Votre son remplace celui d'origine sur la TV et sur les téléphones. Il reste sur cet appareil et n'est jamais publié.</p>
+    <div id="ms-l"></div>
+    <input type="file" id="ms-fichier" accept="audio/*" class="hidden" aria-label="Fichier audio">
+    <p class="muted" id="ms-status" aria-live="polite"></p>
+  </details>
   <details class="card" id="r-relais">
     <summary>🛰 Relais de connexion</summary>
     <p class="muted avance">Si les téléphones restent sur « Connexion… » (Wi-Fi invité, répéteur, 4G), les échanges passent par un relais sur Internet. Un relais gratuit est déjà prévu ; pour un relais plus sûr, créez un compte gratuit sur <a href="https://dashboard.metered.ca/signup?tool=turnserver" target="_blank" rel="noopener">metered.ca</a> (20 Go par mois), puis collez ici le lien de l'API (<code>https://….metered.live/api/v1/turn/credentials?apiKey=…</code>) ou le bloc « iceServers ». Il est envoyé à la TV à la connexion, et aux autres téléphones animateur par la synchronisation (☁️, dépôt privé).</p>
@@ -432,6 +447,12 @@ body:not(.soiree) .soiree-only { display: none !important; }
 </dialog>
 
 <!-- Lancement et fin d'une partie -->
+<dialog id="dlg-verrou">
+  <h2>🔇 Verrouiller les réactions</h2>
+  <p class="muted">Le joueur ne peut plus envoyer de réaction pendant 5 minutes. Il peut toujours répondre et proposer des chansons.</p>
+  <div id="verrou-l"></div>
+  <button type="button" class="btn p" id="verrou-fermer" style="width:100%;margin-top:10px">Fermer</button>
+</dialog>
 <dialog id="dlg-partie">
   <form method="dialog" id="partie-form">
     <h2 id="partie-titre"></h2>
@@ -496,6 +517,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/recherche.js"></script>
 <script src="js/synchro.js"></script>
 <script src="js/souvenir.js"></script>
+<script src="js/prep.js"></script>
 <script src="js/stock.js"></script>
 <script src="js/animateur/donnees.js"></script>
 <script src="js/animateur/tv.js"></script>
@@ -504,8 +526,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/animateur/listes.js"></script>
 <script src="js/animateur/sessions.js"></script>
 <script src="js/animateur/karaoke.js"></script>
+<script src="js/animateur/reactions.js"></script>
 <script src="js/animateur/blind.js"></script>
+<script src="js/animateur/chant.js"></script>
 <script src="js/animateur/tclp.js"></script>
+<script src="js/animateur/preparation.js"></script>
 <script src="js/animateur/scores.js"></script>
 <script src="js/animateur/base.js"></script>
 <script src="js/animateur/demarrage.js"></script>

@@ -71,5 +71,38 @@ ok(await until(async () => /un deux/.test((await data()).reserve.lyrics.vx.s.lrc
 await host.selectOption('#b-filtre', '');
 ok(await host.$$eval('#b-list li.grp', l => l.length) >= 1, 'regroupements');
 await host.screenshot({ path: process.env.CAPTURE || '/dev/null', type: 'png' }).catch(() => {});
+/* ---------- P39 : proposer pendant une session dès qu'on a fini de jouer ---------- */
+const p2 = await mk('P2', 'player.html?room=' + code); await p2.evaluate(() => localStorage.removeItem('tclp-player')); await p2.reload();
+await p2.fill('#pseudo', 'Momo'); await p2.$eval('.av-btn[data-id=elvis]', e => e.click()); await p2.click('#join-btn'); await until(() => p2.$('#s-game:not(.hidden)'));
+const LRC39 = Array.from({ length: 12 }, (_, i) => `[00:${String(i * 4).padStart(2, '0')}.00]petite ligne inventée ${i}`).join('\n');
+await host.evaluate(lrc => { data.blind = [['Zorg un', 'Aa'], ['Zorg deux', 'Bb'], ['Zorg trois', 'Cc'], ['Zorg quatre', 'Dd']].map(([title, artist], i) => ({ id: 'z' + i, yt: 'zzzzzzzzzz' + i, title, artist, start: 0, session: 'Liste collée' }));
+  data.blind[2].suggestedBy = playersArr().find(p => p.pseudo === 'Momo').id; data.karaoke = []; data.lyrics = [{ id: 'l1', yt: 'yyyyyyyyyyy', title: 'Parolette', artist: 'Ee', lrc, hideIndex: 4, hideManual: true }];
+  TCLP_YT.setCle(''); save(); render(); }, LRC39);
+const go = (p, s) => p.$eval(s, e => e.click()), ferme = p => p.$eval('#sg-closed', e => !e.classList.contains('hidden')), onglet = p => p.$eval('.player nav .act', e => e.dataset.tab);
+const propose = async (p, game, t, a = '') => { await p.evaluate(([game, t, a]) => { const $ = i => document.getElementById(i); $('sg-game').value = game; $('sg-title').value = t; $('sg-artist').value = a; $('sg-status').textContent = ''; $('sg-send').click(); }, [game, t, a]); await until(async () => /^[✓⚠]/.test(await p.textContent('#sg-status'))); return p.textContent('#sg-status'); };
+await host.evaluate(() => document.querySelector('nav [data-tab=blind]').click()); await go(host, '#b-play');
+ok(await until(async () => await ferme(p1) && await ferme(p2)), 'extrait lancé : fermé pour ceux qui cherchent');
+const rep = (p, t, a) => p.evaluate(([t, a]) => { document.getElementById('a-title').value = t; document.getElementById('a-artist').value = a; document.getElementById('a-send').click(); }, [t, a]);
+await rep(p1, 'Zorg un', 'Aa');
+ok(await until(async () => await onglet(p1) === 'kara' && !(await ferme(p1)) && await p1.$eval('#sg-fini', e => !!e.offsetWidth)), 'Lulu a trouvé : l\'onglet Proposer s\'ouvre tout seul, avec un message');
+if (process.env.CAPTURES) { await p1.bringToFront(); await p1.waitForTimeout(500); await p1.screenshot({ path: process.env.CAPTURES + '/proposer-fini.png' }); }
+ok(await ferme(p2) && await onglet(p2) === 'jeu', 'Momo cherche encore : toujours fermé pour Momo');
+const m1 = await propose(p1, 'blind', 'Zorg deux', 'Bb'), m2 = await propose(p1, 'blind', 'Zorg un', 'Aa'), m3 = await propose(p1, 'blind', 'Zorg trois', 'Cc');
+ok(m1 === m2 && m2 === m3 && /^✓ Proposition envoyée/.test(m1), 'suivante, en cours, déjà proposée par un autre : même réponse', [m1, m2, m3]);
+ok(/déjà proposé cette chanson\.$/.test(await propose(p1, 'blind', 'Zorg un', 'Aa')) && /3 chansons en attente/.test(await propose(p1, 'blind', 'Zorg cinq', 'Ff')), 'doublon et limite de 3 : mêmes règles, que la chanson soit dans la liste ou non');
+const etat39 = await host.evaluate(() => ({ un: data.blind[0].suggestedBy || '', deux: data.players[data.blind[1].suggestedBy].pseudo, n: data.blind.length })); ok(!etat39.un && etat39.deux === 'Lulu' && etat39.n === 4, 'chanson en cours non rattachée, suivante rattachée, pas de doublon', etat39);
+const cata = await host.evaluate(() => [catFamilles('blind', true), catFamilles('blind')].map(l => JSON.stringify(l).includes('Liste collée'))); ok(!cata[0] && cata[1], 'catalogue pendant l\'extrait : pas les listes de l\'animateur', cata);
+await go(host, '#b-reveal'); ok(await until(async () => !(await ferme(p2))), 'révélation : ouvert pour tous'); ok(await onglet(p1) === 'kara', 'Lulu est en train de proposer : on ne change pas d\'onglet');
+await go(host, '#b-next'); ok(await until(async () => await onglet(p1) === 'jeu' && await ferme(p2)), 'extrait suivant : retour au jeu'); ok(!(await ferme(p1)), 'sa propre chanson : rien à répondre, proposition possible');
+await rep(p2, 'Zorg deux', 'Bb'); await until(async () => await onglet(p2) === 'kara'); await go(host, '#b-reveal'); ok(await until(async () => await onglet(p2) === 'jeu'), 'rien touché : la révélation ramène au résultat');
+await host.evaluate(() => { document.querySelector('nav [data-tab=lyrics]').click(); data.lmode = 'solo'; data.lcand = playersArr().find(p => p.pseudo === 'Lulu').id; save(); render(); document.querySelector('#list-lyrics [data-play="0"]').click(); });
+ok(await until(async () => await ferme(p1) && !(await ferme(p2))), 'TCLP : fermé pour la candidate, ouvert pour Momo', [await p1.textContent('#sg-closed'), await p2.textContent('#sg-closed')]);
+const envoieLc = p => p.evaluate(() => { document.getElementById('lc-text').value = 'je ne sais pas'; document.getElementById('lc-send').click(); });
+await envoieLc(p1); ok(await until(async () => !(await ferme(p1)) && await onglet(p1) === 'kara'), 'réponse envoyée : la candidate peut proposer');
+await host.evaluate(() => { document.querySelector('[data-lm=tous]').click(); document.querySelector('#list-lyrics [data-play="0"]').click(); });
+ok(await until(async () => await ferme(p1) && await ferme(p2)), 'chacun pour soi : fermé pour tous au départ'); await envoieLc(p2); ok(await until(async () => !(await ferme(p2))) && await ferme(p1), '… ouvert à celui qui a répondu');
+await go(host, '#k-suggest'); ok(await until(async () => await ferme(p2) && /fermées pour le moment/.test(await p2.textContent('#sg-closed'))), 'interrupteur de l\'animateur prioritaire'); await go(host, '#k-suggest');
+await host.evaluate(() => { data.karaoke = [{ id: 'k9', yt: 'kkkkkkkkkkk', title: 'Chantée', artist: '', singers: [playersArr().find(p => p.pseudo === 'Momo').id], singer: 'Momo' }]; save(); render(); playKaraoke(0); });
+ok(await until(async () => await ferme(p2) && !(await ferme(p1))), 'karaoké : celui qui chante attend, les autres proposent');
 ok(!jsErr.length, 'aucune erreur JavaScript', jsErr);
 await b.close(); console.log(fails ? fails + ' échec(s)' : 'Tout est bon'); process.exit(fails ? 1 : 0);

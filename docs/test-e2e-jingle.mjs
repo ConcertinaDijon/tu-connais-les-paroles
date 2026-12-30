@@ -45,7 +45,7 @@ check('« Démarrer la session » : aucune vidéo lancée', !s.yt.some(x => x.k 
 await tv.waitForTimeout(1200); await tv.screenshot({ path: '/tmp/jingle-2.png' });
 const jt = await tv.evaluate(() => { const e = document.getElementById('jingle'); const q = c => (e.querySelector(c) || {}).textContent || '';
   return { vis: !e.classList.contains('hidden'), zone: e.dataset.zone, game: q('.jg-game'), lbl: q('.jg-theme-lbl'), theme: q('.jg-title'), n: q('.jg-sub') }; });
-check('annonce : le jeu, le thème et le nombre de chansons, aux couleurs du jeu', jt.vis && jt.zone === 'karaoke' && /Karaoké/.test(jt.game) && jt.lbl === 'Thème' && /Liste collée/.test(jt.theme) && jt.n === '2 chansons', JSON.stringify(jt));
+check('annonce : le jeu, le thème et « Préparez-vous ! », aux couleurs du jeu', jt.vis && jt.zone === 'karaoke' && /Karaoké/.test(jt.game) && jt.lbl === 'Thème' && /Liste collée/.test(jt.theme) && jt.n === 'Préparez-vous !', JSON.stringify(jt));
 await tv.waitForTimeout(500); await tv.screenshot({ path: '/tmp/jingle-3.png' });
 await tv.waitForTimeout(1800);
 check('annonce retirée après le jingle', await tv.evaluate(() => document.getElementById('jingle').classList.contains('hidden')));

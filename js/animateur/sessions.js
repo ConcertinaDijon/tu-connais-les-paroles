@@ -209,7 +209,7 @@ function startSession(game, name) {
   save();
   send({ t: 'pause' });
   const bin = modeP() === 'binomes' && game !== 'karaoke' && tirerBinomes();
-  setScene({ mode: 'home', binomes: bin ? equipesOn().map(t => ({ coul: t.coul, ids: membres(t.id) })) : null, title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
+  setScene({ mode: 'home', prep: prepVide(game, name, list.length), binomes: bin ? equipesOn().map(t => ({ coul: t.coul, ids: membres(t.id) })) : null, title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
   announce(game, name, list.length);
   $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
   notice('🎺 La TV annonce le jeu et le thème avec le jingle.');

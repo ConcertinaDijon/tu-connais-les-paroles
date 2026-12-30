@@ -508,14 +508,20 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-30c';
+  const VERSION = '2026-12-30i';
+  // Pluie de paillettes (P35) sur la TV ou sur un téléphone : n petits carrés animés en CSS, retirés tout seuls
+  function paillettes(n) {
+    const d = document.createElement('div'); d.className = 'paillettes'; const C = ['#ffd166', '#ff5fa2', '#2fd8f5', '#fff', '#b388ff', '#2ee88f'];
+    for (let i = 0; i < (n || 70); i++) { const e = document.createElement('i'), t = .6 + Math.random() * 1.1; e.style.cssText = `left:${Math.random() * 100}%;background:${C[i % C.length]};transform:scale(${t});animation-delay:${Math.random() * 1.3}s;animation-duration:${1.6 + Math.random() * 1.2}s`; d.appendChild(e); }
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4300);
+  }
   /* Date ('2026-12-31', ou un instant) au format JJ/MM/AAAA, partout dans l'appli (demande de LiLoo) ; ne dépend pas de la langue du téléphone */
   const dateFr = d => { const j = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T12:00:00' : d); return isNaN(j) ? '' : [String(j.getDate()).padStart(2, '0'), String(j.getMonth() + 1).padStart(2, '0'), j.getFullYear()].join('/'); };
   /* Saisie JJ/MM/AAAA → 'AAAA-MM-JJ', ou '' si la date n'existe pas */
   const dateIso = t => { const m = String(t).trim().match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/); if (!m) return ''; const [, j, mo, a] = m.map(Number), d = new Date(a, mo - 1, j, 12); return d.getMonth() === mo - 1 && d.getDate() === j ? `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}` : ''; };
   /* Équipes : couleurs, dans l'ordre de création */
   const COUL_EQ = ['#ff5c5c', '#4da3ff', '#2ee88f', '#ffb627', '#c58bff', '#ff8ad1', '#2fd8f5', '#ff9f5c', '#b5e61d', '#f5f5f5', '#9aa7ff', '#d4a373'];
-  return { VERSION, dateFr, dateIso, COUL_EQ, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { VERSION, paillettes, dateFr, dateIso, COUL_EQ, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */

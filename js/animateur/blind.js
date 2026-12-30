@@ -182,7 +182,9 @@ function syncHostPlayer() {
   q.pseudo = (data.settings.hostPseudo || 'Animateur').slice(0, 20); q.avatar = data.settings.hostAvatar || 'boule-disco'; q.online = true; q.host = true;
 }
 function onHostMsg(m) {
+  if (m.t === 'ackEquipe') { prepEcran.recu(m.ok, m.reason); return; }
   if (m.t === 'ackBuzz') { if (!m.ok) notice('⚠ ' + (m.reason || 'Buzz refusé.')); renderHost(); return; }
+  if (m.t === 'reaction') { notice(m.emo + ' de la part de ' + m.de); return; }
   if (m.t === 'ackKvote') { if (!m.ok) notice('⚠ ' + m.reason); return; }
   if (m.t === 'ackAnswer') hostAck = m.ok ? (m.good ? '✔ ' + [m.vt && 'titre', m.va && 'artiste'].filter(Boolean).join(' et ') + ' trouvé' + (m.vt && m.va ? 's' : '') + ' !' : '✘ Raté… vous pouvez retenter.') : '⚠ ' + (m.reason || 'Réponse refusée.');
   renderHost();
@@ -285,7 +287,7 @@ function playBlind(i) {
   $('b-now').innerHTML = '▶ ' + extrait() + '. ' + blindLabel();
   $('now-label').innerHTML = 'Blind test : <b>titre ' + (i + 1) + '</b>';
   alertMsg('');
-  render();
+  render(); chercherChant(s);
 }
 $('b-play').onclick = () => { if (scene.mode === 'blind' && cours('blind')) { bzAbandon(); send({ t: 'play' }); } else playBlind(data.cur.blind ?? 0); };
 $('b-replay').onclick = () => {
@@ -307,7 +309,7 @@ function revealBlind(toChorus) {
 }
 $('b-reveal').onclick = () => revealBlind(false);
 // « 🙈 Masquer la réponse » : remet la TV en mode caché après « Révéler » (grisé tant que rien n'est révélé)
-$('b-hide').onclick = () => { if (scene.mode !== 'blind' || !scene.blind.revealed) return; scene.blind.revealed = false; scene.banner = null; sendScene(); renderHideBtn(); };
+$('b-hide').onclick = () => { if (scene.mode !== 'blind' || !scene.blind.revealed) return; scene.blind.revealed = false; scene.blind.chant = false; scene.lyrics = null; scene.banner = null; sendScene(); renderHideBtn(); };
 function renderHideBtn() { const b = $('b-hide'); if (b) b.disabled = !(scene.mode === 'blind' && scene.blind && scene.blind.revealed); }
 const suiteBlind = (x, j, c) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x));
 function nextBlind(auto) {

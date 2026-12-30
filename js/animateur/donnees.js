@@ -185,7 +185,7 @@ function quitterEquipe(p) {
   const t = eqDe(p.id); delete p.eq; delete p.em;
   if (t && t.auto && !t.score && !membres(t.id).length) data.teams = data.teams.filter(x => x !== t);      // équipe créée sur un téléphone, vide et sans points
 }
-function onEquipe(pid, m) {
+function onEquipe(pid, m, jeu) {                                // jeu : choix fait sur l'écran « Préparez-vous ! » (P37), on joue ce jeu en équipe ; rend true si accepté
   const p = data.players[pid], non = reason => toPlayer(pid, { t: 'ackEquipe', ok: false, reason });
   if (modeP() !== 'equipes') return non(modeP() === 'solo' ? 'Cette partie se joue en solo.' : 'Les binômes sont tirés au sort.');
   if (m.t === 'eqMode') { if (!GAMES3.includes(m.game) || !eqDe(pid)) return; (p.em || (p.em = {}))[m.game] = !!m.v; }
@@ -200,7 +200,8 @@ function onEquipe(pid, m) {
     const t = equipe(m.id); if (!t) return non('Cette équipe n\'existe plus.');
     if (p.eq !== t.id) { quitterEquipe(p); p.eq = t.id; notice('👥 ' + p.pseudo + ' rejoint « ' + t.name + ' ».'); }
   } else quitterEquipe(p);
-  toPlayer(pid, { t: 'ackEquipe', ok: true }); save(); sendScene(); render(); renderCand();
+  if (jeu) (p.em || (p.em = {}))[jeu] = true;
+  toPlayer(pid, { t: 'ackEquipe', ok: true }); save(); sendScene(); render(); renderCand(); return true;
 }
 /* Le joueur qui a proposé la chanson en cours (song.suggestedBy) connaît la réponse (P10) :
    blind test = aucun point dessus (ni bonus, ni comptage pour la révélation automatique) ;

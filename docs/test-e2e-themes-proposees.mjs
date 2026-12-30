@@ -31,6 +31,7 @@ ok(await until(async () => { const d = await data(); if (d.sessions && d.session
 const p1 = await mk('P1', 'player.html?room=' + code);
 await p1.fill('#pseudo', 'Lulu'); await p1.$eval('.av-btn[data-id=mj]', e => e.click()); await p1.click('#join-btn');
 ok(await until(() => p1.$('#s-game:not(.hidden)')), 'joueur connecté');
+await p1.click('#prep [data-pr=solo]'); await p1.click('#prep [data-pr=fermer]');        // « Préparez-vous ! » (P37)
 await p1.click('nav [data-tab=kara]');
 const propose = async (titre, artiste) => { await p1.selectOption('#sg-game', 'blind'); await p1.fill('#sg-title', titre); await p1.fill('#sg-artist', artiste); await p1.evaluate(() => document.getElementById('sg-status').textContent = ''); await p1.click('#sg-send');
   await until(async () => { const t = (await p1.textContent('#sg-status')).trim(); return t && !/Envoi/.test(t); }); return p1.textContent('#sg-status'); };
@@ -63,6 +64,7 @@ await host.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data
 await host.reload(); await until(() => host.$('#dot.on'));
 await until(() => p1.$('#s-game:not(.hidden)'));
 await new Promise(r => setTimeout(r, 2000));   // le temps que l'animateur rechargé retrouve les joueurs
+await p1.$$eval('#prep [data-pr=solo], #prep [data-pr=fermer]', l => l.forEach(e => e.click())); await p1.waitForTimeout(500); await p1.$$eval('#prep [data-pr=fermer]', l => l.forEach(e => e.click()));
 await p1.click('nav [data-tab=kara]');         // après l'attente : le rechargement de l'animateur ramène le joueur sur « Jeu »
 st = await propose('Voyage voyage', 'Desireless');
 ok(/déjà été jouée/.test(st), 'chanson déjà jouée refusée', st);

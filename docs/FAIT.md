@@ -731,9 +731,27 @@ Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules
 - Succès et dates cherchés sur le web (classements, notices YouTube, articles) ; dates déduites : voir `docs/VIDEOS_A_VERIFIER.md`.
 - Tests : `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles`, `charger-liste` réussis (tests réduits, demande de LiLoo).
 
+## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
+Une seule branche et une seule fusion pour les cinq prompts (choix de LiLoo).
+- P35 : huit nouvelles réactions (enregistrements libres, sources dans `sons/SOURCES.md`), grille de 12 boutons ; « Caliméro » et « Mais what ? » en voix de synthèse provisoires. ⚙️ Réglages › « 🎙 Mes sons » : LiLoo peut enregistrer sa voix à la place.
+- Retours de LiLoo (30/12, 21 h 53) : prout B, peut-être C, « What » et colère fournis par LiLoo ; klaxon D (« bip biiip »), woohoo D et paillettes E (chimes) choisis par LiLoo ; « 📁 Fichier » dans « Mes sons ». `VERSION` 2026-12-30i.
+- P36 : 🔇 Verrou de 5 minutes sur les réactions d'un joueur ; réaction envoyée à un seul joueur.
+- P37 : « Préparez-vous ! » à chaque session, solo ou équipe en plein écran, dernier choix encadré. Remplace la ligne « Nouvelle session : tu joues comment ? ».
+- P38 : « 🎤 Chanter la suite » et « 🎵 Depuis le refrain » après la révélation, avec réglage du décalage.
+- P39 : propositions ouvertes à qui a fini de jouer, onglet ouvert tout seul, réponses qui ne dévoilent rien.
+- Recharger la TV, la télécommande et les téléphones.
+- Tests : nouveaux `reactions` et `chanter` ; `equipes`, `propositions`, `jingle`, `ecrans`, `themes-proposees` mis à jour ; tests des écrans touchés réussis (série complète non lancée, tests réduits).
+
 ## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
 - Demande de LiLoo : quatre thèmes « Génériques de dessins animés » en version française, sans chercher les liens YouTube. 71 (années 80 : 47 blind test, 8 karaoké, 8 TCLP), 72 (années 90 : 27, 6, 6), 73 (années 2000 : 33, 7, 7), 74 (années 2020 : 10, 10, 10).
 - Suites karaoké et TCLP avec les autres titres du blind test : 85 (années 80 : 39 et 39), 86 (années 90 : 21 et 21), 87 (années 2000 : 26 et 26). Pas de suite pour 2020 : tout est dans le thème 74.
 - 5 titres reprennent les liens du thème 08 ; les 112 autres n'ont pas de lien.
 - Famille « Écran et scène » renommée « Films, TV, scène » (`tools/make_listes.py`), avec les sept nouveaux thèmes.
 - Tests lancés : listes, listes-complet, charger-liste, themes-tuiles (4/4).
+
+## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
+- Demande de LiLoo : de nouvelles chansons rap et R'n'B français des années 2010 et 2020 dans la famille « Hits récents, rap et R&B ». Quatre thèmes, 101 titres absents des autres listes : 88 (rap 2010, 31), 89 (rap 2020, 22), 90 (R'n'B 2010, 28), 91 (R'n'B 2020, 20). Mêmes chansons au blind test, au karaoké et au TCLP : pas de « suite » à charger.
+- Aucun lien YouTube (LiLoo les cherche dans l'appli).
+- Vote pour la prochaine chanson de karaoké (P18) commencé puis annulé par LiLoo le 30/12 : aucun code gardé.
+- Test `listes-jeu` corrigé : il échouait depuis la session 96, car il prenait « Générique » (interprète non confirmé) pour un artiste.
+- Tests lancés : listes, listes-complet, listes-jeu, charger-liste, themes-tuiles (5/5).

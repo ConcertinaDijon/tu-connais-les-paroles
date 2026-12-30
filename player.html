@@ -127,8 +127,9 @@
       <div id="blind-closed" class="hidden"></div>
     </div>
     <div id="react-box" class="card">
-      <h2>🔊 Réactions</h2><p class="muted" style="margin-top:-6px">Le son est joué par la télé.</p>
-      <div class="react-btns"><button class="btn" data-react="bravo">👏 Bravo</button><button class="btn" data-react="moque">😜 Flop</button><button class="btn" data-react="rire">😂 Rire</button><button class="btn" data-react="coeur">😘 Bisou</button></div>
+      <h2>🔊 Réactions</h2><p class="muted" style="margin-top:-6px">Envoie un son à la télé, ou à un seul joueur.</p>
+      <label for="react-to" class="sr-only">Envoyer la réaction à</label><select id="react-to"><option value="">📺 Sur la télé</option></select>
+      <div class="react-btns"><button class="btn" data-react="bravo"><i>👏</i>Bravo</button><button class="btn" data-react="moque"><i>😜</i>Flop</button><button class="btn" data-react="rire"><i>😂</i>Rire</button><button class="btn" data-react="coeur"><i>😘</i>Bisou</button><button class="btn" data-react="prout"><i>💨</i>Prout</button><button class="btn" data-react="peutetre"><i>🤔</i>Peut-être</button><button class="btn" data-react="klaxon"><i>🚗</i>Klaxon</button><button class="btn" data-react="woohoo"><i>🥳</i>Woohoo</button><button class="btn" data-react="paillettes"><i>✨</i>Paillettes</button><button class="btn" data-react="colere"><i>😡</i>Colère</button><button class="btn" data-react="calimero"><i>🐣</i>Caliméro</button><button class="btn" data-react="what"><i>🤨</i>Mais what !</button></div>
       <p class="muted" id="react-status"></p>
     </div>
   </section>
@@ -136,6 +137,7 @@
   <section id="tab-kara" class="hidden">
     <div class="card">
       <h2>🙋 Proposer une chanson</h2>
+      <div id="sg-fini" class="alert hidden">✔ Tu as fini ! En attendant les autres, propose une chanson. L'onglet Jeu revient tout seul au bon moment.</div>
       <div id="sg-closed" class="alert hidden">Les propositions sont fermées pour le moment.</div>
       <label for="sg-game">Pour quel jeu ?</label>
       <select id="sg-game"><option value="karaoke">🎤 Karaoké</option><option value="blind">🎧 Blind test</option><option value="lyrics">📝 Tu connais les paroles ?</option></select>
@@ -193,11 +195,15 @@
   </nav>
 </main>
 
+<div id="react-in" class="hidden" aria-live="polite"></div>
+<div id="prep" class="prep hidden" role="dialog" aria-label="Préparez-vous"></div>
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/common.js"></script>
 <script src="js/journal.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/souvenir.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/prep.js"></script>
 <script src="js/player.js"></script>
 </body>
 </html>

@@ -43,8 +43,20 @@ check('Dan : bouton discret', !(await P.Dan.isVisible('#eq-choix')) && await P.D
 
 /* --- Blind test : session, une réponse d'équipe à deux --- */
 await T('nav [data-tab=blind]'); await T('#sess-go-blind'); await pause(400);
-check('nouvelle session : on demande solo ou équipe', /tu joues comment/.test(await P.Bob.textContent('#eq-moi'))); check('sur une ligne : équipe, solo ou équipe, ✎', await P.Bob.evaluate(() => { const y = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; }; return Math.abs(y('#eq-moi .eq-nom') - y('#eq-moi [data-eqo]')) < 6; })); await cap(P.Bob, 'eq-session');
-await T('#b-play'); await pause(500);
+const pr = n => P[n].textContent('#prep'), clicPr = async (n, sel) => { await P[n].click('#prep ' + sel); await pause(450); };
+check('« Préparez-vous ! » en plein écran sur les quatre téléphones, avec le jeu et le thème', (await Promise.all(Object.keys(P).map(pr))).every(t => /Préparez-vous !.*Blind test.*Tu joues comment/.test(t)));
+check('dernier choix en évidence : équipe pour Bob, solo pour Dan', /Équipe.*Les Rouges/.test(await P.Bob.textContent('#prep .dernier')) && /Solo/.test(await P.Dan.textContent('#prep .dernier')) && (await P.Bob.$$('#prep .dernier')).length === 1);
+check('l\'écran du téléphone tient sans défiler', await P.Bob.evaluate(() => { const e = document.getElementById('prep'); return e.scrollHeight <= innerHeight && e.scrollWidth <= innerWidth; })); await cap(P.Bob, 'prep-tel-choix');
+await clicPr('Anna', '[data-pr=equipe]'); check('équipes avec le nom des coéquipiers, la sienne en premier', /^Les RougesBobTon équipe/.test(await P.Anna.textContent('#prep .pr-l button')) && /Cleo/.test(await pr('Anna'))); await cap(P.Anna, 'prep-tel-equipes');
+await P.Anna.click('#prep .pr-l button'); await pause(450); check('Anna : Les Rouges, avec Bob', /Tu joues avec.*Les Rouges.*Bob/.test(await pr('Anna'))); await cap(P.Anna, 'prep-tel-ok');
+await clicPr('Bob', '[data-pr=solo]'); check('Bob en solo', /Tu joues en solo/.test(await pr('Bob')) && (await D1().then(x => Object.values(x.players).find(p => p.pseudo === 'Bob').em)).blind === false);
+await clicPr('Bob', '[data-pr=changer]'); await clicPr('Bob', '[data-pr=equipe]'); await clicPr('Bob', '.pr-l button'); check('Bob change d\'avis : équipe', /Les Rouges/.test(await pr('Bob')));
+await clicPr('Dan', '[data-pr=solo]'); const pa = await anim.textContent('#prep-anim'); check('animateur : qui a choisi, et on peut lancer sans attendre', /3 joueurs sur 4 ont choisi/.test(pa) && /⏳ Cleo Les Bleus \(dernier choix\)/.test(pa) && /sans attendre/.test(pa), pa); await cap(anim, 'prep-animateur');
+await tv.waitForFunction(() => document.getElementById('jingle').classList.contains('hidden')); const tp = await tv.evaluate(() => { const e = document.getElementById('prep'), l = [...e.children].map(x => x.getBoundingClientRect()); return { t: e.innerText, ok: l.every(r => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth) }; });
+check('TV : « Préparez-vous ! », le jeu, les choix, tout tient', /Préparez-vous/i.test(tp.t) && /Blind test/.test(tp.t) && /3 sur 4/.test(tp.t) && /Les Rouges/.test(tp.t) && /Solo/.test(tp.t) && tp.ok, JSON.stringify(tp)); await cap(tv, 'prep-tv');
+check('l\'écran s\'efface tout seul après le choix, pas avant', await P.Dan.waitForFunction(() => document.getElementById('prep').classList.contains('hidden'), null, { timeout: 5000 }).then(() => true, () => false) && await P.Cleo.isVisible('#prep'));
+check('sur une ligne : équipe, solo ou équipe, ✎', await P.Bob.evaluate(() => { const y = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; }; return Math.abs(y('#eq-moi .eq-nom') - y('#eq-moi [data-eqo]')) < 6; })); await cap(P.Bob, 'eq-session');
+await T('#b-play'); await pause(500); check('première chanson : l\'écran se ferme, Cleo garde les Bleus', !(await P.Cleo.isVisible('#prep')) && (await D1().then(x => { const c = Object.values(x.players).find(p => p.pseudo === 'Cleo'); return x.teams.find(t => t.id === c.eq).name === 'Les Bleus' && (c.em || {}).blind !== false; })));
 const ecrit = async (n, t, a) => { const p = P[n]; await p.$eval('#a-manual', e => { e.open = true; }); await p.fill('#a-title', t); await p.fill('#a-artist', a); await p.click('#a-send'); await pause(450); };
 d = await D1(); const T0 = [d.blind[d.cur.blind].title, d.blind[d.cur.blind].artist]; let av = await etat();
 await ecrit('Anna', T0[0], ''); check('Bob répond lui aussi, pour lui', await P.Bob.isVisible('#blind-form')); await cap(P.Bob, 'eq-blind');
@@ -98,6 +110,16 @@ check('écran de fin : équipe de la soirée, tout tient', /Équipe de la soiré
 await P.Anna.click('nav [data-tab=board]'); check('téléphone : classement des équipes', await P.Anna.isVisible('#eq-rang li')); await P.Anna.click('nav [data-tab=jeu]');
 await P.Anna.click('[data-eqo]'); await cap(P.Anna, 'eq-changer'); check('rien ne déborde sur le téléphone', await P.Anna.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await P.Anna.click('[data-eqid]'); await pause(500); d = await D1(); check('Anna change d\'équipe', eq('Anna').name === 'Les Bleus');
 await P.Anna.click('[data-eqo]'); await P.Anna.click('#eq-quitter'); await pause(500); d = await D1(); check('puis la quitte, ses points restent', !qui('Anna').eq && qui('Anna').score > 0);
+/* --- « Préparez-vous ! » : animateur joueur, rechargement, partie en solo, binômes --- */
+await anim.evaluate(() => { data.settings.hostPlays = true; data.settings.hostPseudo = 'Maestro'; syncHostPlayer(); save(); }); await T('#fin-go'); await T('nav [data-tab=karaoke]'); await T('#sess-go-karaoke'); await pause(500);
+check('animateur joueur : lui aussi choisit en plein écran', await anim.isVisible('#prep-moi [data-pr=solo]')); await cap(anim, 'prep-animateur-joueur'); await anim.click('#prep-moi [data-pr=equipe]'); await anim.click('#prep-moi .pr-l button'); await pause(400);
+check('… il rejoint une équipe, choix enregistré', /Tu joues avec/.test(await anim.textContent('#prep-moi')) && !!(await D1()).players.animateur.eq);
+await P.Dan.reload(); await P.Dan.waitForSelector('#dot.on', { timeout: 15000 }); check('Dan recharge : la question est encore là', await P.Dan.waitForSelector('#prep [data-pr=solo]').then(() => true, () => false));
+await anim.evaluate(() => { data.partie = { id: 'x', nom: '', date: '2026-12-31', debut: Date.now(), mode: 'solo' }; save(); }); await T('#sess-go-karaoke'); await pause(500);
+check('partie en solo : rien à choisir, « solo » annoncé', /Préparez-vous.*Tu joues en solo/.test(await pr('Dan')) && !(await P.Dan.$('#prep [data-pr=solo]')) && /Chacun joue en solo/.test(await tv.textContent('#prep')));
+await anim.evaluate(() => { data.partie.mode = 'binomes'; save(); }); await T('nav [data-tab=blind]'); await T('#sess-go-blind'); await pause(500);
+check('binômes : le nom du binôme', /Tu joues avec/.test(await pr('Dan')) && !(await P.Dan.$('#prep [data-pr=solo]'))); await cap(P.Dan, 'prep-tel-binome'); await tv.waitForTimeout(3300); await cap(tv, 'prep-tv-binomes');
+await anim.evaluate(() => { data.partie = null; oterBinomes(); save(); setScene({ mode: 'home' }); render(); }); await pause(300);
 await P.Bob.reload(); await P.Bob.waitForSelector('#dot.on', { timeout: 15000 }); await pause(500); check('Bob recharge sa page : toujours dans son équipe', /Les Rouges/.test(await P.Bob.textContent('#eq-moi')));
 check('aucune erreur JavaScript', !logs.length, logs.join(' | '));
 await b.close(); console.log(fails.length ? 'ECHECS : ' + fails.join(' ; ') : 'Tout est bon'); process.exit(fails.length ? 1 : 0);
