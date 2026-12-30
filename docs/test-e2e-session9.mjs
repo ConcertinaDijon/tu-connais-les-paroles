@@ -16,7 +16,7 @@ await rc('nav [data-tab=karaoke]');
 await rc('[data-bulk=karaoke]'); await rm.selectOption('#bulk-theme', 't01'); await rc('#dlg-bulk button[value=ok]');
 check('session créée avec le nom du thème', /Tubes français des années 80/.test(await rm.textContent('#sess-sel-karaoke')));
 await rc('#sess-go-karaoke'); await tv.waitForTimeout(500);
-check('TV : carte de début de session', /Session|Tubes/.test(await tv.textContent('#tc-title')), await tv.textContent('#tc-title'));
+check('TV : carte de début de session', /Session|Tubes/.test(await tv.textContent('#prep')), await tv.textContent('#prep'));
 await rm.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); const id = Object.keys(d.players)[0]; d.players[id].score += 3; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
 for (let i = 0; i < 6; i++) await rc('#k-next');
 await tv.waitForTimeout(600);
