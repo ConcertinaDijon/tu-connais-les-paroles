@@ -284,3 +284,6 @@
 - `js/remote.js` a été supprimé et non réécrit : un ancien exemplaire gardé en mémoire par le navigateur aurait tourné en même temps que les nouveaux fichiers.
 - Coupure juste après l'ouverture (déjà présente avant) : `pageshow` programmait un 2e essai 300 ms plus tard, qui coupait une liaison déjà établie ; un ordre envoyé à cet instant (« ▶ ») était perdu. `attempt()` (common.js) ne fait plus rien si la liaison est ouverte. Trouvé par `-reactif`, qui échouait une fois sur deux selon la vitesse.
 - Serveurs `http.server` laissés ouverts par une série de tests précédente : la suivante teste l'**ancienne** copie sans le dire. Arrêter ses serveurs à la fin, et vérifier que les ports sont libres au début.
+
+## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
+Rien à signaler.

@@ -496,3 +496,6 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 - [ ] (LiLoo) Télécommande plus rapide sur le téléphone et la tablette avec la vraie base ; aspect inchangé sur la Freebox.
 - [ ] Non testé : Firefox Android, vieux Chrome de la tablette, le vrai export JSON de LiLoo.
 - [x] (test auto) Paroles déplacées et relues à l'identique, navigateur sans IndexedDB, textes effacés, deux onglets : `docs/test-e2e-stock.mjs`.
+
+## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
+Rien à vérifier (documentation seulement).
