@@ -55,6 +55,7 @@
 ## Joueurs smartphones (idées après la session 2)
 - Ajouter ou retoucher des avatars si les invités ne reconnaissent pas certains (docs/AVATARS.md). Idées de noms jamais proposés : Bob Marley, Aya Nakamura, Stromae, Gandhi, Coco Chanel, Mélenchon-like…
 - ✅ (session 29) Bonus « le plus rapide » au blind test.
+- Retirer les anciens `avatars/*.svg` et `tools/avatar_parts.py`, inutilisés depuis la session 98 (accord de LiLoo nécessaire).
 - Choix de l'avatar : empêcher deux joueurs d'avoir le même ?
 - Les joueurs pourraient voter pour la prochaine chanson karaoké (prompt P18).
 - ✅ (session 59, P17) Buzzer. (✅ session 29 : le candidat TCLP est choisi parmi les joueurs.)

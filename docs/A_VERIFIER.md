@@ -547,3 +547,8 @@ Rien à vérifier (documentation seulement).
 - [ ] (LiLoo) Certaines paroles de rap sont crues : retirer ce qui ne convient pas à la soirée, surtout en karaoké et TCLP.
 - [ ] (LiLoo) « ⬇ Paroles manquantes » en karaoké et TCLP.
 - [x] (test auto) Chargement des listes et tuiles : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.
+
+## Session 98 — 31/12/2026 (83 avatars créés avec Canva)
+- [ ] (LiLoo) Recharger la TV, la télécommande et les téléphones, puis vérifier que les nouveaux avatars s'affichent partout, sans délai gênant au choix de l'avatar.
+- [ ] (LiLoo) Dire si les 18 avatars « Contes et K-pop » conviennent (planche envoyée après l'intégration).
+- [x] (test auto) Choix de l'avatar, 7 volets, affichage TV et scores : `equipes`.
