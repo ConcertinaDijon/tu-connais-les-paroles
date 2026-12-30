@@ -713,3 +713,20 @@ Demande de LiLoo (reprise d'une session coupée, dont rien n'avait été envoyé
 - **Joueurs** : le nom proposé à la première connexion est « Jean Bonnot » (il n'apparaissait que dans `player.html`).
 - Nouveau test `docs/test-e2e-blind-boutons.mjs` : téléphone 360×640 et 390×844, tablette 800×1280 et 1280×800, avec et sans buzzer, animateur joueur, mode soirée.
 - Consigne de LiLoo : tests réduits à ce qui change (`CLAUDE.md`). Lancés sur la version finale : `blind-boutons`, `buzzer`, `blind-auto`, `animateur-joueur`, `onglet-joueur`, `ecrans` et `soiree`, tous réussis.
+
+## Session 93 — 30/12/2026 (années 2020 à 2023, P42)
+Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules les listes changent.
+- Thèmes **63** à **66** : « Année 2020 » à « Année 2023 » (21, 21, 21 et 22 titres de blind test ; 5 ou 6 karaoké et TCLP chacun), et leurs suites **78** à **81** (« Année 2020 (suite) »… : 15 à 17 karaoké et TCLP, sans blind test). Nouvelle famille « Année par année » (`tools/make_listes.py`), à compléter par P43 (67 à 69, suites 82 à 84).
+- Une seule chanson déjà dans l'appli : Bad Habits (2021). Les autres sont nouvelles.
+- **32 titres sans lien**, sur demande de LiLoo (recherche des liens dans l'appli) ; liste dans `docs/VIDEOS_A_VERIFIER.md`. Les listes courtes karaoké et TCLP n'ont que des titres avec lien.
+- Liens fournis : audio officiel (chaîne « - Topic » ou Art Track). Durées ajoutées quand elles ont été lues.
+- Années : lues sur la notice de l'audio, Wikipédia ou Deezer pour une partie ; les autres sont de mémoire (liste dans `docs/VIDEOS_A_VERIFIER.md`).
+- Tests : `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles`, `charger-liste` réussis (tests réduits, demande de LiLoo).
+
+## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
+Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules les listes changent.
+- Thèmes **67** « Année 2024 » (24 blind test, 8 karaoké, 9 TCLP), **68** « Année 2025 » (30, 6, 7) et **69** « Année 2026 » (24, 6, 7), ajoutés à la famille « Année par année ».
+- Suites **82** à **84** (sans blind test) : 14, 23 et 18 karaoké ; 9, 19 et 15 TCLP.
+- 2024 : tous les liens. 2025 : 12 titres sans lien. 2026 : 10 titres sans lien (LiLoo les cherche dans l'appli). Avec un lien vérifié, 2025 a donc 18 titres et 2026 en a 14. Les listes courtes karaoké et TCLP n'ont que des titres avec lien.
+- Succès et dates cherchés sur le web (classements, notices YouTube, articles) ; dates déduites : voir `docs/VIDEOS_A_VERIFIER.md`.
+- Tests : `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles`, `charger-liste` réussis (tests réduits, demande de LiLoo).
