@@ -109,7 +109,9 @@ check('même artiste : accents, casse, « feat. », duos', await p.evaluate(() =
     && !m('France Gall', 'Michel Berger') && !m('U2', 'ABBA') && !m('', 'ABBA') && !m('', ''); }));
 const voisins = l => p.evaluate(l => l.slice(1).filter((a, i) => TCLP.memeArtiste(l[i], a)).length, l);
 const themes = await p.evaluate(() => TCLP_LISTES.map(t => ({ nom: t.nom, a: t.blind.map(l => l.split('|').map(x => x.trim())).map(x => /^http/.test(x[0]) ? x[2] : x[1]) })));
-const mauvais = []; for (const t of themes) if (!/^Spécial /.test(t.nom) && await voisins(t.a)) mauvais.push(t.nom);
+// « Générique » (thèmes 71 à 74) veut dire « interprète non confirmé » : ce n'est pas un artiste, deux à la suite ne comptent pas
+const mauvais = []; for (const t of themes) t.a = t.a.map((a, i) => a === 'Générique' ? 'zz' + i : a);
+for (const t of themes) if (!/^Spécial /.test(t.nom) && await voisins(t.a)) mauvais.push(t.nom);
 check('listes fournies : aucun voisinage (hors « Spécial … »)', !mauvais.length, mauvais.join(', '));
 const parFichier = readdirSync(racine + 'docs/listes').filter(f => /^\d/.test(f)).length;
 check('js/listes.js : tous les thèmes', themes.length === parFichier && readFileSync(racine + 'js/listes.js', 'utf8').includes('TCLP_FAMILLES'));

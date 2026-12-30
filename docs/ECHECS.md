@@ -327,3 +327,7 @@ Rien à signaler.
 - Génériques écartés car non chantés en français à la télévision : One Piece et Naruto (japonais), Yu-Gi-Oh! (musique seule), Totally Spies (anglais), Les Zinzins de l'espace (anglais). Ne pas les remettre.
 - Années 2020 : très peu de sources sur les interprètes. Tara Duncan date de 2010 et non de 2021.
 - Interprètes : Planète Jeunesse (fiches et pages d'interprètes) est la source la plus sûre ; la recherche web ne rend que des titres de pages.
+
+## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
+- La recherche web ne rend que des titres de pages : les années viennent des discographies de Wikipédia (en anglais). Surprises : Popopop, Moulaga, 40% et Adieu datent de 2019, pas de 2020.
+- Écartés, date contradictoire ou introuvable : Sous la lune et Émotif (deux années), Madrina, Praud, Khalé, Sensationnel, Loin, Toxic.

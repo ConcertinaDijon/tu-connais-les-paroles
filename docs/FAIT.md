@@ -748,3 +748,10 @@ Une seule branche et une seule fusion pour les cinq prompts (choix de LiLoo).
 - 5 titres reprennent les liens du thème 08 ; les 112 autres n'ont pas de lien.
 - Famille « Écran et scène » renommée « Films, TV, scène » (`tools/make_listes.py`), avec les sept nouveaux thèmes.
 - Tests lancés : listes, listes-complet, charger-liste, themes-tuiles (4/4).
+
+## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
+- Demande de LiLoo : de nouvelles chansons rap et R'n'B français des années 2010 et 2020 dans la famille « Hits récents, rap et R&B ». Quatre thèmes, 101 titres absents des autres listes : 88 (rap 2010, 31), 89 (rap 2020, 22), 90 (R'n'B 2010, 28), 91 (R'n'B 2020, 20). Mêmes chansons au blind test, au karaoké et au TCLP : pas de « suite » à charger.
+- Aucun lien YouTube (LiLoo les cherche dans l'appli).
+- Vote pour la prochaine chanson de karaoké (P18) commencé puis annulé par LiLoo le 30/12 : aucun code gardé.
+- Test `listes-jeu` corrigé : il échouait depuis la session 96, car il prenait « Générique » (interprète non confirmé) pour un artiste.
+- Tests lancés : listes, listes-complet, listes-jeu, charger-liste, themes-tuiles (5/5).

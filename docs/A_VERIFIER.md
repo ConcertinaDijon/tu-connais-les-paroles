@@ -541,3 +541,9 @@ Rien à vérifier (documentation seulement).
 - [ ] (LiLoo) Écouter les titres dont l'artiste est « Générique » : l'interprète n'a pas été confirmé par une source, et la version trouvée doit être chantée en français.
 - [ ] (LiLoo) Une famille « ★ Toute la famille : Écran et scène » chargée avant ce changement garde son ancien nom et passe dans « Mes listes ».
 - [x] (test auto) Chargement des listes, tuiles et nom de la famille : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.
+
+## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
+- [ ] (LiLoo) Recharger la télécommande, charger les quatre thèmes de la famille « Hits récents, rap et R&B », puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 101 titres n'ont pas de lien. Contrôler que l'audio trouvé est l'officiel.
+- [ ] (LiLoo) Certaines paroles de rap sont crues : retirer ce qui ne convient pas à la soirée, surtout en karaoké et TCLP.
+- [ ] (LiLoo) « ⬇ Paroles manquantes » en karaoké et TCLP.
+- [x] (test auto) Chargement des listes et tuiles : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.

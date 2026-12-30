@@ -132,3 +132,10 @@ Choix : « Ma faute » est la nouvelle version de janvier 2025 (la première dat
 
 ## Génériques de dessins animés (thèmes 71 à 74, 30/12/2026)
 112 titres sans lien, à compléter dans l'appli (demande de LiLoo) : tous ceux qui n'ont pas d'adresse dans `docs/listes/71-*.md` à `74-*.md`. Version française chantée obligatoire. Quand l'artiste est « Générique », l'interprète reste à confirmer.
+
+## Rap et R'n'B français (thèmes 88 à 91, 31/12/2026)
+- [ ] Les 101 titres sont sans lien, à compléter dans l'appli (audio officiel seulement).
+
+Année non lue sur une page (de mémoire, à corriger si l'une est fausse) :
+- [ ] 2010-2019 : Ma direction, Wati by Night, Khapta, Mme Pavoshko (clip primé en 2014), On fleek.
+- [ ] 2020 et après : À cœur ouvert, Dolce Camara, Mona Lisa, Laboratoire, Paro, Fashion Designa, Appelle ta copine.

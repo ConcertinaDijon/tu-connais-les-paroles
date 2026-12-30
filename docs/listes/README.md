@@ -95,3 +95,7 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Génériques de dessins animés : années 2000](73-generiques-dessins-animes-2000.md) : 33 blind test, 7 karaoké, 7 TCLP
 - [Génériques de dessins animés : années 2000 (suite)](87-generiques-dessins-animes-2000-suite.md) : 26 karaoké, 26 TCLP
 - [Génériques de dessins animés : années 2020](74-generiques-dessins-animes-2020.md) : 10 blind test, 10 karaoké, 10 TCLP
+- [Rap français : années 2010](88-rap-francais-2010.md) : 31 titres, les mêmes au blind test, au karaoké et au TCLP (sans lien)
+- [Rap français : années 2020](89-rap-francais-2020.md) : 22 titres, les mêmes dans les trois jeux (sans lien)
+- [R'n'B français : années 2010](90-rnb-francais-2010.md) : 28 titres, les mêmes dans les trois jeux (sans lien)
+- [R'n'B français : années 2020](91-rnb-francais-2020.md) : 20 titres, les mêmes dans les trois jeux (sans lien)
