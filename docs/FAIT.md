@@ -689,4 +689,4 @@ Demande de LiLoo (reprise d'une session coupée, dont rien n'avait été envoyé
 - **Télécommande, Blind test** : ▶ Extrait, ↺ Réécouter et +10 s forment une ligne tout en haut de l'onglet, visible sans défiler. Quand un joueur buzze, la carte de jugement passe devant, puis la ligne reprend sa place.
 - **Joueurs** : le nom proposé à la première connexion est « Jean Bonnot » (il n'apparaissait que dans `player.html`).
 - Nouveau test `docs/test-e2e-blind-boutons.mjs` : téléphone 360×640 et 390×844, tablette 800×1280 et 1280×800, avec et sans buzzer, animateur joueur, mode soirée.
-- Série complète des tests : en cours au moment de cet envoi.
+- Consigne de LiLoo : tests réduits à ce qui change (`CLAUDE.md`). Lancés ici : 10 tests touchant au blind test et à la télécommande, tous réussis (`blind-boutons`, `buzzer`, `blind-auto`, `animateur-joueur`, `onglet-joueur`, `ecrans`, `soiree`, `equipes`, `mises`, `douze`).
