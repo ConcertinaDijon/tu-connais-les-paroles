@@ -470,4 +470,4 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 
 ## Session 84 — 30/12/2026 (point sur la qualité du code)
 - [ ] (LiLoo) Vitesse réelle de la télécommande sur le téléphone et la tablette avec la vraie base : les mesures sont simulées, sans YouTube ni Freebox.
-- [ ] Prompts P28 et P29 : l'essai n'a pas passé la série complète de tests.
+- [ ] Prompts P30 et P31 : l'essai n'a pas passé la série complète de tests.

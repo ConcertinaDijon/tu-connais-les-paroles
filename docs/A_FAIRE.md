@@ -107,4 +107,4 @@
 
 ## Après la session 82 (30/12)
 - [ ] Bilan de ce qui est fait et de ce qui reste (fil séparé, demandé par LiLoo).
-- [x] (session 84) Revue de la qualité du code : https://claude.ai/artifact/7BaCdaeSDXbvfcc4vfe7Au. Suite, après la soirée, dans cet ordre : P28, P29, P30, P15, P16, puis P31.
+- [x] (session 84) Revue de la qualité du code : https://claude.ai/artifact/7BaCdaeSDXbvfcc4vfe7Au. Suite, après la soirée, dans cet ordre : P30, P31, P32, P15, P16, puis P33.
