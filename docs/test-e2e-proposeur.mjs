@@ -51,7 +51,7 @@ await host.evaluate(({ own, LRC }) => {
 await host.reload(); ok(await until(() => host.$('#dot.on')), 'animateur reconnecté après ajout des chansons');
 
 console.log('Blind test');
-await host.evaluate(() => document.querySelector('#list-blind [data-play="0"]').click());
+await host.evaluate(() => { document.querySelector('button[data-tab=blind]').click(); document.querySelector('#list-blind [data-play="0"]').click(); });
 const p1 = P.Proposeur;
 ok(await until(async () => /C'est ta chanson : pas de points pour toi/.test(await p1.textContent('#blind-closed')) && await p1.isHidden('#blind-form')), 'téléphone du proposeur : « C\'est ta chanson », pas de formulaire');
 ok(!/Zorglub|Zorgs/.test(await p1.textContent('body')), 'ni titre ni artiste sur son téléphone avant la révélation');

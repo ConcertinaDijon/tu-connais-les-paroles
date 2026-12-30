@@ -282,3 +282,5 @@
 - `-liens` : une chanson validée (`verif`) est exclue de « Vérifier les durées » ; le test partait d'une chanson validée. C'était le test, pas le bouton.
 - Fichiers de `js/animateur/` : ils partagent les mêmes noms globaux. L'ordre dans `remote.html` compte, et un nom déjà pris par un autre fichier bloque la page.
 - `js/remote.js` a été supprimé et non réécrit : un ancien exemplaire gardé en mémoire par le navigateur aurait tourné en même temps que les nouveaux fichiers.
+- Coupure juste après l'ouverture (déjà présente avant) : `pageshow` programmait un 2e essai 300 ms plus tard, qui coupait une liaison déjà établie ; un ordre envoyé à cet instant (« ▶ ») était perdu. `attempt()` (common.js) ne fait plus rien si la liaison est ouverte. Trouvé par `-reactif`, qui échouait une fois sur deux selon la vitesse.
+- Serveurs `http.server` laissés ouverts par une série de tests précédente : la suivante teste l'**ancienne** copie sans le dire. Arrêter ses serveurs à la fin, et vérifier que les ports sont libres au début.

@@ -677,4 +677,5 @@ Demande de LiLoo : toutes, l'une après l'autre, avant la soirée. Aucun changem
 - **P15** : `js/stock.js`. Au-delà d'environ 1,5 million de caractères, les paroles vont dans IndexedDB ; l'ancienne copie n'est retirée qu'après relecture identique. En dessous du seuil, rien ne change. Export JSON et synchro identiques.
 - **P16** : `js/remote.js` remplacé par 12 fichiers dans `js/animateur/`, même code, même ordre.
 - **P33** : `css/appli.css` remplace `style.css` et `theme.css` (162 déclarations ou règles sans effet retirées) ; code mort retiré ; `__pycache__` ignoré ; planche d'avatars et journal du 24/12 retirés du dépôt (copies dans la Bibliothèque du projet, `tclp/archives-depot/`).
-- **P32** : `-liens`, `-saut`, `-blind-auto` et `-themes-proposees` réparés (les tests étaient en tort, pas l'appli). Nouveaux : `-longue-liste` et `-stock`.
+- **P32** : `-liens`, `-saut`, `-blind-auto` et `-themes-proposees` réparés (les tests étaient en tort, pas l'appli) ; `-listes-jeu`, `-proposeur` et `-reactif` ouvrent l'onglet avant de lire la liste. Nouveaux : `-longue-liste` et `-stock`.
+- Corrigé en passant : l'animateur ou un joueur pouvait se déconnecter puis se reconnecter aussitôt après l'ouverture de sa page, et perdre un ordre donné à ce moment (voir ECHECS).

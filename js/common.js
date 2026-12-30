@@ -202,7 +202,7 @@ const TCLP = (() => {
     let micState = '';                                  // état du micro (Chrome), noté avec les connexions lentes
     function readMic() { try { navigator.permissions.query({ name: 'microphone' }).then(st => { micState = ', micro ' + ({ granted: 'autorisé', denied: 'refusé', prompt: 'pas demandé' }[st.state] || st.state); }, () => {}); } catch (e) {} }
     function attempt() {
-      if (stopped) return;
+      if (stopped || online) return;            // déjà relié entre-temps (« pageshow » juste après l'ouverture) : ne pas couper pour recommencer
       readMic();
       clearTimeout(timer); clearTimeout(dog); tries++;
       if (!o.room()) { st('noroom'); return; }
