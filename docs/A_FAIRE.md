@@ -8,7 +8,7 @@
 - [x] P40 : thème « Chansons Disney ».
 - [x] P41 : trois thèmes français 2000, 2010, 2020.
 - [x] P42 : années 2020 à 2023 (reste à LiLoo : chercher 32 liens dans l'appli).
-- [ ] P43 : années 2024 à 2026.
+- [x] P43 : années 2024 à 2026 (reste à LiLoo : chercher 22 liens dans l'appli).
 
 ## Avant la soirée (priorité haute)
 - [ ] LiLoo : les 10 essais ⭐ en tête de `docs/A_VERIFIER.md` (répétition générale d'environ 45 min).

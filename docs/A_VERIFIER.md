@@ -521,3 +521,7 @@ Rien à vérifier (documentation seulement).
 ## Session 93 — 30/12/2026 (années 2020 à 2023, P42)
 - [ ] (LiLoo) Recharger la télécommande, charger les thèmes « Année 2020 » à « Année 2023 » (et les suites), puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 32 titres n'ont pas encore de lien. Contrôler que l'appli a bien pris l'audio officiel.
 - [ ] (LiLoo) « 🔍 Tester les vidéos » en blind test, et « ⬇ Paroles manquantes » en karaoké et TCLP.
+
+## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
+- [ ] (LiLoo) Recharger la télécommande, charger « Année 2024 », « Année 2025 », « Année 2026 » (et les suites), puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 22 titres n'ont pas encore de lien. Contrôler que l'appli a bien pris l'audio officiel.
+- [ ] (LiLoo) « 🔍 Tester les vidéos » en blind test, et « ⬇ Paroles manquantes » en karaoké et TCLP (les titres de 2026 sont récents : leurs paroles synchronisées peuvent manquer).

@@ -311,3 +311,7 @@ Rien à signaler.
 ## Session 93 — 30/12/2026 (années 2020 à 2023, P42)
 - Recherche de liens freinée partout : crédits Firecrawl épuisés, `youtubei.googleapis.com` en 403 après quelques requêtes (une toutes les 12 s, pause de 90 s après un refus : passe par moments), lecture de pages limitée à 100 par heure. Vérifier un lien sans Firecrawl : `https://www.youtube.com/oembed?url=…&format=json` donne la chaîne (« … - Topic » = audio officiel).
 - Une ligne de liste sans lien s'écrit `Titre | Artiste` : le générateur et le chargement l'acceptent, et « 🪄 Corriger automatiquement » cherche le lien.
+
+## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
+- Mêmes limites que la session 93 pour les liens. `youtubei.googleapis.com` refuse (403) après 40 à 100 requêtes et ne revient pas en une heure : grouper toutes les recherches au début, noter les réponses dans un fichier, puis laisser le reste sans lien.
+- Une chanson peut être un tube l'année d'après sa sortie (Soirée mondaine, sortie le 12/12/2025, tube de 2026) : ranger par date de sortie, pas par classement.

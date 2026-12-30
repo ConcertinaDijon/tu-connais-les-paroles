@@ -38,7 +38,7 @@ Les « pistes » viennent d'une lecture rapide du code, sans reproduction : à c
 
 - [x] (session 93) **P42. Chansons récentes, année par année : 2020 à 2023** : « Ajoute quatre thèmes « Année 2020 », « Année 2021 », « Année 2022 », « Année 2023 » : tubes surtout français, au moins 20 titres de blind test, 5 karaoké et 5 TCLP par année, en évitant les titres déjà dans l'appli (complète avec eux seulement s'il en manque). Année de sortie vérifiée sur le web pour chaque titre. Audio officiel uniquement, introuvables dans `docs/VIDEOS_A_VERIFIER.md`. Nouvelle famille « Année par année » dans `tools/make_listes.py`, puis régénère `js/listes.js`. »
 
-- [ ] **P43. Chansons récentes, année par année : 2024 à 2026** (après P42) : « Même travail que P42 pour « Année 2024 », « Année 2025 » et « Année 2026 », dans la même famille « Année par année ». Ne te fie pas à ta mémoire : cherche sur le web les succès et la date de sortie de chaque titre, surtout pour 2025 et 2026. Si une année n'atteint pas 20 titres sûrs avec audio officiel, mets-en moins et dis-le moi. »
+- [x] (session 94) **P43. Chansons récentes, année par année : 2024 à 2026** (après P42) : « Même travail que P42 pour « Année 2024 », « Année 2025 » et « Année 2026 », dans la même famille « Année par année ». Ne te fie pas à ta mémoire : cherche sur le web les succès et la date de sortie de chaque titre, surtout pour 2025 et 2026. Si une année n'atteint pas 20 titres sûrs avec audio officiel, mets-en moins et dis-le moi. »
 
 ## Retours du test du 23/12 (à faire dans cet ordre, une session par prompt)
 
