@@ -57,7 +57,7 @@ for f in sorted(glob.glob(os.path.join(racine, 'docs/listes/[0-9]*.md'))):
 CIBLES = {'karaoke': 5, 'blind': 30, 'tclp': 5}
 FAMILLES = [
     ('Français : années 60 à 80', ['12', '06', '01', '27', '28', '29', '30', '31', '35']),
-    ('Français : années 90 à aujourd\'hui', ['02', '17', '14', '18', '19', '20', '32', '33', '34']),
+    ('Français : années 90 à aujourd\'hui', ['02', '17', '14', '18', '19', '20', '60', '61', '62', '32', '33', '34']),
     ('International : classiques', ['03', '04', '05', '07']),
     ('Hits récents, rap et R&B', ['09', '15', '16', '36', '37', '38', '39', '40']),
     ('Fêtes et réveillon', ['10', '11']),
