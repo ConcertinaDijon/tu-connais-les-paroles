@@ -558,6 +558,7 @@
   const langAuto = s => languesListes.get(TCLP.simplify(s && s.title) + '|' + TCLP.simplify(s && s.artist)) || 'fr';
   const langDe = s => s && TCLP.LANGUES[s.lang] ? s.lang : langAuto(s);
   function schedulePush() { clearTimeout(pushT); pushT = setTimeout(pushPlayers, 150); }
+  const FILE_MAX = 40;                                    // chansons de la file du karaoké envoyées aux joueurs
   function pushPlayers() {
     if (!conn || !conn.open) return;
     let blind = null;
@@ -566,14 +567,17 @@
       blind = { key: B.key, n: B.n, lang: langDe(s), open: B.open, revealed: rev, own: ownerOf('blind'), title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
         results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, brut: r.brut, bonus: r.bonus, rank: r.rank, eq: r.eq ? 1 : undefined, rep: r.rep }])), buzz: buzzVue() };
     }
-    const queue = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
+    const file = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
       avec: s.tous ? [] : s.singers || [], cur: i === data.cur.karaoke, done: !!s.done, pending: isPending(s) })).filter(q => !q.done);
+    // P31 : une longue liste karaoké partait en entier à chaque joueur, à chaque message. Restent le début, la chanson en cours et
+    // celles d'un joueur, avec leur rang (n) ; queueN = longueur réelle de la file.
+    const queue = file.map((q, i) => Object.assign(q, { n: i + 1 })).filter(q => q.n <= FILE_MAX || q.cur || q.pid || q.avec.length);
     const board = playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).sort((a, b) => b.score - a.score)
       .map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, sc: scOf(p), jokers: p.jokers || {}, on: !!p.online, eq: (eqDe(p.id) || {}).id || '', em: p.em || {} }));
     const quiz = scene.mode === 'lyrics' && Q ? { key: Q.key, n: (data.cur.lyrics || 0) + 1, open: Q.open, choices: Q.choices, left: quizLeft(), answer: Q.open ? null : Q.answer, results: Q.results } : null;
     const curK = cours('karaoke');
     const ses = Object.entries(sessions()).filter(([, c]) => c && c.active).sort((a, b) => (b[1].startedAt || 0) - (a[1].startedAt || 0))[0];
-    send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
+    send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, queueN: file.length, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
       singing: scene.mode === 'karaoke' && curK && !curK.done && !curK.tous ? chanteursDe(curK) : [],
       react: reactRule(),
       lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
@@ -3816,8 +3820,11 @@
   }
 
   /* ---------- Rendu ---------- */
+  // P30 : la liste d'un jeu et la base ne sont dessinées que si leur onglet est affiché (changer d'onglet appelle render())
   function render() {
-    renderList('karaoke'); renderList('blind'); renderList('lyrics'); renderKOffset(); renderKNote(); renderSessions(); renderPropos(); renderUndo(); renderBase(); renderMajLiens(); renderJournal();
+    if (SGAMES[tab]) renderList(tab);
+    if (tab === 'data') { renderBase(); renderMajLiens(); }
+    renderKOffset(); renderKNote(); renderSessions(); renderPropos(); renderUndo(); renderJournal();
     $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
     $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
     teamButtons($('b-teams')); teamButtons($('l-teams'));

@@ -685,7 +685,7 @@
     if (open !== catPret) { catPret = open; renderCat(); }
     if (open && joined && tab === 'kara') loadCat();
     const q = (state && state.queue) || [];
-    $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id || (s.avec || []).includes(me.id) ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('')
+    $('queue').innerHTML = q.length ? q.map((s, i) => `<li class="${s.pid === me.id || (s.avec || []).includes(me.id) ? 'cur' : ''}"><b class="rk">${s.cur ? '▶' : s.n || i + 1}</b><span class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.by ? ' · 🎤 ' + esc(s.by) : ''}</small></span>${s.pending ? '<span class="tag">en préparation</span>' : ''}</li>`).join('') + (state.queueN > q.length ? `<li class="muted">… et ${state.queueN - q.length} autre${state.queueN - q.length > 1 ? 's' : ''}</li>` : '')
       : '<li class="muted">Personne n\'a encore proposé de chanson. Lance-toi !</li>';
   }
 
