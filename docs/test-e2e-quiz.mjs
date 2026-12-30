@@ -35,9 +35,9 @@ await ps[0].click(`.qz[data-c="${q.answer}"]`); await ps[0].waitForTimeout(400);
 await tv.screenshot({ path: '/tmp/quiz-tv-ouvert.png' }); await ps[2].screenshot({ path: '/tmp/quiz-joueur.png' });
 await ps[1].click(`.qz[data-c="${q.answer}"]`); await ps[1].waitForTimeout(400);
 await ps[2].click(`.qz:not(.gone):not([data-c="${q.answer}"])`);
-await ps[0].waitForFunction(() => document.getElementById('qz-status').textContent.includes('+2'), null, { timeout: 5000 });
+await ps[0].waitForFunction(() => document.getElementById('qz-status').textContent.includes('+3'), null, { timeout: 5000 });
 const d = await host.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tclp-data-v1')).players).map(p => [p.pseudo, p.score]));
-assert.deepEqual(Object.fromEntries(d), { Lili: 2, Bob: 1, 'Zoé': 0 });
+assert.deepEqual(Object.fromEntries(d), { Lili: 3, Bob: 2, 'Zoé': 0 });
 await tv.waitForTimeout(600); await tv.screenshot({ path: '/tmp/quiz-tv-revele.png' });
 // clôture par le temps + aides déjà utilisées
 await host.fill('#q-time', '5'); await host.dispatchEvent('#q-time', 'change'); await host.click('#q-go');

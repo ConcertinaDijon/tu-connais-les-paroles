@@ -188,8 +188,8 @@ Télécommande → TV (connexion) : `{t:'turn', list}` (relais personnel), `{t:'
 - Listes : en-têtes `li.grp` par `song.session` (mode Préparer), replis dans `localStorage['tclp-replis']`.
 
 ## Scores par jeu et note du karaoké (sessions 10 et 77)
-- `data.players[id].sc = {blind, lyrics, karaoke}` ; `score` = blind + lyrics (le karaoké est indépendant). `scene.players[].sc` et `pstate.board[].sc` les transmettent.
-- Note sur 20 (P26, session 77, remplace le vote à étoiles) : lancée par l'animateur (`openKVote`, carte `#k-note`), chanteur = `kvChanteur()` (choix à la main, sinon `singerPid`). `KV = {key, song, singer, open, dur, fin, votes{pid:n}, result{avg, n}}` et `kNotes{pid:pts}` (déjà donné pour ce passage : une nouvelle notation remplace), gardés dans `tclp-session-v1`. `settings.kvSec` (30 ; 10 à 180).
+- `data.players[id].sc = {blind, lyrics, karaoke}` ; `score` = somme des trois (karaoké sur 100 depuis la session 82). `scene.players[].sc` et `pstate.board[].sc` les transmettent.
+- Note sur 20 (P26, session 77 ; votes par chanteur et score sur 100 : voir session 82) : lancée par l'animateur (`openKVote`, carte `#k-note`), chanteur = `kvChanteur()` (choix à la main, sinon `singerPid`). `KV = {key, song, singer, open, dur, fin, votes{pid:n}, result{avg, n}}` et `kNotes{pid:pts}` (déjà donné pour ce passage : une nouvelle notation remplace), gardés dans `tclp-session-v1`. `settings.kvSec` (30 ; 10 à 180).
   - Joueur → TV → animateur `{t:'kvote', key, n}` (entier 0 à 20, renvoyable) ; retour `ackKvote{ok, key, n|reason}`. `scene.kvote` et `pstate.kvote` = `kvVue()` = `{key, open, singer, pseudo, left (ms), dur, n, sur, result}` : jamais les notes de chacun.
   - Votants : joueurs connectés + animateur (`animPid()` : son onglet joueur s'il est relié, sinon `HOST`, même s'il ne joue pas), sauf le chanteur. Points = moyenne arrondie au demi-point.
   - Fin : minuteur de l'animateur (+0,7 s pour les notes de dernière seconde), « Clore », ou départ du karaoké / chanson suivante (les notes reçues comptent, sans bandeau). `TCLP.notes20` = grille commune ; `TCLP.ALERTE_NOTE` = avertissement, sur les téléphones seulement (choix de LiLoo).
@@ -232,7 +232,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Envoyé sans heure absolue : `scene.lyrics.chrono` et `pstate.lcand.chrono` = `{key, rev, dur, left, running, done}` (`chronoVue`). TV et téléphone recalent leur décompte local à chaque `key:rev` nouveau. À `done`, la TV joue `TCLP.sons` « temps » (synthétisé, js/sons.js) une fois par `key:rev`.
 
 ## Niveaux « Tu connais les paroles ? » (session 16)
-- `LEVELS` (remote.js) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points inchangés (1, 2, 5, 10).
+- `LEVELS` (remote.js) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points : 2, 4, 10, 20 (session 82).
 - `TCLP.cut(lines, i, cache, lignes)` (common.js) → `{pre, parts, truth, n, lines}` : texte visible, texte caché par ligne, tout le texte caché (comparé par `TCLP.compare`), nombre de cases (`TCLP.tokens`). Ligne plus courte que prévu = cachée entière. Utilisé par la TV (blancs, remplissage, correction ; en Finale les cases débordent sur la 2e ligne), l'animateur (paroles attendues, vérification, quiz, indice) et rien d'autre.
 - `L.hideWords` / `L.hideLines` (voyagent dans `scene.lyrics`, gardés dans `tclp-session-v1`) ; absents = ligne entière (anciennes sessions, mode « Sans niveaux »). `L.hints` plafonné à `n − 1` (jamais toute la réponse ; indice interdit au niveau 1). `autoPick` propose une ligne assez longue pour garder des mots visibles (suivante non vide en Finale), plutôt au milieu.
 - Quiz : choix = partie cachée ; leurres = même découpage d'autres lignes, même nombre de mots puis même longueur. Aide « 1er mot » : 1re lettre quand un seul mot est caché.
@@ -317,7 +317,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 ## Chanteurs, TCLP à plusieurs et fin de soirée (session 79)
 - Total `p.score` = blind + paroles + karaoké (+ points à la main). `p.k20` : total déjà converti ; `totauxKaraoke()` au chargement et à l'import.
 - `{t:'suggest', …, sing}` : `'tous'` ou `[ids]` (karaoké). `song.singers = [ids]`, `song.tous`, `song.singer` = texte. Toujours passer par `chanteursDe(song)`. `pstate.singing` = liste d'ids ; `pstate.queue[].avec`.
-- Note : `KV.singers` (et `KV.singer` = le premier) ; `kvote.singers`. Même moyenne pour chacun.
+- Note : `KV.singers` (et `KV.singer` = le premier) ; `kvote.singers`. Une note par chanteur depuis la session 82.
 - `data.lmode` = `solo` (`data.lcand`), `equipe` (`data.lteam`) ou `tous`. `candIds()` = qui répond. `pstate.lcand = {pid, ids, mode, key, open, prop, res, …}` : `prop` = réponse de l'équipe, `res` = résultats seulement après « Vérifier ».
 - `tous` : `L.multi = {rep:{pid:{t, alts}}, res}` ; `checkMulti()`, `multiCorrige(pid)`. TV : `scene.multi = {sur, rep, on, res}` (textes absents avant la vérification). Équipe : `scene.cand.ids`.
 - Propositions : `propos(jeu)`, `renderPropos()`, `poserVideo()` ; `TCLP_YT.liste(titre, artiste)`. `song.rattachee` : chanson de l'animateur, gardée si la proposition est retirée.
@@ -330,6 +330,13 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 ## Équipes (session 81)
 - `data.teams = [{id, name, coul, score, sc, auto}]` (les équipes sans smartphones sont les mêmes). Joueur : `p.eq` = id de l'équipe, `p.em = {jeu: false}` s'il joue ce jeu en solo. `eqJoue(pid, jeu)` = son équipe pour ce jeu ou null ; `membres(id, jeu)` ; `addEq(id, jeu, pts)`.
 - Messages du joueur : `{t:'equipe', nom}` (créer), `{t:'equipe', id}` (rejoindre, '' pour quitter), `{t:'eqMode', game, v}` ; réponse `ackEquipe`. La TV ne relaie que les messages de sa liste (`onPlayerMsg` dans `js/tv.js`). `pstate.teams`, `pstate.jeu = {g, at}` (dernière session lancée), `board[].eq / em`.
-- Blind test : `blindConcurrents()` = joueurs en solo et équipes ; `B.eq` fige les équipes au lancement de l'extrait, `B.apEq` = points déjà donnés aux équipes. `blindResults()` reste par joueur (`t, a` de l'équipe ; `mt, ma` les siens).
-- TCLP : `data.lteq` = équipe appelée (prioritaire sur `data.lteam`). Chacun pour soi : une entrée par équipe dans `L.multi.rep` (`eq`, `m` = membres) ; `{t:'eqRep'}` montre la réponse aux seuls coéquipiers. Quiz : la première réponse est recopiée pour les membres (`par`).
+- Blind test : `B.eq` fige les équipes au lancement de l'extrait, `B.apEq` = points déjà donnés aux équipes (calcul : voir session 82).
+- TCLP : `data.lteq` = équipe appelée (prioritaire sur `data.lteam`). Chacun pour soi et quiz : chacun répond, puis moyenne (session 82).
 - Dates : `TCLP.dateFr()` (affichage) et `TCLP.dateIso()` (saisie).
+
+## Modes de partie, moyenne d'équipe, mises et karaoké sur 100 (session 82)
+- `data.partie.mode` = `solo`, `equipes` ou `binomes` (`modeP()` ; sans partie en cours : `equipes`). Solo : `eqDe` et `membres` ne rendent rien. Binômes : équipes `t.bin`, `tirerBinomes()`, `binomesAvant(jeu, chanson)`, `data.partie.paires` (duos déjà vus), `sessions().blind.mi` (changement du milieu fait). `scene.binomes` = affichage sur l'accueil de la TV.
+- Points : `moyennes(brut, eqs)` → `{j, eq}` puis `regler(jeu, m, deja)` donne la différence. Blind test : `blindCalcul()` (`brut` = ses points, `pts` = reçus, `B.on` = connectés au départ). TCLP : `L.multi.gain`. `Q.results[pid] = {c, pts, brut, eq}`.
+- Karaoké : `KV.votes = {votant: {chanteur: n}}`, `KV.result = {n, par: {chanteur: {avg, n}}}`, message `{t:'kvote', key, qui, n}`, retour `ackKvote{ok, key, v}`. `p.kar = {passage: {n, at}}`, `noterKar()`, `kPass` (passage en cours). `p.sc.karaoke` = moyenne × 5. Équipe : `karEq(id)`, calculé, jamais enregistré. `p.k100` = joueur converti.
+- Mises : `data.lmode = 'mises'`, `L.mises = {open, bets, ordre, plan, k, eqs}`, `fermerMises()`, `miseNiveau(k)`, `miseSuivante()`. Message `{t:'mise', key: id de la chanson, n}`. `scene.mises` (avant la chanson seulement) et `pstate.mises` = `misesVue()`, sans la ligne à trouver. Une réponse se traite comme en « chacun pour soi » (`chacun()`).
+- `rondSup()` : score final, dans `finVue()` seulement.

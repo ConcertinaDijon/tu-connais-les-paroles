@@ -183,7 +183,6 @@
       renderQuiz();
     }
     if (m.t === 'ackEquipe') { if (m.ok) { if (eqAtt) { eqAtt = false; eqOuvert = false; $('eq-nom').value = ''; } } else { eqAtt = false; $('eq-status').textContent = '⚠ ' + m.reason; } renderEquipe(); }
-    if (m.t === 'eqRep') { eqRep = m; render(); }
     if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'ackKvote') onAckKvote(m);
     if (m.t === 'cat') onCat(m);
@@ -202,38 +201,48 @@
 
   /* ---------- Note du karaoké sur 20 (P26) ----------
      state.kvote = {key, open, singer, pseudo, left (ms), dur, n, sur, result{avg, n}}. Un toucher envoie la note ; un autre la change. */
-  let kvKey = null, myVote = null, kvFin = 0;
-  const KV_MEM = 'tclp-kvote';                            // ma note, retrouvée si la page est rechargée pendant la notation
+  let kvKey = null, myVote = {}, kvQui = null, kvFin = 0;  // myVote = {chanteur: note} ; kvQui = chanteur que je suis en train de noter
+  const KV_MEM = 'tclp-kvote';                            // mes notes, retrouvées si la page est rechargée pendant la notation
   function renderKvote() {
     const k = state && state.kvote, box = $('kv-box');
     box.classList.toggle('hidden', !k);
     if (!k) { kvKey = null; return; }
-    const mine = (k.singers || [k.singer]).includes(me.id);
+    const S = k.singers || [k.singer], mine = S.includes(me.id), nom = id => (k.noms || {})[id] || k.pseudo;
     if (k.key !== kvKey) {
-      kvKey = k.key; myVote = null; $('kv-status').textContent = '';
-      try { const v = JSON.parse(sessionStorage.getItem(KV_MEM) || 'null'); if (v && v.key === k.key) myVote = v.n; } catch (e) {}
+      kvKey = k.key; myVote = {}; $('kv-status').textContent = '';
+      try { const v = JSON.parse(sessionStorage.getItem(KV_MEM) || 'null'); if (v && v.key === k.key && v.v) myVote = v.v; } catch (e) {}
+      kvQui = S.find(x => myVote[x] == null) || S[0];
       if (k.open && !mine) { setTab('jeu'); navigator.vibrate && navigator.vibrate(120); }
     }
-    const r = k.result, res = r && r.n ? '⭐ ' + TCLP.fmtPts(r.avg) + ' / 20 (' + r.n + ' note' + (r.n > 1 ? 's' : '') + ')' : '';
-    $('kv-title').textContent = mine ? ((k.singers || []).length > 1 ? '🎤 C\'est vous qui chantez !' : '🎤 C\'est toi qui chantes !') : '⭐ Note ' + k.pseudo + ' sur 20';
-    if (mine) $('kv-status').textContent = k.open ? 'Les autres te notent… (' + k.n + ' sur ' + k.sur + ')' : res ? res + ', ajouté à ton score !' : 'Aucune note reçue.';
-    else if (!k.open) $('kv-status').textContent = res || 'Notation terminée.';
-    else if (!$('kv-status').textContent) $('kv-status').textContent = myVote != null ? noteOk() : 'Touche ta note.';
+    const r = k.result, par = (r && r.par) || {}, moi = par[me.id], nn = r && r.n ? ' (' + r.n + ' note' + (r.n > 1 ? 's' : '') + ')' : '';
+    const res = Object.keys(par).map(x => (S.length > 1 ? nom(x) + ' ' : '') + TCLP.fmtPts(par[x].avg)).join(' · ');
+    $('kv-title').textContent = mine ? (S.length > 1 ? '🎤 C\'est vous qui chantez !' : '🎤 C\'est toi qui chantes !') : S.length > 1 ? '⭐ Note chacun sur 20' : '⭐ Note ' + k.pseudo + ' sur 20';
+    if (mine) {
+      const sc = moiBoard().sc || {};
+      $('kv-status').textContent = k.open ? 'Les autres te notent… (' + k.n + ' sur ' + k.sur + ')' : moi ? '⭐ Ta note : ' + TCLP.fmtPts(moi.avg) + ' / 20' + nn + '. Ton karaoké : ' + TCLP.fmtPts(sc.karaoke) + ' / 100.' : 'Aucune note reçue.';
+    } else if (!k.open) $('kv-status').textContent = res ? '⭐ ' + res + ' / 20' + nn : 'Notation terminée.';
+    else if (!$('kv-status').textContent) $('kv-status').textContent = Object.keys(myVote).length ? noteOk() : S.length > 1 ? 'Choisis un chanteur, puis touche sa note.' : 'Touche ta note.';
     $('kv-notes').classList.toggle('hidden', mine || !k.open);
     $('kv-alerte').textContent = TCLP.ALERTE_NOTE; $('kv-alerte').classList.toggle('hidden', mine || !k.open);
     tickKvote();
   }
-  const noteOk = () => '✓ Ta note : ' + myVote + ' / 20. Tu peux la changer jusqu\'à la fin.';
+  const noteOk = () => { const S = state.kvote.singers || [], reste = S.filter(x => myVote[x] == null).length;
+    return S.length < 2 ? '✓ Ta note : ' + Object.values(myVote)[0] + ' / 20. Tu peux la changer jusqu\'à la fin.' : reste ? '✓ Encore ' + reste + ' chanteur' + (reste > 1 ? 's' : '') + ' à noter.' : '✓ Tout est noté. Tu peux changer tes notes jusqu\'à la fin.'; };
   function tickKvote() {
     const k = state && state.kvote; if (!k || !me) return;
-    const left = k.open ? Math.max(0, kvFin - Date.now()) : 0;
+    const left = k.open ? Math.max(0, kvFin - Date.now()) : 0, S = k.singers || [k.singer], mine = S.includes(me.id);
     $('kv-time').textContent = k.open ? Math.ceil(left / 1000) + ' s' : '';
-    TCLP.notes20($('kv-notes'), myVote == null ? undefined : myVote, left > 0, n => { if (!send({ t: 'kvote', key: k.key, n })) $('kv-status').textContent = '⚠ Pas de connexion, réessaie.'; });
+    TCLP.chanteurs20($('kv-qui'), S.length > 1 && !mine && k.open ? S.map(id => ({ id, nom: (k.noms || {})[id] || '?', n: myVote[id] })) : [], kvQui, id => { kvQui = id; tickKvote(); });
+    TCLP.notes20($('kv-notes'), myVote[kvQui], left > 0, n => { if (!send({ t: 'kvote', key: k.key, qui: kvQui, n })) $('kv-status').textContent = '⚠ Pas de connexion, réessaie.'; });
   }
   setInterval(tickKvote, 250);
   function onAckKvote(m) {
     if (m.key !== kvKey) return;
-    if (m.ok) { myVote = m.n; try { sessionStorage.setItem(KV_MEM, JSON.stringify({ key: m.key, n: m.n })); } catch (e) {} }
+    if (m.ok) {
+      const neuf = myVote[kvQui] == null; myVote = m.v || {};
+      if (neuf && myVote[kvQui] != null) kvQui = (state.kvote.singers || []).find(x => myVote[x] == null) || kvQui;      // première note : chanteur suivant
+      try { sessionStorage.setItem(KV_MEM, JSON.stringify({ key: m.key, v: myVote })); } catch (e) {}
+    }
     $('kv-status').textContent = m.ok ? noteOk() : '⚠ ' + m.reason;
     tickKvote();
   }
@@ -243,6 +252,8 @@
   let jokers = {};                  // aides utilisées (pour griser les boutons ; l'animateur fait foi)
   try { jokers = JSON.parse(sessionStorage.getItem('tclp-jokers') || '{}'); } catch (e) {}
   const saveJokers = () => { try { sessionStorage.setItem('tclp-jokers', JSON.stringify(jokers)); } catch (e) {} };
+  const points = n => TCLP.fmtPts(n) + ' point' + (n > 1 ? 's' : '');
+  const moyEq = r => r && r.eq ? ' 👥 Moyenne de ton équipe : +' + points(r.pts) + ' pour chacun.' : '';
   function renderQuiz() {
     const q = state && state.quiz;
     $('quiz-box').classList.toggle('hidden', !q);
@@ -253,7 +264,7 @@
       setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
     }
     const r = q.results && q.results[me.id];
-    if (r) myChoice = r.c;
+    if (r && r.c != null) myChoice = r.c;
     $('qz-choices').innerHTML = q.choices.map((c, i) => {
       const cls = [myChoice === i ? 'mine' : '', !q.open && i === q.answer ? 'good' : '', removed.includes(i) ? 'gone' : ''].join(' ');
       return `<button class="qz ${cls}" data-c="${i}" ${!q.open || myChoice != null || removed.includes(i) ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${esc(c)}</span></button>`;
@@ -263,7 +274,7 @@
     });
     $('qz-fifty').disabled = !q.open || myChoice != null || !!jokers.fifty;
     $('qz-hint').disabled = !q.open || myChoice != null || !!jokers.hint;
-    if (!q.open) $('qz-status').textContent = r ? (r.pts ? '🎉 Bravo ! +' + TCLP.fmtPts(r.pts) + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté !') : 'Tu n\'as pas répondu à temps.';
+    if (!q.open) $('qz-status').textContent = (r && r.c != null ? (r.brut ? '🎉 Bravo ! +' + points(r.brut) : '😬 Raté !') : 'Tu n\'as pas répondu à temps.') + moyEq(r);
     tickQuiz();
   }
   function tickQuiz() { const q = state && state.quiz; $('qz-time').textContent = q && q.open ? Math.max(0, Math.ceil((quizEnd - Date.now()) / 1000)) + ' s' : ''; }
@@ -432,14 +443,14 @@
     const lc = state && state.lcand, mine = suisCand(lc) && lc.open;
     const r = lc && lc.res && lc.res[me.id];                 // chacun pour soi : mon résultat après « Vérifier »
     $('lc-res').classList.toggle('hidden', !(lc && lc.res && suisCand(lc)));
-    if (lc && lc.res) $('lc-res').textContent = !r ? 'Tu n\'as pas répondu cette fois.' : r.win ? '🎉 Bravo ! +' + TCLP.fmtPts(r.pts) + ' point' + (r.pts > 1 ? 's' : '') : '😬 Raté ! Regarde la bonne réponse sur la télé.';
+    if (lc && lc.res) $('lc-res').textContent = (!r || !r.rep ? 'Tu n\'as pas répondu cette fois.' : r.win ? '🎉 Bravo ! +' + points(r.brut) + '.' : '😬 Raté ! Regarde la bonne réponse sur la télé.') + moyEq(r);
     $('lc-box').classList.toggle('hidden', !mine);
     if (!mine) { lcStop(); lcChrono(null); return !!(lc && lc.res && suisCand(lc)); }
-    const monEq = lc.mode === 'tous' && enEquipe('lyrics');    // chacun pour soi, mais mon équipe ne donne qu'une réponse
+    const monEq = lc.mode === 'tous' && enEquipe('lyrics');    // chacun répond, puis les membres reçoivent la moyenne
     const eq = lc.mode === 'equipe' && (lc.ids.length > 1 || lc.eq), noms = eq ? lc.ids.filter(x => x !== me.id).map(x => ((state.board || []).find(p => p.id === x) || {}).pseudo).filter(Boolean).join(', ') : '';
-    $('lc-title').textContent = eq ? '👥 À votre équipe ! Chantez la suite' : monEq ? '👥 Réponse de l\'équipe ' + monEq.name : lc.mode === 'tous' ? '⚔️ Chacun pour soi ! Donne la suite' : '🎤 C\'est à toi ! Chante la suite';
-    $('lc-aide').textContent = monEq ? 'Une seule réponse pour ton équipe : la dernière envoyée compte. Les autres équipes ne la voient pas.' : eq ? (noms ? 'Avec ' + noms + '. ' : '') + 'Une seule réponse pour l\'équipe : la dernière envoyée compte.' : lc.mode === 'tous' ? 'Personne ne voit ta réponse avant la vérification. Tu peux la corriger et la renvoyer jusque-là.' : 'L\'animateur reçoit ta réponse et l\'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu\'il n\'a pas vérifié.';
-    $('lc-equipe').textContent = monEq && eqRep && eqRep.key === lc.key ? '📝 Réponse de ' + eqRep.nom + ' pour l\'équipe : « ' + eqRep.txt + ' »' : eq && lc.prop ? '📝 ' + (lc.prop.pid === me.id ? 'Ta réponse' : 'Réponse de ' + lc.prop.nom) + ' pour l\'équipe : « ' + lc.prop.txt + ' »' : '';
+    $('lc-title').textContent = eq ? '👥 À votre équipe ! Chantez la suite' : lc.mise ? '🎲 Ta mise : ' + lc.mise : lc.mode === 'tous' ? '⚔️ Chacun pour soi ! Donne la suite' : '🎤 C\'est à toi ! Chante la suite';
+    $('lc-aide').textContent = eq ? (noms ? 'Avec ' + noms + '. ' : '') + 'Une seule réponse pour l\'équipe : la dernière envoyée compte.' : lc.mode === 'tous' ? 'Personne ne voit ta réponse avant la vérification. Tu peux la corriger et la renvoyer jusque-là.' + (monEq ? ' Ton équipe reçoit la moyenne des points de ses membres.' : '') : 'L\'animateur reçoit ta réponse et l\'affiche sur la télé. Tu peux la corriger et la renvoyer tant qu\'il n\'a pas vérifié.';
+    $('lc-equipe').textContent = eq && lc.prop ? '📝 ' + (lc.prop.pid === me.id ? 'Ta réponse' : 'Réponse de ' + lc.prop.nom) + ' pour l\'équipe : « ' + lc.prop.txt + ' »' : '';
     // P11 : combien de mots chercher (jamais les mots eux-mêmes)
     const n = lc.mots || 0, pl = n > 1 ? 's' : '';
     $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
@@ -447,6 +458,24 @@
     if (lc.key !== lcKey) { lcKey = lc.key; lcAlts = null; lcBase = ''; lcSent = null; lcTxt.value = ''; lcSay(''); clearTimeout(lcAckT); setTab('jeu'); J.log('info', 'Candidat TCLP : à toi de répondre (dictée ' + (lcNoSR ? 'indisponible' : 'disponible') + ')'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
     return true;
   }
+  /* Mises (TCLP) : state.mises = {key, open, title, artist, cur, bets: {pid: niveau}, niv: [{nom, pts, mots}]} ; je peux changer jusqu'au départ */
+  let miseCle = null;
+  function renderMise() {
+    const m = state && state.mises, on = !!(m && m.open); $('mise-box').classList.toggle('hidden', !on);
+    if (!on) { if (!m) miseCle = null; return false; }
+    if (miseCle !== m.key) { miseCle = m.key; $('mise-status').textContent = ''; setTab('jeu'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
+    const b = m.bets[me.id];
+    $('mise-titre').innerHTML = `<b>${esc(m.title)}</b>${m.artist ? '<br>' + esc(m.artist) : ''}`;
+    const h = m.niv.map((l, i) => `<button type="button" class="btn mise-n ${b === i ? 'ok' : ''}" data-mise="${i}" aria-pressed="${b === i}"><b>${esc(l.nom)}</b><small>${esc(l.mots)}</small><em>${points(state.lown === me.id ? l.pts / 2 : l.pts)}</em></button>`).join('');
+    if ($('mise-choix').dataset.h !== h) { $('mise-choix').innerHTML = h; $('mise-choix').dataset.h = h; }
+    if (b != null) $('mise-status').textContent = `✓ Tu mises sur « ${m.niv[b].nom} » (${m.n} sur ${m.sur}). Tu peux changer jusqu'au départ.`;
+    return true;
+  }
+  $('mise-choix').onclick = e => { const b = e.target.closest('[data-mise]'); if (b && state.mises) $('mise-status').textContent = send({ t: 'mise', key: state.mises.key, n: Number(b.dataset.mise) }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie.'; };
+  const miseTxt = () => {                                   // pendant la chanson : rappel de ma mise en attendant mon tour
+    const m = state && state.mises; if (!m || m.open || m.fini) return '';
+    const b = m.bets[me.id]; return b == null ? '🎲 Tu n\'as pas misé sur cette chanson : écoute et profite !' : `🎲 Ta mise : ${m.niv[b].nom} (${points(m.niv[b].pts)}). ` + (b > m.cur ? 'Ton tour arrive, écoute bien !' : b === m.cur ? 'C\'est bientôt à toi, écoute bien !' : 'Tu as déjà joué.');
+  };
   /* ---------- Réactions (P6) : le son est joué par la TV, l'animateur filtre (10 s, pas de cascade, interrupteur) ---------- */
   let reactUntil = 0, reactT = null, reactOkAt = 0;
   function renderReact() {
@@ -605,11 +634,11 @@
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
     renderChante(); renderSouvenir();
-    renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = renderCand();
+    renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = renderCand() || renderMise();
     $('own-lyrics').classList.toggle('hidden', !(state && state.mode === 'lyrics' && state.lown === me.id));
     $('idle').classList.toggle('hidden', !!b || !!(state && (state.quiz || (state.kvote && state.kvote.open))) || cand);
     const pa = state && state.partie;                       // partie lancée par l'animateur : son nom sur l'écran d'attente
-    $('idle-txt').textContent = pa && /^(home|lobby)$/.test(state.mode) ? '🎉 ' + (pa.nom || 'La partie') + (pa.nom ? ' : la partie est lancée !' : ' est lancée !') + ' Regarde l\'écran.' : MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
+    $('idle-txt').textContent = pa && /^(home|lobby)$/.test(state.mode) ? '🎉 ' + (pa.nom || 'La partie') + (pa.nom ? ' : la partie est lancée !' : ' est lancée !') + ' Regarde l\'écran.' : miseTxt() || MODES[state ? state.mode : 'lobby'] || 'Regarde l\'écran de la télé !';
     $('blind-box').classList.toggle('hidden', !b);
     if (b) {
       $('blind-title').textContent = '🎧 Blind test — titre n°' + b.n;
@@ -625,7 +654,7 @@
       if (own) { micWanted = false; stopMic(); }
       const bzShow = !!b.buzz && !own && b.open;                 // mode buzzer (P17) : un gros bouton à la place des réponses
       if (b.buzz) { micWanted = false; stopMic(); }
-      const form = !b.buzz && !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)) || (mine.eq && !(mine.t && mine.a) && !mine.mt && !mine.ma));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
+      const form = !b.buzz && !own && b.open && (!green || (usedVoice && !(mine.t && mine.a)));     // réponse validée : plus de nouvel essai (sauf au micro pour compléter)
       $('blind-form').classList.toggle('hidden', !form);
       $('blind-buzz').classList.toggle('hidden', !bzShow);
       $('blind-closed').classList.toggle('hidden', form || bzShow);
@@ -635,10 +664,10 @@
         if (b.revealed) {
           h += `<p class="reveal"><b>${esc(b.title)}</b><br>${esc(b.artist)}</p>`;
           const r = mine;
-          if (r && r.eq) h += '<p class="muted">👥 Résultat de ton équipe</p>';
           if (own) h += '<p class="res">🙈 C\'était ta chanson : pas de points pour toi.</p>';
-          else if (r) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.pts ? '+' + r.pts + ' point' + (r.pts > 1 ? 's' : '') : 'Aucun point'}</b></p>`;
+          else if (r && r.rep) h += `<p class="res">🎵 Titre ${r.t ? '✔' : '✘'} · 🎤 Artiste ${r.a ? '✔' : '✘'}${r.bonus ? `<br>⚡ ${r.rank}${r.rank === 1 ? 'er' : 'e'} plus rapide : +${r.bonus}` : ''}<br><b>${r.brut ? '+' + points(r.brut) : 'Aucun point'}</b></p>`;
           else h += '<p class="res">Tu n\'as pas répondu à cette manche.</p>';
+          if (!own && r && r.eq) h += `<p class="res">${moyEq(r).trim()}</p>`;
         } else if (own) h = '<p class="res">🙈 C\'est ta chanson : pas de points pour toi</p><p class="muted">Laisse les autres chercher… et ne souffle rien !</p>';
         else if (b.open && green) h = `<p class="res">✔ Réponse validée : ${mine.t ? '🎵 titre' : ''}${mine.t && mine.a ? ' + ' : ''}${mine.a ? '🎤 artiste' : ''}${mine.rank ? `<br>⚡ ${mine.rank}${mine.rank === 1 ? 'er' : 'e'} à trouver` : ''}</p><p class="muted">Attends la révélation sur l'écran !</p>`;
         else h = '<p class="muted">Les réponses sont closes. Regarde l\'écran !</p>';
@@ -664,15 +693,27 @@
      state.teams = [{id, name, coul, score, m: [ids]}] ; dans state.board : eq = mon équipe, em = {jeu: false} si je joue ce jeu en solo.
      Proposé à l'arrivée ; ensuite une ligne avec solo ou équipe pour le jeu en cours, rappelée à chaque nouvelle session (state.jeu). */
   const EQ_JEUX = { blind: '🎧 Blind test', lyrics: '📝 TCLP', karaoke: '🎤 Karaoké' }, EQ_VU = 'tclp-equipe-vu';
-  let eqOuvert = false, eqAtt = false, eqRep = null, eqSes = null, eqNeuf = false, eqApres = null;
+  let eqOuvert = false, eqAtt = false, eqSes = null, eqNeuf = false, eqApres = null;
   const moiBoard = () => ((state && state.board) || []).find(p => p.id === me.id) || {};
   const monEquipe = () => ((state && state.teams) || []).find(t => t.id === moiBoard().eq) || null;
   const enEquipe = g => (moiBoard().em || {})[g] === false ? null : monEquipe();
   const eqVuCle = () => room + ':' + ((state && state.partie && state.partie.id) || '');
   const eqBascule = g => { const e = !!enEquipe(g); return `<span class="eq-bas" role="group" aria-label="${EQ_JEUX[g]}"><button type="button" class="btn s ${e ? '' : 'act'}" data-eqm="${g}" data-v="" aria-pressed="${!e}">Solo</button><button type="button" class="btn s ${e ? 'act' : ''}" data-eqm="${g}" data-v="1" aria-pressed="${e}">Équipe</button></span>`; };
+  /* Mode de la partie (state.partie.mode) : 'solo' = pas d'équipes ; 'binomes' = tirés au sort par l'animateur, rien à choisir ici */
+  let binVu = null;
+  function renderBinome(box) {
+    const mode = state.partie && state.partie.mode; if (mode !== 'solo' && mode !== 'binomes') { binVu = null; return false; }
+    const t = mode === 'binomes' && monEquipe(), av = t ? t.m.filter(id => id !== me.id).map(id => (state.board.find(p => p.id === id) || {}).pseudo).filter(Boolean).join(' et ') : '';
+    box.classList.toggle('hidden', mode === 'solo' || state.mode === 'karaoke'); $('eq-choix').classList.add('hidden'); $('eq-board').classList.add('hidden'); $('eq-status').textContent = '';
+    const neuf = !!t && t.id !== binVu; if (neuf && navigator.vibrate) navigator.vibrate([120, 60, 120]); binVu = t ? t.id : binVu;
+    const h = t ? `<span class="eq-nom"><i class="eq-pt" style="--eq:${esc(t.coul)}"></i>🎲 Tu joues avec <b>&nbsp;${esc(av)}</b></span>` : '<span class="muted">🎲 Ton binôme sera tiré au sort au début de la session.</span>';
+    if ($('eq-moi').dataset.h !== h) { $('eq-moi').innerHTML = h; $('eq-moi').dataset.h = h; }
+    return true;
+  }
   function renderEquipe() {
     const box = $('eq-box'), T = state && state.teams;
     box.classList.toggle('hidden', !T || !moiBoard().id); if (!T || !moiBoard().id) return;
+    if (renderBinome(box)) return;
     const t = monEquipe(), jeu = state.jeu, g = EQ_JEUX[state.mode] ? state.mode : jeu && jeu.g, b = state.blind;
     const noms = x => x.m.filter(id => id !== me.id).map(id => ((state.board || []).find(p => p.id === id) || {}).pseudo).filter(Boolean).join(', ');
     if (jeu && jeu.at !== eqSes) { eqNeuf = !!t && eqSes !== null; eqSes = jeu.at; if (eqNeuf && navigator.vibrate) navigator.vibrate(120); }
@@ -689,10 +730,8 @@
     poser('eq-modes', t ? Object.keys(EQ_JEUX).map(k => `<div class="eq-ligne"><span class="eq-nom">${EQ_JEUX[k]}</span>${eqBascule(k)}</div>`).join('') : '');
     poser('eq-liste', T.filter(x => x !== t).map(x => `<button type="button" class="btn eq-l" data-eqid="${esc(x.id)}"><i class="eq-pt" style="--eq:${esc(x.coul)}"></i><span><b>${esc(x.name)}</b><small>${esc(noms(x)) || 'personne pour l\'instant'}</small></span><em>${t ? 'Changer' : 'Rejoindre'}</em></button>`).join(''));
     $('eq-solo').textContent = t ? '✔ Fermer' : '🙋 Je joue en solo'; $('eq-quitter').classList.toggle('hidden', !t);
-    const r = b && b.open && enEquipe('blind') && b.results && b.results[me.id];           // ce que l'équipe a déjà trouvé
     if (eqApres && b && b.open && eqApres === b.key) $('eq-status').textContent = 'Compte à partir du prochain extrait.';
-    else if (r && r.eq && (r.t || r.a) && !(r.mt && r.ma)) $('eq-status').textContent = '👥 Trouvé par ton équipe : ' + [r.t && '🎵 titre', r.a && '🎤 artiste'].filter(Boolean).join(' et ');
-    else if (/^(👥 Trouvé|Compte à)/.test($('eq-status').textContent)) $('eq-status').textContent = '';
+    else if (/^Compte à/.test($('eq-status').textContent)) $('eq-status').textContent = '';
     const cl = T.filter(x => x.score || x.m.length).sort((x, y) => y.score - x.score);
     $('eq-board').classList.toggle('hidden', !cl.length);
     poser('eq-rang', cl.map((x, i) => `<li class="${x === t ? 'cur' : ''}"><b class="rk">${i + 1}</b><i class="eq-pt" style="--eq:${esc(x.coul)}"></i><span class="t"><b>${esc(x.name)}</b><small>${esc(x.m.map(id => ((state.board || []).find(p => p.id === id) || {}).pseudo).filter(Boolean).join(', '))}</small></span><b class="pt">${TCLP.fmtPts(x.score)}</b></li>`).join(''));

@@ -87,6 +87,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <div class="muted" id="k-note-etat" aria-live="polite"></div>
       <div id="k-note-moi" style="margin:8px 0 4px"></div>
       <p class="alerte-note" id="k-note-alerte"></p>
+      <div class="kv-qui" id="k-note-qui"></div>
       <div class="notes20" id="k-note-grille"></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="k-note-end" type="button">✔ Clore maintenant</button><button class="btn" id="k-note-annuler" type="button">✖ Annuler</button></div>
     </div>
@@ -170,7 +171,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <div class="card anim-only" id="l-panel">
     <div id="lv-box">
     <label style="margin-top:0">Niveau de la partie</label>
-    <div class="row" id="lv-row"><button class="btn s" data-lv="0">1</button><button class="btn s" data-lv="1">2</button><button class="btn s" data-lv="2">3</button><button class="btn s" data-lv="3">Finale</button><button class="btn s" data-lv="-1">Sans niveaux</button></div>
+    <div class="row" id="lv-row"><button class="btn s" data-lv="0">Facile</button><button class="btn s" data-lv="1">Moyen</button><button class="btn s" data-lv="2">Difficile</button><button class="btn s" data-lv="3">Maîtrise</button><button class="btn s" data-lv="-1">Sans niveaux</button></div>
     <div class="muted" id="lv-info" style="margin-top:4px"></div>
     </div>
     <div class="now" id="l-now">Choisissez une chanson dans la liste.</div>
@@ -179,10 +180,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <button class="btn" id="l-back">⏮ −15 s</button>
       <button class="btn" id="l-showvid">🎬 Vidéo</button>
     </div>
-    <div id="l-stop-alert" class="alert hidden" style="margin-top:10px">⏸ Arrêt ! Le candidat chante la suite. Tapez sa proposition.</div>
+    <div id="l-stop-alert" class="alert hidden" style="margin-top:10px">⏸ Arrêt ! À la suite des paroles !</div>
     <div id="l-chrono-box" class="row hidden" style="margin-top:8px"><span class="muted">⏱ Minuteur du candidat</span><b id="l-chrono" style="font-size:22px;color:var(--gold)">—</b><button class="btn s" id="l-chrono-pause">⏸ Pause</button><button class="btn s" id="l-chrono-plus">+15 s</button></div>
     <label class="prio lm-lbl">Qui répond ? (réponse dictée ou écrite sur le téléphone)</label>
-    <div class="lm-choix prio" role="group" aria-label="Qui répond"><button type="button" class="btn s" data-lm="solo">🎤 Un candidat</button><button type="button" class="btn s" data-lm="equipe">👥 Une équipe</button><button type="button" class="btn s" data-lm="tous">⚔️ Chacun pour soi</button></div>
+    <div class="lm-choix prio" role="group" aria-label="Qui répond"><button type="button" class="btn s" data-lm="mises">🎲 Mises</button><button type="button" class="btn s" data-lm="solo">🎤 Un candidat</button><button type="button" class="btn s" data-lm="equipe">👥 Une équipe</button><button type="button" class="btn s" data-lm="tous">⚔️ Chacun pour soi</button></div>
+    <div class="prio" id="l-mises" aria-live="polite"></div>
     <div class="row prio" id="l-eqs"></div>
     <div class="coches prio" id="l-equipe"></div>
     <div class="prio" id="l-tous" aria-live="polite"></div>
@@ -246,10 +248,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <h2 style="margin-top:0">📏 Qui donne les points ?</h2>
     <ul class="rules">
       <li><b>🎧 Blind test</b> : l'appli, dès qu'une réponse arrive (titre, artiste, bonus aux 3 plus rapides). L'animateur corrige d'un toucher.</li>
-      <li><b>📝 Tu connais les paroles ?</b> : l'appli, au candidat, à chaque membre de l'équipe ou à chaque joueur (chacun pour soi), si tous les mots cachés sont justes après « Vérifier » (points du niveau). L'animateur peut annuler. Sans candidat choisi : boutons verts. Quiz à 4 choix : l'appli.</li>
-      <li><b>👥 En équipe</b> : au blind test et au TCLP, une seule réponse par équipe, et chaque membre gagne les points. Le score de l'équipe les compte une seule fois. Au karaoké, la note va au chanteur et s'ajoute aussi au score de son équipe.</li>
-      <li><b>🙈 Chanson proposée par un joueur</b> : il connaît la réponse. Blind test : aucun point pour lui sur ce titre (les bonus vont aux autres). Tu connais les paroles ? : moitié des points (0,5 · 1 · 2,5 · 5) et pas de bonus du plus rapide au quiz.</li>
-      <li><b>🎤 Karaoké</b> : la moyenne des notes sur 20 données par tout le monde, sauf ceux qui chantent. Elle compte dans le score total.</li>
+      <li><b>📝 Tu connais les paroles ?</b> : avant la chanson, chaque joueur mise sur un niveau : facile (2 points), moyen (4), difficile (10) ou maîtrise (20). La chanson s'arrête une fois par niveau misé, et l'appli donne les points si tous les mots cachés sont justes après « Vérifier ». L'animateur peut corriger. Autres modes : un candidat, une équipe ou chacun pour soi.</li>
+      <li><b>👥 En équipe</b> : ou en binôme, chacun répond sur son téléphone, puis chaque membre reçoit la moyenne des points de l'équipe. Un membre connecté qui ne répond pas compte zéro. Quand toute l'équipe est désignée au TCLP, une seule réponse vaut pour tous.</li>
+      <li><b>🙈 Chanson proposée par un joueur</b> : il connaît la réponse. Blind test : aucun point pour lui sur ce titre (les bonus vont aux autres). Tu connais les paroles ? : moitié des points (1 · 2 · 5 · 10) et pas de bonus du plus rapide au quiz.</li>
+      <li><b>🎤 Karaoké</b> : tout le monde note chaque chanteur sur 20, sauf ceux qui chantent. La moyenne de toutes les notes d'un joueur donne un score sur 100, ajouté à son total, quel que soit le nombre de chansons.</li>
+      <li><b>🏁 À la fin de la partie</b> : le score final est arrondi au point supérieur.</li>
     </ul>
   </div>
 
@@ -257,7 +260,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <h2 style="margin-top:0">👥 Équipes</h2>
     <p class="muted">Les joueurs créent ou rejoignent une équipe sur leur téléphone, et choisissent solo ou équipe pour chaque jeu. Sans smartphones, ajoutez les équipes ici et comptez leurs points à la main.</p>
     <div id="teams"></div>
-    <div class="row"><button class="btn g" id="t-add">＋ Équipe</button><button class="btn p" id="t-show">📺 Afficher sur la TV</button><button class="btn" id="t-reset">Remettre à 0</button></div>
+    <div class="row"><button class="btn g hidden" id="bin-tirer">🎲 Tirer de nouveaux binômes</button><button class="btn g" id="t-add">＋ Équipe</button><button class="btn p" id="t-show">📺 Afficher sur la TV</button><button class="btn" id="t-reset">Remettre à 0</button></div>
   </div>
 </section>
 
@@ -439,6 +442,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <label class="prio" for="partie-date">Date (JJ/MM/AAAA)</label>
     <div class="date-fr"><input id="partie-date" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off"><span class="btn" aria-hidden="true">📅<input type="date" id="partie-cal" tabindex="-1"></span></div>
     <p class="alert err hidden" id="partie-err">Cette date n'existe pas. Écrivez-la sous la forme JJ/MM/AAAA, par exemple 31/12/2026.</p>
+    <fieldset class="partie-modes"><legend>Comment joue-t-on ?</legend>
+      <label><input type="radio" name="partie-mode" value="solo"><span><b>🙋 Solo</b><small>Chacun pour soi toute la soirée.</small></span></label>
+      <label><input type="radio" name="partie-mode" value="equipes" checked><span><b>👥 Équipes</b><small>Chacun crée ou rejoint une équipe, et choisit solo ou équipe pour chaque jeu.</small></span></label>
+      <label><input type="radio" name="partie-mode" value="binomes"><span><b>🎲 Binômes aléatoires</b><small>Tirés au sort à chaque session, et une fois de plus au milieu d'un blind test.</small></span></label>
+    </fieldset>
     <label class="inline" id="partie-zero-l"><input type="checkbox" id="partie-zero" checked> Remettre les scores à zéro (joueurs et équipes)</label>
     <p class="muted" id="partie-garde"></p>
     <div class="row" style="justify-content:flex-end;margin-top:12px">

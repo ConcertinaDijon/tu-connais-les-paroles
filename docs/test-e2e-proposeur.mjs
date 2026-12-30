@@ -45,7 +45,7 @@ await host.evaluate(({ own, LRC }) => {
   const d = JSON.parse(localStorage.getItem('tclp-data-v1'));
   d.blind.unshift({ id: 'bt-own', yt: 'aaaaaaaaaaa', title: 'Zorglub Express', artist: 'Les Zorgs', start: 0, suggestedBy: own, proposePar: 'Proposeur' });
   d.lyrics.unshift({ id: 'ly-own', yt: 'bbbbbbbbbbb', title: 'Chanson du proposeur', artist: 'Zorg', lrc: LRC, hideIndex: 1, hideManual: true, suggestedBy: own, proposePar: 'Proposeur' });
-  d.settings.levels = true; d.lv = { i: 2, played: [] };            // niveau 3 : 5 points (2,5 pour le proposeur)
+  d.settings.levels = true; d.lv = { i: 2, played: [] };            // difficile : 10 points (5 pour le proposeur)
   localStorage.setItem('tclp-data-v1', JSON.stringify(d));
 }, { own, LRC });
 await host.reload(); ok(await until(() => host.$('#dot.on')), 'animateur reconnecté après ajout des chansons');
@@ -76,11 +76,11 @@ ok(await until(() => p1.isVisible('#own-lyrics')), 'proposeur prévenu sur son t
 ok(await P.Bea.isHidden('#own-lyrics'), 'les autres ne voient pas ce message');
 await host.evaluate(own => { const c = document.getElementById('l-cand'); c.value = own; c.dispatchEvent(new Event('change')); document.getElementById('l-prop').value = 'voici la ligne cachee ici'; }, own);
 await host.evaluate(() => document.getElementById('l-check').click());
-ok(await until(async () => await score(own) === 2.5, 12000), 'candidat proposeur juste : 2,5 points au lieu de 5', await score(own));
-ok(/\+2,5 points/.test(await host.textContent('#l-award')), 'affiché avec une virgule chez l\'animateur', await host.textContent('#l-award'));
-ok(await until(async () => (await p1.textContent('#me-score')).trim() === '2,5'), 'score « 2,5 » sur son téléphone', await p1.textContent('#me-score'));
+ok(await until(async () => await score(own) === 5, 12000), 'candidat proposeur juste : 5 points au lieu de 10', await score(own));
+ok(/\+5 points/.test(await host.textContent('#l-award')), 'affiché chez l\'animateur', await host.textContent('#l-award'));
+ok(await until(async () => (await p1.textContent('#me-score')).trim() === '5'), 'score « 5 » sur son téléphone', await p1.textContent('#me-score'));
 
-// Quiz (niveau 1 : 1 point, quiz permis ; depuis P11 la réponse est le dernier mot, « ici ») : le proposeur répond juste en premier, Bea juste ensuite, Cali faux
+// Quiz (facile : 2 points, quiz permis ; depuis P11 la réponse est le dernier mot, « ici ») : le proposeur répond juste en premier, Bea juste ensuite, Cali faux
 await host.evaluate(() => { document.querySelector('[data-lv="0"]').click(); document.getElementById('q-go').click(); });
 ok(await until(() => p1.isVisible('#quiz-box')), 'quiz ouvert');
 ok(/moitié des points/.test(await p1.textContent('#qz-status')), 'quiz : le proposeur sait que ses points sont réduits', await p1.textContent('#qz-status'));
@@ -88,10 +88,10 @@ const pick = async (p, good) => { const btns = await p.$$('#qz-choices [data-c]'
 await pick(p1, true); await new Promise(r => setTimeout(r, 300));
 await pick(P.Bea, true); await new Promise(r => setTimeout(r, 300));
 await pick(P.Cali, false);
-ok(await until(async () => await score(own) === 3), 'quiz : proposeur +0,5 sans bonus alors qu\'il est le plus rapide', await score(own));
-ok(await score(bea) === 5 + 2, 'quiz : le bonus va au plus rapide des autres (1 + 1)', await score(bea));
+ok(await until(async () => await score(own) === 6), 'quiz : proposeur +1 sans bonus alors qu\'il est le plus rapide', await score(own));
+ok(await score(bea) === 5 + 3, 'quiz : le bonus va au plus rapide des autres (2 + 1)', await score(bea));
 ok(await score(cali) === 4, 'quiz : mauvaise réponse, 0', await score(cali));
-ok(await until(async () => /\+0,5 point\b/.test(await p1.textContent('#qz-status'))), 'résultat « +0,5 point » sur son téléphone', await p1.textContent('#qz-status'));
+ok(await until(async () => /\+1 point\b/.test(await p1.textContent('#qz-status'))), 'résultat « +1 point » sur son téléphone', await p1.textContent('#qz-status'));
 
 console.log('Rechargement et reconnexion');
 await host.reload(); ok(await until(() => host.$('#dot.on')), 'animateur rechargé');
@@ -100,7 +100,7 @@ ok(await until(() => host.$eval('#l-own', e => !e.classList.contains('hidden') &
 await p1.reload(); ok(await until(() => p1.$('#s-game:not(.hidden)')), 'proposeur reconnecté');
 ok(await until(() => p1.isVisible('#own-lyrics')), 'après reconnexion : proposeur toujours prévenu');
 const n = await host.$$eval('#l-teams [data-pp]', l => l.map(x => x.textContent));
-ok(n.some(t => /\+0,5 Proposeur \(3\)/.test(t)) && n.some(t => /\+1 Bea/.test(t)), 'boutons verts : +0,5 pour le proposeur, +1 pour les autres', n);
+ok(n.some(t => /\+1 Proposeur \(6\)/.test(t)) && n.some(t => /\+2 Bea/.test(t)), 'boutons verts : +1 pour le proposeur, +2 pour les autres', n);
 // export JSON inchangé dans son format : suggestedBy conservé
 ok((await data()).lyrics[0].suggestedBy === own, 'chanson toujours marquée comme proposée');
 ok(!jsErr.length, 'aucune erreur JavaScript', jsErr);

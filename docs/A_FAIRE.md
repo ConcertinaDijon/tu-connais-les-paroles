@@ -104,3 +104,7 @@
 
 ## Après la session 43 (iPhone en 5G)
 - Si un joueur en 4G/5G échoue alors que la TV affiche « ✓ relais joignable » : donner aussi le relais aux joueurs (par exemple dans le lien du QR code), au prix d'identifiants Metered visibles par les invités. À décider avec LiLoo, journal de l'animateur à l'appui.
+
+## Après la session 82 (30/12)
+- [ ] Bilan de ce qui est fait et de ce qui reste (fil séparé, demandé par LiLoo).
+- [ ] Revue de la qualité du code : optimiser, alléger (fil séparé, demandé par LiLoo).

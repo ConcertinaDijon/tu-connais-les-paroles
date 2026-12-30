@@ -209,7 +209,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'equipe' || m.t === 'eqMode') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'equipe' || m.t === 'eqMode') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -784,7 +784,7 @@
       }
     }
     const c = scene.mode === 'lyrics' && scene.cand, ce = $('cand'), cp = c && who(c.id);
-    renderMulti();
+    renderMulti(); renderMises(); renderBinomes();
     if (!cp) { ce.className = 'hidden'; return; }
     const eq = (c.ids || [c.id]).map(who).filter(Boolean);        // équipe : tous les avatars, une seule réponse
     ce.className = c.v === 'good' ? 'ok' : c.v === 'bad' ? 'ko' : '';
@@ -792,6 +792,20 @@
   }
   /* TCLP « chacun pour soi » : scene.multi = {sur, rep: [ids], on, res: null | [{id, t, win, pts}]}. Avant « Vérifier » : seulement le nombre de
      réponses (✓ sur les pastilles du bas) ; après : la réponse de chacun, verte ou rouge. */
+  const imgDe = id => { const p = roster.get(id) || (scene.players || []).find(q => q.id === id); return p ? `<span class="qui"><img src="${srcOf(p.avatar, id)}" alt="">${TCLP.esc(p.pseudo)}</span>` : ''; };
+  // TCLP, avant la chanson : scene.mises = {title, artist, niv: [{nom, pts, mots}], bets: {pid: niveau}, n, sur}
+  function renderMises() {
+    const m = scene.mode === 'lyrics' && scene.mises, el = $('mises'), e = TCLP.esc;
+    $('stage').classList.toggle('miseon', !!m); el.classList.toggle('hidden', !m); if (!m) { el.innerHTML = ''; return; }
+    el.innerHTML = `<h2>🎲 Faites vos mises !</h2><p class="mt"><b>${e(m.title)}</b>${m.artist ? ' · ' + e(m.artist) : ''}</p><div class="mg">` + m.niv.map((l, i) => { const q = Object.keys(m.bets).filter(id => m.bets[id] === i);
+      return `<div class="mn n${i}"><b>${e(l.nom)}</b><em>${l.pts} points</em><small>${e(l.mots)}</small><div class="mq ${q.length > 4 ? 'many' : ''}">${q.map(imgDe).join('')}</div></div>`; }).join('') + `</div><p class="mf">📱 ${m.n} mise${m.n > 1 ? 's' : ''} sur ${m.sur}</p>`;
+  }
+  // Début de session en binômes : scene.binomes = [{coul, ids}]
+  function renderBinomes() {
+    const l = scene.mode === 'home' && !scene.showScores && scene.binomes, el = $('binomes');
+    $('stage').classList.toggle('binon', !!(l && l.length)); el.classList.toggle('hidden', !(l && l.length));
+    el.innerHTML = l ? l.map(b => `<div style="--eq:${b.coul}">${b.ids.map(imgDe).join('<i>+</i>')}</div>`).join('') : '';
+  }
   function renderMulti() {
     const m = scene.mode === 'lyrics' && scene.multi, el = $('multi'), who = x => roster.get(x) || (scene.players || []).find(q => q.id === x);
     const res = m && m.res && !(scene.lyrics || {}).continued;       // la chanson reprend : on rend la place aux paroles
@@ -799,7 +813,7 @@
     if (!m || (!res && (!m.on || m.res))) { el.className = 'hidden'; el.innerHTML = ''; return; }
     el.className = res ? 'res' + (m.res.length > 6 ? ' many' : '') : '';
     el.innerHTML = !res ? `📱 ${m.n} réponse${m.n > 1 ? 's' : ''} sur ${m.sur}` : m.res.map(r => { const p = who(r.id) || { pseudo: '?', avatar: 'patate' };
-      return `<div class="mr ${r.win ? 'ok' : 'ko'}"><img src="${srcOf(p.avatar, r.id)}" alt=""><span><b>${TCLP.esc(r.eq || p.pseudo)}</b><q>${TCLP.esc(r.t)}</q></span><i>${r.win ? '+' + TCLP.fmtPts(r.pts) : '✘'}</i></div>`; }).join('');
+      return `<div class="mr ${r.win ? 'ok' : 'ko'}"><img src="${srcOf(p.avatar, r.id)}" alt=""><span><b>${TCLP.esc(p.pseudo)}</b><q>${TCLP.esc(r.t)}</q></span><i>${r.win ? '+' + TCLP.fmtPts(r.pts) : '✘'}</i></div>`; }).join('');
   }
 
   /* Fin de soirée : scene.fin = {at, nom, date, sub, rows, prix, chiffres} (voir finVue dans remote.js) */
@@ -950,7 +964,7 @@
     // Après la révélation : rang, temps et points.
     const bub = scene.mode === 'blind' ? (b.bubbles || []) : [];
     $('found').innerHTML = bub.map(f => { const p = pl.find(x => x.id === f.id); if (!p) return '';
-      return `<div class="fd ${f.ok ? 'ok' : 'ko'}">${b.revealed && f.rank ? `<i class="rk">${f.rank}</i>` : ''}<img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(f.eq || p.pseudo)}</b>` +
+      return `<div class="fd ${f.ok ? 'ok' : 'ko'}">${b.revealed && f.rank ? `<i class="rk">${f.rank}</i>` : ''}<img src="${srcOf(p.avatar, p.id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b>` +
         `<span class="ic">${f.t ? '🎵' : ''}${f.a ? '🎤' : ''}${f.ok ? '' : '✘'}</span>` +
         (b.revealed ? `<span class="tm">${(f.ms / 1000).toFixed(1)} s${f.pts ? ' · +' + f.pts : ''}</span>` : '') + '</div>'; }).join('');
     $('found').classList.toggle('hidden', !bub.length);
@@ -972,7 +986,7 @@
       const cols = sorted.length > 16 ? 3 : sorted.length > 6 ? 2 : 1;      // tout le monde doit tenir à l'écran
       $('scores').className = 'layer cols' + cols;
       const best = (k, ico) => { const m = Math.max(0, ...sorted.map(p => (p.sc || {})[k] || 0)); return m > 0 ? `<span>${ico} ${sorted.filter(p => ((p.sc || {})[k] || 0) === m).map(p => TCLP.esc(p.pseudo)).join(', ')} <small>(${m})</small></span>` : ''; };
-      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + `<div class="best">${best('blind', '🎧')}${best('lyrics', '📝')}${best('karaoke', '🎤')}</div>` + (pl.length && teams.some(t => t.score || t.m.length) ? '<div class="eqs">' + [...teams].filter(t => t.score || t.m.length).sort((a, b) => b.score - a.score).map(t => `<span style="--eq:${t.coul}">👥 ${TCLP.esc(t.name)} <b>${TCLP.fmtPts(t.score)}</b></span>`).join('') + '</div>' : '') + (sorted.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(sorted.length / cols)},auto)">` + sorted.map((t, i) =>
+      $('scores').innerHTML = '<h2>🏆 Scores</h2>' + `<div class="best">${best('blind', '🎧')}${best('lyrics', '📝')}${best('karaoke', '🎤')}</div>` + (pl.length && teams.some(t => !t.bin && (t.score || t.m.length)) ? '<div class="eqs">' + [...teams].filter(t => !t.bin && (t.score || t.m.length)).sort((a, b) => b.score - a.score).map(t => `<span style="--eq:${t.coul}">👥 ${TCLP.esc(t.name)} <b>${TCLP.fmtPts(t.score)}</b></span>`).join('') + '</div>' : '') + (sorted.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(sorted.length / cols)},auto)">` + sorted.map((t, i) =>
         `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>${TCLP.fmtPts(t.score)}</b>${t.sc ? `<small class="gs">🎧${TCLP.fmtPts(t.sc.blind)} 📝${TCLP.fmtPts(t.sc.lyrics)} 🎤${TCLP.fmtPts(t.sc.karaoke)}</small>` : ''}</div>`).join('') + '</div>' : '<p>Aucun joueur</p>');
       show('scores');
     } else hide('scores');

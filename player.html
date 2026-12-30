@@ -75,7 +75,7 @@
       </div>
       <p class="said" id="eq-status" aria-live="polite"></p>
     </div>
-    <div id="kv-box" class="card hidden"><div class="row" style="justify-content:space-between"><h2 id="kv-title">⭐ Note</h2><b id="kv-time" class="big-time"></b></div><p class="alerte-note" id="kv-alerte"></p><div class="notes20" id="kv-notes"></div><p class="said" id="kv-status" aria-live="polite"></p></div>
+    <div id="kv-box" class="card hidden"><div class="row" style="justify-content:space-between"><h2 id="kv-title">⭐ Note</h2><b id="kv-time" class="big-time"></b></div><p class="alerte-note" id="kv-alerte"></p><div class="kv-qui" id="kv-qui"></div><div class="notes20" id="kv-notes"></div><p class="said" id="kv-status" aria-live="polite"></p></div>
     <div id="idle" class="card center"><div class="big-emo">📺</div><p id="idle-txt">Regarde l'écran de la télé !</p></div>
 
     <div id="own-lyrics" class="alert hidden">🙈 C'est ta chanson : tu connais la réponse, alors tes points sont réduits de moitié (et pas de bonus du plus rapide au quiz).</div>
@@ -86,6 +86,7 @@
       <p class="muted" id="qz-status"></p>
     </div>
 
+    <div id="mise-box" class="card hidden"><h2>🎲 Fais ta mise !</h2><p id="mise-titre"></p><p class="muted">Tu connais bien cette chanson ? Plus le niveau est difficile, plus il rapporte.</p><div id="mise-choix"></div><p class="said" id="mise-status" aria-live="polite"></p></div>
     <div id="lc-res" class="card center said hidden" aria-live="polite"></div>
     <div id="lc-box" class="card hidden">
       <h2 id="lc-title">🎤 C'est à toi ! Chante la suite</h2>
@@ -177,10 +178,11 @@
     <div class="card"><h2>📏 Qui donne les points ?</h2>
       <ul class="rules">
         <li><b>🎧 Blind test</b> : l'appli, dès que tu réponds (titre, artiste, bonus aux 3 plus rapides). L'animateur peut corriger.</li>
-        <li><b>📝 Tu connais les paroles ?</b> : l'appli donne les points du niveau au candidat si tous les mots cachés sont justes ; l'animateur peut annuler. Quiz : l'appli.</li>
-        <li><b>👥 En équipe</b> : une seule réponse par équipe au blind test et au TCLP, et chaque membre gagne les points. Au karaoké, la note du chanteur s'ajoute aussi au score de son équipe.</li>
+        <li><b>📝 Tu connais les paroles ?</b> : avant la chanson, tu mises sur un niveau : facile (2 points), moyen (4), difficile (10) ou maîtrise (20). Tu gagnes les points si tous les mots cachés sont justes ; l'animateur peut corriger.</li>
+        <li><b>👥 En équipe</b> : chacun répond sur son téléphone, puis chaque membre reçoit la moyenne des points de l'équipe. Ne pas répondre compte zéro. Le karaoké reste individuel.</li>
         <li><b>🙈 Ta chanson</b> (celle que tu as proposée) : tu connais la réponse ! Blind test : pas de points pour toi sur ce titre. Tu connais les paroles ? : moitié des points et pas de bonus du plus rapide au quiz.</li>
-        <li><b>🎤 Karaoké</b> : vous ! Chacun note sur 20, sauf ceux qui chantent. La moyenne s'ajoute au score total.</li>
+        <li><b>🎤 Karaoké</b> : vous ! Chacun note sur 20, sauf ceux qui chantent, et chaque chanteur a sa propre note. La moyenne de toutes tes notes donne un score sur 100, ajouté à ton total.</li>
+        <li><b>🏁 À la fin</b> : le score final est arrondi au point supérieur.</li>
       </ul></div>
     <button class="btn" id="change-me" style="margin:8px 12px">Changer de pseudo ou d'avatar</button>
   </section>

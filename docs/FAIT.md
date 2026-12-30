@@ -640,3 +640,14 @@ Demande de LiLoo. Version `2026-12-29o`.
 - **Points en équipe** (choix de Claude, à confirmer) : une seule réponse par équipe au blind test (les trouvailles des membres s'additionnent), au TCLP et au quiz ; chaque membre gagne les points, le score de l'équipe les compte une fois. Karaoké : la note va au chanteur et s'ajoute au score de son équipe.
 - **Animateur** : au TCLP, un bouton par équipe ; onglet Scores, membres sous chaque équipe. **TV** : couleur de l'équipe autour de l'avatar, classement des équipes, équipe de la soirée sur l'écran de fin et le souvenir.
 - Test `docs/test-e2e-equipes.mjs`. Les autres tests choisissent l'avatar même si son volet est replié.
+
+## Session 82 — 30/12/2026 (modes de partie, mises au TCLP, karaoké sur 100)
+Demandes de LiLoo du 30/12 (règles des points validées par LiLoo, points du TCLP doublés, karaoké sur 100).
+- **Équipes** : chacun répond et marque comme en solo, puis chaque membre reçoit la moyenne de l'équipe (blind test, TCLP chacun pour soi, mises, quiz). Un membre connecté qui ne répond pas compte 0 ; un membre déconnecté, ou celui qui a proposé le titre du blind test, ne compte pas. Équipe entière désignée au TCLP : une seule réponse, points du niveau pour chacun.
+- **Mode de la partie** au lancement (modifiable en cours) : solo, équipes, binômes aléatoires. Binômes tirés au début de chaque session de blind test ou de TCLP, une fois de plus à la moitié des titres d'une session de blind test, ou avec « 🎲 Tirer de nouveaux binômes » (Scores › Équipes). Les duos déjà vus sont évités ; nombre impair : un trio.
+- **Karaoké** : plusieurs chanteurs, une note chacun ; score = moyenne de toutes ses notes, ramenée sur 100.
+- **TCLP, mises** : chacun mise sur un niveau avant la chanson, qui s'arrête une fois par niveau misé. Mode choisi d'office au lancement d'une partie, à côté de « Un candidat », « Une équipe » et « Chacun pour soi ». Départ automatique 3 s après la dernière mise.
+- **Niveaux** renommés Facile, Moyen, Difficile, Maîtrise : 2, 4, 10 et 20 points.
+- **Score final** arrondi au point supérieur (écran de fin, souvenir, parties précédentes) ; les décimales s'additionnent pendant la partie.
+- Anciennes sauvegardes converties au chargement (karaoké additionné sur 20 → moyenne sur 100).
+- Test : `docs/test-e2e-mises.mjs` ; attentes de `equipes`, `note-karaoke`, `douze`, `quiz`, `proposeur` et `niveaux-mots` adaptées aux nouvelles règles.

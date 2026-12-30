@@ -590,7 +590,36 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 .partie-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .partie-l span{flex:1 1 170px;min-width:0}.partie-l b,.partie-l small{display:block}
 /* Télécommande : qui répond au TCLP */
-.lm-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lm-choix{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+@media(min-width:700px){.lm-choix{grid-template-columns:repeat(4,1fr)}}
+/* Mises du TCLP */
+#l-panel[data-mise=open] #lv-box,#l-panel[data-mise=jeu] #lv-box,#l-panel[data-mise=open] #l-tous,#l-panel[data-mise=open] #l-truth,#l-panel[data-mise=open] #l-actions,#l-panel[data-mise=open] #l-lines,#l-panel[data-mise=open] #l-teams,#l-panel[data-mise=open] #l-lecture{display:none}
+#l-mises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}#l-mises:empty{display:none}#l-mises p{grid-column:1/-1;margin:4px 0}
+.mise{border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-width:0}.mise.cur{border-color:var(--gold)}
+.mise small{float:right;color:var(--gold)}.mise span{display:block;overflow-wrap:anywhere}
+.mise-n{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;min-height:60px;margin-top:8px;text-align:left;align-items:center}
+.mise-n small{grid-row:2;font-weight:500}.mise-n em{grid-column:2;grid-row:1/3;font-style:normal;font-weight:900;font-size:18px}
+#mise-titre{font-size:18px;margin:4px 0}
+.tv #stage.miseon #lyrics,.tv #stage.miseon #multi,.tv #stage.miseon #cand{display:none}
+.tv #mises{z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;padding:9vh 3vw calc(var(--sbh,0px) + 2vh)}
+.tv #mises.hidden{display:none}
+.tv #mises h2{font-size:4.4vw;margin:0;color:var(--gold)}.tv #mises p{margin:0;font-size:2.4vw}.tv #mises .mt{font-size:3vw;text-align:center}
+.tv #mises .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vw;width:100%}
+.tv #mises .mn{background:rgba(12,10,23,.8);border:.3vw solid #2ee88f;border-radius:1.4vw;padding:1.4vh 1vw;text-align:center;min-height:36vh}
+.tv #mises .n1{border-color:#2fd8f5}.tv #mises .n2{border-color:#ffb627}.tv #mises .n3{border-color:#ff5cae}
+.tv #mises .mn>b{display:block;font-size:2.7vw}.tv #mises .mn>em{display:block;font-style:normal;font-weight:900;font-size:2.4vw;color:var(--gold)}.tv #mises .mn>small{font-size:1.5vw}
+.tv #mises .mq{display:flex;flex-direction:column;gap:.6vh;margin-top:1vh}.tv #mises .mq.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv .qui{display:inline-flex;align-items:center;gap:.6vw;min-width:0;overflow:hidden;white-space:nowrap;font-size:1.8vw;font-weight:700}
+.tv .many .qui{font-size:1.3vw}.tv .qui img{width:2em;height:2em;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.tv #binomes{position:absolute;z-index:6;left:4vw;right:4vw;bottom:5vh;display:flex;flex-wrap:wrap;gap:1.4vh 1.2vw;justify-content:center}
+.tv #binomes.hidden{display:none}
+.tv #binomes>div{display:flex;align-items:center;gap:.8vw;background:rgba(12,10,23,.88);border:.3vw solid var(--eq);border-radius:4vw;padding:.8vh 1.4vw}.tv #binomes i{font-style:normal;font-weight:900}
+/* Karaoké à plusieurs : chanteur à noter */
+.kv-qui{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kv-qui:empty{display:none}.kv-qui .btn{min-height:46px}.kv-qui b{color:var(--gold)}.kv-qui .act b{color:inherit}
+/* Mode de la partie */
+.partie-modes{border:0;padding:0;margin:10px 0}.partie-modes legend{font-weight:700;margin-bottom:4px}
+.partie-modes label{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:8px 10px;border:2px solid var(--line);border-radius:12px}
+.partie-modes input{width:22px;height:22px;flex:none;margin:0}.partie-modes b,.partie-modes small{display:block}
 .lm-choix .btn{min-height:48px;padding:6px 4px}
 .lm-choix .btn.ok{background:var(--z);color:var(--ink);font-weight:900}
 #l-panel:not([data-lm=equipe]) #l-eqs,#l-panel:not([data-lm=equipe]) #l-equipe,#l-panel:not([data-lm=tous]) #l-tous,#l-panel[data-lm=equipe] #l-cand,#l-panel[data-lm=tous] #l-solo,#l-panel[data-lm=tous] #l-prop,#l-panel[data-lm=tous] #l-prop-lbl,#l-panel[data-lm=tous] #l-showprop,#l-panel[data-lm=tous] #l-heard{display:none}

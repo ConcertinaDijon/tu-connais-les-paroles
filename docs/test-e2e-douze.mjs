@@ -33,9 +33,9 @@ await Promise.all(NOMS.map(async (n, i) => { const p = P[n] = await page(360, 74
   await p.fill('#pseudo', n); await p.$$eval('.av-btn', (l, k) => l[k].click(), i * 3); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 30000 }); }));
 await pause(500);
 const J = await joueurs(), id = n => J[n].id;
-check('ancien joueur : karaoké ajouté au total (10 + 15)', J.Ancien.score === 25);
+check('ancien joueur : karaoké ramené sur 100 et compté dans le total (10 + 75)', J.Ancien.score === 85);
 await anim.reload(); await anim.waitForSelector('#dot.on', { timeout: 15000 }); await pause(400);
-check('… une seule fois', (await joueurs()).Ancien.score === 25, (await joueurs()).Ancien.score);
+check('… une seule fois', (await joueurs()).Ancien.score === 85, (await joueurs()).Ancien.score);
 
 /* --- Blind test : l'image de la vidéo ne se voit jamais avant la révélation --- */
 const suivi = () => tv.evaluate(() => { window.__vu = []; const f = () => { const s = i => +getComputedStyle(document.getElementById(i)).opacity; window.__vu.push([s('mask'), s('player-wrap')]); window.__raf = requestAnimationFrame(f); }; new MutationObserver((m, o) => { if (!document.getElementById('mask').classList.contains('gone')) { o.disconnect(); f(); } }).observe(document.getElementById('mask'), { attributes: true }); });
@@ -84,9 +84,9 @@ check('chanson lancée : elle quitte les propositions', await txt('nav [data-tab
 check('bandeau TV au nom du duo', /Mig \+ LiLoo/.test(await tv.textContent('#bn-title')));
 const avant = await joueurs(); await T('#k-note-go'); await pause(500);
 check('les deux chanteurs ne notent pas, les autres oui', !(await P.Mig.isVisible('#kv-notes')) && !(await P.LiLoo.isVisible('#kv-notes')) && await P.Anna.isVisible('#kv-notes'));
-await P.Anna.click('#kv-notes [data-n="16"]'); await P.Bob.click('#kv-notes [data-n="17"]'); await pause(400); await T('#k-note-end');
+for (const [n, v] of [['Anna', 16], ['Bob', 17]]) { await P[n].click(`#kv-notes [data-n="${v}"]`); await P[n].waitForSelector('#kv-qui [data-q]:nth-child(2).act'); await P[n].click(`#kv-notes [data-n="${v}"]`); await pause(300); } await T('#k-note-end');
 let a = await joueurs();
-check('16,5 pour chacun, compté dans le total', ['Mig', 'LiLoo'].every(n => a[n].sc.karaoke === 16.5 && a[n].score === Math.round(((avant[n].score || 0) + 16.5) * 10) / 10), JSON.stringify([a.Mig, a.LiLoo]));
+check('16,5 / 20 = 82,5 pour chacun, compté dans le total', ['Mig', 'LiLoo'].every(n => a[n].sc.karaoke === 82.5 && a[n].score === Math.round(((avant[n].score || 0) + 82.5) * 10) / 10), JSON.stringify([a.Mig, a.LiLoo]));
 await T('#k-plusieurs'); check('animateur : chanteurs à cocher', (await anim.$$('#k-qui input:checked')).length === 2);
 
 /* --- TCLP : chacun pour soi, puis équipe, avec dictée --- */

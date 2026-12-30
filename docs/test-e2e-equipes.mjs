@@ -47,26 +47,26 @@ check('nouvelle session : on demande solo ou équipe', /tu joues comment/.test(a
 await T('#b-play'); await pause(500);
 const ecrit = async (n, t, a) => { const p = P[n]; await p.$eval('#a-manual', e => { e.open = true; }); await p.fill('#a-title', t); await p.fill('#a-artist', a); await p.click('#a-send'); await pause(450); };
 d = await D1(); const T0 = [d.blind[d.cur.blind].title, d.blind[d.cur.blind].artist]; let av = await etat();
-await ecrit('Anna', T0[0], ''); check('Bob voit que son équipe a le titre, et peut chercher l\'artiste', /🎵 titre/.test(await P.Bob.textContent('#eq-status')) && await P.Bob.isVisible('#blind-form')); await cap(P.Bob, 'eq-blind');
+await ecrit('Anna', T0[0], ''); check('Bob répond lui aussi, pour lui', await P.Bob.isVisible('#blind-form')); await cap(P.Bob, 'eq-blind');
 await ecrit('Dan', T0[0], ''); await ecrit('Bob', '', T0[1]); let ap = await etat(); const de = n => Math.round(((ap[n] || 0) - (av[n] || 0)) * 10) / 10;
-check('Rouges : titre + artiste + bonus du 1er = 5 pour Anna et Bob, une fois pour l\'équipe ; Dan 1 + 2', de('Anna') === 5 && de('Bob') === 5 && de('@Les Rouges') === 5 && de('Dan') === 3 && de('Cleo') === 0, JSON.stringify(ap));
-check('TV : une seule bulle pour l\'équipe', (await tv.$$('#found .fd')).length === 2 && /Les Rouges/.test(await tv.textContent('#found'))); await cap(tv, 'eq-tv-blind');
-await T(`#b-answers [data-pid="${qui('Bob').id}"][data-k=a]`); ap = await etat(); check('correction de l\'animateur : tout suit', de('Anna') === 4 && de('Bob') === 4 && de('@Les Rouges') === 4); await T(`#b-answers [data-pid="${qui('Bob').id}"][data-k=a]`);
-await P.Bob.click('[data-eqm=blind][data-v=""]'); await pause(400); ap = await etat(); check('Bob passe en solo pendant l\'extrait : rien ne change pour celui-ci', de('Bob') === 5 && /prochain extrait/.test(await P.Bob.textContent('#eq-status')));
-await T('#b-reveal'); await pause(300); check('téléphone d\'Anna : résultat de l\'équipe', /Résultat de ton équipe/.test(await P.Anna.textContent('#blind-closed')));
+check('Anna 1 + 3, Bob 1 + 1 : moyenne 3 pour chacun et pour l\'équipe ; Dan 1 + 2', de('Anna') === 3 && de('Bob') === 3 && de('@Les Rouges') === 3 && de('Dan') === 3 && de('Cleo') === 0, JSON.stringify(ap));
+check('TV : une bulle par joueur', (await tv.$$('#found .fd')).length === 3); await cap(tv, 'eq-tv-blind');
+await T(`#b-answers [data-pid="${qui('Bob').id}"][data-k=a]`); ap = await etat(); check('correction de l\'animateur : tout suit', de('Anna') === 2 && de('Bob') === 2 && de('@Les Rouges') === 2); await T(`#b-answers [data-pid="${qui('Bob').id}"][data-k=a]`);
+await P.Bob.click('[data-eqm=blind][data-v=""]'); await pause(400); ap = await etat(); check('Bob passe en solo pendant l\'extrait : rien ne change pour celui-ci', de('Bob') === 3 && /prochain extrait/.test(await P.Bob.textContent('#eq-status')));
+await T('#b-reveal'); await pause(300); check('téléphone d\'Anna : ses points et la moyenne', /\+4 points[\s\S]*Moyenne de ton équipe/.test(await P.Anna.textContent('#blind-closed')));
 await T('#b-next'); await pause(500); d = await D1(); const T1 = [d.blind[d.cur.blind].title, d.blind[d.cur.blind].artist]; av = await etat();
 await ecrit('Bob', T1[0], T1[1]); ap = await etat(); check('extrait suivant : Bob marque seul', de('Bob') === 5 && de('Anna') === 0 && de('@Les Rouges') === 0, JSON.stringify([av, ap])); await T('#b-reveal');
 check('Bob reste en équipe au TCLP', (await D1().then(x => Object.values(x.players).find(p => p.pseudo === 'Bob').em)).lyrics !== false);
 
-/* --- TCLP : chacun pour soi, une réponse par équipe --- */
+/* --- TCLP : chacun pour soi, puis la moyenne --- */
 await T('nav [data-tab=lyrics]'); await T('[data-lm=tous]'); await T('#list-lyrics [data-play="0"]'); await T('#l-start'); await pause(500);
 let rep = await anim.$eval('#l-truth b', e => e.textContent.replace(' / ', ' ')); av = await etat();
-await P.Anna.fill('#lc-text', 'faux'); await P.Anna.click('#lc-send'); await pause(400); check('Bob voit la réponse d\'Anna, Cleo non', /faux/.test(await P.Bob.textContent('#lc-equipe')) && !/faux/.test(await P.Cleo.textContent('#lc-equipe')));
+await P.Anna.fill('#lc-text', 'faux'); await P.Anna.click('#lc-send'); await pause(400); check('Bob ne voit pas la réponse d\'Anna', !/faux/.test(await P.Bob.textContent('#lc-box')));
 await P.Bob.fill('#lc-text', rep); await P.Bob.click('#lc-send'); await P.Dan.fill('#lc-text', rep); await P.Dan.click('#lc-send'); await pause(500);
-check('TV : 2 réponses sur 3 (Rouges, Bleus, Dan)', /2 réponses sur 3/.test(await tv.textContent('#multi')), await tv.textContent('#multi'));
+check('TV : 3 réponses sur 4', /3 réponses sur 4/.test(await tv.textContent('#multi')), await tv.textContent('#multi'));
 await T('#l-check'); await pause(500); ap = await etat(); const n = de('Dan');
-check('dernière réponse de l\'équipe : points pour Anna et Bob, une fois pour l\'équipe', n > 0 && de('Anna') === n && de('Bob') === n && de('@Les Rouges') === n && de('Cleo') === 0, JSON.stringify([av, ap]));
-check('Anna : bravo', /Bravo/.test(await P.Anna.textContent('#lc-res'))); await cap(tv, 'eq-tv-tous');
+check('Bob juste, Anna fausse : la moitié des points pour chacun et pour l\'équipe', n > 0 && de('Anna') === n / 2 && de('Bob') === n / 2 && de('@Les Rouges') === n / 2 && de('Cleo') === 0, JSON.stringify([av, ap]));
+check('Anna : raté, mais la moyenne de l\'équipe', /Raté[\s\S]*Moyenne/.test(await P.Anna.textContent('#lc-res'))); await cap(tv, 'eq-tv-tous');
 await T(`[data-rep="${qui('Bob').id}"]`); ap = await etat(); check('jugée fausse : tout est repris', de('Anna') === 0 && de('Bob') === 0 && de('@Les Rouges') === 0); await T(`[data-rep="${qui('Bob').id}"]`);
 
 /* --- TCLP : une équipe appelée --- */
@@ -77,22 +77,22 @@ rep = await anim.$eval('#l-truth b', e => e.textContent.replace(' / ', ' ')); av
 await anim.waitForFunction(() => !document.getElementById('l-award').classList.contains('hidden'), null, { timeout: 15000 }); ap = await etat(); check('points à chaque membre et à l\'équipe', de('Anna') > 0 && de('Bob') === de('Anna') && de('@Les Rouges') === de('Anna'));
 await T('#l-award-undo'); ap = await etat(); check('annulable', !de('Anna') && !de('@Les Rouges'));
 
-/* --- Quiz : la première réponse vaut pour l'équipe --- */
+/* --- Quiz : chacun répond, puis la moyenne --- */
 await T('#list-lyrics [data-play="0"]'); await T('#l-start'); await T('#q-go'); await pause(500); av = await etat();
 if (await P.Anna.isVisible('#quiz-box')) {
   const bon = await anim.evaluate(() => JSON.parse(localStorage.getItem('tclp-session-v1') || '{}').Q); const k = bon ? bon.answer : 0;
-  await P.Anna.$$eval('#qz-choices button', (l, i) => l[i].click(), k); await pause(400); check('Bob : Anna a répondu pour l\'équipe', /Anna a répondu/.test(await P.Bob.textContent('#qz-status')), await P.Bob.textContent('#qz-status'));
+  await P.Anna.$$eval('#qz-choices button', (l, i) => l[i].click(), k); await pause(400); check('Bob peut encore répondre', await P.Bob.$eval('#qz-choices button', e => !e.disabled)); await P.Bob.$$eval('#qz-choices button', (l, i) => l[i].click(), (k + 1) % 4);
   await P.Cleo.$$eval('#qz-choices button', (l, i) => l[i].click(), (k + 1) % 4); await P.Dan.$$eval('#qz-choices button', (l, i) => l[i].click(), k); await pause(500); ap = await etat();
-  if (bon) check('quiz clos dès que tous ont répondu : même gain, bonus compris, pour toute l\'équipe', de('Anna') > de('Dan') && de('Dan') > 0 && de('Bob') === de('Anna') && de('@Les Rouges') === de('Anna') && !de('Cleo'), JSON.stringify([av, ap]));
+  if (bon) check('quiz clos dès que tous ont répondu : Anna 2 + 1, Bob 0 : 1,5 chacun', de('Anna') === 1.5 && de('Dan') === 2 && de('Bob') === de('Anna') && de('@Les Rouges') === de('Anna') && !de('Cleo'), JSON.stringify([av, ap]));
 } else check('quiz affiché', false);
 
 /* --- Karaoké : la note compte aussi pour l'équipe du chanteur --- */
 await T('nav [data-tab=karaoke]'); await T('#list-karaoke [data-play="0"]'); await pause(400); await anim.selectOption('#k-chanteur', qui('Cleo').id); await T('#k-note-go'); await pause(400); av = await etat();
-await P.Dan.click('#kv-notes [data-n="14"]'); await pause(300); await T('#k-note-end'); ap = await etat(); check('14 pour Cleo et pour les Bleus', de('Cleo') === 14 && de('@Les Bleus') === 14, JSON.stringify(ap));
+await P.Dan.click('#kv-notes [data-n="14"]'); await pause(300); await T('#k-note-end'); ap = await etat(); check('14/20 = 70 pour Cleo', de('Cleo') === 70, JSON.stringify(ap));
 
 /* --- Scores, fin, départ --- */
 await T('nav [data-tab=scores]'); check('animateur : membres sous l\'équipe', /Anna, Bob|Bob, Anna|Anna \+ Bob|Bob \+ Anna/.test(await anim.textContent('#teams')), await anim.textContent('#teams')); await anim.$eval('#teams', e => e.scrollIntoView({ block: 'center' })); await cap(anim, 'eq-anim-scores');
-await T('#t-show'); await pause(400); check('TV : classement des équipes', /Les Rouges/.test(await tv.textContent('#scores .eqs'))); await cap(tv, 'eq-tv-scores'); await T('#t-show');
+await T('#t-show'); await pause(400); check('TV : classement des équipes, karaoké des Bleus compris', /Les Bleus\s*70/.test(await tv.textContent('#scores .eqs')), await tv.textContent('#scores .eqs')); await cap(tv, 'eq-tv-scores'); await T('#t-show');
 await T('#fin-go'); await pause(900); const f = await tv.evaluate(() => { const e = document.getElementById('fin'), l = [...e.children].filter(x => !x.classList.contains('cf')).map(x => x.getBoundingClientRect()); return { t: e.innerText, ok: l.every(r => r.top >= 0 && r.bottom <= innerHeight) }; });
 check('écran de fin : équipe de la soirée, tout tient', /Équipe de la soirée/.test(f.t) && /Les Bleus/.test(f.t) && f.ok, JSON.stringify(f)); await cap(tv, 'eq-tv-fin');
 await P.Anna.click('nav [data-tab=board]'); check('téléphone : classement des équipes', await P.Anna.isVisible('#eq-rang li')); await P.Anna.click('nav [data-tab=jeu]');

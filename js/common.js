@@ -508,7 +508,7 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-29o';
+  const VERSION = '2026-12-30a';
   /* Date ('2026-12-31', ou un instant) au format JJ/MM/AAAA, partout dans l'appli (demande de LiLoo) ; ne dépend pas de la langue du téléphone */
   const dateFr = d => { const j = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T12:00:00' : d); return isNaN(j) ? '' : [String(j.getDate()).padStart(2, '0'), String(j.getMonth() + 1).padStart(2, '0'), j.getFullYear()].join('/'); };
   /* Saisie JJ/MM/AAAA → 'AAAA-MM-JJ', ou '' si la date n'existe pas */
@@ -529,6 +529,12 @@ TCLP.notes20 = (el, choisie, ouverte, onNote) => {
     const n = Number(b.dataset.n), on = n === choisie;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = !ouverte; b.onclick = () => onNote(n);
   }
+};
+// Plusieurs chanteurs : choisir qui l'on note. l = [{id, nom, n (note déjà donnée)}], vide = rien à choisir
+TCLP.chanteurs20 = (el, l, qui, onQui) => {
+  const h = l.map(x => `<button type="button" class="btn s ${x.id === qui ? 'act ok' : ''}" data-q="${TCLP.esc(x.id)}" aria-pressed="${x.id === qui}">🎤 ${TCLP.esc(x.nom)}${x.n == null ? '' : ' <b>' + x.n + '</b>'}</button>`).join('');
+  if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+  el.onclick = e => { const b = e.target.closest('[data-q]'); if (b) onQui(b.dataset.q); };
 };
 TCLP.fmtPts = n => String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
 

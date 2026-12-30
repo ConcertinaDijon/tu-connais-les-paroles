@@ -45,15 +45,15 @@ check('joueur rechargé : sa note est retrouvée', await bob.$eval('#kv-notes bu
 await anim.reload(); await anim.waitForSelector('#dot.on', { timeout: 15000 }); await pause(700);
 check('télécommande rechargée : la notation continue', await anim.isVisible('#k-note-live') && /3 note/.test(await anim.textContent('#k-note-etat')) && cle === await cleNote());
 await touche('#k-note-end'); await pause(700);
-check('moyenne 14,33 → 14,5 au score karaoké et au total', JSON.stringify(await kara('Anna')) === '[14.5,14.5]', JSON.stringify(await kara('Anna')));
+check('moyenne 14,33 → 14,5 / 20 = 72,5 / 100, au score karaoké et au total', JSON.stringify(await kara('Anna')) === '[72.5,72.5]', JSON.stringify(await kara('Anna')));
 check('TV : bandeau 14,5 / 20, panneau fermé', /14,5 \/ 20/.test(await tv.textContent('#bn-title')) && !(await tv.isVisible('#knote')), await tv.textContent('#bn-title'));
 check('joueurs : résultat', /14,5/.test(await bob.textContent('#kv-status')) && /14,5/.test(await anna.textContent('#kv-status')) && !(await bob.isVisible('#kv-notes')));
 await tv.waitForTimeout(700); await tv.screenshot({ path: '/tmp/p26-tv-resultat.png' });
 
 await touche('#k-note-go'); await pause(400); await note(bob, 10); await pause(300); await touche('#k-note-annuler'); await pause(400);
-check('annulée : score inchangé, plus rien sur la TV ni chez Bob', (await kara('Anna'))[1] === 14.5 && !(await tv.isVisible('#knote')) && !(await bob.isVisible('#kv-box')));
+check('annulée : score inchangé, plus rien sur la TV ni chez Bob', (await kara('Anna'))[1] === 72.5 && !(await tv.isVisible('#knote')) && !(await bob.isVisible('#kv-box')));
 await touche('#k-note-go'); await pause(400); await note(bob, 0); await note(cat, 11); await pause(300); await touche('#k-note-end'); await pause(400);
-check('nouvelle notation : 5,5 remplace 14,5 (le 0 compte)', (await kara('Anna'))[1] === 5.5, JSON.stringify(await kara('Anna')));
+check('nouvelle notation : 5,5 remplace 14,5 (le 0 compte)', (await kara('Anna'))[1] === 27.5, JSON.stringify(await kara('Anna')));
 
 await anim.fill('#k-note-sec', '10'); await anim.$eval('#k-note-sec', e => e.dispatchEvent(new Event('change')));
 await anim.selectOption('#k-chanteur', { label: 'Bob' }); await touche('#k-note-go'); await pause(400);
@@ -61,11 +61,11 @@ check('Bob choisi comme chanteur : il ne note pas, Anna oui', !(await bob.isVisi
 await note(anna, 20); await pause(6500);
 check('avant la fin : encore ouvert', (await kara('Bob'))[1] === 0);
 await pause(5000);
-check('fin du minuteur : 20 pour Bob, Anna garde 5,5', (await kara('Bob'))[1] === 20 && (await kara('Anna'))[1] === 5.5);
+check('fin du minuteur : 20/20 = 100 pour Bob, Anna garde 27,5', (await kara('Bob'))[1] === 100 && (await kara('Anna'))[1] === 27.5);
 check('durée gardée dans les réglages', await anim.evaluate(() => JSON.parse(localStorage.getItem('tclp-data-v1')).settings.kvSec) === 10);
 
 await touche('#list-karaoke [data-play="0"]'); await pause(500); await touche('#k-note-go'); await pause(400); await note(cat, 12); await pause(300);
 await touche('#btn-home'); await pause(600);
-check('retour à l\'accueil : nouveau passage ajouté (5,5 + 12)', (await kara('Anna'))[1] === 17.5 && !(await tv.isVisible('#knote')), JSON.stringify(await kara('Anna')));
+check('retour à l\'accueil : nouveau passage, moyenne de 5,5 et 12 = 43,75', (await kara('Anna'))[1] === 43.75 && !(await tv.isVisible('#knote')), JSON.stringify(await kara('Anna')));
 console.log(logs.length ? 'ECHEC ' + logs.join('\n') : 'aucune erreur JS');
 await b.close(); process.exit(fails.length || logs.length ? 1 : 0);

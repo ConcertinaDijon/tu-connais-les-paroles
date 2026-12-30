@@ -86,7 +86,7 @@ await rm.fill('#l-prop', "je n'ai pas oublié ta voix et la suite"); await rm.$e
 ok(await until(async () => JSON.stringify(await next()) === JSON.stringify(['prop:et', 'prop:la', 'prop:suite', 'blank:', 'blank:']), 4000), 'Finale : les mots débordent sur la 2e ligne', await next());
 const score = () => rm.evaluate(id => (JSON.parse(localStorage.getItem('tclp-data-v1')).players[id].sc || {}).lyrics || 0, bobId);
 await rm.fill('#l-prop', "je n'ai pas oublié ta voix et la suite vient ici"); await rm.$eval('#l-check', e => e.click());
-ok(await until(async () => (await score()) === 10, 20000), 'Finale juste : +10 au candidat', await score());
+ok(await until(async () => (await score()) === 20, 20000), 'Maîtrise juste : +20 au candidat', await score());
 await tv.screenshot({ path: '/tmp/p11-finale.png' });
 
 // Sans niveaux : ligne entière, comme avant

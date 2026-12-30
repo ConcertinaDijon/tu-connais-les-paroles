@@ -456,3 +456,10 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 - [ ] (LiLoo) Règle des points en équipe : convient-elle ?
 - [ ] (LiLoo) Calendrier 📅 de la date sur Android et iPhone (la saisie au clavier marche toujours).
 - [x] (test auto) Équipes dans les quatre façons de jouer, corrections de l'animateur, changement pendant un extrait, changement d'équipe, page rechargée.
+
+## Session 82 — 30/12/2026 (modes de partie, mises au TCLP, karaoké sur 100)
+Recharger la page de la TV, la télécommande et les téléphones avant d'essayer.
+- [ ] (LiLoo) Mises avec une vraie chanson YouTube : les arrêts successifs tombent au bon moment et la chanson repart bien.
+- [ ] (LiLoo) Choix de Claude à confirmer : binôme en trio si nombre impair ; changement du milieu à la moitié des titres du thème ; mises visibles sur la TV ; ceux qui chantent ensemble ne se notent pas entre eux.
+- [ ] (LiLoo) Équilibre des trois jeux après une vraie soirée (karaoké sur 100, TCLP 2, 4, 10, 20).
+- [x] (test auto) Tirages, moyenne, mises sur 3 niveaux, page de l'animateur rechargée pendant une mise, correction d'une réponse, notes individuelles, score final, ancienne sauvegarde.
