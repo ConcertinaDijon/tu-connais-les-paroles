@@ -315,7 +315,8 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `catThemes(jeu)` (js/animateur/) = listes fournies + base (`synchro.toutes`), sans les chansons supprimées, gardé 5 s en mémoire.
 - `{t:'suggest', …, cat}` : `song.catProp` = catégorie choisie, ajoutée à `song.aussi`. `{t:'suggestCat', game, theme}` → `data.demandes[jeu][catégorie] = {pid, pseudo, at}` (12 h ; retirée par `startSession` ou ✖), réponse `ackSuggest{ok, cat}`. Les chansons d'une catégorie demandée n'ont pas de `suggestedBy`.
 - `remote.html` : dans chaque jeu, `.col-jeu` (boutons) puis `.col-liste` (session et liste) ; sans effet sur téléphone. Tablette et ordinateur : fin de `appli.css`, portrait 700 à 999 px de large (et 500 px de haut au moins, pour écarter un téléphone couché), paysage à partir de 1000 px. `section.session-on` = session en cours. Dans `#l-panel`, la classe `.prio` fait remonter un élément en paysage.
-- Test : `docs/test-e2e-ecrans.mjs` (`CAPTURES=dossier` pour les images).
+- Blind test : `#b-extrait` (réponse, boutons de l'extrait, points à la main) est en tête de `.col-jeu`, rangée en colonne flex ; la classe `tour` (posée par `renderBuzz`) fait passer `#b-juge` devant pendant un buzz.
+- Tests : `docs/test-e2e-ecrans.mjs` et `docs/test-e2e-blind-boutons.mjs` (`CAPTURES=dossier` pour les images).
 
 ## Chanteurs, TCLP à plusieurs et fin de soirée (session 79)
 - Total `p.score` = blind + paroles + karaoké (+ points à la main). `p.k20` : total déjà converti ; `totauxKaraoke()` au chargement et à l'import.

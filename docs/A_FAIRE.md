@@ -3,7 +3,8 @@
 > Bilan du 30/12/2026 (session 84) : prompts P1 à P14, P17, P19 à P28 faits. Sessions 85 et 86 : P15, P16 et P29 à P33 faits. Reste P18, après la soirée.
 
 ## Demandes du 30/12 (voir docs/PROMPTS.md)
-- [ ] P34 à P39 : code (retouches, réactions, « Préparez-vous », chanter la suite, propositions).
+- [x] P34 : « +10 s » en haut du blind test, nom proposé (session 92).
+- [ ] P35 à P39 : code (réactions, « Préparez-vous », chanter la suite, propositions).
 - [x] P40 : thème « Chansons Disney ».
 - [x] P41 : trois thèmes français 2000, 2010, 2020.
 - [ ] P42 et P43 : chansons année par année.

@@ -513,3 +513,7 @@ Rien à vérifier (documentation seulement).
 
 ## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
 - [ ] (LiLoo) Charger « Chansons Disney (suite) » en karaoké et en TCLP, puis « ⬇ Paroles manquantes » : certaines chansons peuvent rester sans paroles synchronisées.
+
+## Session 92 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+- [ ] (LiLoo) Recharger la TV et la télécommande, puis vérifier sur le vrai téléphone et la vraie tablette que le bloc de l'extrait se voit sans défiler et que « +10 s » prolonge bien la musique.
+- [x] (test auto) Position du bloc sur téléphone et tablette, avec et sans buzzer, et jugement d'un buzz : `docs/test-e2e-blind-boutons.mjs`.

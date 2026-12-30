@@ -706,3 +706,10 @@ Demande de LiLoo : le blind test avait plus de chansons que les autres jeux.
 
 ## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
 - Thème 70 (`docs/listes/70-chansons-disney-suite.md`, sans blind test, famille « Écran et scène ») : 30 karaoké et 30 TCLP, les chansons du blind test 59 absentes de ses listes courtes (demande de LiLoo). `js/listes.js` régénéré.
+
+## Session 92 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+Demande de LiLoo (reprise d'une session coupée, dont rien n'avait été envoyé). `VERSION` = 2026-12-30c.
+- **Télécommande, Blind test** : tout le bloc de l'extrait (réponse, ▶ Extrait, ↺ Réécouter, +10 s, Révéler, Suivant, Masquer, points à la main) est en haut de l'onglet, visible sans défiler. Quand un joueur buzze, la carte de jugement passe devant, puis le bloc reprend sa place.
+- **Joueurs** : le nom proposé à la première connexion est « Jean Bonnot » (il n'apparaissait que dans `player.html`).
+- Nouveau test `docs/test-e2e-blind-boutons.mjs` : téléphone 360×640 et 390×844, tablette 800×1280 et 1280×800, avec et sans buzzer, animateur joueur, mode soirée.
+- Consigne de LiLoo : tests réduits à ce qui change (`CLAUDE.md`). Lancés sur la version finale : `blind-boutons`, `buzzer`, `blind-auto`, `animateur-joueur`, `onglet-joueur`, `ecrans` et `soiree`, tous réussis.

@@ -116,6 +116,18 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <h2>🎧 Blind test</h2>
   <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
   <div class="col-jeu">
+  <div class="card anim-only" id="b-extrait">
+    <div class="now" id="b-now">Choisissez un morceau ou lancez le suivant.</div>
+    <div class="grid3" style="margin-top:8px">
+      <button class="btn p" id="b-play">▶ Extrait</button>
+      <button class="btn" id="b-replay">↺ Réécouter</button>
+      <button class="btn" id="b-more">+10 s</button>
+      <button class="btn g" id="b-reveal">👁 Révéler</button>
+      <button class="btn" id="b-next">⏭ Suivant</button>
+      <button class="btn" id="b-hide" disabled title="Remet la réponse en mode caché sur la TV après « Révéler »">🙈 Masquer la réponse</button>
+    </div>
+    <div id="b-teams" class="row" style="margin-top:10px"></div>
+  </div>
   <div class="card anim-only hidden" id="b-juge"><div id="b-buzz-etat" aria-live="polite"></div></div>
   <div class="step-box anim-only" id="step-blind"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
   <div class="card anim-only" id="b-host">
@@ -136,18 +148,6 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <label class="inline" style="margin-top:0"><input type="checkbox" id="b-buzzer"> 🔔 Mode buzzer <span class="muted">(le premier qui buzze sur son téléphone met la musique en pause et répond à voix haute ; titre et artiste jugés séparément)</span></label>
     <label class="inline hidden" id="b-buzz-cfg">⏱ Temps pour répondre après un buzz <input type="number" id="b-buzzsec" min="3" max="60" style="width:4.5em"> s</label>
     <p class="muted hidden" id="b-buzz-aide">🙋 L'animateur ne buzze pas : il voit la réponse. Pour buzzer aussi, cochez « Je joue aussi » (réponse masquée ici).</p>
-  </div>
-  <div class="card anim-only">
-    <div class="now" id="b-now">Choisissez un morceau ou lancez le suivant.</div>
-    <div class="grid3" style="margin-top:8px">
-      <button class="btn p" id="b-play">▶ Extrait</button>
-      <button class="btn" id="b-replay">↺ Réécouter</button>
-      <button class="btn" id="b-more">+10 s</button>
-      <button class="btn g" id="b-reveal">👁 Révéler</button>
-      <button class="btn" id="b-next">⏭ Suivant</button>
-      <button class="btn" id="b-hide" disabled title="Remet la réponse en mode caché sur la TV après « Révéler »">🙈 Masquer la réponse</button>
-    </div>
-    <div id="b-teams" class="row" style="margin-top:10px"></div>
   </div>
   <div class="card prep-only">
     <label style="margin-top:0">Durée des extraits (secondes)</label>
