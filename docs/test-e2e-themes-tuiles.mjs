@@ -16,7 +16,7 @@ for (const t of ['t01', 't11', 't27', 't08']) { await rc('[data-bulk=blind]'); a
 await rm.evaluate(() => document.querySelector('#tab-blind [data-mode=anim]').click()); await rm.waitForTimeout(300);
 const fams = () => rm.$$eval('#sess-tiles-blind details', l => l.map(d => d.querySelector('summary').textContent.trim() + (d.open ? ' [ouvert]' : '')));
 let f = await fams();
-check('familles des listes fournies', f.some(x => /Français : années 60 à 80/.test(x)) && f.some(x => /Fêtes et réveillon/.test(x)) && f.some(x => /Spécial artistes français/.test(x)) && f.some(x => /Écran et scène/.test(x)), JSON.stringify(f));
+check('familles des listes fournies', f.some(x => /Français : années 60 à 80/.test(x)) && f.some(x => /Fêtes et réveillon/.test(x)) && f.some(x => /Spécial artistes français/.test(x)) && f.some(x => /Films, TV, scène/.test(x)), JSON.stringify(f));
 check('le tri suit la famille la plus précise (Goldman dans « Spécial artistes français »)', await rm.$eval('#sess-tiles-blind', e => { const d = [...e.querySelectorAll('details')].find(x => /Spécial artistes français/.test(x.textContent)); return !!d && /Goldman/.test(d.textContent); }));
 check('tuiles : nombre de chansons et « neuf »', await rm.$eval('.ts-tile[data-t="Noël et réveillon"]', e => /\d+ chansons/.test(e.textContent) && /neuf/.test(e.textContent)));
 // recherche

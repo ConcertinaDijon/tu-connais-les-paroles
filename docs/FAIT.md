@@ -741,3 +741,10 @@ Une seule branche et une seule fusion pour les cinq prompts (choix de LiLoo).
 - P39 : propositions ouvertes à qui a fini de jouer, onglet ouvert tout seul, réponses qui ne dévoilent rien.
 - Recharger la TV, la télécommande et les téléphones.
 - Tests : nouveaux `reactions` et `chanter` ; `equipes`, `propositions`, `jingle`, `ecrans`, `themes-proposees` mis à jour ; tests des écrans touchés réussis (série complète non lancée, tests réduits).
+
+## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
+- Demande de LiLoo : quatre thèmes « Génériques de dessins animés » en version française, sans chercher les liens YouTube. 71 (années 80 : 47 blind test, 8 karaoké, 8 TCLP), 72 (années 90 : 27, 6, 6), 73 (années 2000 : 33, 7, 7), 74 (années 2020 : 10, 10, 10).
+- Suites karaoké et TCLP avec les autres titres du blind test : 85 (années 80 : 39 et 39), 86 (années 90 : 21 et 21), 87 (années 2000 : 26 et 26). Pas de suite pour 2020 : tout est dans le thème 74.
+- 5 titres reprennent les liens du thème 08 ; les 112 autres n'ont pas de lien.
+- Famille « Écran et scène » renommée « Films, TV, scène » (`tools/make_listes.py`), avec les sept nouveaux thèmes.
+- Tests lancés : listes, listes-complet, charger-liste, themes-tuiles (4/4).

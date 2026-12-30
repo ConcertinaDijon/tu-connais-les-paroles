@@ -322,3 +322,8 @@ Rien à signaler.
 - Paroles du blind test : ne pas les mettre dans `song.lrc` (la base ne copie jamais de paroles vers le blind test, et l'export grossirait) ; elles sont à part, dans `tclp-chant-v1`.
 - « Déjà dans la liste » ou « déjà jouée » pendant un extrait révélait la chanson en cours (elle compte comme jouée dès son lancement) : réponse unique pendant une manche.
 - Audio d'origine inconnue (« c'est trop injuste ») : ne pas le publier dans ce dépôt public ; « 📁 Fichier » le garde sur le téléphone de l'animateur. Le nom Caliméro ne suffit pas à savoir d'où vient un son : je ne peux pas l'écouter.
+
+## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
+- Génériques écartés car non chantés en français à la télévision : One Piece et Naruto (japonais), Yu-Gi-Oh! (musique seule), Totally Spies (anglais), Les Zinzins de l'espace (anglais). Ne pas les remettre.
+- Années 2020 : très peu de sources sur les interprètes. Tara Duncan date de 2010 et non de 2021.
+- Interprètes : Planète Jeunesse (fiches et pages d'interprètes) est la source la plus sûre ; la recherche web ne rend que des titres de pages.

@@ -535,3 +535,9 @@ Rien à vérifier (documentation seulement).
 - [ ] (LiLoo) « Préparez-vous ! » sur la Freebox, avec les vrais téléphones, y compris un lancement depuis les tuiles de la TV. En « solo » et « binômes », rien à choisir : dire si cela convient.
 - [ ] (LiLoo) « 🎤 Chanter la suite » sur une vraie vidéo : la musique continue sans coupure, les paroles tombent juste, « Depuis le refrain ».
 - [ ] (LiLoo) Proposer une chanson juste après avoir trouvé un titre de blind test.
+
+## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
+- [ ] (LiLoo) Recharger la télécommande, charger les quatre thèmes et leurs suites, puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 112 titres n'ont pas de lien. Pour ceux qui restent, « 🔎 ». La recherche automatique refuse les vidéos de moins d'une minute : certains génériques courts seront à choisir à la main.
+- [ ] (LiLoo) Écouter les titres dont l'artiste est « Générique » : l'interprète n'a pas été confirmé par une source, et la version trouvée doit être chantée en français.
+- [ ] (LiLoo) Une famille « ★ Toute la famille : Écran et scène » chargée avant ce changement garde son ancien nom et passe dans « Mes listes ».
+- [x] (test auto) Chargement des listes, tuiles et nom de la famille : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.
