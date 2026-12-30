@@ -78,6 +78,15 @@ Introuvables : **retirés des listes le 27/12/2026** à la demande de LiLoo (ses
 - [x] (retiré) Laissez-nous respirer – Florent Pagny (34) : single de 1988 absent des plateformes (seulement des reprises et une archive télé).
 - [x] (retiré) Finesse – Bruno Mars (36) : seuls le remix avec Cardi B et des reprises apparaissent ; la version de l'album *24K Magic* n'a pas été trouvée.
 
+## Thèmes 60 à 62 (P41, 30/12/2026) : à écouter
+108 audios officiels trouvés (notice « Provided to YouTube by », chaîne de l'artiste). Versions particulières :
+- [ ] Nos célébrations – Indochine (62) : « Edit », version radio (4:01).
+- [ ] Celui – Colonel Reyel (61), Ego – Willy William (61), Hey Oh – Tragédie et Ça m'énerve – Helmut Fritz (60) : « Radio Edit ».
+- [ ] J'en ai marre ! – Alizée (60) : version longue de l'album (5:08).
+- [ ] Mafiosa – Lartiste (61) : notée « Lartiste et Caroliina ».
+
+Audio officiel non trouvé, titres **non ajoutés** : Démons (Angèle et Damso, seulement le clip et un live), J'aimerais trop (Keen'V, seulement une compilation non vérifiée), 4 mots sur un piano (Patrick Fiori, seulement un live), Le mur du son (Willy Denzey, seulement une nouvelle version de 2021), Premier Gaou (Magic System, seulement un remix), J'ai pas les mots (Linh).
+
 ## Thème « Chansons Disney » (59) : liens du 30/12/2026 (P40)
 
 Choix particuliers à écouter :
