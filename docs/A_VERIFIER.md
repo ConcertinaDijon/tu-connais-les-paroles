@@ -507,3 +507,9 @@ Rien à vérifier (documentation seulement).
 ## Session 89 — 30/12/2026 (chansons françaises 2000, 2010, 2020, P41)
 - [ ] LiLoo : recharger la télécommande, charger les thèmes 60, 61 et 62, puis « 🔍 Tester les vidéos » (lecture non testable dans le bac à sable) et « ⬇ Paroles manquantes » pour le karaoké et TCLP.
 - [ ] LiLoo : écouter les versions particulières notées dans `docs/VIDEOS_A_VERIFIER.md` (thèmes 60 à 62).
+
+## Session 90 — 30/12/2026 (listes « suite » karaoké et TCLP, 2000, 2010, 2020)
+- [ ] LiLoo : recharger la télécommande, charger les listes « (suite) » en karaoké et en TCLP, puis « ⬇ Paroles manquantes » ; retirer les titres restés sans paroles, et ceux (rap surtout) qui se chantent mal.
+
+## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
+- [ ] (LiLoo) Charger « Chansons Disney (suite) » en karaoké et en TCLP, puis « ⬇ Paroles manquantes » : certaines chansons peuvent rester sans paroles synchronisées.

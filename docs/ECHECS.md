@@ -296,3 +296,9 @@ Rien à signaler.
 - **Crédits Firecrawl** : une recherche `youtube-com videos/search_videos` coûte 5 crédits ; 118 recherches (590 crédits) ont épuisé le compte et bloqué aussi les autres fils. Grouper par artiste, prévoir le budget, et prévenir les autres fils. La recharge quotidienne arrive vers 9 h 45.
 - `videos/search_videos` suffit seule : la réponse contient la notice « Provided to YouTube by », l'année et la durée. Une recherche `"Provided to YouTube by" Artiste Titre` met souvent l'audio officiel en tête, mais aussi des reprises (« Best Of Hits », « Audio Idols », « Union of Sound ») : regarder la chaîne.
 - Traiter plusieurs résultats en une fois : `firecrawl_batch_create` puis `firecrawl_batch_export` (JSON téléchargeable depuis storage.googleapis.com, autorisé).
+
+## Session 90 — 30/12/2026 (listes « suite » karaoké et TCLP, 2000, 2010, 2020)
+Rien à signaler.
+
+## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
+Rien à signaler.
