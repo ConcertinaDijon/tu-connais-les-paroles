@@ -40,7 +40,7 @@ $('verrou-fermer').onclick = () => $('dlg-verrou').close();
 setInterval(() => { if ($('dlg-verrou').open) renderVerrous(); }, 1000);
 
 /* ---------- Mes sons (P35) ----------
-   Enregistrés au micro de ce téléphone (3 s au plus), gardés ici dans localStorage « tclp-sons-perso » : {kind: 'data:audio/…'}.
+   Enregistrés au micro de ce téléphone (3 s au plus) ou choisis parmi ses fichiers audio, gardés ici dans localStorage « tclp-sons-perso » : {kind: 'data:audio/…'}.
    Envoyés à la TV à chaque connexion ({t:'sonsPerso', map}) ; ni dans l'export JSON, ni dans la synchro, ni dans le dépôt. */
 const MES_SONS = [['prout', '💨 Prout'], ['peutetre', '🤔 Peut-être'], ['klaxon', '🚗 Klaxon'], ['woohoo', '🥳 Woohoo'], ['paillettes', '✨ Paillettes'], ['colere', '😡 Colère'], ['calimero', '🐣 Caliméro : « c\'est trop injuste »'], ['what', '🤨 Mais what !']];
 const SONS_CLE = 'tclp-sons-perso';
@@ -71,12 +71,22 @@ async function enregistrer(kind) {
   rec.onstart = () => { sonsSay('🔴 Parlez maintenant ! (3 secondes au plus)'); renderSons(); enreg.t = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 3000); };
   rec.start();
 }
+function importerSon(kind, f) {                             // fichier audio du téléphone : lu en entier par la TV, coupé à 3 s
+  if (!f) return;
+  if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|ogg|opus|wav|webm)$/i.test(f.name)) { sonsSay('⚠ Ce fichier n\'est pas un son.'); return; }
+  if (f.size > 600000) { sonsSay('⚠ Fichier trop lourd (600 Ko au plus) : choisissez un extrait court.'); return; }
+  const r = new FileReader(); r.onerror = () => sonsSay('⚠ Fichier illisible.');
+  r.onload = () => { sonsPerso[kind] = String(r.result).replace(/^data:(?!audio\/)[^;,]*/, 'data:audio/mpeg'); garderSons(); sonsSay('✓ Fichier ajouté. Touchez ▶ pour l\'écouter.'); };
+  r.readAsDataURL(f);
+}
+$('ms-fichier').onchange = e => { importerSon(e.target.dataset.k, e.target.files[0]); e.target.value = ''; };
 function renderSons() {
-  $('ms-l').innerHTML = MES_SONS.map(([k, nom]) => `<div class="ms-l"><b>${nom}</b><span class="muted">${sonsPerso[k] ? '🎙 votre voix' : 'son d\'origine'}</span>
-    <button type="button" class="btn s" data-ms="play" data-k="${k}">▶ Écouter</button><button type="button" class="btn s${enreg && enreg.kind === k ? ' ko' : ''}" data-ms="rec" data-k="${k}">${enreg && enreg.kind === k ? '■ Arrêter' : '🎙 Enregistrer'}</button>${sonsPerso[k] ? `<button type="button" class="btn s" data-ms="del" data-k="${k}">↩ Son d'origine</button>` : ''}</div>`).join('');
+  $('ms-l').innerHTML = MES_SONS.map(([k, nom]) => `<div class="ms-l"><b>${nom}</b><span class="muted">${sonsPerso[k] ? '🎙 votre son' : 'son d\'origine'}</span>
+    <button type="button" class="btn s" data-ms="play" data-k="${k}">▶ Écouter</button><button type="button" class="btn s${enreg && enreg.kind === k ? ' ko' : ''}" data-ms="rec" data-k="${k}">${enreg && enreg.kind === k ? '■ Arrêter' : '🎙 Enregistrer'}</button><button type="button" class="btn s" data-ms="file" data-k="${k}">📁 Fichier</button>${sonsPerso[k] ? `<button type="button" class="btn s" data-ms="del" data-k="${k}">↩ Son d'origine</button>` : ''}</div>`).join('');
   $('ms-l').querySelectorAll('[data-ms]').forEach(b => b.onclick = () => {
     const k = b.dataset.k;
     if (b.dataset.ms === 'rec') return enregistrer(k);
+    if (b.dataset.ms === 'file') { $('ms-fichier').dataset.k = k; $('ms-fichier').click(); return; }
     if (b.dataset.ms === 'del') { delete sonsPerso[k]; garderSons(); sonsSay('Son d\'origine remis.'); return; }
     if (ecoute) ecoute.pause();
     ecoute = new Audio(sonsPerso[k] || 'sons/' + k + '.mp3'); ecoute.play().catch(() => sonsSay('⚠ Lecture impossible.'));

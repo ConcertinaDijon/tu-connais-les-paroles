@@ -99,5 +99,12 @@ await host.evaluate(() => { data.blind = [{ id: 'b1', yt: 'abcdefghijk', title: 
 await until(async () => /Chut/.test(await texte())); await libre(); const n2 = await P.Bob.evaluate(() => window.__sons.length);
 await reagir(P.Alice, 'klaxon', bob); await P.Alice.waitForTimeout(400);
 ok(/Chut/.test(await texte()) && await P.Bob.evaluate(n => window.__sons.length === n, n2), 'pendant un extrait : rien, même vers un joueur');
+// fichier audio du téléphone, et chaque réaction porte l'émoji et le son de son bouton
+await host.$eval('[data-ms=file][data-k=calimero]', e => { document.getElementById('ms-fichier').dataset.k = e.dataset.k; });
+await host.setInputFiles('#ms-fichier', { name: 'injuste.mp3', mimeType: 'audio/mpeg', buffer: readFileSync(new URL('../sons/calimero.mp3', import.meta.url)) });
+ok(await until(() => tv.evaluate(() => TCLP.sons.perso().join() === 'calimero')), 'fichier audio choisi : la TV l\'a reçu et sait le lire');
+const boutons = await P.Alice.$$eval('[data-react]', l => l.map(b => [b.dataset.react, b.querySelector('i').textContent])), liens = await host.evaluate(() => Object.entries(REACTS).map(([k, r]) => [k, r.emo]));
+ok(JSON.stringify(boutons) === JSON.stringify(liens), 'même émoji sur le bouton et sur la TV, pour les 12', [boutons, liens]);
+ok(await host.evaluate(async () => (await Promise.all(['prout', 'peutetre', 'klaxon', 'woohoo', 'paillettes', 'colere', 'calimero', 'what'].map(async k => { const c = new AudioContext(), b = await c.decodeAudioData(await (await fetch('sons/' + k + '.mp3')).arrayBuffer()); return b.duration <= 3.02 && Math.abs(b.duration - SFX_DUR[k]) < .15; }))).every(Boolean)), 'les huit sons : 3 s au plus, durées à jour');
 ok(!jsErr.length, 'aucune erreur JavaScript', jsErr);
 await b.close(); console.log(fails ? fails + ' échec(s)' : 'Tout est bon'); process.exit(fails ? 1 : 0);

@@ -1,4 +1,4 @@
-# Sons de la TV : enregistrements libres de droits (CC0, domaine public)
+# Sons de la TV : enregistrements libres de droits (CC0, domaine public, sauf mention contraire)
 
 Choisis à l'écoute par LiLoo (23/12/2026). Coupés, fondu de fin et volume égalisé avec ffmpeg (`loudnorm=I=-16:TP=-1.5`), mp3.
 Depuis le 29/12/2026 (P24) : **3 s au plus** pour chaque son, avec un fondu de fin ; `js/sons.js` coupe aussi à 3 s un fichier plus long.
@@ -14,16 +14,20 @@ Si un fichier manque ou ne se charge pas, `js/sons.js` joue l'ancienne synthèse
 | fanfare.mp3 | Fanfare | Freesound n°350428 « Trumpet Fanfare » — https://freesound.org/s/350428/ | 3,62 → 6,56 s (fin de la fanfare, avec son accord final) |
 | ohnon.mp3 | Oh non (foule déçue) | Freesound n°619007 « crowd oh - disappointed » — https://freesound.org/s/619007/ | 0,2 → 2,4 s |
 | bisou.mp3 | Bisou (réaction des joueurs, choix G de LiLoo, 29/12/2026 ; remplace « aww ») | Freesound n°730936 « Kisses », SoundBiterSFX — https://freesound.org/s/730936/ | 9,1 → 10,2 s |
-| prout.mp3 | Prout (P35) | BigSoundBank n°0111 « Flatulence 1 », Joseph Sardin — https://bigsoundbank.com/flatulence-1-s0111.html | en entier |
-| peutetre.mp3 | Peut-être : « hmmm » (P35) | Freesound n°678493 « hmmmm.wav », adamcreeper — https://freesound.org/s/678493/ | en entier |
-| klaxon.mp3 | Klaxon ancien « ahouga » (P35) | BigSoundBank n°0679 « Ooogah Horn », Joseph Sardin — https://bigsoundbank.com/ooogah-horn-s0679.html | 2,3 → 3,29 s |
-| woohoo.mp3 | Woohoo (P35) | Freesound n°242656 « WOOH.wav », Reitanna — https://freesound.org/s/242656/ | 0 → 0,8 s |
-| paillettes.mp3 | Paillettes : carillon (P35) | BigSoundBank n°2079 « Chimes Dream 1 », Joseph Sardin — https://bigsoundbank.com/chimes-dream-1-s2079.html | en entier |
-| colere.mp3 | Colère : « grrr » (P35) | Freesound n°713755 « Angry Grr », kanyonwyvern — https://freesound.org/s/713755/ | 0,53 → 1,68 s |
+| prout.mp3 | Prout (choix B de LiLoo, 30/12/2026) | BigSoundBank n°1031, Joseph Sardin — https://bigsoundbank.com/s1031.html | en entier |
+| peutetre.mp3 | Peut-être : « hmm ? » (choix C de LiLoo, 30/12/2026) | Freesound n°170779 « OneHmm-question.wav », esperar — https://freesound.org/s/170779/ | en entier |
+| klaxon.mp3 | Klaxon de voiture : « bip biiip » (à valider) | Freesound n°349922 « Car Horn Honk.wav », DeVern — https://freesound.org/s/349922/ | 1,72 → 1,90 s, puis 2,50 → 3,02 s allongé |
+| woohoo.mp3 | Woohoo : cri de victoire (à valider) | Freesound n°220691 « Woohoo!.mp3 », **Pep_Molina, CC BY 4.0** — https://freesound.org/s/220691/ | 0,25 → 2,45 s |
+| paillettes.mp3 | Paillettes : chimes qui montent puis descendent (à valider) | Création originale de Claude, `tools/make_chimes.py`, sans aucun droit | 3 s |
+| colere.mp3 | Colère : cris d'énervement (à valider) | Freesound n°178410 « Screams of Frustration », **jorickhoofd, CC BY 4.0** — https://freesound.org/s/178410/ | 1 → 3,55 s |
 | calimero.mp3 | « Oh. C'est trop injuste ! » (P35, provisoire) | Voix de synthèse fabriquée par Claude avec SVOX Pico (logiciel libre, licence Apache 2.0), aucun extrait de dessin animé | hauteur × 1,32 |
-| what.mp3 | « Mais what ? » (P35, provisoire) | Voix de synthèse, comme ci-dessus | hauteur × 0,92 |
+| what.mp3 | « What ? » (fourni par LiLoo le 30/12/2026) | Fichier `sandritschka123-what-609558.mp3` ; d'après son nom, Pixabay, sandritschka123 (licence Pixabay, à confirmer) | 0,55 → 1,32 s |
 
-Pour remplacer un son par votre voix sans toucher au dépôt : télécommande › ⚙️ Réglages › « 🎙 Mes sons pour les réactions ». Autres choix proposés le 30/12/2026 : dossier partagé du projet `tclp/sons/p35/` : prout B = BigSoundBank n°1031, C = n°0866 ; klaxon B = n°0972 ; paillettes B = n°2090 ; woohoo B = Freesound n°449824 ; colère B = Freesound n°427972 ; peut-être B = voix de synthèse, C = Freesound n°170779.
+**Caliméro** : l'audio envoyé par LiLoo le 30/12/2026 n'est pas dans ce dépôt public (origine inconnue, peut-être un extrait de dessin animé). Il se charge sur le téléphone de l'animateur avec « 📁 Fichier ».
+
+Sons à créditer (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), coupés et volume égalisé : Pep_Molina, jorickhoofd. Autres versions du 30/12/2026 au soir (dossier partagé `tclp/sons/p35b/`) : klaxon E = Freesound n°423990 (CC0) ; woohoo E = n°30996 (CC BY) ; woohoo F = n°719633 (CC BY) ; paillettes E = n°44164 (CC BY) ; colère E = n°343900 (CC0).
+
+Pour remplacer un son par votre voix ou un fichier sans toucher au dépôt : télécommande › ⚙️ Réglages › « 🎙 Mes sons pour les réactions ». Autres choix proposés le 30/12/2026 : dossier partagé du projet `tclp/sons/p35/` : prout B = BigSoundBank n°1031, C = n°0866 ; klaxon B = n°0972 ; paillettes B = n°2090 ; woohoo B = Freesound n°449824 ; colère B = Freesound n°427972 ; peut-être B = voix de synthèse, C = Freesound n°170779.
 
 Restent synthétisés (validés par LiLoo) : trombone (« Flop »), bonne réponse, mauvaise réponse. Aussi synthétisés : buzzer, temps écoulé, « ding » d'un mot juste (P24).
 

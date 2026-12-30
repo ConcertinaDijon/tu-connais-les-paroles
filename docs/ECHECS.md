@@ -321,3 +321,4 @@ Rien à signaler.
 - Un test qui recharge la TV doit attendre que les téléphones soient revenus chez l'animateur **et** dans la liste `#react-to` : sinon la réaction part à la TV au lieu du joueur.
 - Paroles du blind test : ne pas les mettre dans `song.lrc` (la base ne copie jamais de paroles vers le blind test, et l'export grossirait) ; elles sont à part, dans `tclp-chant-v1`.
 - « Déjà dans la liste » ou « déjà jouée » pendant un extrait révélait la chanson en cours (elle compte comme jouée dès son lancement) : réponse unique pendant une manche.
+- Audio d'origine inconnue (« c'est trop injuste ») : ne pas le publier dans ce dépôt public ; « 📁 Fichier » le garde sur le téléphone de l'animateur. Le nom Caliméro ne suffit pas à savoir d'où vient un son : je ne peux pas l'écouter.

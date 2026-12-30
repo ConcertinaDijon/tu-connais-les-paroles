@@ -367,8 +367,9 @@ body:not(.soiree) .soiree-only { display: none !important; }
   </details>
   <details class="card" id="r-sons">
     <summary>🎙 Mes sons pour les réactions</summary>
-    <p class="muted">Enregistrez votre voix au micro de ce téléphone (3 secondes au plus). Elle remplace le son d'origine sur la TV et sur les téléphones. Elle reste sur cet appareil et n'est jamais publiée.</p>
+    <p class="muted">Enregistrez votre voix au micro (🎙) ou choisissez un fichier audio de ce téléphone (📁), 3 secondes au plus. Votre son remplace celui d'origine sur la TV et sur les téléphones. Il reste sur cet appareil et n'est jamais publié.</p>
     <div id="ms-l"></div>
+    <input type="file" id="ms-fichier" accept="audio/*" class="hidden" aria-label="Fichier audio">
     <p class="muted" id="ms-status" aria-live="polite"></p>
   </details>
   <details class="card" id="r-relais">
