@@ -315,3 +315,9 @@ Rien à signaler.
 ## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
 - Mêmes limites que la session 93 pour les liens. `youtubei.googleapis.com` refuse (403) après 40 à 100 requêtes et ne revient pas en une heure : grouper toutes les recherches au début, noter les réponses dans un fichier, puis laisser le reste sans lien.
 - Une chanson peut être un tube l'année d'après sa sortie (Soirée mondaine, sortie le 12/12/2025, tube de 2026) : ranger par date de sortie, pas par classement.
+
+## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
+- Écran plein écran ajouté sur le téléphone (`#prep`) : les tests qui lancent une session puis touchent un téléphone doivent d'abord y répondre.
+- Un test qui recharge la TV doit attendre que les téléphones soient revenus chez l'animateur **et** dans la liste `#react-to` : sinon la réaction part à la TV au lieu du joueur.
+- Paroles du blind test : ne pas les mettre dans `song.lrc` (la base ne copie jamais de paroles vers le blind test, et l'export grossirait) ; elles sont à part, dans `tclp-chant-v1`.
+- « Déjà dans la liste » ou « déjà jouée » pendant un extrait révélait la chanson en cours (elle compte comme jouée dès son lancement) : réponse unique pendant une manche.

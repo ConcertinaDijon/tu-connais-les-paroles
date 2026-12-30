@@ -525,3 +525,13 @@ Rien à vérifier (documentation seulement).
 ## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
 - [ ] (LiLoo) Recharger la télécommande, charger « Année 2024 », « Année 2025 », « Année 2026 » (et les suites), puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 22 titres n'ont pas encore de lien. Contrôler que l'appli a bien pris l'audio officiel.
 - [ ] (LiLoo) « 🔍 Tester les vidéos » en blind test, et « ⬇ Paroles manquantes » en karaoké et TCLP (les titres de 2026 sont récents : leurs paroles synchronisées peuvent manquer).
+
+## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
+- [ ] (LiLoo) Exporter le JSON, puis recharger la TV, la télécommande et tous les téléphones.
+- [ ] (LiLoo) Écouter les huit nouveaux sons sur la TV ; dire lesquels remplacer (autres choix dans le dossier partagé `tclp/sons/p35/`).
+- [ ] (LiLoo) « 🎙 Mes sons » : enregistrer « C'est trop injuste » et « Mais what ? » ; les entendre sur la TV et sur un téléphone.
+- [ ] (LiLoo) Réaction envoyée à un joueur : le son sort sur un vrai iPhone et un vrai Android (l'iPhone en mode silencieux peut rester muet).
+- [ ] (LiLoo) 🔇 Verrou sur un joueur pendant 5 minutes.
+- [ ] (LiLoo) « Préparez-vous ! » sur la Freebox, avec les vrais téléphones, y compris un lancement depuis les tuiles de la TV. En « solo » et « binômes », rien à choisir : dire si cela convient.
+- [ ] (LiLoo) « 🎤 Chanter la suite » sur une vraie vidéo : la musique continue sans coupure, les paroles tombent juste, « Depuis le refrain ».
+- [ ] (LiLoo) Proposer une chanson juste après avoir trouvé un titre de blind test.
