@@ -39,6 +39,8 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <p class="muted">Tapez le code affiché sur la télé (ou scannez son QR code).</p>
   <div class="row"><input id="room-input" maxlength="6" placeholder="ABCD" style="text-transform:uppercase;font-size:24px;letter-spacing:6px;flex:1"><button class="btn p" id="room-go">Connecter</button></div>
 </div>
+<div id="prep-moi" class="prep hidden" role="dialog" aria-label="Préparez-vous"></div>
+<div id="prep-anim" class="card hidden" style="margin:12px" aria-live="polite"></div>
 <div id="global-alert" class="alert hidden" style="margin:12px"></div>
 
 <!-- Mini-barre : ce qui passe sur la TV -->
@@ -508,6 +510,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/recherche.js"></script>
 <script src="js/synchro.js"></script>
 <script src="js/souvenir.js"></script>
+<script src="js/prep.js"></script>
 <script src="js/stock.js"></script>
 <script src="js/animateur/donnees.js"></script>
 <script src="js/animateur/tv.js"></script>
@@ -519,6 +522,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/animateur/reactions.js"></script>
 <script src="js/animateur/blind.js"></script>
 <script src="js/animateur/tclp.js"></script>
+<script src="js/animateur/preparation.js"></script>
 <script src="js/animateur/scores.js"></script>
 <script src="js/animateur/base.js"></script>
 <script src="js/animateur/demarrage.js"></script>

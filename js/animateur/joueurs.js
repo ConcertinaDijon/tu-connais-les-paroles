@@ -81,7 +81,7 @@ function pushPlayers() {
   const quiz = scene.mode === 'lyrics' && Q ? { key: Q.key, n: (data.cur.lyrics || 0) + 1, open: Q.open, choices: Q.choices, left: quizLeft(), answer: Q.open ? null : Q.answer, results: Q.results } : null;
   const curK = cours('karaoke');
   const ses = Object.entries(sessions()).filter(([, c]) => c && c.active).sort((a, b) => (b[1].startedAt || 0) - (a[1].startedAt || 0))[0];
-  send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, queueN: file.length, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
+  send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), prep: prepVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, queueN: file.length, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
     singing: scene.mode === 'karaoke' && curK && !curK.done && !curK.tous ? chanteursDe(curK) : [],
     react: reactRule(), verrous: verrousVue(),
     lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
@@ -103,6 +103,7 @@ function onPlayer(pid, m) {
   if (m.t === 'lwords') { onCandWords(pid, m); return; }
   if (m.t === 'react') { onReact(pid, m); return; }
   if (m.t === 'buzz') { onBuzz(pid, m); return; }
+  if (m.t === 'prep') { onPrep(pid, m); return; }
   if (m.t === 'equipe' || m.t === 'eqMode') { onEquipe(pid, m); return; }
   if (m.t === 'mise') { onMise(pid, m); return; }
   if ((m.t === 'answer' || m.t === 'voice') && buzzOn() && B && B.open) {   // mode buzzer : on buzze puis on répond à voix haute

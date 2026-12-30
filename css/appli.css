@@ -974,7 +974,6 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 .eq-bas .btn{padding:8px 10px;min-height:44px}
 .eq-bas .act{background:var(--z);color:var(--ink);font-weight:900}
 #eq-box{padding:10px 12px}
-#eq-box.neuf{border:2px solid #ffd166}
 #eq-modes .eq-ligne{margin:6px 0}
 #eq-status:empty{display:none}
 #eq-status{font-size:16px;margin:6px 0 0}
@@ -1074,3 +1073,31 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
   .tv .eq i{background:var(--z)}
   .tv #quiz .ch,.tv #scorebar .pc,.tv #themes .th-tile.sel{border-color:var(--z)}
 }
+
+/* « Préparez-vous ! » (P37) : plein écran sur le téléphone et la télécommande, liste chez l'animateur, écran de la TV */
+.prep{position:fixed;inset:0;z-index:60;overflow:auto;display:flex;background:var(--bg);background-image:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--z) 35%,transparent),transparent 60%)}
+.prep.hidden{display:none}
+.pr-in{margin:auto;width:100%;max-width:480px;padding:20px 16px;text-align:center;box-sizing:border-box}
+.pr-in h1{font-size:34px;margin:0 0 10px;color:var(--gold)}.pr-in p{margin:6px 0}
+.pr-jeu{font-size:20px;font-weight:800}.pr-th{font-size:24px;font-weight:900;color:var(--z);overflow-wrap:anywhere}
+.pr-in .pr-q{font-size:20px;font-weight:700;margin-top:18px}
+.pr-deux{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pr-deux .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;font-size:22px;padding:10px;min-width:0}
+.pr-deux i{font-style:normal;font-size:44px}.pr-deux small{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-deux em,.pr-l em{font-style:normal;font-size:13px;font-weight:700}.pr-deux em{color:var(--gold)}
+.prep .dernier{border:3px solid var(--gold)}
+.pr-in .pr-moi{font-size:24px;margin:22px 0}.pr-moi small{display:block;font-size:16px;opacity:.85}
+.pr-in>.btn{width:100%;margin-top:10px;min-height:52px}.pr-l{max-height:44vh;overflow:auto;margin:8px 0}.pr-l .btn{min-height:56px}
+.pr-in label{display:block;text-align:left;margin-top:10px}.pr-in .row input{flex:1;min-width:0}
+.prep-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.prep-l li{opacity:.75}.prep-l li.ok{opacity:1}
+.tv #prep{z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:4vh 4vw calc(var(--sbh,0px) + 4vh);text-align:center}
+.tv #prep.hidden{display:none}.tv #prep p,.tv #prep h2{margin:0}
+.tv #prep h2{font-size:6.4vw;line-height:1.05;color:var(--gold)}.tv #prep .pj{font-size:3vw;font-weight:800}
+.tv #prep .pt{font-size:4.6vw;font-weight:900;color:var(--z);line-height:1.1;max-width:88vw}.tv #prep .ps{font-size:1.9vw;color:var(--muted)}
+.tv #prep .pc{font-size:2.6vw;margin-top:2vh}
+.tv #prep .pl2{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vh 1.2vw;margin-top:1.5vh}
+.tv #prep .pl2 div{display:flex;flex-direction:column;align-items:center;width:10vw;font-size:1.7vw;opacity:.55}.tv #prep .pl2 .ok{opacity:1}
+.tv #prep .pl2 img{width:6vw;height:6vw;border-radius:50%;border:.4vw solid var(--eq,transparent);box-sizing:border-box}.tv #prep .pl2 .ok img{border-color:var(--eq,#fff)}
+.tv #prep .pl2 b,.tv #prep .pl2 em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}.tv #prep .pl2 em{font-size:1.5vw}
+.tv #prep .many div{width:8.4vw;font-size:1.4vw}.tv #prep .many img{width:4.4vw;height:4.4vw}
+.tv #stage.binon #prep{padding-bottom:26vh}

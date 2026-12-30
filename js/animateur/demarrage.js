@@ -106,7 +106,7 @@ function restoreSession() {
 function render() {
   if (SGAMES[tab]) renderList(tab);
   if (tab === 'data') { renderBase(); renderMajLiens(); }
-  renderKOffset(); renderKNote(); renderSessions(); renderPropos(); renderUndo(); renderJournal();
+  renderPrep(); renderKOffset(); renderKNote(); renderSessions(); renderPropos(); renderUndo(); renderJournal();
   $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
   $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
   teamButtons($('b-teams')); teamButtons($('l-teams'));

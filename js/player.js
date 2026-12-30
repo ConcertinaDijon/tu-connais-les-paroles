@@ -180,6 +180,7 @@
       if (m.k === 'fifty') removed = m.remove; else $('qz-status').textContent = '💡 La réponse commence par « ' + m.word + ' »';
       renderQuiz();
     }
+    if (m.t === 'ackEquipe' && prepEcran.recu(m.ok, m.reason)) { if (m.ok) localStorage.setItem(EQ_VU, eqVuCle()); return; }
     if (m.t === 'ackEquipe') { if (m.ok) { if (eqAtt) { eqAtt = false; eqOuvert = false; $('eq-nom').value = ''; } } else { eqAtt = false; $('eq-status').textContent = '⚠ ' + m.reason; } renderEquipe(); }
     if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; reactFait = m.to ? '📱 Envoyé à ' + m.to + ' !' : '🔊 Joué sur la télé !'; if (m.ok) $('react-to').value = ''; $('react-status').textContent = m.ok ? reactFait : '⚠ ' + m.reason; renderReact(); }
     if (m.t === 'reaction') recevoir(m);
@@ -695,7 +696,7 @@
         $('blind-closed').innerHTML = h;
       }
     }
-    renderEquipe();
+    renderEquipe(); renderPrep();
     const rule = (state && state.suggest) || { ok: true };
     const singing = !!(state && [].concat(state.singing || []).includes(me.id));
     const open = (!state || state.suggestOpen !== false) && rule.ok && !singing;
@@ -712,9 +713,9 @@
 
   /* ---------- Équipe (demande de LiLoo, 29/12/2026) ----------
      state.teams = [{id, name, coul, score, m: [ids]}] ; dans state.board : eq = mon équipe, em = {jeu: false} si je joue ce jeu en solo.
-     Proposé à l'arrivée ; ensuite une ligne avec solo ou équipe pour le jeu en cours, rappelée à chaque nouvelle session (state.jeu). */
+     Proposé à l'arrivée ; ensuite une ligne avec solo ou équipe pour le jeu en cours, reposé en plein écran à chaque session (renderPrep). */
   const EQ_JEUX = { blind: '🎧 Blind test', lyrics: '📝 TCLP', karaoke: '🎤 Karaoké' }, EQ_VU = 'tclp-equipe-vu';
-  let eqOuvert = false, eqAtt = false, eqSes = null, eqNeuf = false, eqApres = null;
+  let eqOuvert = false, eqAtt = false, eqApres = null;
   const moiBoard = () => ((state && state.board) || []).find(p => p.id === me.id) || {};
   const monEquipe = () => ((state && state.teams) || []).find(t => t.id === moiBoard().eq) || null;
   const enEquipe = g => (moiBoard().em || {})[g] === false ? null : monEquipe();
@@ -737,14 +738,10 @@
     if (renderBinome(box)) return;
     const t = monEquipe(), jeu = state.jeu, g = EQ_JEUX[state.mode] ? state.mode : jeu && jeu.g, b = state.blind;
     const noms = x => x.m.filter(id => id !== me.id).map(id => ((state.board || []).find(p => p.id === id) || {}).pseudo).filter(Boolean).join(', ');
-    if (jeu && jeu.at !== eqSes) { eqNeuf = !!t && eqSes !== null; eqSes = jeu.at; if (eqNeuf && navigator.vibrate) navigator.vibrate(120); }
-    else if (!jeu) eqSes = 0;
-    if (EQ_JEUX[state.mode]) eqNeuf = false;                     // la première chanson est lancée
     const propose = !t && localStorage.getItem(EQ_VU) !== eqVuCle(), ouvert = eqOuvert || (propose && !(b && b.open));
-    box.classList.toggle('neuf', eqNeuf);
     const poser = (id, h) => { if ($(id).dataset.h !== h) { $(id).innerHTML = h; $(id).dataset.h = h; } };
     poser('eq-moi', !t ? (ouvert ? '<h2>👥 Solo ou en équipe ?</h2>' : '<button type="button" class="btn s" data-eqo>👥 Créer ou rejoindre une équipe</button>')
-      : (eqNeuf ? `<b class="eq-q">Nouvelle session ${EQ_JEUX[jeu.g]} : tu joues comment ?</b>` : '') + `<span class="eq-nom"><i class="eq-pt" style="--eq:${esc(t.coul)}"></i><b>${esc(t.name)}</b></span>${g && !ouvert ? eqBascule(g) : ''}<button type="button" class="btn s" data-eqo aria-label="Changer d'équipe ou de mode">${ouvert ? '✖' : '✎'}</button>`);
+      : `<span class="eq-nom"><i class="eq-pt" style="--eq:${esc(t.coul)}"></i><b>${esc(t.name)}</b></span>${g && !ouvert ? eqBascule(g) : ''}<button type="button" class="btn s" data-eqo aria-label="Changer d'équipe ou de mode">${ouvert ? '✖' : '✎'}</button>`);
     $('eq-choix').classList.toggle('hidden', !ouvert);
     $('eq-txt').textContent = t ? (noms(t) ? 'Avec ' + noms(t) + '. ' : 'Personne d\'autre dans cette équipe pour l\'instant. ') + 'Choisis pour chaque jeu, et change quand tu veux :'
       : 'Rejoins une équipe ou crée la tienne. Tu pourras changer à tout moment, et choisir solo ou équipe pour chaque jeu.';
@@ -757,13 +754,20 @@
     $('eq-board').classList.toggle('hidden', !cl.length);
     poser('eq-rang', cl.map((x, i) => `<li class="${x === t ? 'cur' : ''}"><b class="rk">${i + 1}</b><i class="eq-pt" style="--eq:${esc(x.coul)}"></i><span class="t"><b>${esc(x.name)}</b><small>${esc(x.m.map(id => ((state.board || []).find(p => p.id === id) || {}).pseudo).filter(Boolean).join(', '))}</small></span><b class="pt">${TCLP.fmtPts(x.score)}</b></li>`).join(''));
   }
+  /* « Préparez-vous ! » (P37) : au lancement de chaque session, solo ou équipe en plein écran (js/prep.js). state.prep = {at, g, theme, n, mode, ok, sur} */
+  const prepEcran = TCLP.prep($('prep'), m => send(m));
+  function renderPrep() {
+    const P = state && state.prep, b = moiBoard();
+    prepEcran.maj(joined && P && b.id ? { at: P.at, g: P.g, theme: P.theme, n: P.n, mode: P.mode, moi: me.id, teams: state.teams || [], eq: b.eq || '', solo: (b.em || {})[P.g] === false, vu: localStorage.getItem(EQ_VU) === eqVuCle(),
+      ok: !!(P.ok || {})[me.id], noms: id => ((state.board || []).find(p => p.id === id) || {}).pseudo, qui: [Object.keys(P.ok || {}).length, P.sur] } : null);
+  }
   const eqEnvoie = m => { $('eq-status').textContent = send(m) ? '' : '⚠ Pas de connexion, réessaie dans un instant.'; };
   const eqFerme = () => { eqOuvert = false; localStorage.setItem(EQ_VU, eqVuCle()); renderEquipe(); };
   $('eq-box').onclick = e => {
     const o = e.target.closest('[data-eqo]'), l = e.target.closest('[data-eqid]'), m = e.target.closest('[data-eqm]');
     if (o) { if ($('eq-choix').classList.contains('hidden')) { eqOuvert = true; renderEquipe(); } else eqFerme(); }
     else if (l) { eqAtt = true; eqEnvoie({ t: 'equipe', id: l.dataset.eqid }); }
-    else if (m) { eqNeuf = false; eqEnvoie({ t: 'eqMode', game: m.dataset.eqm, v: !!m.dataset.v }); if (m.dataset.eqm === 'blind' && state.blind && state.blind.open) eqApres = state.blind.key; }
+    else if (m) { eqEnvoie({ t: 'eqMode', game: m.dataset.eqm, v: !!m.dataset.v }); if (m.dataset.eqm === 'blind' && state.blind && state.blind.open) eqApres = state.blind.key; }
   };
   const eqCree = () => { const nom = $('eq-nom').value.trim(); if (!nom) { $('eq-status').textContent = '⚠ Donne un nom à ton équipe.'; return; } eqAtt = true; eqEnvoie({ t: 'equipe', nom }); };
   $('eq-creer').onclick = eqCree; $('eq-nom').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); eqCree(); } };

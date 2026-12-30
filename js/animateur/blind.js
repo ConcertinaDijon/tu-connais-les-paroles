@@ -182,6 +182,7 @@ function syncHostPlayer() {
   q.pseudo = (data.settings.hostPseudo || 'Animateur').slice(0, 20); q.avatar = data.settings.hostAvatar || 'boule-disco'; q.online = true; q.host = true;
 }
 function onHostMsg(m) {
+  if (m.t === 'ackEquipe') { prepEcran.recu(m.ok, m.reason); return; }
   if (m.t === 'ackBuzz') { if (!m.ok) notice('⚠ ' + (m.reason || 'Buzz refusé.')); renderHost(); return; }
   if (m.t === 'reaction') { notice(m.emo + ' de la part de ' + m.de); return; }
   if (m.t === 'ackKvote') { if (!m.ok) notice('⚠ ' + m.reason); return; }
