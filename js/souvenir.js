@@ -1,5 +1,5 @@
 /* Tableau souvenir de la soirée : dessiné sur place (canvas), sans rien envoyer sur Internet. Utilisé par les joueurs et l'animateur.
-   fin = {at, nom, date, sub, rows: [{id, pseudo, avatar, score, sc, rang}], prix: [{ico, t, qui, v}], chiffres: [texte], equipes: [{nom, score}]} (finVue dans remote.js).
+   fin = {at, nom, date, sub, rows: [{id, pseudo, avatar, score, sc, rang}], prix: [{ico, t, qui, v}], chiffres: [texte], equipes: [{nom, score}]} (finVue dans js/animateur/sessions.js).
    creer(fin, src(row), type) → adresse data: ('url') ou fichier ('image', 'pdf') ; depuis(adresse, type) → fichier ; partager(fichier) → message. */
 window.TCLP_SOUVENIR = (function () {
   const W = 1080, M = 60, POLICE = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif';

@@ -94,6 +94,7 @@ check('2 appareils : mêmes listes au départ', await nb(B, 'karaoke') === 5 && 
 await clic(A, '[data-clear=karaoke]'); await synchro(A);
 await B.waitForTimeout(50);
 // sur B, corriger le lien d'une chanson du blind test qui est aussi en karaoké : la copie karaoké change
+await clic(B, 'nav [data-tab=blind]');   // un onglet caché n'est pas dessiné
 await B.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')), i = d.blind.findIndex(s => d.karaoke.some(k => k.title === s.title)); document.querySelector(`#list-blind [data-edit="${i}"]`).click(); });
 await B.fill('#dlg [name=yt]', 'https://youtu.be/nouveaulien'); await clic(B, '#dlg-ok', 300);
 check('préparation : la copie karaoké a bien changé sur B', (await lire(B)).karaoke.some(s => s.yt === 'nouveaulien'));

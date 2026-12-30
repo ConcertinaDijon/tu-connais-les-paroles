@@ -1,7 +1,7 @@
 // Test : ⏪ / ⏩ 10 s sur la TV (reprise de la lecture, arrêt sur la ligne, fin d'extrait). YouTube est remplacé par un faux lecteur.
 // Prérequis : npm i playwright-core peer ; node peer-local.mjs ; python3 -m http.server 8080 (racine du dépôt).
 import { chromium } from 'playwright-core';
-const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
 const c = await b.newContext();
 await c.addInitScript(() => {
   localStorage.setItem('tclp-peer', JSON.stringify({ host: '127.0.0.1', port: 9000, path: '/', secure: false }));
@@ -29,7 +29,8 @@ await rm.evaluate(code => new Promise(res => {
   p.on('open', () => { const k = p.connect(TCLP.PREFIX + code); window.log = []; k.on('data', m => { if (m.t === 'status') window.st = m.status; else window.log.push(m.t); }); k.on('open', () => { k.send({ t: 'hi', role: 'host' }); window.send = m => k.send(m); res(); }); });
 }), code);
 const send = async (m, ms = 800) => { await rm.evaluate(m => window.send(m), m); await rm.waitForTimeout(ms); };
-const st = () => rm.evaluate(() => window.st);
+// état frais : la TV l'envoie deux fois par seconde, celui déjà reçu peut dater d'avant le dernier ordre
+const st = async () => { for (let i = 0; i < 2; i++) { await rm.evaluate(() => { window.st = null; }); await rm.waitForFunction(() => window.st, null, { timeout: 5000 }); } return rm.evaluate(() => window.st); };
 const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'ÉCHEC ') + label); if (!cond) process.exitCode = 1; };
 
 await send({ t: 'load', video: { id: 'abcdefghijk', start: 30, autoplay: true } });

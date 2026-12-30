@@ -62,8 +62,8 @@ ok(await until(async () => !/Années 80/.test(await host.textContent('#sess-ask-
 await host.evaluate(() => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); d.blind.find(x => x.id === 'a2').done = true; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); });
 await host.reload(); await until(() => host.$('#dot.on'));
 await until(() => p1.$('#s-game:not(.hidden)'));
-await p1.click('nav [data-tab=kara]');
 await new Promise(r => setTimeout(r, 2000));   // le temps que l'animateur rechargé retrouve les joueurs
+await p1.click('nav [data-tab=kara]');         // après l'attente : le rechargement de l'animateur ramène le joueur sur « Jeu »
 st = await propose('Voyage voyage', 'Desireless');
 ok(/déjà été jouée/.test(st), 'chanson déjà jouée refusée', st);
 ok(!jsErr.length, 'aucune erreur JavaScript', jsErr);

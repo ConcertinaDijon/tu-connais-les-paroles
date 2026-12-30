@@ -4,7 +4,7 @@
 
 ## ⭐ À faire en premier, avant la soirée du 31/12 (bilan du 30/12, session 84)
 Les autres lignes de ce fichier peuvent attendre. Essai d'environ 45 min : TV, animateur et au moins 3 téléphones.
-1. [ ] **Recharger** la TV, la télécommande et tous les téléphones, puis **exporter** les données (⚙️ Réglages).
+1. [ ] **Exporter** les données (⚙️ Réglages), fermer les autres onglets de la télécommande, puis **recharger** la TV, la télécommande et tous les téléphones (session 86 : la télécommande a été réorganisée).
 2. [ ] ▶ Partie : lancer avec un nom, faire équipes → binômes → équipes (chacun retrouve la sienne), puis terminer et ouvrir le souvenir (sessions 80 à 83).
 3. [ ] TCLP avec **mises** sur une vraie vidéo : arrêts au bon moment, la chanson repart (session 82).
 4. [ ] Blind test : aucune image de la vidéo au début, la musique reprend après un buzz, réponse révélée à 60 s (sessions 72, 79).
@@ -485,3 +485,14 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 ## Session 84 — 30/12/2026 (bilan)
 - [x] (test auto) Série complète sur la session 83 : 55 tests sur 57 réussis, dont un (`-themes-proposees`) passe relancé seul. Reste `-liens`.
 - La liste ⭐ en tête de ce fichier est à faire par LiLoo.
+
+## Session 85 — 30/12/2026 (point sur la qualité du code)
+- [ ] (LiLoo) Vitesse réelle de la télécommande sur le téléphone et la tablette avec la vraie base : les mesures sont simulées, sans YouTube ni Freebox.
+- [x] (test auto, session 86) Prompts P30 et P31 : série complète passée.
+
+## Session 86 — 30/12/2026 (les 7 améliorations)
+- [ ] (LiLoo) **Avant de recharger la télécommande** : ⚙️ Réglages › exporter le JSON. Fermer les autres onglets de la télécommande, puis recharger TV, télécommande et joueurs.
+- [ ] (LiLoo) Après le rechargement : même nombre de chansons, et les paroles s'affichent sur 2 ou 3 chansons TCLP.
+- [ ] (LiLoo) Télécommande plus rapide sur le téléphone et la tablette avec la vraie base ; aspect inchangé sur la Freebox.
+- [ ] Non testé : Firefox Android, vieux Chrome de la tablette, le vrai export JSON de LiLoo.
+- [x] (test auto) Paroles déplacées et relues à l'identique, navigateur sans IndexedDB, textes effacés, deux onglets : `docs/test-e2e-stock.mjs`.

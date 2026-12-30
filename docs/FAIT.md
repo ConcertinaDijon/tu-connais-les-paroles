@@ -663,3 +663,20 @@ Demande de LiLoo.
 Demande de LiLoo. Aucun changement du code de l'appli.
 - Série complète des tests sur la session 83 : 55 sur 57 (voir ECHECS).
 - `A_VERIFIER.md` : liste ⭐ de 10 essais à faire avant la soirée, lignes réglées ou sans objet cochées. `A_FAIRE.md` : partie « Avant la soirée » refaite. `A_FAIRE_LILOO.md` et `PROMPTS.md` remis à jour.
+
+## Session 85 — 30/12/2026 (point sur la qualité du code)
+Demande de LiLoo. Aucun code modifié. Rapport : https://claude.ai/artifact/7BaCdaeSDXbvfcc4vfe7Au
+- Presque aucun doublon (un passage de 3 lignes) et une dizaine de lignes mortes : `incoherentes`, `logReady`, `click` (remote.js), `candPrev` (remote.js) et `answeredKey` (player.js) écrits mais jamais lus, `avatarName` (avatars.js, généré), `.gsl` (style.css).
+- Téléphone simulé (processeur 6 fois plus lent), 12 joueurs, 300 chansons par jeu : `render()` 1,3 s, dont `renderBase()` 0,5 s et `renderList()` 0,26 s par jeu, même cachés ; `pstate` 38 Ko par joueur, à cause de la file du karaoké. Avec 60 chansons : 0,4 s et 9 Ko.
+- Essai hors du dépôt (listes et base dessinées seulement si leur onglet est affiché, file limitée à 40) : 0,12 s et 7 Ko.
+- TV : environ 9 % du processeur simulé au blind test, rien à alléger.
+
+## Session 86 — 30/12/2026 (les 7 améliorations de la revue du code)
+Demande de LiLoo : toutes, l'une après l'autre, avant la soirée. Aucun changement d'aspect ni de règle du jeu. `VERSION` = 2026-12-30b.
+- **P30** : la télécommande ne dessine que l'onglet affiché. **P31** : la file du karaoké envoyée aux joueurs est limitée à 40 chansons, plus les leurs avec leur vrai rang, puis « … et N autres ».
+- **P15** : `js/stock.js`. Au-delà d'environ 1,5 million de caractères, les paroles vont dans IndexedDB ; l'ancienne copie n'est retirée qu'après relecture identique. En dessous du seuil, rien ne change. Export JSON et synchro identiques.
+- **P16** : `js/remote.js` remplacé par 12 fichiers dans `js/animateur/`, même code, même ordre.
+- **P33** : `css/appli.css` remplace `style.css` et `theme.css` (162 déclarations ou règles sans effet retirées) ; code mort retiré ; `__pycache__` ignoré ; planche d'avatars et journal du 24/12 retirés du dépôt (copies dans la Bibliothèque du projet, `tclp/archives-depot/`).
+- **P32** : `-liens`, `-saut`, `-blind-auto` et `-themes-proposees` réparés (les tests étaient en tort, pas l'appli) ; `-listes-jeu`, `-proposeur` et `-reactif` ouvrent l'onglet avant de lire la liste. Nouveaux : `-longue-liste` et `-stock`.
+- Corrigé en passant : l'animateur ou un joueur pouvait se déconnecter puis se reconnecter aussitôt après l'ouverture de sa page, et perdre un ordre donné à ce moment (voir ECHECS).
+- Série complète sur la version finale : 58 réussis sur 59 ; `-journal` lisait « copié » trop tôt, attente corrigée puis 6 lancements réussis sur 6.

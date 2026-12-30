@@ -271,3 +271,16 @@
 - `test-e2e-liens.mjs` échoue sur 3 vérifications, toutes sur « ⏱ Vérifier les durées » (`#m-durees`) : aucune chanson n'est cherchée sur LRCLIB. Piste non vérifiée : la chanson du test est écartée par le filtre `faite(s)` / `dureeVue` ajouté depuis. Dire d'abord si c'est le test ou le bouton qui est en tort.
 - `test-e2e-themes-proposees.mjs` : échec dans la série (3 copies en parallèle, `#sg-game` invisible), réussi relancé seul.
 - Série en 3 copies du dépôt (ports 8080/9000, 8182/9102, 8183/9103) : moins de 10 min.
+
+## Session 85 — 30/12/2026 (point sur la qualité du code)
+- `jscpd` ignore par défaut les fichiers de plus de 1 000 lignes (donc `remote.js`) et annonce « 0 doublon » : ajouter `--max-lines 20000 --max-size 5mb`.
+- Classes CSS construites en JavaScript (`'cols' + n`, `n${i}`, `p${i}`) : une recherche du nom complet les croit inutilisées. Ne pas les supprimer.
+
+## Session 86 — 30/12/2026 (les 7 améliorations)
+- Un test qui lit une liste ou la base doit d'abord **ouvrir son onglet** : depuis P30, un onglet caché n'est plus dessiné.
+- `-themes-proposees` : quand l'animateur recharge sa page, le téléphone du joueur revient sur « Jeu ». Ouvrir « Proposer » après l'attente, pas avant.
+- `-liens` : une chanson validée (`verif`) est exclue de « Vérifier les durées » ; le test partait d'une chanson validée. C'était le test, pas le bouton.
+- Fichiers de `js/animateur/` : ils partagent les mêmes noms globaux. L'ordre dans `remote.html` compte, et un nom déjà pris par un autre fichier bloque la page.
+- `js/remote.js` a été supprimé et non réécrit : un ancien exemplaire gardé en mémoire par le navigateur aurait tourné en même temps que les nouveaux fichiers.
+- Coupure juste après l'ouverture (déjà présente avant) : `pageshow` programmait un 2e essai 300 ms plus tard, qui coupait une liaison déjà établie ; un ordre envoyé à cet instant (« ▶ ») était perdu. `attempt()` (common.js) ne fait plus rien si la liaison est ouverte. Trouvé par `-reactif`, qui échouait une fois sur deux selon la vitesse.
+- Serveurs `http.server` laissés ouverts par une série de tests précédente : la suivante teste l'**ancienne** copie sans le dire. Arrêter ses serveurs à la fin, et vérifier que les ports sont libres au début.

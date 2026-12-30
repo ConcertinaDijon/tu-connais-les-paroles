@@ -76,7 +76,8 @@ for (const buzz of [false, true]) {
   const nom = buzz ? 'avec buzzer : ' : 'sans buzzer : ';
   await rm.$eval('#b-buzzer', (e, v) => { e.checked = v; e.dispatchEvent(new Event('change')); }, buzz);
   await rm.$eval('#list-blind [data-play="1"]', e => e.click());
-  if (!buzz) await answer('Bob', 'nimporte quoi', '');
+  // le téléphone reçoit la nouvelle manche avec un léger retard, et elle vide et referme le formulaire
+  if (!buzz) { await P.Bob.waitForFunction(() => document.getElementById('a-title').value === '', null, { timeout: 5000 }); await P.Bob.waitForTimeout(800); await answer('Bob', 'nimporte quoi', ''); }
   ok(await until(async () => /la musique continue/.test(await rm.textContent('#b-now')), 9000), nom + 'fin de l\'extrait annoncée');
   ok(await masque() && await joue(), nom + 'la musique continue, rien n\'est révélé');
   ok(/⏳/.test(await tv.textContent('#countdown')), nom + 'TV : décompte jusqu\'à la révélation', await tv.textContent('#countdown'));

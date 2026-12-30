@@ -405,7 +405,7 @@
   let jingleHide = null;
   /* j : {title, sub} (ou true), ou annonce de session {game, theme, n, title, sub} (« Démarrer la session ») :
      le jeu arrive avec les toms, le thème éclate sur le grand accord, puis le nombre de chansons.
-     Animation CSS (css/theme.css, #jingle), aux couleurs du jeu, retirée après JINGLE_MS. */
+     Animation CSS (css/appli.css, #jingle), aux couleurs du jeu, retirée après JINGLE_MS. */
   function showJingle(j) {
     const el = $('jingle'); if (!el) return;
     const o = j && typeof j === 'object' ? j : {};
@@ -574,7 +574,7 @@
   const blindEndTime = () => { const b = scene.mode === 'blind' && scene.blind; return b && !b.revealed && b.duration ? (b.start || 0) + b.duration : null; };
   // lecture arrêtée par l'appli (ligne à trouver, fin d'extrait) et on revient avant cet arrêt : elle doit repartir
   function endedByUs(s) {
-    const tStop = stopTime(), end = blindEndTime();
+    const tStop = stopTime();
     return stoppedAt != null && tStop != null && s < tStop - 0.2;     // P21 : la fin d'extrait n'arrête plus la musique
   }
   function now() {
@@ -816,7 +816,7 @@
       return `<div class="mr ${r.win ? 'ok' : 'ko'}"><img src="${srcOf(p.avatar, r.id)}" alt=""><span><b>${TCLP.esc(p.pseudo)}</b><q>${TCLP.esc(r.t)}</q></span><i>${r.win ? '+' + TCLP.fmtPts(r.pts) : '✘'}</i></div>`; }).join('');
   }
 
-  /* Fin de soirée : scene.fin = {at, nom, date, sub, rows, prix, chiffres} (voir finVue dans remote.js) */
+  /* Fin de soirée : scene.fin = {at, nom, date, sub, rows, prix, chiffres} (voir finVue dans js/animateur/sessions.js) */
   function renderFin() {
     const f = scene.mode === 'fin' && scene.fin, el = $('fin');
     if (!f) { el.classList.add('hidden'); el.innerHTML = ''; return; }
@@ -940,7 +940,7 @@
     if (best) best.focus();
   }
 
-  /* Couleur et étiquette du jeu affiché (css/theme.css) */
+  /* Couleur et étiquette du jeu affiché (css/appli.css) */
   const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?', scores: '🏆 Scores' };
   function setZone() {
     let z = scene.showScores ? 'scores' : scene.mode;

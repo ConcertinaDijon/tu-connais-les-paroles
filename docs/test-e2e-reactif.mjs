@@ -48,7 +48,7 @@ const mesures = async () => (await journal()).filter(x => x.includes('repartie')
 const joue = id => tv.waitForFunction(id => window.lecteurs[id] && window.lecteurs[id].etat().st === 1, id, { timeout: 8000 });
 
 // 1. Lancement, puis trois appuis rapprochés
-await rm.evaluate(() => document.querySelector('#list-karaoke [data-play="0"]').click());
+await rm.evaluate(() => { document.querySelector('#list-karaoke [data-play="0"]').click(); });
 await tv.waitForFunction(() => document.getElementById('saut').textContent.includes('Chargement') && !document.getElementById('saut').classList.contains('hidden'), null, { timeout: 3000 });
 ok(true, 'TV : « ⏳ Chargement… » pendant l\'attente');
 await joue('yt'); await tv.waitForTimeout(1500);
@@ -87,12 +87,12 @@ ok(!(await appels()).some(x => x.startsWith('yt2:load')), 'plus de préchargemen
 
 // 4. TCLP et blind test sur une TV rechargée ; la chanson en cours est gênée → préchargement coupé
 await tv.reload(); await tv.click('#start-btn'); await rm.waitForSelector('#dot.on', { timeout: 20000 }); await tv.waitForTimeout(1500);
-await rm.evaluate(() => document.querySelector('#list-lyrics [data-play="0"]').click()); await tv.waitForTimeout(500); await appels();
+await rm.evaluate(() => { document.querySelector('nav [data-tab=lyrics]').click(); document.querySelector('#list-lyrics [data-play="0"]').click(); }); await tv.waitForTimeout(500); await appels();
 await rm.evaluate(() => document.getElementById('l-start').click()); await joue('yt');
 let a = await appels(); ok(!a.some(x => x.includes(':load:')) && a.includes('yt:play'), 'TCLP : chanson déjà en place, lancée sans la recharger');
 await tv.waitForFunction(() => window.lecteurs.yt2 && window.lecteurs.yt2.etat().st === 2, null, { timeout: 12000 });
 ok((await lect('yt2')).vid === 'l2aaaaaaaaa', 'TCLP : chanson suivante préparée');
-await rm.evaluate(() => document.querySelector('#list-blind [data-play="0"]').click()); await joue('yt');
+await rm.evaluate(() => { document.querySelector('nav [data-tab=blind]').click(); document.querySelector('#list-blind [data-play="0"]').click(); }); await joue('yt');
 await tv.waitForFunction(() => window.lecteurs.yt2.etat().vid === 'b2aaaaaaaaa' && window.lecteurs.yt2.etat().st === 3, null, { timeout: 12000 });
 await tv.evaluate(() => window.lecteurs.yt.gener()); await tv.waitForTimeout(1200);
 ok((await journal()).at(-1).includes('gênée') && (await lect('yt2')).st === -1, 'chanson en cours gênée : préchargement coupé ' + JSON.stringify([(await journal()).slice(-2), await lect('yt'), await lect('yt2')]));

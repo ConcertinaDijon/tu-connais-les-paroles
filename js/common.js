@@ -202,7 +202,7 @@ const TCLP = (() => {
     let micState = '';                                  // état du micro (Chrome), noté avec les connexions lentes
     function readMic() { try { navigator.permissions.query({ name: 'microphone' }).then(st => { micState = ', micro ' + ({ granted: 'autorisé', denied: 'refusé', prompt: 'pas demandé' }[st.state] || st.state); }, () => {}); } catch (e) {} }
     function attempt() {
-      if (stopped) return;
+      if (stopped || online) return;            // déjà relié entre-temps (« pageshow » juste après l'ouverture) : ne pas couper pour recommencer
       readMic();
       clearTimeout(timer); clearTimeout(dog); tries++;
       if (!o.room()) { st('noroom'); return; }
@@ -508,7 +508,7 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-30a';
+  const VERSION = '2026-12-30b';
   /* Date ('2026-12-31', ou un instant) au format JJ/MM/AAAA, partout dans l'appli (demande de LiLoo) ; ne dépend pas de la langue du téléphone */
   const dateFr = d => { const j = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T12:00:00' : d); return isNaN(j) ? '' : [String(j.getDate()).padStart(2, '0'), String(j.getMonth() + 1).padStart(2, '0'), j.getFullYear()].join('/'); };
   /* Saisie JJ/MM/AAAA → 'AAAA-MM-JJ', ou '' si la date n'existe pas */

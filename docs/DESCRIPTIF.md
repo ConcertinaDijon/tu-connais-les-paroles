@@ -30,7 +30,9 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `tools/avatar_parts.py` | Pièces de dessin communes (visages, cheveux…) |
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
-| `remote.html` + `js/remote.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
+| `remote.html` + `js/animateur/*.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
+| `js/animateur/` | 12 fichiers chargés dans cet ordre par `remote.html` (session 86) : `donnees` (base, enregistrement), `tv` (liaison, lecture), `joueurs` (`pushPlayers`, propositions), `reponses`, `listes`, `sessions` (thèmes, parties), `karaoke`, `blind`, `tclp`, `scores`, `base` (réglages, contrôles), `demarrage` (`render`, `demarrer`). Scripts simples : ils partagent les mêmes noms globaux, donc un nom déclaré une seule fois, et rien n'est appelé au chargement avant `demarrage` |
+| `js/stock.js` | Paroles dans IndexedDB quand la base est trop grosse (voir § Stockage local) |
 | `js/sons.js` | Sons de la TV : enregistrements CC0 de `sons/*.mp3` quand il y en a, sinon synthèse WebAudio (effets de réponse, ambiance, réactions) |
 | `sons/` | Enregistrements libres de droits (CC0) choisis par LiLoo, un mp3 par `kind` ; sources et passages gardés dans `sons/SOURCES.md` |
 | `js/dico.js` + `dico/*.bin` | Dictionnaires français, anglais, portugais (filtres de Bloom, animateur seulement), générés par `tools/make_dico.py` + `tools/dico-plus.txt` |
@@ -42,8 +44,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `js/listes.js` | Thèmes de chansons (karaoké/blind/TCLP) générés par `tools/make_listes.py` depuis `docs/listes/*.md` ; chargés par le menu de « Charger une liste » |
 | `js/recherche.js` | Audio officiel via l'API YouTube Data (clé dans `localStorage['tclp-ytcle']`, ni exportée ni synchronisée) : « - Topic », sinon « audio » sur la chaîne de l'artiste ; sinon rien |
 | `js/demo.js` | Données de démo (comptines domaine public) |
-| `css/style.css` | Styles TV (unités vw/vh, 16:9) et télécommande (mobile) |
-| `css/theme.css` | Thème : couleurs par jeu (`--z`, attribut `data-zone` sur `body` ou `#stage`), boutons, police ; chargé après `style.css` |
+| `css/appli.css` | Feuille de style unique : TV (unités vw/vh, 16:9), télécommande et joueurs (mobile), puis thème : couleurs par jeu (`--z`, attribut `data-zone` sur `body` ou `#stage`), boutons, police |
 | `vendor/` | peerjs.min.js 1.5.5, qrcode.js (qrcode-generator 1.4.4) |
 | `exemples/` | Exemples de fichiers : `.lrc`, liste à coller |
 
@@ -88,7 +89,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - TV : `TCLP.tokens` découpe la ligne (blancs), la proposition (remplissage, `.w.extra` pour les mots en trop) et la correction.
 
 ## Sons d'ambiance (session 29)
-- Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `bisou|trombone` (réactions) ; 3 s au plus (`MAX_S`). `js/sons.js` : `FICHIERS` (kind → `sons/*.mp3`, chargés une fois par contexte audio par `TCLP.sons.preload(ctx)`, appelé à la création du contexte de la TV) ; un son sans fichier chargé est synthétisé en WebAudio (`TCLP.sons.play(kind, ctx)`, aussi `good`/`bad`, utilisable avec un OfflineAudioContext : `docs/sons-wav.mjs`), avatar + emoji dans `#reacts` (tv.js). `SFX_DUR` (remote.js) = durée de chaque son pour l'anti-cascade : à ajuster si un mp3 change.
+- Animateur → TV : `{t:'sfx', kind, pid?, emo?}` ; `kind` ∈ `applause|rires|huees|tambour|suspense|fanfare|ohnon` (animateur) et `bisou|trombone` (réactions) ; 3 s au plus (`MAX_S`). `js/sons.js` : `FICHIERS` (kind → `sons/*.mp3`, chargés une fois par contexte audio par `TCLP.sons.preload(ctx)`, appelé à la création du contexte de la TV) ; un son sans fichier chargé est synthétisé en WebAudio (`TCLP.sons.play(kind, ctx)`, aussi `good`/`bad`, utilisable avec un OfflineAudioContext : `docs/sons-wav.mjs`), avatar + emoji dans `#reacts` (tv.js). `SFX_DUR` (js/animateur/) = durée de chaque son pour l'anti-cascade : à ajuster si un mp3 change.
 - Joueur → TV → animateur : `{t:'react', k:'bravo'|'moque'|'rire'|'coeur'}` ; réponse `ackReact{ok, k|reason}`. `pstate.react = {ok, reason}` (interrupteur `settings.playerSfx`, extrait de blind test en cours).
 - Mot juste à la vérification TCLP : `startCheckAnim` (tv.js) joue `ding` avec chaque mot vert (son local à la TV, aucun message).
 - Anti-abus côté animateur (`ackReact.wizz` = refus anti-abus, « N'abusez pas des Wizz ! ») : `reactAt[pid]` (10 s), `sfxBusy` (fin estimée du son en cours, `SFX_DUR`).
@@ -99,7 +100,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Télécommande `onTvTheme` : `startSession(jeu, nom)` (annonce + jingle), ou retour à l'accueil.
 
 ## Choix du thème en tuiles (session 61)
-- Carte `#sess-JEU` (remote.js, `ensureSessionUi` / `renderSessions` / `renderThemeTiles`) : le `<select id="sess-sel-JEU">` reste la valeur de référence, masqué (`.sr-only`) ; `sel.dataset.v` = choix explicite (tuile, rappel 🙋, programme), `''` = toutes les chansons.
+- Carte `#sess-JEU` (js/animateur/, `ensureSessionUi` / `renderSessions` / `renderThemeTiles`) : le `<select id="sess-sel-JEU">` reste la valeur de référence, masqué (`.sr-only`) ; `sel.dataset.v` = choix explicite (tuile, rappel 🙋, programme), `''` = toutes les chansons.
 - Familles : `TCLP_FAMILLES` (listes fournies ; un thème dans deux familles va dans la dernière), plus `prog` (⭐ programme), `prop` (🙋 Propositions) et `perso` (listes collées, « Tous les thèmes »).
 - Données (export JSON compris, format inchangé ailleurs) : `data.themes[jeu][nom] = {at, played[]}` (remis à zéro à chaque `startSession`, rempli par `countPlayed`) et `data.programme[jeu] = [noms]`. `endSession` choisit le 1er thème du programme pas encore joué.
 - Recherche (`TCLP.simplify`), filtre, familles ouvertes et aperçu : état local `tsState`, non enregistré. Aperçu interdit si `data.settings.hostPlays` (blind test).
@@ -117,12 +118,12 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 - Journal : la page joueur écrit dans `tclp-journal-joueur`.
 
 ## Jingle de lancement de session (session 41) et annonce de session (session 60)
-- Depuis la session 60 : `startSession` (remote.js) appelle `announce(jeu, thème, n)` → `{t:'sfx', kind:'jingle', jingle:{game, theme, n, title, sub}}` envoyé tout de suite ; la TV (`showJingle` de tv.js) affiche « jeu → Thème → nom du thème → n chansons » sur `#jingle.annonce`, avec `data-zone` = jeu (couleurs). `title`/`sub` servent de repli pour une TV pas rechargée (ancienne animation). Le 1er morceau n'a plus de jingle ; le mécanisme ci-dessous ne sert plus que pour une session démarrée avant la mise à jour (`c.jingle` enregistré).
-- `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (remote.js) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.
-- TV (`load()` de tv.js) : `sons/jingle.mp3` (`TCLP.sons.play('jingle')`), couche `#jingle` (animation CSS dans theme.css, couleur `--z` du jeu), vidéo chargée sans lecture puis `play()` après `JINGLE_MS` (3200 ms, même valeur dans remote.js). `pause`, un nouveau `load` ou `play` annulent l'attente et retirent l'animation.
+- Depuis la session 60 : `startSession` (js/animateur/) appelle `announce(jeu, thème, n)` → `{t:'sfx', kind:'jingle', jingle:{game, theme, n, title, sub}}` envoyé tout de suite ; la TV (`showJingle` de tv.js) affiche « jeu → Thème → nom du thème → n chansons » sur `#jingle.annonce`, avec `data-zone` = jeu (couleurs). `title`/`sub` servent de repli pour une TV pas rechargée (ancienne animation). Le 1er morceau n'a plus de jingle ; le mécanisme ci-dessous ne sert plus que pour une session démarrée avant la mise à jour (`c.jingle` enregistré).
+- `startSession` met `data.sessions[jeu].jingle = true` ; `withJingle(jeu, video)` (js/animateur/) l'enlève au 1er lancement avec lecture et ajoute `video.jingle = {title, sub}` au message `load`.
+- TV (`load()` de tv.js) : `sons/jingle.mp3` (`TCLP.sons.play('jingle')`), couche `#jingle` (animation CSS dans appli.css, couleur `--z` du jeu), vidéo chargée sans lecture puis `play()` après `JINGLE_MS` (3200 ms, même valeur dans remote.js). `pause`, un nouveau `load` ou `play` annulent l'attente et retirent l'animation.
 - P24 : `withJingle` l'ajoute aussi quand le jeu change (`jeuCourant` = dernier jeu lancé, champ `jeu` de `tclp-session-v1`, mis à jour par `announce`). `{t:'sfx', kind:'jingle', jingle:false}` = son sans animation, envoyé avec les scores par `endSession` et `finDeListe` (plus de chanson, aucune session).
 - Bouton « 🎺 Jingle » : `{t:'sfx', kind:'jingle', jingle:{title, sub}}` → son + animation sans délai. Secours : fanfare synthétisée si le mp3 manque.
-- `TCLP.VERSION` (common.js) envoyé par la TV dans `status.version` ; l'animateur alerte si différent. **Changer cette valeur à chaque modification de tv.js / sons.js / theme.css utile en soirée.**
+- `TCLP.VERSION` (common.js) envoyé par la TV dans `status.version` ; l'animateur alerte si différent. **Changer cette valeur à chaque modification de tv.js / sons.js / appli.css utile en soirée.**
 
 ## Reprise et veille (session 5)
 - L'animateur enregistre `{at, room, scene, B, L}` dans `localStorage['tclp-session-v1']` à chaque changement ; restauré au chargement si même salle et moins de 3 h (effacé par « Tout effacer » et l'import).
@@ -135,7 +136,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
   Elle ne transmet jamais le statut de lecture (qui contient l'id de la vidéo) aux joueurs.
 - **Identité joueur** : `localStorage['tclp-player']` = `{id, pseudo, avatar}` (id aléatoire de 12 caractères) ; un joueur qui se reconnecte (même id) retrouve son score côté animateur.
 - **L'animateur détient les scores** (`data.players[id] = {id,pseudo,avatar,score,online}`, exportés dans le JSON) et envoie aux joueurs un état public `pstate` (via la TV, qui le met en cache pour les nouveaux arrivants) :
-  `{mode, blind:{key,n,open,revealed,title,artist,results}|null, queue:[…], board:[…], suggestOpen}`. `title`/`artist` ne sont renseignés qu'après la révélation.
+  `{mode, blind:{key,n,open,revealed,title,artist,results}|null, queue:[…], queueN, board:[…], suggestOpen}`. `queue` = 40 premières chansons (`FILE_MAX`), la chanson en cours et celles du joueur, chacune avec son rang `n` ; `queueN` = longueur réelle. `title`/`artist` ne sont renseignés qu'après la révélation.
 - **Blind test** : à chaque extrait l'animateur ouvre une manche (`B`, clé `B.key`). Les joueurs envoient `{t:'answer',key,title,artist}`. À la révélation la manche se ferme, les réponses sont corrigées automatiquement
   (`TCLP.fuzzy` : accents/majuscules/articles/parenthèses/petites fautes ignorés ; pour l'artiste un mot de 4+ lettres suffit, ex. « Jackson » ; `a / b` dans le titre ou l'artiste = plusieurs réponses acceptées),
   l'animateur corrige d'un toucher puis « Attribuer les points » : **1 point titre + 1 point artiste**.
@@ -219,7 +220,7 @@ song = {id, yt (ID YouTube 11 car.), title, artist, start (s), singer, duration 
 ```
 
 ## Paroles automatiques (session 7)
-- « Charger une liste » dans l'onglet Paroles charge la clé `tclp` des thèmes, puis `fetchMissingLrc()` (remote.js) interroge LRCLIB, Megalobiz, lrcmux, LyricsPlus puis LrcApi (`TCLP_PAROLES.meilleure`, titre et artiste obligatoirement concordants) pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
+- « Charger une liste » dans l'onglet Paroles charge la clé `tclp` des thèmes, puis `fetchMissingLrc()` (js/animateur/) interroge LRCLIB, Megalobiz, lrcmux, LyricsPlus puis LrcApi (`TCLP_PAROLES.meilleure`, titre et artiste obligatoirement concordants) pour chaque chanson sans paroles (aussi via « ⬇ Paroles manquantes »). Les paroles restent sur l'appareil (et dans son export JSON) : jamais dans le dépôt.
 
 ## Tester en local
 `python3 -m http.server 8080` dans le dossier, ouvrir `http://localhost:8080/tv.html` puis `remote.html?room=CODE` dans un autre onglet.
@@ -232,7 +233,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Envoyé sans heure absolue : `scene.lyrics.chrono` et `pstate.lcand.chrono` = `{key, rev, dur, left, running, done}` (`chronoVue`). TV et téléphone recalent leur décompte local à chaque `key:rev` nouveau. À `done`, la TV joue `TCLP.sons` « temps » (synthétisé, js/sons.js) une fois par `key:rev`.
 
 ## Niveaux « Tu connais les paroles ? » (session 16)
-- `LEVELS` (remote.js) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points : 2, 4, 10, 20 (session 82).
+- `LEVELS` (js/animateur/) : mots cachés (`cache`, `lignes`), points, aides. **Depuis P11** : `cache` = nombre de mots cachés à la fin de la ligne (1, 3 ; `null` = ligne entière), `lignes` = 2 en Finale (la ligne choisie et la suivante). Points : 2, 4, 10, 20 (session 82).
 - `TCLP.cut(lines, i, cache, lignes)` (common.js) → `{pre, parts, truth, n, lines}` : texte visible, texte caché par ligne, tout le texte caché (comparé par `TCLP.compare`), nombre de cases (`TCLP.tokens`). Ligne plus courte que prévu = cachée entière. Utilisé par la TV (blancs, remplissage, correction ; en Finale les cases débordent sur la 2e ligne), l'animateur (paroles attendues, vérification, quiz, indice) et rien d'autre.
 - `L.hideWords` / `L.hideLines` (voyagent dans `scene.lyrics`, gardés dans `tclp-session-v1`) ; absents = ligne entière (anciennes sessions, mode « Sans niveaux »). `L.hints` plafonné à `n − 1` (jamais toute la réponse ; indice interdit au niveau 1). `autoPick` propose une ligne assez longue pour garder des mots visibles (suivante non vide en Finale), plutôt au milieu.
 - Quiz : choix = partie cachée ; leurres = même découpage d'autres lignes, même nombre de mots puis même longueur. Aide « 1er mot » : 1re lettre quand un seul mot est caché.
@@ -242,18 +243,20 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Quiz : points du niveau, +moitié (au moins 1) pour le plus rapide ; disponible au niveau 1 seulement.
 
 ## Fiche unique par chanson (session 50)
-- Une chanson = `synchro.nom` (titre + artiste ; fichiers locaux à part). `aligner` (remote.js) recopie lien, paroles, décalage et vérification entre les copies (jeux, listes, réserve). Rang d'une version : vérifiée (`verif`, ou `dureeOk` « vu: ») > sans problème > à vérifier > lien bloqué. À rang égal et contenu différent : conflit, l'animateur choisit (sauf dates `verif` différentes).
+- Une chanson = `synchro.nom` (titre + artiste ; fichiers locaux à part). `aligner` (js/animateur/) recopie lien, paroles, décalage et vérification entre les copies (jeux, listes, réserve). Rang d'une version : vérifiée (`verif`, ou `dureeOk` « vu: ») > sans problème > à vérifier > lien bloqué. À rang égal et contenu différent : conflit, l'animateur choisit (sauf dates `verif` différentes).
 - Propres à une copie : `start` / `chorus` (blind test) ; vidéo karaoké à paroles incrustées (`videoKaraoke` : karaoké, sans paroles, lien absent de `TCLP_DUREES`).
 
 ## Mode soirée (session 57, P13)
 - `localStorage['tclp-soiree'] = '1'` (téléphone animateur seulement, hors `tclp-data-v1` et hors export). `body.soiree` masque en CSS (`remote.html`) `.avance`, `.modes` et `.prep-only` ; `setMode` force « anim ». Sortie par `confirm`. Rien n'est supprimé du DOM ni des données.
 
 ## Stockage local (session 53)
-- `tclp-data-v1` : au-delà de 1,5 M caractères, les paroles sont dans `textes[]` et `lrc` vaut « \u0001 + index » (`lireStock` / `ecrireStock`). En mémoire et dans l'export JSON, `lrc` reste le texte complet.
+- `tclp-data-v1` : au-delà de 1,5 M caractères (`TCLP_STOCK.SEUIL`), les paroles sont dans IndexedDB (`tclp-textes`, table `textes`) et `lrc` vaut `\u0001h…` (référence). L'ancien format `textes[]` (session 53) est toujours lu.
+- Les paroles ne quittent `localStorage` qu'après écriture **et** relecture identique ; sans IndexedDB, tout reste comme avant. En mémoire et dans l'export JSON, `lrc` est le texte complet.
+- `demarrer()` attend les textes. S'ils sont illisibles : alerte, références gardées (`song.lrcRef`), synchro refusée (option `pret`). Texte vraiment perdu : `lrcMaj` retiré, la synchro le rend. Textes inutilisés depuis 30 jours effacés 60 s après le démarrage.
 
 ## Modes et étape suivante (session 17)
 - `section[data-mode=anim|prep]` : les classes `.anim-only` / `.prep-only` choisissent ce qui s'affiche. Mode initial : « Préparer » si la liste est vide, sinon « Animer » ; lancer une chanson depuis la liste repasse en « Animer ».
-- `renderStep()` (remote.js) calcule l'action du gros bouton (`karaokeStep`, `blindStep`, `lyricsStep`) ; il déclenche le bouton existant, masqué par `.is-big` tant qu'il est doublé. La barre « Sur la TV » cache « Chanson suivante » quand le gros bouton fait déjà la même chose.
+- `renderStep()` (js/animateur/) calcule l'action du gros bouton (`karaokeStep`, `blindStep`, `lyricsStep`) ; il déclenche le bouton existant, masqué par `.is-big` tant qu'il est doublé. La barre « Sur la TV » cache « Chanson suivante » quand le gros bouton fait déjà la même chose.
 - `L.started` / `L.stopped` : avancement de la manche Paroles.
 
 ## Liens audio, anciens liens et durées (P7, 23/12/2026)
@@ -263,7 +266,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Propositions dans les trois jeux (session 35)
 - Joueur → animateur : `{t:'suggest', game:'karaoke'|'blind'|'lyrics', title, artist, yt?}` (`game` absent = karaoké). Chanson : `suggestedBy`, `proposePar`, `joue` (une fois jouée), `session` = session active ou « 🙋 Propositions ».
-- `completer()` (remote.js), une chanson à la fois : base → listes → `TCLP_YT.chercher` → `TCLP_PAROLES.meilleure`. Retour au joueur : `ackSuggest{ok, jeu, pos}` puis `sgInfo{msg}`. La file publique (`pstate.queue`) reste celle du karaoké : les propositions des autres jeux ne sont pas montrées.
+- `completer()` (js/animateur/), une chanson à la fois : base → listes → `TCLP_YT.chercher` → `TCLP_PAROLES.meilleure`. Retour au joueur : `ackSuggest{ok, jeu, pos}` puis `sgInfo{msg}`. La file publique (`pstate.queue`) reste celle du karaoké : les propositions des autres jeux ne sont pas montrées.
 - Une correction de lien ou de paroles (✎, 🪄) est reportée sur les copies identiques de la chanson (`propager`).
 - Chanson déjà dans la liste du jeu (session 42, `memeTitre`) : la proposition est rattachée à la chanson existante (`suggestedBy`, `proposePar`), sans doublon. `ackSuggest{ok, jeu, theme, aLancer}` : `theme` = `song.session` (vide pour « 🙋 Propositions »), `aLancer` = la thématique n'est pas la session en cours. Refus si `dejaJouee` (`joue`, `done` hors TCLP, ou dans `sessions[jeu].played`) ou déjà proposée. `themesALancer(jeu)` → rappel `#sess-ask-<jeu>` dans la carte Session, options 🙋, message à la fin d'une session.
 
@@ -281,19 +284,19 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 `song.session` = thématique d'origine ; `song.aussi = [noms]` = autres thématiques (ajoutées au chargement d'une liste contenant une chanson déjà présente, synchronisées). Filtrer avec `estDans(song, nom)`.
 
 ## Vérifications (session 64)
-`song.lienOk` = identifiant YouTube testé avec succès ; `song.verif` = titre validé (effacé si lien ou paroles changent) ; `song.dureeVue` = durée des paroles déjà recherchée. `aTester()` et `faite()` (remote.js) excluent ce qui est déjà vérifié.
+`song.lienOk` = identifiant YouTube testé avec succès ; `song.verif` = titre validé (effacé si lien ou paroles changent) ; `song.dureeVue` = durée des paroles déjà recherchée. `aTester()` et `faite()` (js/animateur/) excluent ce qui est déjà vérifié.
 
 ## Listes par jeu, chanson en cours et artistes espacés (session 73, P22)
 - Deux onglets animateur : `dernierStock` = texte lu ou écrit en dernier ; `reprendreAutreOnglet()` (avant chaque écriture et sur l'événement `storage`) fusionne clé par clé et jeu par jeu : ce que cet onglet n'a pas changé est repris de l'autre.
 - Synchro : `data.listOrdre[jeu]` = date du dernier changement de composition (chansons, ordre, thèmes) ; `data.listMaj[jeu]` = tout changement. Si la liste en ligne a changé et qu'ici seuls des détails ont bougé, on garde la composition en ligne et les détails d'ici.
 - `cours(jeu)` = chanson en cours : `data[jeu][data.cur[jeu]]`, sinon `lancee[jeu]` (dernière lancée, plus dans la liste ; gardée dans `tclp-session-v1`). Toujours passer par `cours()`.
-- `TCLP.memeArtiste(a, b)` et `TCLP.espacer(liste, artisteDe, avant)` (common.js) ; `espacerBlind()` (remote.js) au chargement, au démarrage de session, au mélange et dans `nextBlind`. Même règle en Python dans `tools/make_listes.py`, qui réécrit le bloc « Blind test » des `.md` : garder les deux d'accord.
+- `TCLP.memeArtiste(a, b)` et `TCLP.espacer(liste, artisteDe, avant)` (common.js) ; `espacerBlind()` (js/animateur/) au chargement, au démarrage de session, au mélange et dans `nextBlind`. Même règle en Python dans `tools/make_listes.py`, qui réécrit le bloc « Blind test » des `.md` : garder les deux d'accord.
 - Test : `docs/test-e2e-listes-jeu.mjs`.
 
 ## Lecture réactive et préchargement (session 74, P23)
 - TV : deux lecteurs YouTube, cadres `#ec1` / `#ec2` ; `player` (visible, cadre `cadre`) et `prep` (classe `.prep`, caché, muet, créé au premier préchargement). `prendrePrep` les échange ; ne jamais garder de référence à un lecteur, toujours passer par `player`. `retenir` = lecteur à mettre en pause dès qu'il démarre.
 - `load(v)` choisit : vidéo déjà dans le lecteur (`charge`) → on se replace ; préparée → échange ; sinon chargement complet.
-- Animateur → TV : `{t:'precharge', video:{id, start} | null}`, envoyé par `preparerSuivante()` (remote.js) après 6 s de lecture de la chanson en cours. `status.precharge` = id préparé, `null`, ou `'non'` (la TV y a renoncé) ; absent = ancienne version. `suivante()` utilise les mêmes fonctions que « Suivant » (`indexKaraoke`, `indexLyrics`, `suiteBlind`) : modifier celles-ci, pas une copie. Fichiers importés : jamais préchargés (déjà sur la TV). Réglage : `settings.precharge` (vrai par défaut).
+- Animateur → TV : `{t:'precharge', video:{id, start} | null}`, envoyé par `preparerSuivante()` (js/animateur/) après 6 s de lecture de la chanson en cours. `status.precharge` = id préparé, `null`, ou `'non'` (la TV y a renoncé) ; absent = ancienne version. `suivante()` utilise les mêmes fonctions que « Suivant » (`indexKaraoke`, `indexLyrics`, `suiteBlind`) : modifier celles-ci, pas une copie. Fichiers importés : jamais préchargés (déjà sur la TV). Réglage : `settings.precharge` (vrai par défaut).
 - Sauts : `seekRel` cumule les appuis dans `saut` pendant `SAUT_MS` (300), puis `faireSaut`. `load` / `seek` annulent le saut en attente ; `play` / `pause` l'exécutent avant.
 - Mesure : `suivre()` / `tickMesure()` (de l'ordre reçu à la position qui avance, ± 0,2 s) → journal et `{t:'reprise', at, ms}`. `rel` et `load` portent `at` (heure du téléphone, renvoyée telle quelle : les horloges ne sont jamais comparées entre appareils).
 - Test : `docs/test-e2e-reactif.mjs`.
@@ -301,7 +304,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 ## Orthographe souple et langue de la dictée (session 76, P25)
 - `TCLP.fuzzy` (réponse écrite) et `TCLP.inText` (dictée) passent par `formes()` : sans articles ni parenthèses, avec les parenthèses, sans l'article portugais du début, et tel quel (sans droit à l'erreur). 1 faute par tranche de 5 lettres ; un nombre doit être exact (`nombre()` : français, anglais, portugais). **Ne pas changer `TCLP.simplify`** : c'est la clé des listes et de la synchro.
 - `TCLP.compare(proposition, vérité, {lang, dico})` : mot exact, sinon mots collés ou coupés (« jai », « 22 » = « vingt-deux »), sinon faute de frappe (1 faute de 4 à 7 lettres, 2 jusqu'à 12, 3 au-delà ; aucune sous 4 lettres) **si le mot dit n'existe pas** dans la langue de la chanson. `words` garde une entrée par mot caché. Sans dictionnaire : aucune faute de frappe admise.
-- L'animateur corrige (`verifierMots`, remote.js) et envoie le résultat : `scene.lyrics.check = {id, proposal, words}`. La TV ne compare elle-même que si `words` manque.
+- L'animateur corrige (`verifierMots`, js/animateur/) et envoie le résultat : `scene.lyrics.check = {id, proposal, words}`. La TV ne compare elle-même que si `words` manque.
 - Langue : `langDe(song)` = `song.lang`, sinon `TCLP_LANGUES` (js/listes.js, « titre|artiste » par langue), sinon `fr`. Source : `LANGUES_THEMES` (tools/make_listes.py) et les exceptions de `docs/listes/langues.tsv`. Une correction dans la fiche vaut pour toutes les copies ; `lang` est synchronisé.
 - `pstate.blind.lang` et `pstate.lcand.lang` : langue seule, jamais la réponse. Joueur : pilules `[data-langues]`, choix oublié à la manche suivante ; codes `fr-FR`, `en-US`, `pt-PT` dans `TCLP.LANGUES`.
 - `maxAlternatives = 3` : `voice` et `lwords` portent `alts` (autres écoutes). Blind test : chaque écoute est comparée. Candidat : `alts` seulement si le texte dicté n'a pas été retouché ; une autre écoute remplace la proposition si elle donne toute la ligne juste, sans que le téléphone le sache.
@@ -309,9 +312,9 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Catalogue des joueurs et écrans (session 78, P27)
 - Le téléphone ne charge pas `js/listes.js`. Joueur → TV → animateur : `{t:'cat', n, game}` (familles), `{…, theme, de}` (chansons, 60 à la fois), `{…, q}` (recherche, 40 au plus). Retour (via `toPlayer`) `{t:'cat', n, game, fams | theme+de+total+l | q+total+l | closed}` : titres, artistes et catégories seulement, triés par ordre alphabétique ; `n` écarte les réponses en retard. `closed` = propositions fermées (`suggestRule`).
-- `catThemes(jeu)` (remote.js) = listes fournies + base (`synchro.toutes`), sans les chansons supprimées, gardé 5 s en mémoire.
+- `catThemes(jeu)` (js/animateur/) = listes fournies + base (`synchro.toutes`), sans les chansons supprimées, gardé 5 s en mémoire.
 - `{t:'suggest', …, cat}` : `song.catProp` = catégorie choisie, ajoutée à `song.aussi`. `{t:'suggestCat', game, theme}` → `data.demandes[jeu][catégorie] = {pid, pseudo, at}` (12 h ; retirée par `startSession` ou ✖), réponse `ackSuggest{ok, cat}`. Les chansons d'une catégorie demandée n'ont pas de `suggestedBy`.
-- `remote.html` : dans chaque jeu, `.col-jeu` (boutons) puis `.col-liste` (session et liste) ; sans effet sur téléphone. Tablette et ordinateur : fin de `theme.css`, portrait 700 à 999 px de large (et 500 px de haut au moins, pour écarter un téléphone couché), paysage à partir de 1000 px. `section.session-on` = session en cours. Dans `#l-panel`, la classe `.prio` fait remonter un élément en paysage.
+- `remote.html` : dans chaque jeu, `.col-jeu` (boutons) puis `.col-liste` (session et liste) ; sans effet sur téléphone. Tablette et ordinateur : fin de `appli.css`, portrait 700 à 999 px de large (et 500 px de haut au moins, pour écarter un téléphone couché), paysage à partir de 1000 px. `section.session-on` = session en cours. Dans `#l-panel`, la classe `.prio` fait remonter un élément en paysage.
 - Test : `docs/test-e2e-ecrans.mjs` (`CAPTURES=dossier` pour les images).
 
 ## Chanteurs, TCLP à plusieurs et fin de soirée (session 79)
@@ -325,7 +328,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 
 ## Partie : lancement et fin (session 80)
 - `data.partie = {id, nom, date 'AAAA-MM-JJ', debut, fin}` (`fin` = 0 en cours). `data.parties = [{id, vue}]` : 20 parties terminées, `vue` = `finVue()`, sans photos (elles sont reprises de `data.players` si le joueur existe encore).
-- `lancerPartie()`, `terminerPartie()`, `reprendrePartie()`, `archiver()`, `scoresAZero()` (aussi utilisé par « Scores à 0 ») dans `js/remote.js`. `scene.partie` et `pstate.partie` = `{nom, date}` ou null.
+- `lancerPartie()`, `terminerPartie()`, `reprendrePartie()`, `archiver()`, `scoresAZero()` (aussi utilisé par « Scores à 0 ») dans `js/animateur/`. `scene.partie` et `pstate.partie` = `{nom, date}` ou null.
 
 ## Équipes (session 81)
 - `data.teams = [{id, name, coul, score, sc, auto}]` (les équipes sans smartphones sont les mêmes). Joueur : `p.eq` = id de l'équipe, `p.em = {jeu: false}` s'il joue ce jeu en solo. `eqJoue(pid, jeu)` = son équipe pour ce jeu ou null ; `membres(id, jeu)` ; `addEq(id, jeu, pts)`.
