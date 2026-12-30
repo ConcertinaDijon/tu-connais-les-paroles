@@ -62,7 +62,7 @@ FAMILLES = [
     ('Hits récents, rap et R&B', ['09', '15', '16', '36', '37', '38', '39', '40']),
     ('Fêtes et réveillon', ['10', '11']),
     ('Pimba portugais', ['22', '23']),
-    ('Écran et scène', ['08', '13', '21', '59']),
+    ('Écran et scène', ['08', '13', '21', '59', '70']),
     ('Émotion, ambiance et duos', ['24', '25', '26']),
     ('Spécial artistes français', ['27', '28', '29', '30', '31', '32', '33', '34', '35']),
     ('Spécial stars internationales', ['36', '37', '38', '39', '40']),

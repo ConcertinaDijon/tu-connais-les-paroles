@@ -70,3 +70,4 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Chansons françaises des années 2010](61-chansons-francaises-2010.md) : 36 blind test, 11 karaoké, 11 TCLP
 - [Chansons françaises des années 2020](62-chansons-francaises-2020.md) : 31 blind test, 9 karaoké, 9 TCLP
 - [Chansons Disney](59-chansons-disney.md) : 38 blind test, 8 karaoké, 8 TCLP (version française ; l'artiste est le film)
+- [Chansons Disney (suite)](70-chansons-disney-suite.md) : 30 karaoké, 30 TCLP (les autres chansons du blind test Disney)
