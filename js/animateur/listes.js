@@ -487,7 +487,7 @@ function fillThemes() {
   const opt = (v, n) => `<option value="${v}">${esc(lab(n, nbTitres(v)))}</option>`;
   $('bulk-theme').innerHTML = '<option value=""></option>' + TCLP_FAMILLES.map((f, fi) =>
     opt('f' + fi, '★ Toute la famille — ' + f.nom) + (g !== 'blind' ? opt('z' + fi, f.nom + ' : toute la famille, tous les titres') : '') +
-    f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return opt('t' + id, t.nom) + (g !== 'blind' ? opt('a' + id, t.nom + ' : tous les titres') : ''); }).join('')).join('') +
+    f.ids.map(id => { const t = TCLP_LISTES.find(x => x.id === id); return !t[g].length ? '' : opt('t' + id, t.nom) + (g !== 'blind' ? opt('a' + id, t.nom + ' : tous les titres') : ''); }).join('')).join('') +
     opt('all', 'Tous les thèmes') + (g !== 'blind' ? opt('tout', 'Tous les thèmes, tous les titres') : '');
   $('bulk-mode').classList.toggle('hidden', g === 'blind');
   $('bulk-hint').textContent = g === 'blind' ? `Blind test : visez au moins ${cible} titres (≈ 20 min). Un thème court ? Prenez « Toute la famille ».` : `${SGAMES[bulkGame]} : ${cible} titres suffisent pour ≈ 20 min.`;
@@ -500,7 +500,7 @@ function renderBulk() {
   const ligne = (v, nom, cls = '') => { const nb = nbTitres(v);
     return `<button type="button" class="bk-item ${cls} ${sel === v ? 'sel' : ''}" data-v="${v}" aria-pressed="${sel === v}"><span class="bk-nom">${esc(nom)}</span><span class="bk-nb">${nb < cible ? '⚠ ' : ''}${nb}</span></button>`; };
   const fams = TCLP_FAMILLES.map((f, fi) => {
-    const themes = f.ids.map(id => TCLP_LISTES.find(x => x.id === id));
+    const themes = f.ids.map(id => TCLP_LISTES.find(x => x.id === id)).filter(t => t[g].length);   // les listes « (suite) » n'ont pas de blind test
     const vus = !q || simple(f.nom).includes(q) ? themes : themes.filter(t => simple(t.nom).includes(q));
     if (!vus.length) return '';
     const vals = [(tout ? 'z' : 'f') + fi, ...themes.map(t => (tout ? 'a' : 't') + t.id)];

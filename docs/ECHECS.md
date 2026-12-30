@@ -297,7 +297,13 @@ Rien à signaler.
 - `videos/search_videos` suffit seule : la réponse contient la notice « Provided to YouTube by », l'année et la durée. Une recherche `"Provided to YouTube by" Artiste Titre` met souvent l'audio officiel en tête, mais aussi des reprises (« Best Of Hits », « Audio Idols », « Union of Sound ») : regarder la chaîne.
 - Traiter plusieurs résultats en une fois : `firecrawl_batch_create` puis `firecrawl_batch_export` (JSON téléchargeable depuis storage.googleapis.com, autorisé).
 
-## Session 90 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+## Session 90 — 30/12/2026 (listes « suite » karaoké et TCLP, 2000, 2010, 2020)
+Rien à signaler.
+
+## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
+Rien à signaler.
+
+## Session 92 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
 - Premier essai refusé par LiLoo : seuls ▶ Extrait, ↺ et +10 s avaient été remontés, le bloc était coupé en deux. « Plus haut » vaut pour **tout le bloc**.
 - Session précédente arrêtée par la limite horaire sans rien envoyer : tout était à refaire. Envoyer sur sa branche dès qu'un morceau marche.
 - Lancer plusieurs `test-tout.mjs` en même temps se heurte aux ports 8080 et 9000 : les lancer l'un après l'autre. Un réseau séparé (`unshare -n`) ne convient qu'aux tests avec `faux-peer.js` : sans vraie interface réseau, la liaison PeerJS ne s'établit pas et le lanceur reste bloqué (le serveur PeerJS du test arrêté continue de tourner).

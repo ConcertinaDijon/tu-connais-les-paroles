@@ -508,6 +508,12 @@ Rien à vérifier (documentation seulement).
 - [ ] LiLoo : recharger la télécommande, charger les thèmes 60, 61 et 62, puis « 🔍 Tester les vidéos » (lecture non testable dans le bac à sable) et « ⬇ Paroles manquantes » pour le karaoké et TCLP.
 - [ ] LiLoo : écouter les versions particulières notées dans `docs/VIDEOS_A_VERIFIER.md` (thèmes 60 à 62).
 
-## Session 90 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+## Session 90 — 30/12/2026 (listes « suite » karaoké et TCLP, 2000, 2010, 2020)
+- [ ] LiLoo : recharger la télécommande, charger les listes « (suite) » en karaoké et en TCLP, puis « ⬇ Paroles manquantes » ; retirer les titres restés sans paroles, et ceux (rap surtout) qui se chantent mal.
+
+## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
+- [ ] (LiLoo) Charger « Chansons Disney (suite) » en karaoké et en TCLP, puis « ⬇ Paroles manquantes » : certaines chansons peuvent rester sans paroles synchronisées.
+
+## Session 92 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
 - [ ] (LiLoo) Recharger la TV et la télécommande, puis vérifier sur le vrai téléphone et la vraie tablette que le bloc de l'extrait se voit sans défiler et que « +10 s » prolonge bien la musique.
 - [x] (test auto) Position du bloc sur téléphone et tablette, avec et sans buzzer, et jugement d'un buzz : `docs/test-e2e-blind-boutons.mjs`.
