@@ -287,3 +287,7 @@
 
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Rien à signaler.
+
+## Session 88 — 30/12/2026 (thème « Chansons Disney », P40)
+- `tools/cherche_audio.py` : 403 dès la première recherche. Solution : outil Firecrawl, fournisseur `youtube-com` : `videos/search_videos` (`hl: fr`, `gl: FR`, ajouter « Topic » à la recherche) puis `videos/video_details`, qui donne la description « Provided to YouTube by » (album, interprètes, traducteur) **et la durée**, contrairement à la recherche web.
+- Un titre français ne prouve pas la version du film : beaucoup de reprises (We Love Disney, Cerise Calixte, SARA'H, karaokés). Vérifier l'album et l'année dans la description.

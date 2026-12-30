@@ -4,7 +4,8 @@
 
 ## Demandes du 30/12 (voir docs/PROMPTS.md)
 - [ ] P34 à P39 : code (retouches, réactions, « Préparez-vous », chanter la suite, propositions).
-- [ ] P40 à P43 : chansons (Disney en français, décennies et années récentes).
+- [x] P40 : thème « Chansons Disney ».
+- [ ] P41 à P43 : chansons (décennies et années récentes).
 
 ## Avant la soirée (priorité haute)
 - [ ] LiLoo : les 10 essais ⭐ en tête de `docs/A_VERIFIER.md` (répétition générale d'environ 45 min).

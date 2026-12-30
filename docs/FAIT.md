@@ -683,3 +683,8 @@ Demande de LiLoo : toutes, l'une après l'autre, avant la soirée. Aucun changem
 
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Demande de LiLoo. Aucun code modifié. Prompts P34 à P43 en tête de `docs/PROMPTS.md`. `CLAUDE.md` : version française pour les chansons de films.
+
+## Session 88 — 30/12/2026 (thème « Chansons Disney », P40)
+- Thème 59 « Chansons Disney » (`docs/listes/59-chansons-disney.md`, famille « Écran et scène ») : 38 titres de blind test, 8 karaoké, 8 TCLP, tous en version française ; 28 nouvelles chansons, 10 déjà dans la liste 08 (mêmes liens). L'« artiste » est le film.
+- Chaque lien contrôlé sur sa fiche YouTube : titre, film (album), chaîne, durée, disponible en France. `durees.tsv` complété, `js/listes.js` régénéré. Aucune parole ajoutée, aucun code de l'appli modifié.
+- Introuvables et choix particuliers : `docs/VIDEOS_A_VERIFIER.md`.
