@@ -722,3 +722,11 @@ Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules
 - Liens fournis : audio officiel (chaîne « - Topic » ou Art Track). Durées ajoutées quand elles ont été lues.
 - Années : lues sur la notice de l'audio, Wikipédia ou Deezer pour une partie ; les autres sont de mémoire (liste dans `docs/VIDEOS_A_VERIFIER.md`).
 - Tests : `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles`, `charger-liste` réussis (tests réduits, demande de LiLoo).
+
+## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
+Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules les listes changent.
+- Thèmes **67** « Année 2024 » (24 blind test, 8 karaoké, 9 TCLP), **68** « Année 2025 » (30, 6, 7) et **69** « Année 2026 » (24, 6, 7), ajoutés à la famille « Année par année ».
+- Suites **82** à **84** (sans blind test) : 14, 23 et 18 karaoké ; 9, 19 et 15 TCLP.
+- 2024 : tous les liens. 2025 : 12 titres sans lien. 2026 : 10 titres sans lien (LiLoo les cherche dans l'appli). Avec un lien vérifié, 2025 a donc 18 titres et 2026 en a 14. Les listes courtes karaoké et TCLP n'ont que des titres avec lien.
+- Succès et dates cherchés sur le web (classements, notices YouTube, articles) ; dates déduites : voir `docs/VIDEOS_A_VERIFIER.md`.
+- Tests : `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles`, `charger-liste` réussis (tests réduits, demande de LiLoo).

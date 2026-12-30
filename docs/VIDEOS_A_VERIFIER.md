@@ -116,3 +116,16 @@ Année de sortie donnée de mémoire, sans page lue (à corriger si l'une est fa
 - [ ] 2023 : R+V, Rêve, L'amour, The Fool, Daylight, Comment on fait, Mauvais rêve, Casanova, Bécane, Origami et les titres sans lien.
 
 Hésitations : « Derrière le brouillard » est sorti en 2020 (album de Louane), mais une page le date de 2021 ; « Chez toi » est compté en 2023 comme single. Écartés : Popopop et Angela (2019), C'est une chanson (2018).
+
+## Années 2024 à 2026 (thèmes 67 à 69, session 94)
+
+Titres sans lien, à chercher dans l'appli avec « 🪄 Corriger automatiquement » (audio officiel seulement) :
+- [ ] 2025 : Melodrama (Disiz et Theodora), Ma faute et Cœur maladroit (Marine), T'aimer encore (Florent Pagny), Pourquoi tu restes (Amel Bent), Je pardonne (Zaz), Les filles, les meufs (Marguerite), Tant pis pour elle (Charlotte Cardin), Air Force blanche (Gims et Jul), Mon bébé (RnBoi), Quand même (M. Pokora), Respire fort (Jeanne).
+- [ ] 2026 : Une seule vie (Angèle), Peu importe (Zazie), C'est à qui le tour (Mylène Farmer), Comme Caroline (Zaho et MC Solaar), La lune (Christophe Maé), D'or et d'étain (Vianney), Trophée (M. Pokora et L2B), Juste un peu (Jungeli et Emma), Réanymé (Tayc et Anyme), Regarde ! (Monroe).
+
+Année à confirmer (déduite des classements ou d'une source indirecte, sans date de sortie lue) :
+- [ ] 2024 : Je pense à vous, Complémentaires, Beautiful Things, APT., Espresso.
+- [ ] 2025 : J'avoue, Génération impolie.
+- [ ] 2026 : La lune, Roses et dentelles (vue au classement de décembre 2026).
+
+Choix : « Ma faute » est la nouvelle version de janvier 2025 (la première date de 2022). « Soirée mondaine » est en 2025 (sortie le 12/12/2025). Écartés : Austin, Beau et Petit génie (2023), Pilé (août 2025, non retenu), Zoo (chaîne « - Topic » de l'artiste non trouvée).

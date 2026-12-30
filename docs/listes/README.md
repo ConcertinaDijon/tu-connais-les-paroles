@@ -82,3 +82,9 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Année 2021 (suite)](79-annee-2021-suite.md) : 15 karaoké, 15 TCLP (les autres chansons du blind test de la liste 64)
 - [Année 2022 (suite)](80-annee-2022-suite.md) : 16 karaoké, 16 TCLP (les autres chansons du blind test de la liste 65)
 - [Année 2023 (suite)](81-annee-2023-suite.md) : 17 karaoké, 17 TCLP (les autres chansons du blind test de la liste 66)
+- [Année 2024](67-annee-2024.md) : 24 blind test, 8 karaoké, 9 TCLP
+- [Année 2024 (suite)](82-annee-2024-suite.md) : 14 karaoké, 9 TCLP (les autres chansons du blind test de la liste 67)
+- [Année 2025](68-annee-2025.md) : 30 blind test, 6 karaoké, 7 TCLP
+- [Année 2025 (suite)](83-annee-2025-suite.md) : 23 karaoké, 19 TCLP (les autres chansons du blind test de la liste 68)
+- [Année 2026](69-annee-2026.md) : 24 blind test, 6 karaoké, 7 TCLP
+- [Année 2026 (suite)](84-annee-2026-suite.md) : 18 karaoké, 15 TCLP (les autres chansons du blind test de la liste 69)
