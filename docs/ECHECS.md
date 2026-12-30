@@ -315,3 +315,8 @@ Rien à signaler.
 ## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
 - Mêmes limites que la session 93 pour les liens. `youtubei.googleapis.com` refuse (403) après 40 à 100 requêtes et ne revient pas en une heure : grouper toutes les recherches au début, noter les réponses dans un fichier, puis laisser le reste sans lien.
 - Une chanson peut être un tube l'année d'après sa sortie (Soirée mondaine, sortie le 12/12/2025, tube de 2026) : ranger par date de sortie, pas par classement.
+
+## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
+- Génériques écartés car non chantés en français à la télévision : One Piece et Naruto (japonais), Yu-Gi-Oh! (musique seule), Totally Spies (anglais), Les Zinzins de l'espace (anglais). Ne pas les remettre.
+- Années 2020 : très peu de sources sur les interprètes. Tara Duncan date de 2010 et non de 2021.
+- Interprètes : Planète Jeunesse (fiches et pages d'interprètes) est la source la plus sûre ; la recherche web ne rend que des titres de pages.
