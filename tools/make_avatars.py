@@ -286,7 +286,6 @@ def main():
           '// identifiant valide d\'un avatar dessiné (anciens identifiants convertis, inconnu -> patate)\n'
           'const avatarId = id => { id = TCLP_AVATAR_ALIASES[id] || id; return TCLP_AVATARS.some(a => a.id === id) ? id : "patate"; };\n'
           'const avatarUrl = id => "avatars/" + avatarId(id) + ".svg";\n'
-          'const avatarName = id => (TCLP_AVATARS.find(a => a.id === avatarId(id)) || {}).name || "";\n'
           '// source d\'image d\'un joueur : sa photo (data:image/jpeg) s\'il en a une, sinon son avatar dessiné\n'
           'const avatarSrc = (avatar, photo) => (avatar === "photo" && photo) ? photo : avatarUrl(avatar === "photo" ? "patate" : avatar);\n')
     open(os.path.join(root, 'js', 'avatars.js'), 'w', encoding='utf-8').write(js)

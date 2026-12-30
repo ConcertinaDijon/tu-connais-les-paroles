@@ -28,7 +28,6 @@ $('btn-soiree').onclick = () => {
   appliquerSoiree();
 };
 
-const click = id => () => $(id).click();
 const empty = g => ({ label: '🛠 Ajouter des chansons', run: () => setMode(g, 'prep') });
 function karaokeStep() {
   if (KV && KV.open) return { label: '✔ Clore la notation', target: 'k-note-end' };
@@ -87,7 +86,7 @@ $('l-prop').addEventListener('input', renderStep);
 let tab = 'karaoke';
 document.querySelectorAll('button[data-tab]').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
-  document.body.dataset.zone = tab;          // couleur de la zone (css/theme.css)
+  document.body.dataset.zone = tab;          // couleur de la zone (css/appli.css)
   document.querySelectorAll('button[data-tab]').forEach(x => x.classList.toggle('act', x === b));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
   render();

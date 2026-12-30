@@ -73,7 +73,7 @@ function newRound(keepHide) {
     continued: false, started: false, stopped: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null, mises: M, multi: vu ? L.multi : null };
   cancelQuiz(); clearTimeout(chronoT);
   if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
-  $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer); candPrev = ''; $('l-heard').classList.add('hidden');
+  $('l-prop').value = ''; $('l-stop-alert').classList.add('hidden'); clearTimeout(verdictTimer); $('l-heard').classList.add('hidden');
 }
 function selectLyrics(i, announce) {
   const s = data.lyrics[i]; if (!s) return;
@@ -164,7 +164,7 @@ $('l-showvid').onclick = () => { if (!needSong()) return; L.showVideo = !L.showV
    L'animateur choisit le candidat (data.lcand). Le téléphone du candidat envoie le texte dicté ou écrit ({t:'lwords', key, text}),
    toujours en entier : on l'affiche dans « Proposition du candidat », où l'animateur corrige ou efface avant « Afficher »
    (ou tout de suite avec « Envoi direct »). Si la ligne est juste, les points du niveau vont au candidat (annulable). */
-let candPrev = '', directT = null;
+let directT = null;
 // Correction mot à mot : petites fautes admises, jamais un autre mot qui existe (dictionnaires de js/dico.js)
 const verifierMots = prop => TCLP.compare(prop, truthNow(), { lang: langDe(cours('lyrics')), dico: TCLP.dico.mots });
 TCLP.dico.charger();
@@ -187,7 +187,7 @@ function onCandWords(pid, m) {
   const dit = clip(m.text, 200), f = $('l-prop');
   // Dictée envoyée telle quelle : si une autre écoute de la reconnaissance vocale donne toute la ligne, on la prend (le téléphone n'en sait rien)
   const text = [dit, ...(Array.isArray(m.alts) ? m.alts.slice(0, 4).map(x => clip(x, 200)) : [])].find(x => verifierMots(x).win) || dit;
-  f.value = text; candPrev = text;
+  f.value = text;
   const who = (data.players[pid] || {}).pseudo || 'Candidat';
   if (lmode() === 'equipe') { L.propDe = { pid, nom: who, txt: text }; schedulePush(); }
   const h = $('l-heard'); h.textContent = '📝 ' + who + ' a envoyé : « ' + dit + ' »' + (text !== dit ? ' (dictée comprise : « ' + text + ' »)' : ''); h.classList.remove('hidden');
@@ -308,7 +308,7 @@ function cocheJoueurs(el, pl, ids, quand) {
 }
 document.querySelectorAll('[data-lm]').forEach(b => b.onclick = () => {
   const avant = lmode(), m = b.dataset.lm; if (m === (data.lmode || 'solo') && m === avant) return;
-  data.lmode = m; candPrev = ''; if (L) L.propDe = null;
+  data.lmode = m; if (L) L.propDe = null;
   if (L && (m === 'mises' || avant === 'mises')) {
     if (L.started && !L.continued) notice(m === 'mises' ? '🎲 Mises à partir de la prochaine chanson.' : 'À partir de la prochaine chanson.');
     else if (!L.started && cours('lyrics')) { L = null; newRound(false); if (scene.mode === 'lyrics') pushLyrics(); render(); }
@@ -349,9 +349,9 @@ function renderCand() {
   lo.classList.toggle('hidden', !op);
   if (op) lo.innerHTML = `🙈 Chanson proposée par <b>${esc(op.pseudo)}</b> : comme candidat ou au quiz, ses points sont réduits de moitié (et pas de bonus du plus rapide).`;
 }
-function choisirEquipe(id) { data.lmode = 'equipe'; data.lteq = id; candPrev = ''; if (L) L.propDe = null; save(); renderCand(); sendScene(); renderStep(); }
+function choisirEquipe(id) { data.lmode = 'equipe'; data.lteq = id; if (L) L.propDe = null; save(); renderCand(); sendScene(); renderStep(); }
 $('l-eqs').onclick = e => { const b = e.target.closest('[data-lteq]'); if (b) choisirEquipe(b.dataset.lteq); };
-$('l-cand').onchange = e => { if (e.target.value.startsWith('eq:')) return choisirEquipe(e.target.value.slice(3)); data.lcand = e.target.value || null; candPrev = ''; save(); schedulePush(); renderStep(); };
+$('l-cand').onchange = e => { if (e.target.value.startsWith('eq:')) return choisirEquipe(e.target.value.slice(3)); data.lcand = e.target.value || null; save(); schedulePush(); renderStep(); };
 $('l-direct').onchange = e => { data.settings.lDirect = e.target.checked; save(); if (e.target.checked && $('l-prop').value.trim()) showProp(); };
 $('l-prop').addEventListener('input', () => { if (data.settings.lDirect) { clearTimeout(directT); directT = setTimeout(showProp, 400); } });
 $('l-showprop').onclick = () => { if (!needSong()) return; clearVerdict(); L.proposal = $('l-prop').value.trim(); L.check = null; L.verdict = null; pushLyrics(); };

@@ -331,6 +331,5 @@ const TCLP_AVATAR_ALIASES = {"king": "elvis", "moonwalker": "mj", "general": "de
 // identifiant valide d'un avatar dessiné (anciens identifiants convertis, inconnu -> patate)
 const avatarId = id => { id = TCLP_AVATAR_ALIASES[id] || id; return TCLP_AVATARS.some(a => a.id === id) ? id : "patate"; };
 const avatarUrl = id => "avatars/" + avatarId(id) + ".svg";
-const avatarName = id => (TCLP_AVATARS.find(a => a.id === avatarId(id)) || {}).name || "";
 // source d'image d'un joueur : sa photo (data:image/jpeg) s'il en a une, sinon son avatar dessiné
 const avatarSrc = (avatar, photo) => (avatar === "photo" && photo) ? photo : avatarUrl(avatar === "photo" ? "patate" : avatar);

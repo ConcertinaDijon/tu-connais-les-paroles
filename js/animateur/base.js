@@ -235,7 +235,6 @@ const noterEtat = (s, etat) => {
 };
 const jeuDe = () => new Map(Object.keys(SGAMES).flatMap(g => synchro.toutes(g).map(s => [s, g])));
 const sansParoles = (s, g) => g !== 'blind' && !(s.lrc || '').trim();
-const incoherentes = () => [...new Set(['karaoke', 'lyrics'].flatMap(g => synchro.toutes(g)).filter(ecartDuree))];
 const PROBLEMES = {
   lien: s => lienKo(s), duree: (s, g) => g !== 'blind' && !faite(s) && !!ecartDuree(s), paroles: sansParoles, regler: s => !!s.aRegler
 };

@@ -20,7 +20,7 @@ lienJoueur();
 const lk = TCLP.link({
   room: () => room,
   onConn: c => { conn = c; },
-  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); logReady = true; sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
+  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
   onData: m => onTv(m),
   onState: s => {
     if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
@@ -34,7 +34,6 @@ $('global-alert').addEventListener('click', async () => { if (lk.online()) retur
 /* ---------- Journal des problèmes (voir js/journal.js) ----------
    L'animateur garde ses entrées et celles reçues de la TV ({t:'log'}) et des joueurs (relayées par la TV). */
 const J = TCLP.journal;
-let logReady = false;
 J.init({ role: 'host', room: () => room });
 const PB = new Set(['js', 'video', 'peer', 'ice']);
 const isPb = e => PB.has(e.k) || (e.k === 'conn' && /perdu|lente|introuvable|Problème|répond plus|coupé|déconnecté/.test(e.m));

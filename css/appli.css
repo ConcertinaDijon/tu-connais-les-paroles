@@ -1,5 +1,411 @@
-/* Thème visuel (session 12) : chargé APRÈS style.css.
-   style.css = mise en page ; theme.css = couleurs par jeu, boutons, police.
+/* Styles de toute l'appli (TV, télécommande, joueurs). Première partie : mise en page. Seconde partie : thème (couleurs par jeu, boutons,
+   police), qui complète ou remplace la première : garder cet ordre. */
+:root{
+  --bg:#0b0820; --bg2:#1a1240; --gold:#ffd166; --pink:#ff4fa3; --cyan:#3ee0ff;
+  --ok:#2ee88f; --ko:#ff4d5e; --txt:#f5f3ff; --muted:#a49cc9; --card:#211a4a; --line:#3a3170;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt)}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- Accueil ---------- */
+.home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center}
+.home h1{font-size:clamp(32px,7vw,64px);margin:0}
+.home .choices{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.home a.big{display:block;width:280px;padding:28px 20px;border-radius:20px;color:var(--txt);text-decoration:none;font-size:22px}
+.home a.big:hover,.home a.big:focus{outline:none}
+.home a.big span{display:block;font-size:56px}
+.home a.big small{display:block;color:var(--muted);font-size:14px;margin-top:8px}
+
+/* ---------- Écran TV ---------- */
+body.tv{overflow:hidden;background:#000}
+.tv #stage{position:fixed;inset:0}
+.tv #player-wrap{position:absolute;inset:0;transition:opacity .6s,filter .6s}
+.tv #player-wrap iframe{width:100%;height:100%;border:0;pointer-events:none}
+.tv .ecran{position:absolute;inset:0}
+.tv .ecran.prep{inset:auto 0 0 auto;width:356px;height:200px;opacity:0;z-index:-1;pointer-events:none}   /* lecteur caché qui prépare la chanson suivante (P23) */
+.tv #saut{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:40;padding:2vh 3vw;border-radius:2vw;background:rgba(0,0,0,.72);color:#fff;font-size:5vw;font-weight:800;pointer-events:none}
+.tv #player-wrap.dim{opacity:.25;filter:blur(2px)}
+.tv #player-wrap.off{opacity:0}
+.tv #player-wrap.cache{opacity:0;transition:none}   /* blind test pas encore révélé : la vidéo joue mais ne peut pas se voir, même sous le masque */
+.tv .layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tv #start{z-index:50;background:rgba(11,8,32,.96);gap:2vh}
+.tv #start button{font-size:3vw;padding:2vh 4vw;border-radius:2vw;border:0.4vw solid var(--gold)}
+.tv #start button:focus{outline:0.5vw solid #fff}
+.tv #start p{font-size:1.6vw;color:var(--muted);max-width:70vw}
+.tv #lobby{z-index:5}
+.tv h1.logo{font-size:6vw;margin:0}
+.tv .codebox{display:flex;align-items:center;gap:4vw;padding:3vh 3vw;border-radius:2vw}
+.tv .code{font-size:9vw;letter-spacing:1.5vw;font-weight:800;color:#fff}
+.tv #qr{background:#fff;padding:1vw;border-radius:1vw;line-height:0}
+.tv #qr img{width:15vw;height:15vw;image-rendering:pixelated}
+.tv .qrcol{display:flex;flex-direction:column;align-items:center;gap:1vh}
+.tv #qr2{background:#fff;padding:1vw;border-radius:1vw;line-height:0}
+.tv .qrcol.small img{width:12vw;height:12vw;image-rendering:pixelated}
+.tv .codebox .code{font-size:7vw;letter-spacing:1vw}
+.tv #roster{min-height:12vh;text-align:center}
+.tv .plist{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center;max-width:90vw;margin-top:1vh}
+.tv .pl{display:flex;flex-direction:column;align-items:center;font-size:1.4vw;width:7vw}
+.tv .pl img{width:5vw;height:5vw;border-radius:50%}
+.tv .pl span{max-width:7vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #joinqr{position:absolute;right:2vw;bottom:3vh;z-index:7;text-align:center;font-size:1.4vw;color:var(--muted)}
+.tv #joinqr #qr3{background:#fff;padding:.5vw;border-radius:.6vw;line-height:0;margin-bottom:.6vh}
+.tv #joinqr img{width:9vw;height:9vw;image-rendering:pixelated}
+.tv #banner img{width:9vw;height:9vw;border-radius:50%;margin-right:2vw;vertical-align:middle}
+.tv #banner .bt{display:inline-block;vertical-align:middle;text-align:left}
+.tv #scorebar{flex-wrap:wrap}
+.tv #scorebar .pc{display:flex;align-items:center;gap:.5vw;position:relative;font-size:1.6vw;padding:.5vh 1vw .5vh .5vw;border-radius:5vw}
+.tv #scorebar .pc img{width:3.6vw;height:3.6vw;border-radius:50%}
+.tv #scorebar .pc b{margin-left:.4vw}
+.tv #scorebar .ck{font-style:normal;position:absolute;top:-1vh;right:-.2vw;background:var(--ok);color:#042;border-radius:50%;width:1.8vw;height:1.8vw;line-height:1.8vw;text-align:center;font-size:1.2vw;font-weight:900}
+.tv #scorebar .pts{font-style:normal;color:#042;background:var(--ok);padding:0 .7vw;border-radius:2vw;font-weight:900}
+.tv #scores .row img{width:5vw;height:5vw;border-radius:50%;margin-right:2vw}
+.tv #scores .row span{flex:1;text-align:left;align-self:center}
+.tv #scores .row{align-items:center}
+.tv .hint{font-size:1.8vw;color:var(--muted)}
+.tv #conn-state{font-size:1.6vw}
+.tv #tv-rapport{position:absolute;top:1.5vh;left:1vw;z-index:30;font-family:inherit;font-size:1.4vw;color:#fff;background:rgba(0,0,0,.4);border:.15vw solid rgba(255,255,255,.25);border-radius:.6vw;padding:.4vh .8vw;opacity:.6;cursor:pointer}
+.tv #tv-rapport:hover,.tv #tv-rapport:focus{opacity:1;outline:.3vw solid #3ee0ff}
+.tv #corner-code{position:absolute;top:1.5vh;right:1.5vw;font-size:1.2vw;color:var(--muted);z-index:30;background:rgba(0,0,0,.4);padding:.4vh .8vw;border-radius:.6vw}
+.tv #titlecard{z-index:6;gap:2vh}
+.tv #titlecard h2{font-size:5vw;margin:0}
+.tv #titlecard p{font-size:2.6vw;margin:0}
+.tv #mask{z-index:8;gap:3vh}      /* le masque arrive d'un coup : en fondu, la vidéo se voyait au début de l'extrait (29/12) */
+.tv #mask.gone{opacity:0;pointer-events:none;transition:opacity .8s}
+.tv #mask .label{font-size:3vw;color:var(--muted);letter-spacing:.4vw;text-transform:uppercase}
+.tv #mask .num{font-size:7vw}
+.tv .eq{display:flex;gap:.8vw;height:18vh;align-items:flex-end}
+.tv .eq i{display:block;width:2.2vw;border-radius:.6vw;height:20%;animation:eq 1s infinite ease-in-out}
+.tv .eq.paused i{animation-play-state:paused}
+@keyframes eq{0%,100%{height:15%}50%{height:100%}}
+.tv #countdown{font-size:5vw;font-weight:800;font-variant-numeric:tabular-nums}
+.tv #banner{position:absolute;left:0;right:0;bottom:max(12vh,calc(var(--sbh,0px) + 1vh));z-index:12;text-align:center;transition:transform .5s,opacity .5s}
+.tv #banner.out{opacity:0;transform:translateY(4vh)}
+.tv #banner div{display:inline-block;background:rgba(11,8,32,.85);border:.3vw solid var(--gold);padding:1.5vh 3vw;border-radius:1.5vw}
+.tv #banner b{display:block;font-size:4vw}
+.tv #banner span{font-size:2.4vw}
+.tv #lyrics{z-index:10;gap:2.5vh;padding:0 4vw}
+.tv #lyrics .l{font-size:3.4vw;font-weight:700;color:rgba(255,255,255,.45);transition:all .3s;min-height:4.5vw}
+.tv #lyrics .l.cur{font-size:4.6vw;color:#fff}
+.tv #lyrics .l.past{font-size:2.6vw;color:rgba(255,255,255,.3)}
+.tv .w{display:inline-block;margin:0 .5vw;min-width:2vw;vertical-align:bottom}
+.tv .blank{border-bottom:.5vw solid var(--gold);height:1em}
+.tv .w.prop{color:var(--gold)}
+.tv .w.good{color:var(--ok)}
+.tv .w.bad{color:var(--ko);position:relative}
+.tv .w.bad s{opacity:.8}
+.tv .w em{display:block;font-style:normal;color:#fff;font-size:.6em}
+.tv .w.good,.tv .w.bad,.tv .w.pending{vertical-align:top}
+.tv .w.pending{color:#fff}
+.tv .w.cont{margin-left:-.5vw}
+.tv .w.vis{vertical-align:top;margin-left:0}
+.tv .w.extra{color:#ff9f43;text-decoration:line-through;opacity:.9}
+.tv .w.extra::after{content:'?';font-size:.5em;vertical-align:super;margin-left:.2vw}
+.tv #verdict{z-index:14;font-size:9vw;font-weight:900;pointer-events:none;transition:opacity .4s}
+.tv #verdict.good{color:var(--ok);text-shadow:0 0 4vw var(--ok)}
+.tv #verdict.bad{color:var(--ko);text-shadow:0 0 4vw var(--ko)}
+.tv #stopflash{z-index:13;font-size:3vw;top:auto;bottom:max(6vh,calc(var(--sbh,0px) + 1vh));height:auto}
+.tv #scorebar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:2vw;padding:1vh;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.tv #scores{z-index:40;gap:2vh}
+.tv #scores h2{font-size:5vw;margin:0 0 2vh}
+.tv #scores .row{display:flex;justify-content:space-between;width:50vw;font-size:3.4vw;padding:1vh 2vw;border-radius:1vw;background:rgba(255,255,255,.07)}
+.tv #scores .board{display:grid;grid-auto-flow:column;gap:1.2vh 1.5vw}
+.tv #scores .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tv #scores .row b{margin-left:1vw}
+.tv #scores.cols2 .row{width:44vw;font-size:2.4vw;padding:.5vh 1.5vw}
+.tv #scores.cols2 .row img{width:3.4vw;height:3.4vw;margin-right:1.2vw}
+.tv #scores.cols3 .row{width:30vw;font-size:1.8vw;padding:.3vh 1vw}
+.tv #scores.cols3 .row img{width:2.5vw;height:2.5vw;margin-right:.8vw}
+/* beaucoup de joueurs : barre des scores et liste du salon plus compactes */
+.tv #scorebar.many .pc{gap:.3vw}
+.tv #scorebar.many .pc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #roster.many .plist{gap:.4vw}
+.tv #roster.many .pl{width:5.6vw;font-size:1.1vw}
+.tv #roster.many .pl img{width:3.2vw;height:3.2vw}
+.tv #roster.many .pl span{max-width:5.6vw}
+.tv #lobby>*{flex-shrink:0}
+.tv #lobby.crowd .codebox{padding:1.5vh 3vw}
+.tv #lobby.crowd #remote-url{display:none}
+.tv #lyrics,.tv #mask{padding-bottom:var(--sbh,0px)}
+.tv #toast{position:absolute;top:2vh;left:50%;transform:translateX(-50%);z-index:60;background:var(--ko);padding:1vh 2vw;border-radius:1vw;font-size:1.8vw}
+
+/* ---------- Télécommande ---------- */
+body.remote{max-width:720px;margin:0 auto}
+.remote header{position:sticky;top:0;z-index:10;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.remote header h1{font-size:17px;margin:0;flex:1}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ko);display:inline-block}
+.dot.on{background:var(--ok)}
+.remote nav{position:fixed;bottom:0;left:0;right:0;display:flex;z-index:10;max-width:720px;margin:0 auto}
+.remote nav button{flex:1;background:none;border:0;font-size:12px}
+.remote nav button span{display:block;font-size:22px}
+.remote section{padding:12px}
+.remote h2{font-size:18px;margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);padding:12px;margin-bottom:12px}
+.btn{padding:10px 12px;font-size:15px}
+.btn.s{padding:6px 9px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid .btn{padding:14px 4px;font-size:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+input,textarea,select{font:inherit;color:var(--txt);padding:9px;width:100%}
+textarea{min-height:140px;font-size:13px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line)}
+.list li.done .t{opacity:.5;text-decoration:line-through}
+.list .t{flex:1;min-width:0}
+.list .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .t small{color:var(--muted)}
+.tag{font-size:11px;padding:2px 6px;border-radius:6px;background:#3a3170;color:var(--muted)}
+.tag.ok{background:#0f4d33;color:var(--ok)}
+.tag.ko{background:#5a1420;color:#ffb3bb}
+.now{font-size:14px;color:var(--muted)}
+.now b{color:var(--txt)}
+.big-time{font-size:28px;font-variant-numeric:tabular-nums;font-weight:700}
+.lines{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.lines div{padding:6px 8px;font-size:14px;border-bottom:1px solid #2a2358;display:flex;gap:8px}
+.lines div small{color:var(--muted);min-width:52px}
+.lines div.cur{outline:2px solid var(--cyan)}
+.alert{background:#5a3a00;color:#ffe2a8;padding:10px;border-radius:10px;margin-bottom:10px}
+.alert.err{background:#5a1420;color:#ffd0d5}
+dialog{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(680px,96vw);max-height:92vh;padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.team{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.team input{flex:1}
+.team .sc{font-size:22px;font-weight:800;min-width:40px;text-align:center}
+.muted{color:var(--muted);font-size:13px}
+#yt-test{position:fixed;width:1px;height:1px;left:-10px;top:-10px;opacity:0}
+
+/* ---------- Joueurs sur la télécommande ---------- */
+img.av{width:36px;height:36px;border-radius:50%;vertical-align:middle;flex:none}
+img.av.s{width:22px;height:22px;margin-right:4px}
+.chip{display:inline-flex;align-items:center;background:#3a3170;border-radius:20px;padding:3px 10px 3px 4px;font-size:13px}
+.chip.ok{background:#0f4d33;color:var(--ok)}
+.ans{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ans b{min-width:70px}
+.ans .two{display:flex;gap:6px;flex:1;min-width:220px}
+.chk{flex:1;min-width:0;background:#5a1420;color:#ffd0d5;border:0;border-radius:10px;padding:8px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk.on{background:#0f6d43;color:#d4ffe9}
+.chk:disabled{opacity:.7}
+
+/* ---------- Page joueur (smartphone) ---------- */
+body.player{max-width:560px;margin:0 auto}
+.player main>h1{font-size:22px;text-align:center;margin:16px 12px 4px}
+.player .card{margin:12px}
+.player h2{margin:0 0 8px}
+.player h3{color:var(--muted);margin:14px 0 6px}
+.player .btn.big{width:100%;padding:14px;margin-top:12px}
+.photo-box{background:#120d2e;border-radius:12px;padding:10px;margin-bottom:6px}
+.photo-box .btn{display:inline-block;margin:0 6px 6px 0;color:var(--txt);cursor:pointer;font-size:15px;padding:10px 12px;margin-top:0}
+.photo-box #ph-cv{width:160px;height:160px;border-radius:50%;border:3px solid var(--gold);display:block;margin:8px auto}
+.ph-ctl label{margin:6px 0 2px}
+.ph-ctl input{padding:0}
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.av-btn{background:#120d2e;border:2px solid transparent;border-radius:14px;padding:6px 2px;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;line-height:1.15;min-height:44px}
+.av-btn img{width:72px;height:72px;border-radius:50%}
+.player header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.player header img{width:44px;height:44px;border-radius:50%}
+.player header .who{flex:1;display:flex;flex-direction:column;min-width:0}
+.player header .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player nav{position:fixed;bottom:0;left:0;right:0;display:flex;max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.player nav button{flex:1;background:none;border:0}
+.player nav button span{display:block;font-size:22px}
+.center{text-align:center}
+.big-emo{font-size:56px}
+.player .alert{margin:12px}
+.reveal{font-size:22px;text-align:center;color:var(--gold);margin:6px 0}
+.res{text-align:center;font-size:17px}
+.player .list .rk{min-width:24px;text-align:center;color:var(--muted)}
+.player .list small{display:block;color:var(--muted)}
+
+/* Lecture de fichiers audio/vidéo importés */
+.tv #mv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.tv #audioart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2a1650,#0a0618)}
+.tv #audioart .eq{height:30vh;width:40vw}
+.tv .addfile{display:inline-block;margin-top:1.5vh;padding:1vh 2vw;border:.2vw solid rgba(255,255,255,.4);border-radius:1vw;font-size:1.6vw;cursor:pointer}
+.tv .addfile:focus{outline:.3vw solid #3ee0ff}
+.tv #found{position:absolute;z-index:12;right:1.5vw;top:9vh;bottom:calc(var(--sbh, 9vh) + 3vh);display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;gap:1vh 1vw;max-width:50vw}
+.tv #found .fd{position:relative;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:.8vw;align-items:center;background:rgba(0,0,0,.7);border-radius:1.2vw;padding:.8vh 1vw .8vh .8vw;font-size:1.6vw;color:#fff;animation:pop .35s ease-out;min-width:14vw}
+.tv #found .fd img{grid-row:1 / 3;width:5vw;height:5vw;border-radius:50%;object-fit:cover;border:.4vw solid #888;background:#fff}
+.tv #found .fd.ok img{border-color:#2ee66b;box-shadow:0 0 1.2vw #2ee66b}
+.tv #found .fd.ko img{border-color:#ff4d5e;box-shadow:0 0 1.2vw #ff4d5e}
+.tv #found .fd b{max-width:12vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #found .fd .ic{font-size:1.7vw}
+.tv #found .fd.ko .ic{color:#ff4d5e;font-weight:800}
+.tv #found .fd .tm{grid-column:2;color:#3ee0ff;font-weight:800;font-size:1.5vw}
+.tv #found .fd .rk{position:absolute;top:-.6vh;left:-.4vw;font-style:normal;font-weight:900;font-size:1.6vw;color:#222;background:#ffd166;border-radius:50%;width:2.3vw;height:2.3vw;display:flex;align-items:center;justify-content:center}
+.tv #found.many .fd img{width:4vw;height:4vw}
+.tv #found.many .fd{font-size:1.3vw;min-width:11vw}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#a-mic.on{background:#e33;color:#fff}
+
+.remote .kbd-hint{display:none;color:var(--muted);font-size:12px;margin-top:8px}
+/* Ordinateur : télécommande en deux colonnes (lecture à gauche, onglets en haut à droite) */
+@media (min-width:1000px){
+  body.remote{max-width:1440px;display:grid;grid-template-columns:380px minmax(0,1fr);align-items:start}
+  .remote header,.remote #connect-box,.remote #global-alert{grid-column:1/-1}
+  .remote #transport{grid-column:1;grid-row:4 / span 30;position:sticky;top:64px;margin:12px 0 0 12px!important}
+  .remote nav{grid-column:2;grid-row:4;position:sticky;bottom:auto;max-width:none;border:1px solid var(--line);overflow:hidden}
+  .remote section{grid-column:2;grid-row:5}
+  .remote #connect-box{grid-row:2}.remote #global-alert{grid-row:3}.remote header{grid-row:1}
+  .remote .list li{font-size:16px}
+  .remote .kbd-hint{display:block}
+}
+
+/* ---------- Quiz à 4 choix ---------- */
+.tv #quiz{position:absolute;left:4vw;right:4vw;bottom:calc(var(--sbh,0px) + 3vh);z-index:11;text-align:center}
+.tv #quiz-time{font-size:3vw;font-weight:800;min-height:4vw}
+.tv #quiz .choices{display:grid;grid-template-columns:1fr 1fr;gap:1.2vw}
+.tv #quiz .ch{display:flex;align-items:center;gap:1.2vw;text-align:left;font-size:2.2vw;background:rgba(11,8,32,.9);border:.25vw solid var(--line);border-radius:1.2vw;padding:1.4vh 1.5vw}
+.tv #quiz .ch.good{background:#0f4d33}
+.tv #quiz .ch.off{opacity:.35}
+.tv #stage.quizon #lyrics{justify-content:flex-start;padding-top:8vh}
+.tv #stage.quizon #lyrics .l:not(.cur):not(.past){display:none}
+.tv #stage.quizon #banner{display:none}
+.qz{display:flex;width:100%;align-items:center;gap:10px;text-align:left;color:var(--txt);border-radius:12px;padding:14px 12px;margin-bottom:8px;font-size:17px}
+.qz.gone{visibility:hidden}
+
+/* Joueurs : phase en cours */
+.player .phase{border-radius:12px;padding:8px 12px;margin:0 12px 10px;text-align:center}
+.player #a-manual{margin-top:12px}.player #a-manual summary{cursor:pointer;color:var(--muted);padding:6px 0}
+.player #a-chips{margin:8px 0;gap:8px}.player #a-chips .chip{padding:6px 12px}
+/* Joueurs : langue de la dictée (P25) */
+.langues{align-items:center;gap:8px;margin:0 0 8px}.langues .btn{min-width:52px;opacity:.75}
+.langues .btn.on{background:var(--gold);color:#1a1238;border-color:var(--gold);opacity:1}
+/* TV : image fixe (paroles sans vidéo qui tourne) et lumière verte / rouge des réponses */
+.tv #still{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(8px) brightness(.4)}
+.tv #cue{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0}
+.tv #cue.good{background:radial-gradient(ellipse at center,rgba(60,255,150,0) 35%,rgba(60,255,150,.55) 100%);animation:cuefl 1.8s ease-out}
+.tv #cue.bad{background:radial-gradient(ellipse at center,rgba(255,50,70,0) 35%,rgba(255,50,70,.6) 100%);animation:cuefl 1.8s ease-out}
+@keyframes cuefl{0%{opacity:0}10%{opacity:1}30%{opacity:.35}45%{opacity:1}100%{opacity:0}}
+.player #a-mic,.player #lc-mic{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:26px 14px}
+.tv #scores .rsub{font-size:3vw;color:#fff;margin-top:-1vh}
+.tv #scores .tot{font-style:normal;color:#9a93c9;font-size:2.4vw;margin-left:1.5vw;align-self:center;min-width:5vw;text-align:right}
+.tv #scores .rleg{font-size:1.8vw;color:#9a93c9;margin-top:2vh}
+.tv #scores .best{display:flex;gap:3vw;font-size:2.6vw;color:#fff;margin-bottom:1vh;flex-wrap:wrap;justify-content:center}.tv #scores .best small{color:var(--gold)}
+.tv #scores .gs{font-size:1.9vw;color:#9a93c9;margin-left:1.5vw;align-self:center;white-space:nowrap}
+
+/* Résultats de recherche de paroles */
+#lrc-results .btn{display:block;width:100%;text-align:left;margin-bottom:6px}
+
+/* Journal des problèmes (Réglages de l'animateur) */
+.journal{max-height:50vh;overflow:auto;font:12px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.25);border-radius:8px;padding:6px}
+.journal .j{padding:3px 2px;border-bottom:1px solid var(--line);word-break:break-word}
+.journal .j.pb{color:#ffb3b3}
+.diag-btn{margin-top:8px}
+
+/* Blind test : réponses des joueurs côté animateur */
+.ans.good{border-left:4px solid #2ee66b;padding-left:6px}
+.ans.bad{border-left:4px solid #ff4d5e;padding-left:6px}
+.ans .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 100%}
+.ans .rk{background:#ffd166;color:#222;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ans .pts{margin-left:auto;color:#2ee66b}
+.ans .pts.ko{color:var(--muted)}
+.manual-pts summary{cursor:pointer;padding:4px 0}
+
+/* TCLP : candidat et règles */
+.rules{margin:0;padding-left:18px;line-height:1.45}
+.rules li{margin:4px 0}
+label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
+.said{font-size:20px;font-weight:700;color:var(--gold);min-height:1.4em}
+#l-heard{margin-top:6px;color:var(--gold)}
+
+/* Décalage des paroles (Karaoké et TCLP) */
+.off-box{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px}
+.off-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.off-head b{font-size:20px;color:var(--gold);min-width:70px;text-align:right}
+.off-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.off-btns .btn{padding:12px 0;font-size:15px;min-width:0}
+.off-help{margin-top:6px;font-size:13px}
+
+/* Sons d'ambiance : réactions des joueurs sur la TV */
+.tv #reacts{position:absolute;left:2vw;bottom:calc(var(--sbh, 9vh) + 2vh);z-index:25;display:flex;flex-direction:column;gap:1vh;pointer-events:none}
+.tv #reacts .react{display:flex;align-items:center;gap:.8vw;background:rgba(0,0,0,.65);border-radius:3vw;padding:.6vh 1.4vw .6vh .6vw;animation:reactup 3.2s ease-out forwards}
+.tv #reacts img{width:4.5vw;height:4.5vw;border-radius:50%;object-fit:cover;background:#fff}
+.tv #reacts span{font-size:3.4vw}
+.tv #reacts b{font-size:1.6vw;color:#fff}
+@keyframes reactup{0%{transform:translateY(3vh) scale(.6);opacity:0}12%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-6vh);opacity:0}}
+
+/* Effets sonores : barre de l'animateur (toujours visible, défile) et boutons des joueurs */
+.sfx-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sfx-bar::-webkit-scrollbar{display:none}
+.sfx-bar .btn{flex:0 0 auto;white-space:nowrap}
+.react-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.react-btns .btn{font-size:17px;padding:12px 6px}
+.react-btns .btn:disabled{opacity:.45}
+
+/* Karaoké sans .lrc (P7) : bandeau discret en bas de la TV */
+.tv #nolyrics{position:fixed;left:50%;transform:translateX(-50%);top:2vh;z-index:12;padding:1vh 2vw;border-radius:1vw;background:rgba(0,0,0,.6);color:#fff;font-size:2vw}
+.list li.lrc-bilan.maj{color:#ffb627}
+
+/* Réglages repliables et groupes de la base */
+details.card>summary{cursor:pointer;font-size:18px;font-weight:700;padding:4px 0}
+details.card[open]>summary{margin-bottom:8px}
+label.inline input[type=checkbox]{width:auto}
+#b-list li.grp button{width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-weight:700;padding:4px 0}
+
+/* Minuteur du candidat TCLP (P14) : en haut à droite, sous la barre du jeu */
+.tv #chrono{position:absolute;top:7vh;right:2vw;z-index:12;font-size:3.6vw;font-weight:800;color:var(--gold);background:rgba(11,8,32,.85);border:.3vw solid var(--gold);border-radius:2vw;padding:.6vh 1.8vw;font-variant-numeric:tabular-nums}
+.tv #chrono.urgent{color:#fff;border-color:var(--ko,#ff4d6d);background:rgba(120,10,40,.9);animation:chronoPulse 1s infinite}
+.tv #chrono.fini{color:#fff;border-color:var(--ko,#ff4d6d);background:#c0203f;font-size:4vw}
+@keyframes chronoPulse{50%{transform:scale(1.08)}}
+/* Buzzer du blind test (P17) : animateur (juste / faux) */
+#b-juge .bz-now{display:flex;align-items:center;gap:10px;font-size:1.2em;margin:8px 0}
+#b-juge .bz-now .av{width:48px;height:48px}
+#b-juge .two{display:flex;gap:8px}#b-juge .two .btn{flex:1}
+/* Buzzer sur la TV : grand avatar au centre, cerclé d'or (en attente), de vert (juste) ou de rouge (faux) */
+.tv #buzz{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:25;display:flex;flex-direction:column;align-items:center;gap:1.5vh;background:rgba(11,8,32,.88);border-radius:3vw;padding:3vh 4vw;color:#fff;animation:bzpop .3s ease-out}
+.tv #buzz img{width:16vw;height:16vw;border-radius:50%;object-fit:cover;background:#fff;border:1vw solid var(--gold,#ffd166);box-shadow:0 0 3vw var(--gold,#ffd166)}
+.tv #buzz.wait img{animation:chronoPulse .9s infinite}
+.tv #buzz.ok img{border-color:#2ee66b;box-shadow:0 0 3vw #2ee66b}
+.tv #buzz.ko img{border-color:#ff4d5e;box-shadow:0 0 3vw #ff4d5e}
+.tv #buzz b{font-size:3.6vw}.tv #buzz span{font-size:2.6vw;font-weight:800}
+.tv #buzz.ok span{color:#2ee66b}.tv #buzz.ko span{color:#ff4d5e}
+/* P21 : compte à rebours du joueur qui a la main, verdict partiel (titre ou artiste), éléments déjà trouvés */
+@keyframes bzpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.tv #buzz .bz-chrono{font-style:normal;font-size:6vw;font-weight:900;color:var(--gold,#ffd166);font-variant-numeric:tabular-nums;line-height:1}
+.tv #buzz .bz-chrono:empty{display:none}
+.tv #buzz.part img{border-color:#9be15d;box-shadow:0 0 3vw #9be15d}.tv #buzz.part span{color:#9be15d}
+.tv #buzz-reste{position:absolute;left:50%;bottom:calc(var(--sbh, 9vh) + 2vh);transform:translateX(-50%);z-index:24;display:flex;gap:1.5vw}
+.tv #buzz-reste span{background:rgba(0,0,0,.75);color:#fff;border-radius:2vw;padding:1vh 1.6vw;font-size:2vw;font-weight:800;border:.3vw solid #888}
+.tv #buzz-reste span.ok{border-color:#2ee66b;color:#2ee66b}
+.tv #countdown.limite{font-size:3vw;opacity:.75}
+#b-juge .bz-k{display:flex;align-items:center;gap:8px;margin:6px 0}#b-juge .bz-k span{min-width:6.5em;font-weight:700}#b-juge .bz-k .btn{flex:1}
+#b-juge .bz-k b.ok{color:#2ee66b}#b-juge .bz-k b.ko{color:#ff4d5e}
+#b-juge .bz-left{font-weight:800;color:#ffd166;margin-left:auto}
+#b-host-buzz.on{background:#ffd166;color:#222}
+#bz-chrono{font-size:44px;font-weight:900;text-align:center;color:#ffd166;margin:6px 0 0}#bz-chrono:empty{display:none}
+/* Candidat TCLP sur la TV (28/12/2026) : avatar en haut à gauche, vert si bonne réponse, rouge si mauvaise */
+.tv #cand{position:absolute;left:1.5vw;top:8vh;z-index:12;display:flex;align-items:center;gap:1vw;background:rgba(11,8,32,.8);border-radius:4vw;padding:.8vh 1.6vw .8vh .8vh;color:#fff;font-size:1.8vw}
+.tv #cand img{width:6vw;height:6vw;border-radius:50%;object-fit:cover;background:#fff;border:.45vw solid #fff;transition:border-color .3s,box-shadow .3s}
+.tv #cand.ok img{border-color:#2ee66b;box-shadow:0 0 2vw #2ee66b}
+.tv #cand.ko img{border-color:#ff4d5e;box-shadow:0 0 2vw #ff4d5e}
+.tv #cand small{display:block;font-size:1.3vw;opacity:.8}
+.tv #cand.ok small{color:#2ee66b;opacity:1}.tv #cand.ko small{color:#ff4d5e;opacity:1}
+#a-buzz{font-size:30px;padding:30px 14px;border-radius:60px;font-weight:900}
+#a-buzz.on{background:#ffd166;color:#222}
+#a-buzz:disabled{opacity:.45}
+#a-buzz.on:disabled{opacity:1}
+
+/* P20 : réponse du candidat TCLP (dictée puis correction) */
+.player .lc-text{min-height:84px;font-family:inherit;line-height:1.35}
+.player #lc-status.err{color:#ff8a8a}
+
+/* P26 : note du karaoké sur 20 (joueur et télécommande) ; 0 sur toute la largeur, puis 4 rangées de 5 */
+.notes20{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0}
+.notes20 button{min-height:52px;font-size:22px;font-weight:800;font-family:inherit;color:var(--txt);background:#2a2450;border:2px solid var(--line);border-radius:12px;padding:0;touch-action:manipulation}
+.notes20 button:first-child{grid-column:1/-1;min-height:44px}
+.notes20 button.on{background:#ffd166;border-color:#ffd166;color:#222}
+.notes20 button:disabled:not(.on){opacity:.5}
+.alerte-note{margin:6px 0 8px;padding:8px 10px;border-radius:10px;border:2px solid #ffd166;background:#3a2c08;color:#ffe7a6;font-size:14px;line-height:1.35;font-weight:600}
+.tv #knote{position:absolute;top:9.5vh;right:2vw;z-index:12;display:flex;align-items:center;gap:1.4vw;color:#fff;background:rgba(11,8,32,.9);border:.3vw solid var(--gold);border-radius:2vw;padding:1.2vh 1.8vw}
+.tv #knote img{width:6vw;height:6vw;border-radius:50%;object-fit:cover;background:#fff}
+.tv #knote b{display:block;font-size:2.6vw;color:var(--gold)}.tv #knote span{font-size:2vw}
+.tv #knote i{font-style:normal;font-size:5vw;font-weight:900;min-width:8vw;text-align:right;font-variant-numeric:tabular-nums}
+.tv #knote.urgent i{color:#ff4d6d}
+
+/* ---------- Thème ----------
    La zone affichée est donnée par data-zone (body, ou #stage sur la TV) : tout ce qui utilise --z change de couleur. */
 @font-face{font-family:Outfit;src:url(../vendor/fonts/outfit-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Outfit;src:url(../vendor/fonts/outfit-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -65,8 +471,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--z);border-color:
 .home a.big:active{transform:translateY(4px);box-shadow:0 2px 0 #07050f}
 
 /* ========== Télécommande et joueur : bandeau, titres, cartes aux couleurs du jeu ========== */
-body.remote,body.player{background:linear-gradient(color-mix(in srgb,var(--z) 14%,var(--bg)),var(--bg) 320px) fixed,var(--bg)}
-.remote header,.player header{background:color-mix(in srgb,var(--z) 16%,var(--bg2));border-bottom:3px solid var(--z)}
+.remote header,.player header{border-bottom:3px solid var(--z)}
 .remote header h1{color:var(--txt);font-weight:800}
 .remote section>h2{display:flex;align-items:center;gap:10px;background:var(--z);color:var(--ink);font-weight:900;font-size:21px;padding:12px 16px;border-radius:16px;margin:0 0 12px;line-height:1.15}
 .remote section>.card,.remote [class^=col-]>.card,.player section .card{border-top:4px solid var(--z)}
@@ -86,10 +491,9 @@ body.remote,body.player{background:linear-gradient(color-mix(in srgb,var(--z) 14
 [data-tab=karaoke],[data-tab=kara]{--t:var(--c-kara)}[data-tab=blind]{--t:var(--c-blind)}[data-tab=lyrics]{--t:var(--c-lyrics)}
 [data-tab=scores],[data-tab=board]{--t:var(--c-scores)}[data-tab=data]{--t:var(--c-data)}[data-tab=jeu]{--t:var(--c-home)}
 .player[data-game=blind] [data-tab=jeu]{--t:var(--c-blind)}.player[data-game=lyrics] [data-tab=jeu]{--t:var(--c-lyrics)}
-.remote nav,.player nav{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
+.remote nav,.player nav{gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .remote nav button,.player nav button{border-radius:14px;color:var(--txt);font-weight:600;padding:7px 2px 6px;border-bottom:4px solid var(--t)}
 .remote nav button.act,.player nav button.act{background:var(--t);color:var(--ink);font-weight:900;border-bottom-color:color-mix(in srgb,var(--t) 55%,#000)}
-body.remote{padding-bottom:100px}
 body.player{padding-bottom:96px}
 
 /* ========== Joueur ========== */
@@ -111,18 +515,16 @@ body.player{padding-bottom:96px}
 
 /* ========== Écran TV ========== */
 .tv #stage{background:radial-gradient(circle at 25% 15%,color-mix(in srgb,var(--z) 34%,transparent),transparent 58%),radial-gradient(circle at 80% 90%,color-mix(in srgb,var(--z) 20%,transparent),transparent 55%),var(--bg)}
-.tv #stage[data-zone=home]{background:radial-gradient(circle at 12% 10%,rgba(255,92,174,.3),transparent 45%),radial-gradient(circle at 92% 40%,rgba(47,216,245,.22),transparent 45%),radial-gradient(circle at 45% 105%,rgba(255,182,39,.24),transparent 45%),var(--bg)}
 /* repère du jeu en cours : liseré en haut + étiquette */
 .tv #zonebar{position:absolute;left:0;right:0;top:0;height:.7vh;background:var(--z);z-index:45;pointer-events:none}
 .tv #zonetag{position:absolute;left:1.5vw;top:2vh;z-index:30;background:var(--z);color:var(--ink);font-weight:900;font-size:1.5vw;padding:.5vh 1.4vw;border-radius:4vw;box-shadow:0 .5vh 2vw rgba(0,0,0,.4)}
 .tv #stage[data-zone=home] #zonebar,.tv #stage[data-zone=home] #zonetag{display:none}
-.tv .games{margin-top:-1vh;gap:1vw}.tv .games span{font-size:1.7vw;padding:.6vh 1.6vw;gap:.5vw}
+.tv .games{gap:1vw}.tv .games span{font-size:1.7vw;padding:.6vh 1.6vw;gap:.5vw}
 .tv .codebox{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:0 2vh 6vh rgba(0,0,0,.35)}
 .tv #start button,.tv .addfile{font-weight:800}
 .tv #start button{background:var(--c-kara);border-color:#fff;color:var(--ink);box-shadow:0 1vh 0 #7d1d50}
 .tv #titlecard h2,.tv #scores h2,.tv #mask .num,.tv #banner b,.tv #stopflash{color:var(--z)}
 .tv #titlecard h2,.tv #scores h2,.tv #mask .num{font-weight:900}
-.tv #mask{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--z) 36%,#0c0a17) 0,#0c0a17 72%)}
 .tv .eq i{background:linear-gradient(var(--z),color-mix(in srgb,var(--z) 30%,#6a4bff))}
 .tv #banner div{border-color:var(--z);box-shadow:0 1vh 4vh rgba(0,0,0,.5)}
 .tv #lyrics .l.cur{font-weight:800;text-shadow:0 0 1.5vw color-mix(in srgb,var(--z) 85%,transparent)}
@@ -133,11 +535,10 @@ body.player{padding-bottom:96px}
 .tv #quiz .ch.good{border-color:var(--ok)}
 .tv #scorebar .pc{border:1px solid color-mix(in srgb,var(--z) 55%,transparent);background:rgba(12,10,23,.82)}
 .tv #scorebar .pc b{color:var(--z)}
-.tv #scores{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--z) 30%,#0c0a17),#0c0a17 70%)}
 .tv #scores .row b{color:var(--z)}
 .tv #scores .row:first-child{background:color-mix(in srgb,var(--z) 24%,transparent);box-shadow:inset .5vw 0 0 var(--z)}
 
-@media (min-width:1000px){ body.remote{padding-bottom:24px} .remote nav{padding:6px;border-radius:18px} }
+@media (min-width:1000px){ .remote nav{border-radius:18px} }
 @media (prefers-reduced-motion:reduce){ .btn,.home a.big{transition:none} }
 
 /* Salon : avec la pastille des 3 jeux, on resserre pour que tout tienne en 16:9 */
@@ -183,8 +584,7 @@ body[data-zone] #transport{position:fixed;left:0;right:0;bottom:calc(72px + env(
 body.remote{padding-bottom:264px}
 @media (min-width:1000px){
   body.remote{padding-bottom:24px}
-  body[data-zone] #transport{position:sticky;top:64px;bottom:auto;margin:12px 0 0 12px;border-radius:14px;max-height:calc(100vh - 80px)}
-  .tr-main .btn{flex:1 1 45%}
+  body[data-zone] #transport{position:sticky;bottom:auto;border-radius:14px}
   #tr-more{display:block}#btn-more{display:none}
 }
 
@@ -320,7 +720,6 @@ section[data-mode=prep] .list li.replie{display:none}
 .tv #themes .th-fam h3{text-align:left}
 .tv #themes .th-grid{width:100%}
 .tv #themes:not(.hidden)~#joinqr{z-index:28}
-
 
 /* ========== P27 : téléphones des joueurs, textes agrandis (tient sur 360 px de large) ========== */
 .player{font-size:18px;line-height:1.35}

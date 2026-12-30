@@ -7,11 +7,11 @@
   let me = null;
   try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   let room = (new URLSearchParams(location.search).get('room') || localStorage.getItem('tclp-player-room') || '').toUpperCase();
-  let conn = null, state = null, joined = false, wantJoin = false;
+  let state = null, joined = false, wantJoin = false;
   let selAvatar = me && me.avatar || null, selPhoto = me && me.photo || '';
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
-  let lastKey = null, answeredKey = null, usedVoice = false, tab = 'jeu', lastMode = null;
+  let lastKey = null, usedVoice = false, tab = 'jeu', lastMode = null;
   const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?' };
 
   /* ---------- Écran « rejoindre » ---------- */
@@ -51,7 +51,7 @@
   $('change-me').onclick = () => { wantJoin = false; joined = false; lk.stop(); showJoin(); };
 
   /* ---------- Photo (appareil photo ou galerie) ---------- */
-  const cv = $('ph-cv'), ctx = cv.getContext('2d');
+  const cv = $('ph-cv');
   let img = null;
   function drawCrop(c, size) {
     const z = Number($('ph-zoom').value), fx = Number($('ph-x').value), fy = Number($('ph-y').value);
@@ -112,7 +112,6 @@
   const TAB = Math.random().toString(36).slice(2, 10);   // identifie cet onglet (2 onglets ou 2 appareils = même joueur)
   const lk = TCLP.link({
     room: () => room,
-    onConn: c => { conn = c; },
     onOpen: c => { c.send({ t: 'hi', role: 'player' }); c.send({ t: 'join', tab: TAB, id: me.id, pseudo: me.pseudo, avatar: me.avatar, photo: me.avatar === 'photo' ? me.photo : undefined }); },
     onData: m => onData(m),
     onState: s => {
@@ -159,7 +158,6 @@
       $('a-status').textContent = !m.ok ? '⚠ ' + (m.reason || 'Réponse refusée.')
         : m.good ? '✔ Bonne réponse (' + (m.vt ? '🎵 titre' : '') + (m.vt && m.va ? ' + ' : '') + (m.va ? '🎤 artiste' : '') + ') ! Regarde l\'écran.'
         : '✘ Pas encore… Tu peux retenter !';
-      if (m.ok) answeredKey = m.key;
       if (m.ok && !m.good) navigator.vibrate && navigator.vibrate([60, 60, 60]);
     }
     if (m.t === 'ackBuzz') {
@@ -603,7 +601,7 @@
     for (const x of ['jeu', 'kara', 'board']) $('tab-' + x).classList.toggle('hidden', x !== t);
     setZone(); if (t === 'kara' && catPret) loadCat();
   }
-  // Couleur de la zone (css/theme.css) : suit l'onglet, et le jeu lancé par l'animateur sur l'onglet « Jeu »
+  // Couleur de la zone (css/appli.css) : suit l'onglet, et le jeu lancé par l'animateur sur l'onglet « Jeu »
   function setZone() {
     const game = state && ['karaoke', 'blind', 'lyrics'].includes(state.mode) ? state.mode : 'home';
     document.body.dataset.game = game;
@@ -645,7 +643,7 @@
       if (b.key !== lastKey) {                                    // nouvelle manche
         micWanted = false; stopMic(); $('a-heard').textContent = 'Garde le doigt sur le bouton en disant le titre et/ou l\'artiste : l\'appli reconnaît ce qui est juste.';
         $('c-t').classList.remove('ok'); $('c-a').classList.remove('ok');
-        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; answeredKey = null; usedVoice = false;
+        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; usedVoice = false;
         $('a-status').textContent = 'Titre et artiste rapportent des points, et les 3 plus rapides ont un bonus. Tu peux retenter tant que ta réponse est fausse.'; $('a-manual').open = !SR;
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
       }
