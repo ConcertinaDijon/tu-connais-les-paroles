@@ -71,7 +71,7 @@ ok((await data()).karaoke.filter(s => s.suggestedBy).length === 1, 'les chansons
 await host.click('#sess-go-karaoke');
 ok(await until(async () => !(await data()).demandes.karaoke[theme]), 'demande effacée au démarrage de la session');
 // recherche, liste perso, hors catalogue (au lancement d'une session, le téléphone revient de lui-même sur « Jeu »)
-await p1.bringToFront(); await until(() => p1.isVisible('#tab-jeu')); await p1.click('nav [data-tab=kara]');
+await p1.bringToFront(); await until(() => p1.isVisible('#tab-jeu')); await p1.click('#prep [data-pr=solo]'); await p1.click('#prep [data-pr=fermer]'); await p1.click('nav [data-tab=kara]');
 await p1.fill('#cat-q', 'zorg plage');
 ok(await until(async () => /Zorglub/.test(await p1.textContent('#cat-songs')) && /Liste de Mamie/.test(await p1.textContent('#cat-songs'))), 'recherche dans la base de l\'animateur');
 await photo(p1, 'joueur-recherche');
