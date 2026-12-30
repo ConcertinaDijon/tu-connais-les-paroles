@@ -658,3 +658,8 @@ Demande de LiLoo.
 - Partie finie en solo ou en binômes : l'écran de fin ne classe que les équipes qui ont marqué des points ensemble.
 - Joueur arrivé après le tirage : il joue seul jusqu'au tirage suivant, même s'il avait une équipe.
 - Seule la télécommande change (`VERSION` inchangée). Test complété : `docs/test-e2e-mises.mjs` ; `equipes`, `partie` et `douze` relancés, réussis.
+
+## Session 84 — 30/12/2026 (bilan : fait et reste à faire)
+Demande de LiLoo. Aucun changement du code de l'appli.
+- Série complète des tests sur la session 83 : 55 sur 57 (voir ECHECS).
+- `A_VERIFIER.md` : liste ⭐ de 10 essais à faire avant la soirée, lignes réglées ou sans objet cochées. `A_FAIRE.md` : partie « Avant la soirée » refaite. `A_FAIRE_LILOO.md` et `PROMPTS.md` remis à jour.

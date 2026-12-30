@@ -266,3 +266,8 @@
 
 ## Session 83 — 30/12/2026 (chacun retrouve son équipe après les binômes)
 - Rendre les équipes aux joueurs à la fin d'une partie en binômes faisait apparaître une « Équipe de la soirée » calculée sur le karaoké seul : `finVue()` ne garde que celles qui ont leurs propres points.
+
+## Session 84 — 30/12/2026 (bilan : fait et reste à faire)
+- `test-e2e-liens.mjs` échoue sur 3 vérifications, toutes sur « ⏱ Vérifier les durées » (`#m-durees`) : aucune chanson n'est cherchée sur LRCLIB. Piste non vérifiée : la chanson du test est écartée par le filtre `faite(s)` / `dureeVue` ajouté depuis. Dire d'abord si c'est le test ou le bouton qui est en tort.
+- `test-e2e-themes-proposees.mjs` : échec dans la série (3 copies en parallèle, `#sg-game` invisible), réussi relancé seul.
+- Série en 3 copies du dépôt (ports 8080/9000, 8182/9102, 8183/9103) : moins de 10 min.
