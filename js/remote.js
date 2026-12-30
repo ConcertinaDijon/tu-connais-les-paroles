@@ -134,7 +134,7 @@
     return data.teams;
   }
   const equipe = id => (id && equipes().find(t => t.id === id)) || null;
-  const eqDe = pid => modeP() === 'solo' ? null : equipe((data.players[pid] || {}).eq);
+  const eqDe = pid => { const m = modeP(), t = m === 'solo' ? null : equipe((data.players[pid] || {}).eq); return t && (m !== 'binomes' || t.bin) ? t : null; };
   const eqJoue = (pid, g) => { const p = data.players[pid]; return p && !(p.em && p.em[g] === false) ? eqDe(pid) : null; };
   const membres = (id, g) => modeP() === 'solo' ? [] : playersArr().filter(p => p.pseudo && p.eq === id && (!g || eqJoue(p.id, g))).map(p => p.id);
   function addEq(id, game, pts) {
@@ -162,9 +162,11 @@
   }
   /* Binômes tirés au sort parmi les joueurs connectés (nombre impair : un trio), au début de chaque session de blind test ou de TCLP, et
      une fois de plus au milieu d'une session de blind test. data.partie.paires = {'a|b': nombre de fois} : on évite les duos déjà vus. */
+  // Fin des binômes : chacun retrouve l'équipe (et ses choix solo / équipe) qu'il avait avant le tirage (p.eqAv = {eq, em})
   function oterBinomes() {
     data.teams = data.teams.filter(t => !t.bin);
-    playersArr().forEach(p => { if (p.eq && !data.teams.some(t => t.id === p.eq)) { delete p.eq; delete p.em; } });
+    playersArr().forEach(p => { if (p.eqAv) { p.eq = p.eqAv.eq; if (p.eqAv.em) p.em = p.eqAv.em; else delete p.em; delete p.eqAv; }
+      if (p.eq && !data.teams.some(t => t.id === p.eq)) { delete p.eq; delete p.em; } });
   }
   function tirerBinomes() {
     const ids = playersArr().filter(p => p.pseudo && p.online).map(p => p.id);
@@ -178,7 +180,7 @@
     }
     for (const g of mieux) {
       const t = { id: TCLP.uid(), name: g.map(x => data.players[x].pseudo).join(' & '), score: 0, auto: true, bin: true }; data.teams.push(t); equipes();
-      g.forEach(x => { data.players[x].eq = t.id; delete data.players[x].em; }); duos(g).forEach(x => { vus[x] = (vus[x] || 0) + 1; });
+      g.forEach(x => { const p = data.players[x]; if (p.eq) p.eqAv = { eq: p.eq, em: p.em }; p.eq = t.id; delete p.em; }); duos(g).forEach(x => { vus[x] = (vus[x] || 0) + 1; });
     }
     J.log('info', 'binômes tirés au sort : ' + mieux.length); save(); return true;
   }
@@ -2070,9 +2072,10 @@
     if (pl.length) chiffres.push(pl.length + ' joueur' + (pl.length > 1 ? 's' : ''));
     if (tot) chiffres.push(tot + ' chanson' + (tot > 1 ? 's' : ''));
     if (nb('karaoke')) chiffres.push(nb('karaoke') + ' au karaoké'); if (nb('blind')) chiffres.push(nb('blind') + ' au blind test'); if (nb('lyrics')) chiffres.push(nb('lyrics') + ' au TCLP');
-    const eqs = equipesVue().map(t => Object.assign(t, { score: rondSup(t.score) })).filter(t => !t.bin && (t.score > 0 || t.m.length)).sort((a, b) => b.score - a.score), em = eqs.length ? eqs[0].score : 0;
+    // Partie finie en solo ou en binômes : une équipe n'est classée que si elle a marqué des points en jouant ensemble
+    const pa = data.partie || {}, seuls = ['solo', 'binomes'].includes(pa.mode);
+    const eqs = equipesVue().map(t => Object.assign(t, { score: rondSup(t.score) })).filter(t => !t.bin && (seuls ? (equipe(t.id) || {}).score > 0 : t.score > 0 || t.m.length)).sort((a, b) => b.score - a.score), em = eqs.length ? eqs[0].score : 0;
     if (em > 0) { const q = eqs.filter(t => t.score === em); prix.unshift({ ico: '👥', t: 'Équipe de la soirée', ids: [], qui: q.map(t => t.name).join(', '), v: pts(em) + (q.length === 1 && q[0].m.length ? ' · ' + nomsDe(q[0].m) : '') }); }
-    const pa = data.partie || {};
     return { equipes: eqs.map(t => ({ nom: t.name, score: t.score })), at: j.at || Date.now(), nom: pa.nom || '', date: pa.date || '', sub: data.settings.sub || '', rows, prix, chiffres };
   }
   /* Partie (demande de LiLoo, 29/12/2026) : data.partie = {id, nom, date 'AAAA-MM-JJ', debut, fin} ; fin = 0 tant qu'elle est en cours.

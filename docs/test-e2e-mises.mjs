@@ -95,8 +95,21 @@ check('Anna 20/20 = 100, Bob 11/20 = 55', k.Anna === 100 && k.Bob === 55 && k.Cl
 await T('#list-karaoke [data-play="1"]'); await pause(300); await anim.selectOption('#k-chanteur', { label: 'Anna' }); await T('#k-note-go'); await pause(400); await note('Cleo', 11); await T('#k-note-end'); await pause(400);
 k = await etat('karaoke'); e = await etat(); check('2e chanson à 11/20 : la moyenne 15,5/20 donne 77,5', k.Anna === 77.5, JSON.stringify(k));
 
+/* --- Retour dans son équipe après les binômes (session 83) --- */
+const mode = async m => { await T('#btn-partie'); await anim.check(`[name=partie-mode][value=${m}]`); await T('#partie-ok'); await pause(400); };
+await mode('equipes'); check('sans équipe avant le tirage : sans équipe après', Object.values((await D1()).players).every(p => !p.eq && !p.eqAv));
+await anim.evaluate(o => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')); d.teams.push({ id: 'EQA', name: 'Les Zorgs', score: 6, sc: { blind: 6 } }, { id: 'EQB', name: 'Les Flops', score: 0, sc: {}, auto: true });
+  d.players[o.Anna].eq = d.players[o.Bob].eq = 'EQA'; d.players[o.Bob].em = { blind: false }; d.players[o.Cleo].eq = 'EQB'; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); }, id);
+await anim.goto(anim.url()); await anim.waitForSelector('#dot.on', { timeout: 15000 }); await pause(800);
+await mode('binomes'); check('binômes : chacun a quitté son équipe', (await groupes()).flat().length === 5); await T('nav [data-tab=scores]'); await T('#bin-tirer'); await T('#bin-tirer'); check('nouveau tirage : toujours 5 joueurs en binômes', (await groupes()).flat().length === 5);
+await anim.goto(anim.url()); await anim.waitForSelector('#dot.on', { timeout: 15000 }); await pause(800); await mode('equipes'); d = await D1();
+check('chacun retrouve son équipe et ses choix, même après deux tirages et une page rechargée', d.players[id.Anna].eq === 'EQA' && d.players[id.Bob].eq === 'EQA' && d.players[id.Bob].em.blind === false && d.players[id.Cleo].eq === 'EQB' && !d.players[id.Dan].eq && !d.teams.some(t => t.bin) && d.teams.find(t => t.id === 'EQA').score === 6, JSON.stringify([d.teams, Object.values(d.players).map(p => [p.pseudo, p.eq, p.em])]));
+await P.Anna.waitForTimeout(300); check('téléphone d\'Anna : son équipe', /Les Zorgs/.test(await P.Anna.textContent('body')));
+await mode('binomes');
+
 /* --- Score final arrondi au point supérieur --- */
 await T('nav [data-tab=scores]'); await T('#partie-go'); await pause(800); d = await D1(); const vue = d.parties[0].vue;
+check('fin en binômes : équipes retrouvées, seule celle qui a joué est classée', d.players[id.Cleo].eq === 'EQB' && vue.equipes.map(t => t.nom).join() === 'Les Zorgs', JSON.stringify(vue.equipes));
 check('score final entier, arrondi au-dessus', vue.rows.every(r => r.score === Math.ceil(Math.round(e[r.pseudo] * 10) / 10)) && noms.some(n => e[n] % 1), JSON.stringify([e, vue.rows.map(r => [r.pseudo, r.score])])); await cap(tv, 'mises-tv-fin');
 // ancienne sauvegarde : notes additionnées sur 20 → moyenne sur 100
 await anim.evaluate(i => { const d = JSON.parse(localStorage.getItem('tclp-data-v1')), p = d.players[i]; delete p.k100; delete p.kar; p.sc = { blind: 4, lyrics: 0, karaoke: 30 }; p.score = 34; p.st = { kn: { a: { n: 20 }, b: { n: 10 } } }; localStorage.setItem('tclp-data-v1', JSON.stringify(d)); }, id.Eve);

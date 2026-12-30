@@ -651,3 +651,10 @@ Demandes de LiLoo du 30/12 (règles des points validées par LiLoo, points du TC
 - **Score final** arrondi au point supérieur (écran de fin, souvenir, parties précédentes) ; les décimales s'additionnent pendant la partie.
 - Anciennes sauvegardes converties au chargement (karaoké additionné sur 20 → moyenne sur 100).
 - Test : `docs/test-e2e-mises.mjs` ; attentes de `equipes`, `note-karaoke`, `douze`, `quiz`, `proposeur` et `niveaux-mots` adaptées aux nouvelles règles.
+
+## Session 83 — 30/12/2026 (chacun retrouve son équipe après les binômes)
+Demande de LiLoo.
+- Quand on quitte les binômes aléatoires (ou à la fin de la partie), chaque joueur retrouve l'équipe et les choix solo / équipe qu'il avait avant le tirage.
+- Partie finie en solo ou en binômes : l'écran de fin ne classe que les équipes qui ont marqué des points ensemble.
+- Joueur arrivé après le tirage : il joue seul jusqu'au tirage suivant, même s'il avait une équipe.
+- Seule la télécommande change (`VERSION` inchangée). Test complété : `docs/test-e2e-mises.mjs` ; `equipes`, `partie` et `douze` relancés, réussis.

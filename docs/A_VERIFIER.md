@@ -463,3 +463,7 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 - [ ] (LiLoo) Choix de Claude à confirmer : binôme en trio si nombre impair ; changement du milieu à la moitié des titres du thème ; mises visibles sur la TV ; ceux qui chantent ensemble ne se notent pas entre eux.
 - [ ] (LiLoo) Équilibre des trois jeux après une vraie soirée (karaoké sur 100, TCLP 2, 4, 10, 20).
 - [x] (test auto) Tirages, moyenne, mises sur 3 niveaux, page de l'animateur rechargée pendant une mise, correction d'une réponse, notes individuelles, score final, ancienne sauvegarde.
+
+## Session 83 — 30/12/2026 (chacun retrouve son équipe après les binômes)
+- [ ] (LiLoo) Équipes, puis binômes, puis équipes sur les vrais téléphones : chacun retrouve la sienne (recharger la télécommande avant).
+- [x] (test auto) Même chose après deux tirages et une télécommande rechargée, et à la fin de la partie.

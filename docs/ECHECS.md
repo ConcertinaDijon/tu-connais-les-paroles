@@ -263,3 +263,6 @@
 - Arrondir les moyennes d'équipe au dixième à chaque question fait dériver le total : les points sont gardés à deux décimales et affichés au dixième. L'arrondi final part du dixième affiché, sinon 2,01 (trois fois 0,67) donnerait 3.
 - Plusieurs arrêts dans une chanson : changer `L.key` à chaque niveau (la TV réarme alors l'arrêt) et envoyer `play`, pas `continue` qui désarme l'arrêt.
 - `test-e2e-quiz` (deux fois sur une douzaine) et `test-e2e-blind-auto` (aussi sur la version précédente) dépassent parfois leur délai quand plusieurs tests tournent ensemble ; relancé seul ou avec peu de charge, chacun passe. Cause précise non trouvée. Un test interrompu laisse son serveur PeerJS ouvert (port occupé pour les suivants) : l’arrêter par son numéro de processus.
+
+## Session 83 — 30/12/2026 (chacun retrouve son équipe après les binômes)
+- Rendre les équipes aux joueurs à la fin d'une partie en binômes faisait apparaître une « Équipe de la soirée » calculée sur le karaoké seul : `finVue()` ne garde que celles qui ont leurs propres points.
