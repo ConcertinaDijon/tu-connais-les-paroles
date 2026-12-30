@@ -16,16 +16,16 @@ Si un fichier manque ou ne se charge pas, `js/sons.js` joue l'ancienne synthèse
 | bisou.mp3 | Bisou (réaction des joueurs, choix G de LiLoo, 29/12/2026 ; remplace « aww ») | Freesound n°730936 « Kisses », SoundBiterSFX — https://freesound.org/s/730936/ | 9,1 → 10,2 s |
 | prout.mp3 | Prout (choix B de LiLoo, 30/12/2026) | BigSoundBank n°1031, Joseph Sardin — https://bigsoundbank.com/s1031.html | en entier |
 | peutetre.mp3 | Peut-être : « hmm ? » (choix C de LiLoo, 30/12/2026) | Freesound n°170779 « OneHmm-question.wav », esperar — https://freesound.org/s/170779/ | en entier |
-| klaxon.mp3 | Klaxon de voiture : « bip biiip » (à valider) | Freesound n°349922 « Car Horn Honk.wav », DeVern — https://freesound.org/s/349922/ | 1,72 → 1,90 s, puis 2,50 → 3,02 s allongé |
-| woohoo.mp3 | Woohoo : cri de victoire (à valider) | Freesound n°220691 « Woohoo!.mp3 », **Pep_Molina, CC BY 4.0** — https://freesound.org/s/220691/ | 0,25 → 2,45 s |
-| paillettes.mp3 | Paillettes : chimes qui montent puis descendent (à valider) | Création originale de Claude, `tools/make_chimes.py`, sans aucun droit | 3 s |
-| colere.mp3 | Colère : cris d'énervement (à valider) | Freesound n°178410 « Screams of Frustration », **jorickhoofd, CC BY 4.0** — https://freesound.org/s/178410/ | 1 → 3,55 s |
+| klaxon.mp3 | Klaxon de voiture : « bip biiip » (choix D de LiLoo, 30/12/2026) | Freesound n°349922 « Car Horn Honk.wav », DeVern — https://freesound.org/s/349922/ | 1,72 → 1,90 s, puis 2,50 → 3,02 s allongé |
+| woohoo.mp3 | Woohoo : cri de victoire (choix D de LiLoo, 30/12/2026) | Freesound n°220691 « Woohoo!.mp3 », **Pep_Molina, CC BY 4.0** — https://freesound.org/s/220691/ | 0,25 → 2,45 s |
+| paillettes.mp3 | Paillettes : chimes (choix E de LiLoo, 30/12/2026) | Freesound n°44164 « chimes 3sec gliss up.wav », **Stickinthemud, CC BY 4.0** — https://freesound.org/s/44164/ | 0 → 3 s |
+| colere.mp3 | Colère (fourni par LiLoo le 30/12/2026) | Fichier `jesuschristisgod-man-grunting-4-different-types-317865` ; d'après son nom, Pixabay, jesuschristisgod (licence Pixabay, à confirmer) | en entier (1,8 s) |
 | calimero.mp3 | « Oh. C'est trop injuste ! » (P35, provisoire) | Voix de synthèse fabriquée par Claude avec SVOX Pico (logiciel libre, licence Apache 2.0), aucun extrait de dessin animé | hauteur × 1,32 |
 | what.mp3 | « What ? » (fourni par LiLoo le 30/12/2026) | Fichier `sandritschka123-what-609558.mp3` ; d'après son nom, Pixabay, sandritschka123 (licence Pixabay, à confirmer) | 0,55 → 1,32 s |
 
 **Caliméro** : l'audio envoyé par LiLoo le 30/12/2026 n'est pas dans ce dépôt public (origine inconnue, peut-être un extrait de dessin animé). Il se charge sur le téléphone de l'animateur avec « 📁 Fichier ».
 
-Sons à créditer (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), coupés et volume égalisé : Pep_Molina, jorickhoofd. Autres versions du 30/12/2026 au soir (dossier partagé `tclp/sons/p35b/`) : klaxon E = Freesound n°423990 (CC0) ; woohoo E = n°30996 (CC BY) ; woohoo F = n°719633 (CC BY) ; paillettes E = n°44164 (CC BY) ; colère E = n°343900 (CC0).
+Sons à créditer (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), coupés et volume égalisé : Pep_Molina, Stickinthemud. Autres versions du 30/12/2026 au soir (dossier partagé `tclp/sons/p35b/`) : klaxon E = Freesound n°423990 (CC0) ; woohoo E = n°30996 (CC BY) ; woohoo F = n°719633 (CC BY) ; paillettes D = montée puis descente, création originale de Claude ; colère D = n°178410 (jorickhoofd, CC BY) ; colère E = n°343900 (CC0).
 
 Pour remplacer un son par votre voix ou un fichier sans toucher au dépôt : télécommande › ⚙️ Réglages › « 🎙 Mes sons pour les réactions ». Autres choix proposés le 30/12/2026 : dossier partagé du projet `tclp/sons/p35/` : prout B = BigSoundBank n°1031, C = n°0866 ; klaxon B = n°0972 ; paillettes B = n°2090 ; woohoo B = Freesound n°449824 ; colère B = Freesound n°427972 ; peut-être B = voix de synthèse, C = Freesound n°170779.
 

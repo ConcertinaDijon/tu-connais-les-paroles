@@ -528,7 +528,7 @@ Rien à vérifier (documentation seulement).
 
 ## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
 - [ ] (LiLoo) Exporter le JSON, puis recharger la TV, la télécommande et tous les téléphones.
-- [ ] (LiLoo) Valider klaxon, woohoo, paillettes et colère refaits (autres choix dans le dossier partagé `tclp/sons/p35b/`).
+- [ ] (LiLoo) Sons des réactions choisis par LiLoo (30/12/2026) ; les écouter sur la TV (volume).
 - [ ] (LiLoo) « 🎙 Mes sons » : charger l'audio Caliméro avec « 📁 Fichier » ; l'entendre sur la TV et sur un téléphone.
 - [ ] (LiLoo) Réaction envoyée à un joueur : le son sort sur un vrai iPhone et un vrai Android (l'iPhone en mode silencieux peut rester muet).
 - [ ] (LiLoo) 🔇 Verrou sur un joueur pendant 5 minutes.

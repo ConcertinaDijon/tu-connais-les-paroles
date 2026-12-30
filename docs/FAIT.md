@@ -734,7 +734,7 @@ Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules
 ## Session 95 — 30/12/2026 (P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions)
 Une seule branche et une seule fusion pour les cinq prompts (choix de LiLoo).
 - P35 : huit nouvelles réactions (enregistrements libres, sources dans `sons/SOURCES.md`), grille de 12 boutons ; « Caliméro » et « Mais what ? » en voix de synthèse provisoires. ⚙️ Réglages › « 🎙 Mes sons » : LiLoo peut enregistrer sa voix à la place.
-- Retours de LiLoo (30/12, 21 h 53) : prout B, peut-être C, « What » fourni par LiLoo ; klaxon « bip biiip », woohoo, paillettes (chimes) et colère refaits ; « 📁 Fichier » dans « Mes sons ». `VERSION` 2026-12-30h.
+- Retours de LiLoo (30/12, 21 h 53) : prout B, peut-être C, « What » et colère fournis par LiLoo ; klaxon D (« bip biiip »), woohoo D et paillettes E (chimes) choisis par LiLoo ; « 📁 Fichier » dans « Mes sons ». `VERSION` 2026-12-30i.
 - P36 : 🔇 Verrou de 5 minutes sur les réactions d'un joueur ; réaction envoyée à un seul joueur.
 - P37 : « Préparez-vous ! » à chaque session, solo ou équipe en plein écran, dernier choix encadré. Remplace la ligne « Nouvelle session : tu joues comment ? ».
 - P38 : « 🎤 Chanter la suite » et « 🎵 Depuis le refrain » après la révélation, avec réglage du décalage.

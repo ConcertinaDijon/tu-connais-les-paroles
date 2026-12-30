@@ -68,7 +68,7 @@ $('cue-good').onclick = () => { cue('good'); sfxBusy = Date.now() + 2500; }; $('
    un effet toutes les 10 s par joueur, jamais pendant qu'un autre son joue (pas de cascade), coupées pendant un extrait de blind test.
    {t:'react', k, to?} : sans « to », la TV joue le son ; avec, seul le téléphone de ce joueur le joue ({t:'reaction', kind, emo, de, son?}). */
 const SFX_DUR = { applause: 2.6, rires: 3, huees: 3, tambour: 3, suspense: 3, fanfare: 3, ohnon: 2.3, bisou: 1.2, trombone: 2.7, buzzer: 1,
-  prout: 1.3, peutetre: .8, klaxon: 1, woohoo: 2.3, paillettes: 3, colere: 2.6, calimero: 1.5, what: .9 };   // durées de sons/*.mp3 (3 s au plus)
+  prout: 1.3, peutetre: .8, klaxon: 1, woohoo: 2.3, paillettes: 3, colere: 1.8, calimero: 1.5, what: .9 };   // durées de sons/*.mp3 (3 s au plus)
 const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'trombone', emo: '😜' }, rire: { kind: 'rires', emo: '😂' }, coeur: { kind: 'bisou', emo: '😘' },
   prout: { kind: 'prout', emo: '💨' }, peutetre: { kind: 'peutetre', emo: '🤔' }, klaxon: { kind: 'klaxon', emo: '🚗' }, woohoo: { kind: 'woohoo', emo: '🥳' },
   paillettes: { kind: 'paillettes', emo: '✨' }, colere: { kind: 'colere', emo: '😡' }, calimero: { kind: 'calimero', emo: '🐣' }, what: { kind: 'what', emo: '🤨' } };
