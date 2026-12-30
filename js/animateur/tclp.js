@@ -60,7 +60,7 @@ function autoPick(lines, l = level(), de = 0.3, a = 0.85, min = 0) {
 }
 function lyricsScene() {
   const s = cours('lyrics');
-  return { mode: 'lyrics', lyrics: Object.assign({ lrc: s.lrc }, L, { multi: undefined, propDe: undefined, mises: undefined }), verdict: L.verdict || null };
+  return { mode: 'lyrics', lyrics: Object.assign({ lrc: s.lrc }, L, { multi: undefined, propDe: undefined, envoye: undefined, mises: undefined }), verdict: L.verdict || null };
 }
 function newRound(keepHide) {
   const s = cours('lyrics');
@@ -189,7 +189,8 @@ function onCandWords(pid, m) {
   const text = [dit, ...(Array.isArray(m.alts) ? m.alts.slice(0, 4).map(x => clip(x, 200)) : [])].find(x => verifierMots(x).win) || dit;
   f.value = text;
   const who = (data.players[pid] || {}).pseudo || 'Candidat';
-  if (lmode() === 'equipe') { L.propDe = { pid, nom: who, txt: text }; schedulePush(); }
+  L.envoye = pid; schedulePush();                       // il a fini : il peut proposer une chanson (P39)
+  if (lmode() === 'equipe') L.propDe = { pid, nom: who, txt: text };
   const h = $('l-heard'); h.textContent = '📝 ' + who + ' a envoyé : « ' + dit + ' »' + (text !== dit ? ' (dictée comprise : « ' + text + ' »)' : ''); h.classList.remove('hidden');
   toPlayer(pid, { t: 'lack', key: m.key, ok: true, text: dit });
   if (data.settings.lDirect) showProp(); else { renderStep(); notice('📝 ' + who + ' a envoyé sa réponse : touchez 📺 Afficher.'); }
@@ -239,7 +240,7 @@ function fermerMises() {
 function miseNiveau(k) {
   const M = L.mises, l = LEVELS[M.ordre[k]]; M.k = k;
   Object.assign(L, { key: TCLP.uid(), level: levelText(l), pts: l.pts, hideIndex: M.plan[k], hideWords: l.cache, hideLines: l.lignes, hints: 0, proposal: '', check: null, revealAll: false,
-    continued: false, stopped: false, verdict: null, multi: null, propDe: null });
+    continued: false, stopped: false, verdict: null, multi: null, propDe: null, envoye: null });
 }
 function renderMises() {
   const M = L && L.mises, el = $('l-mises'); $('l-panel').dataset.mise = !M ? '' : M.open ? 'open' : 'jeu';
@@ -422,7 +423,7 @@ function renderLyricsPanel() {
     const i = Number(d.dataset.line);
     if (L.mises) { if (L.mises.open || (L.multi && L.multi.res)) return; L.mises.plan[L.mises.k] = i; L.hideIndex = i; }
     else { L.hideIndex = i; s.hideIndex = i; s.hideManual = true; save(); }
-    cancelQuiz(); chronoStop(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null; L.multi = L.propDe = null;
+    cancelQuiz(); chronoStop(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null; L.multi = L.propDe = L.envoye = null;
     pushLyrics();
   });
   highlightLine();

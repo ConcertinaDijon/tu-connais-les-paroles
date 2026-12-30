@@ -189,6 +189,7 @@
     if (m.t === 'sgInfo') sgSay(m.msg);
     if (m.t === 'ackSuggest') {
       sgSay(!m.ok ? '⚠ ' + (m.reason || 'Proposition refusée.')
+        : m.discret ? `✓ Proposition envoyée à l'animateur (${m.jeu}).`
         : m.cat ? `✓ Toute la catégorie « ${m.cat} » est proposée (${m.jeu}) : l'animateur est prévenu.`
         : m.theme ? (m.aLancer ? `✓ Elle est déjà dans la thématique « ${m.theme} » (${m.jeu}) : l'animateur est prévenu, il lancera cette thématique.` : `✓ Elle est déjà dans la thématique « ${m.theme} », en cours (${m.jeu}) : elle passera bientôt !`)
         : `✓ Ajoutée (${m.jeu}). Recherche de la vidéo et des paroles…`);
@@ -618,6 +619,10 @@
   };
   [$('a-title'), $('a-artist')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('a-send').click(); }));
 
+  /* Proposer dès qu'on a fini de jouer (P39) : state.suggest = {ok, reason, manche, par: {pid: raison ou ''}} */
+  let sgFerme = '', sgFini = false, sgT = null, sgTouche = false;
+  ['input', 'click'].forEach(x => $('tab-kara').addEventListener(x, () => { sgTouche = true; }));
+  const sgRegle = () => { const s = (state && state.suggest) || { ok: true }, r = s.par && s.par[me.id]; return r == null ? s : { ok: !r, reason: r, manche: s.manche }; };
   /* ---------- Onglets ---------- */
   function setTab(t) {
     tab = t;
@@ -697,7 +702,12 @@
       }
     }
     renderEquipe(); renderPrep();
-    const rule = (state && state.suggest) || { ok: true };
+    const rule = sgRegle();
+    if (rule.manche && rule.ok && sgFerme && sgFerme === state.mode && state.suggestOpen !== false) { clearTimeout(sgT); sgT = setTimeout(() => { if (sgRegle().manche && sgRegle().ok && tab === 'jeu') { sgFini = true; sgTouche = false; setTab('kara'); render(); } }, 1800); }      // le temps de lire « Réponse validée »
+    if (!rule.manche && sgFini && !sgTouche && tab === 'kara') setTab('jeu');       // révélation : on montre le résultat, sauf s'il est en train de proposer
+    if (!rule.manche || !rule.ok) sgFini = false;
+    sgFerme = rule.manche && !rule.ok ? state.mode : '';
+    $('sg-fini').classList.toggle('hidden', !sgFini);
     const singing = !!(state && [].concat(state.singing || []).includes(me.id));
     const open = (!state || state.suggestOpen !== false) && rule.ok && !singing;
     $('sg-closed').textContent = singing ? 'Tu es en train de chanter : laisse les autres proposer !' : (state && state.suggestOpen === false) ? 'Les propositions sont fermées pour le moment.' : (rule.reason || 'Les propositions sont fermées pour le moment.');

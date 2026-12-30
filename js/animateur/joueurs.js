@@ -46,6 +46,28 @@ function poserChanteurs(s, choix, pid) {                  // choix reçu du tél
   if (choix === 'tous') { s.tous = true; s.singer = 'Tout le monde'; return; }
   s.singers = ids.length ? ids : [pid]; s.singer = nomsDe(s.singers);
 }
+/* Proposer pendant une session (P39) : la règle est individuelle. Pendant une manche (extrait de blind test, ligne à trouver au TCLP), seul celui
+   qui n'a plus rien à répondre peut proposer. pid null = joueur inconnu : fermé pendant toute manche. */
+const enManche = () => !!blindListening() || (scene.mode === 'lyrics' && !!L && !(L.revealAll || L.continued));
+function resteARepondre(pid) {                             // '' = il a fini (ou ne joue pas), sinon la raison
+  if (scene.mode === 'blind') {
+    if (!B || !B.open || pid && pid === ownerOf('blind')) return '';
+    if (!pid) return 'Blind test en cours : tu pourras proposer une chanson dès que tu auras trouvé, ou après la révélation.';
+    if (buzzOn()) return bzReste(bzOf()).length ? 'Blind test en cours : tu pourras proposer une chanson quand le titre sera trouvé, ou après la révélation.' : '';
+    const e = blindEff(pid), a = B.answers[pid];           // à l'écrit, une réponse validée ne se complète plus ; au micro, si
+    return blindDone(pid) || (e && (e.t || e.a) && a && !a.voice) ? '' : 'Blind test en cours : tu pourras proposer une chanson dès que tu auras trouvé, ou après la révélation.';
+  }
+  if (!pid) return 'Une manche « Tu connais les paroles ? » est en cours : patiente un peu.';
+  if (L.mises && L.mises.open) return L.mises.bets[pid] != null ? '' : 'Choisis d\'abord ta mise dans l\'onglet Jeu : tu pourras proposer une chanson juste après.';
+  if (Q) return !Q.open || Q.answers[pid] ? '' : 'Réponds d\'abord au quiz dans l\'onglet Jeu : tu pourras proposer une chanson juste après.';
+  if (L.hideIndex == null || L.check || !candIds().includes(pid)) return '';
+  const fait = chacun() ? L.multi && (L.multi.res || (L.multi.rep || {})[pid]) : lmode() === 'equipe' ? L.propDe : L.envoye === pid;
+  return fait ? '' : 'C\'est à toi de jouer : envoie d\'abord ta réponse dans l\'onglet Jeu, tu pourras proposer une chanson juste après.';
+}
+/* Pendant une manche, la réponse à une proposition ne dit jamais si la chanson est déjà dans la liste (elle pourrait être celle qui passe, ou
+   une des suivantes) : même message pour tous. Chansons ignorées parce que déjà là : comptées ici pour la limite et les doublons. */
+let discretes = {};
+const discretesDe = pid => discretes[pid] || (discretes[pid] = []);
 function suggestRule(pid) {
   if (data.settings.suggestOpen === false) return { ok: false, reason: 'Les propositions sont fermées pour le moment.' };
   if (scene.mode === 'karaoke') {
@@ -53,9 +75,8 @@ function suggestRule(pid) {
     if (pid && cur && !cur.done && !cur.tous && chanteursDe(cur).includes(pid)) return { ok: false, reason: 'Tu es en train de chanter : laisse les autres proposer !' };
     return { ok: true };
   }
-  if (scene.mode === 'blind' && scene.blind && !scene.blind.revealed) return { ok: false, reason: 'Blind test en cours : tu pourras proposer une chanson après la révélation.' };
-  if (scene.mode === 'lyrics' && L && !(L.revealAll || L.continued)) return { ok: false, reason: 'Une manche « Tu connais les paroles ? » est en cours : patiente un peu.' };
-  return { ok: true };
+  const r = enManche() ? resteARepondre(pid) : '';
+  return r ? { ok: false, reason: r } : { ok: true };
 }
 /* Langue d'une chanson (P25) : song.lang si l'animateur l'a choisie, sinon celle des listes fournies (TCLP_LANGUES), sinon français. */
 const languesListes = new Map(Object.entries(typeof TCLP_LANGUES === 'undefined' ? {} : TCLP_LANGUES).flatMap(([l, t]) => t.map(x => { const [titre, artiste] = x.split('|'); return [TCLP.simplify(titre) + '|' + TCLP.simplify(artiste), l]; })));
@@ -64,6 +85,7 @@ const langDe = s => s && TCLP.LANGUES[s.lang] ? s.lang : langAuto(s);
 function schedulePush() { clearTimeout(pushT); pushT = setTimeout(pushPlayers, 150); }
 const FILE_MAX = 40;                                    // chansons de la file du karaoké envoyées aux joueurs
 function pushPlayers() {
+  if (!enManche()) discretes = {};
   if (!conn || !conn.open) return;
   let blind = null;
   if (scene.mode === 'blind' && scene.blind && B) {
@@ -81,7 +103,7 @@ function pushPlayers() {
   const quiz = scene.mode === 'lyrics' && Q ? { key: Q.key, n: (data.cur.lyrics || 0) + 1, open: Q.open, choices: Q.choices, left: quizLeft(), answer: Q.open ? null : Q.answer, results: Q.results } : null;
   const curK = cours('karaoke');
   const ses = Object.entries(sessions()).filter(([, c]) => c && c.active).sort((a, b) => (b[1].startedAt || 0) - (a[1].startedAt || 0))[0];
-  send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), prep: prepVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, queueN: file.length, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
+  send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), prep: prepVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, queueN: file.length, board, suggestOpen: data.settings.suggestOpen !== false, suggest: Object.assign(suggestRule(null), { manche: enManche(), par: Object.fromEntries(playersArr().filter(p => p.pseudo && p.online).map(p => [p.id, suggestRule(p.id).reason || ''])) }),
     singing: scene.mode === 'karaoke' && curK && !curK.done && !curK.tous ? chanteursDe(curK) : [],
     react: reactRule(), verrous: verrousVue(),
     lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
@@ -154,10 +176,11 @@ function onPlayer(pid, m) {
     if (raw && !yt) return nak('Ce lien YouTube n\'est pas reconnu (laisse vide si tu n\'en as pas).');
     // Chanson déjà dans la base de ce jeu : on dit au joueur dans quelle thématique elle est, et on prévient l'animateur qu'il faudra la lancer
     const deja = data[game].find(x => memeTitre(x, title, artist) && !(game === 'karaoke' && x.done));
+    if (enManche() && game !== 'karaoke') return proposerDiscret(pid, p, m, { game, title, artist, yt, deja, nak });
     const theme = deja ? themeDe(deja) : '', dansTheme = theme ? ` (thématique « ${theme} »)` : '';
     if (deja && dejaJouee(game, deja)) return nak('Cette chanson a déjà été jouée' + dansTheme + '.');
     if (deja && deja.suggestedBy) return nak((deja.suggestedBy === pid ? 'Tu as déjà proposé cette chanson' : (deja.proposePar || 'Un autre joueur') + ' a déjà proposé cette chanson') + dansTheme + '.');
-    const mine = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid).length;
+    const mine = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid).length + discretesDe(pid).length;
     if (mine >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
     if (deja) {                                // la proposition est rattachée à la chanson existante (règles du proposeur, P10)
       deja.suggestedBy = pid; deja.proposePar = p.pseudo;
@@ -171,6 +194,14 @@ function onPlayer(pid, m) {
       if (incomplete(game, deja)) aCompleter(game, deja.id, pid);
       return;
     }
+    const { s, catOk } = ajouterProposition(pid, p, m, { game, title, artist, yt });
+    const pos = data[game].filter(x => x.suggestedBy && !x.done && !x.joue).length;
+    toPlayer(pid, { t: 'ackSuggest', ok: true, pos, jeu: SGAMES[game] });
+    notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]}${catOk ? ' · 🏷 ' + catOk : ''}${s.singer && s.singer !== p.pseudo ? ' · 🎤 ' + s.singer : ''})`);
+    aCompleter(game, s.id, pid);
+  }
+}
+function ajouterProposition(pid, p, m, { game, title, artist, yt }) {
     const ses = sessions()[game], cat = clip(m.cat, 80), catOk = cat && catThemes(game).has(cat) ? cat : '';
     const s = { id: TCLP.uid(), yt: yt || '', title, artist, start: 0, singer: game === 'karaoke' ? p.pseudo : '', suggestedBy: pid, proposePar: p.pseudo,
       duration: 0, lrc: '', session: ses && ses.active && ses.name ? ses.name : PROPOSITIONS };
@@ -179,11 +210,20 @@ function onPlayer(pid, m) {
     if (catOk) { s.catProp = catOk; if (catOk !== s.session) s.aussi = [catOk]; }      // jouée comme les autres propositions, et rangée aussi dans la catégorie choisie
     data[game].push(s); synchro.autoriser(synchro.nom(s));
     save(); render();
-    const pos = data[game].filter(x => x.suggestedBy && !x.done && !x.joue).length;
-    toPlayer(pid, { t: 'ackSuggest', ok: true, pos, jeu: SGAMES[game] });
-    notice(`🆕 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]}${catOk ? ' · 🏷 ' + catOk : ''}${s.singer && s.singer !== p.pseudo ? ' · 🎤 ' + s.singer : ''})`);
-    aCompleter(game, s.id, pid);
-  }
+    return { s, catOk };
+}
+// Proposition pour le blind test ou le TCLP pendant une manche : rien dans la réponse, ni dans son délai, ne dépend de la liste de l'animateur
+function proposerDiscret(pid, p, m, { game, title, artist, yt, deja, nak }) {
+  const cur = cours(game), l = discretesDe(pid), encours = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid && !l.some(y => y.id === x.id));
+  if (l.some(x => x.game === game && memeTitre(x, title, artist)) || (deja && deja !== cur && deja.suggestedBy === pid)) return nak('Tu as déjà proposé cette chanson.');
+  if (encours.length + l.length >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
+  let s = null;
+  if (!deja) s = ajouterProposition(pid, p, m, { game, title, artist, yt }).s;
+  else if (deja !== cur && !deja.suggestedBy && !dejaJouee(game, deja)) { deja.suggestedBy = pid; deja.proposePar = p.pseudo; deja.rattachee = true; stat(pid, 'pr'); s = deja; save(); render(); }
+  l.push({ game, title, artist, id: s ? s.id : '' });
+  toPlayer(pid, { t: 'ackSuggest', ok: true, jeu: SGAMES[game], discret: true });
+  notice(hostOn() ? `🙋 ${p.pseudo} propose une chanson (${SGAMES[game]}).` : `🙋 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]})${deja ? ' : déjà dans la liste, on ne le lui dit pas pendant la manche' : ''}.`);
+  if (s && incomplete(game, s)) aCompleter(game, s.id, null);
 }
 
 /* ---------- Catalogue pour proposer (P27) ----------
@@ -194,10 +234,10 @@ function onPlayer(pid, m) {
    {t:'cat', n, game, q}            → {t:'cat', n, game, q, total, l:[[titre, artiste, catégorie]]} (CAT_MAX résultats)
    n = numéro de la demande, renvoyé tel quel ; closed = raison quand les propositions sont fermées (blind test en cours…). */
 const CAT_PAGE = 60, CAT_MAX = 40, CAT_AUTRES = 'Autres chansons de l\'animateur';
-const catCache = {};
+const catCache = {};                                    // pendant une manche (P39) : listes fournies seulement, sans celles de l'animateur, qui trahiraient les chansons à venir
 const cleTitre = (t, a) => TCLP.simplify(t || '') + '|' + TCLP.simplify(a || '');
-function catThemes(game) {                              // Map catégorie → [{title, artist, k}] : listes fournies + base de l'animateur
-  const c = catCache[game]; if (c && Date.now() - c.at < 5000) return c.m;
+function catThemes(game, seules) {                              // Map catégorie → [{title, artist, k}] : listes fournies + base de l'animateur
+  const cle = game + (seules ? ':seules' : ''), c = catCache[cle]; if (c && Date.now() - c.at < 5000) return c.m;
   const m = new Map(), vus = new Set(), g = game === 'lyrics' ? 'tclp' : game;
   const mettre = (nom, title, artist) => {
     const k = cleTitre(title, artist); vus.add(k);
@@ -206,18 +246,18 @@ function catThemes(game) {                              // Map catégorie → [{
   };
   LLIST.forEach(t => (g === 'blind' ? t.blind : allTitles(t, g)).forEach(l => { const s = champsLigne(l); if (s.title && !synchro.estBannie(s)) mettre(t.nom, s.title, s.artist); }));
   const groupes = new Set([PROPOSITIONS, 'Tous les thèmes', ...LFAM.map(f => f.nom)]), reste = [];     // familles chargées entières : leurs titres sont déjà dans leurs thèmes
-  synchro.toutes(game).forEach(s => {
+  if (!seules) synchro.toutes(game).forEach(s => {
     if (!s.title || synchro.estBannie(s)) return;
     const noms = [s.session, ...(s.aussi || [])].filter(n => n && !groupes.has(n));
     if (noms.length) noms.forEach(n => mettre(n, s.title, s.artist)); else reste.push(s);
   });
   reste.forEach(s => { if (!vus.has(cleTitre(s.title, s.artist))) mettre(CAT_AUTRES, s.title, s.artist); });
   const r = new Map([...m].map(([nom, l]) => [nom, [...l.values()].sort((a, b) => a.title.localeCompare(b.title, 'fr'))]));
-  catCache[game] = { at: Date.now(), m: r };
+  catCache[cle] = { at: Date.now(), m: r };
   return r;
 }
-function catFamilles(game) {
-  const m = catThemes(game), dans = new Set(), l = LFAM.map(f => ({ nom: f.nom, l: f.ids.map(id => (LLIST.find(t => t.id === id) || {}).nom).filter(n => m.has(n)) }));
+function catFamilles(game, seules) {
+  const m = catThemes(game, seules), dans = new Set(), l = LFAM.map(f => ({ nom: f.nom, l: f.ids.map(id => (LLIST.find(t => t.id === id) || {}).nom).filter(n => m.has(n)) }));
   l.forEach(f => f.l.forEach(n => dans.add(n)));
   l.push({ nom: '📋 Listes de l\'animateur', l: [...m.keys()].filter(n => !dans.has(n)) });
   return l.filter(f => f.l.length).map(f => ({ nom: f.nom, l: f.l.map(n => [n, m.get(n).length]) }));
@@ -225,7 +265,7 @@ function catFamilles(game) {
 function onCat(pid, m) {
   const game = SGAMES[m.game] ? m.game : 'karaoke', r = { t: 'cat', n: m.n, game };
   const rule = suggestRule(pid); if (!rule.ok) return toPlayer(pid, Object.assign(r, { closed: rule.reason }));
-  const themes = catThemes(game);
+  const seules = enManche() && game !== 'karaoke', themes = catThemes(game, seules);
   if (m.q != null) {
     const q = TCLP.simplify(clip(m.q, 60)), mots = q.split(' ').filter(Boolean), vus = new Set(), l = [];
     if (mots.length) themes.forEach((ss, nom) => ss.forEach(s => {
@@ -239,7 +279,7 @@ function onCat(pid, m) {
     const l = themes.get(m.theme) || [], de = Math.max(0, Math.floor(Number(m.de)) || 0);
     return toPlayer(pid, Object.assign(r, { theme: m.theme, de, total: l.length, l: l.slice(de, de + CAT_PAGE).map(s => [s.title, s.artist]) }));
   }
-  toPlayer(pid, Object.assign(r, { fams: catFamilles(game) }));
+  toPlayer(pid, Object.assign(r, { fams: catFamilles(game, seules) }));
 }
 /* Catégorie entière demandée par un joueur : data.demandes[jeu][catégorie] = {pid, pseudo, at}. Rappel dans la carte « Thème de la
    session » jusqu'à son lancement. Les chansons ne sont PAS marquées suggestedBy : le joueur n'a choisi aucun titre, il garde ses points. */
@@ -315,7 +355,7 @@ async function completer(game, id, pid) {
   save(); render();
   const manque = [!s.yt && !s.media ? 'la vidéo' : '', game !== 'blind' && !(s.lrc || '').trim() ? 'les paroles' : ''].filter(Boolean).join(' et ');
   notice(manque ? `⚠ « ${s.title} » : ${manque} à trouver` + (souci ? ' · ' + souci : '') : `✓ « ${s.title} » prête (${SGAMES[game]})`);
-  if (pid) toPlayer(pid, { t: 'sgInfo', msg: manque ? `« ${s.title} » est ajoutée ; l'animateur doit encore trouver ${manque}.` : `✓ « ${s.title} » est prête !` });
+  if (pid && !(enManche() && game !== 'karaoke')) toPlayer(pid, { t: 'sgInfo', msg: manque ? `« ${s.title} » est ajoutée ; l'animateur doit encore trouver ${manque}.` : `✓ « ${s.title} » est prête !` });
 }
 const MAX_PENDING = 3;
 // Même chanson : titre identique (sans accents ni ponctuation) et artiste compatible (le joueur peut ne pas le donner)
