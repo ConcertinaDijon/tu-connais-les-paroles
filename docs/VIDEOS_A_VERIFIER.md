@@ -77,3 +77,17 @@ Introuvables : **retirés des listes le 27/12/2026** à la demande de LiLoo (ses
 - [x] (retiré) Juste un peu d'amour – Pascal Obispo (33) : chanson collective de 2024 (Obispo, Le Forestier, Jonasz, Sanson, Féfé), pas un titre d'Obispo seul ; à remplacer ou à corriger en artiste.
 - [x] (retiré) Laissez-nous respirer – Florent Pagny (34) : single de 1988 absent des plateformes (seulement des reprises et une archive télé).
 - [x] (retiré) Finesse – Bruno Mars (36) : seuls le remix avec Cardi B et des reprises apparaissent ; la version de l'album *24K Magic* n'a pas été trouvée.
+
+## Thème « Chansons Disney » (59) : liens du 30/12/2026 (P40)
+
+Choix particuliers à écouter :
+- [ ] Pour les hommes (Vaiana) et Sous les apparences (Encanto) : vidéos « Audio Only » de la chaîne officielle Disney Music France (pas d'Art Track trouvé).
+- [ ] Un poco loco et Ne m'oublie pas (Coco) : bande originale française (Andrea Santamaria) ; « Ne m'oublie pas » est la version « Retrouvailles », courte (1:14).
+- [ ] Heigh-Ho et Un jour, mon prince viendra (Blanche-Neige) : enregistrements français de la bande originale (album de 1997 ; Rachel Pignot pour Blanche-Neige).
+- [x] Il en faut peu pour être heureux et Belle : mêmes liens que dans la liste 08, déjà validés par LiLoo.
+
+Introuvables en audio officiel de la version française du film, donc absents du thème (seulement des reprises, des extraits du film ou des vidéos à paroles) :
+- [ ] Hercule : De zéro en héros, Jamais je n'avouerai, Le monde qui est le mien. Aucun titre d'Hercule dans le thème.
+- [ ] Tarzan : Toujours dans mon cœur, Entre deux mondes, Enfant de l'homme (Phil Collins). Seul « Je veux savoir » a été trouvé.
+- [ ] Le Livre de la jungle : Être un homme comme vous, Aie confiance.
+- [ ] Mary Poppins : Supercalifragilisticexpialidocious (l'audio officiel de la liste 08 est en anglais).

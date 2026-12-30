@@ -499,3 +499,7 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Rien à vérifier (documentation seulement).
+
+## Session 88 — 30/12/2026 (thème « Chansons Disney », P40)
+- [ ] (LiLoo) Charger « Chansons Disney » en blind test puis « 🔍 Tester les vidéos » : la lecture dans l'appli n'a pas pu être essayée d'ici (surtout « Pour les hommes » et « Sous les apparences », chaîne Disney Music France).
+- [ ] (LiLoo) Karaoké et TCLP Disney : « ⬇ Paroles manquantes », puis vérifier que les paroles trouvées sont bien en français et calées sur l'audio.
