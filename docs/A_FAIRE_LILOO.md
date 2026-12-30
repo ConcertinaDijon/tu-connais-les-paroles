@@ -47,7 +47,7 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] **USDB** (base de chansons UltraStar) : fichiers texte avec paroles et notes, pas des vidéos ; pas encore lisibles par l'appli (amélioration possible).
 - [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande. **Le titre et l'artiste sont indispensables** : ils servent à corriger les réponses des joueurs (variantes possibles avec « / », ex. `Daft Punk / Thomas Bangalter`).
 - [ ] Compléter avec « ⬇ Paroles manquantes », puis trouver ou créer les fichiers **.lrc** restants pour Tu connais les paroles ? (une ligne = `[mm:ss.xx]texte`).
-- [x] (sans objet, session 81 : les joueurs créent leur équipe sur leur téléphone) Créer les équipes dans l'onglet Scores.
+- [ ] Lancer la soirée avec **▶ Partie** et choisir le mode : solo, équipes ou binômes aléatoires. En équipes, chacun crée ou rejoint la sienne sur son téléphone (sessions 81 à 83).
 - [ ] Préparer le **⭐ programme de la soirée** : dans chaque jeu, carte 🎬, toucher ☆ sur les thèmes voulus puis ↑ pour les ranger (session 61).
 - [ ] Pour jouer au blind test sans maître du jeu : cocher « 🙋 Je joue aussi » et choisir pseudo et avatar (session 60).
 - [ ] **Exporter** les données (bouton ⚙️ Réglages) et garder le fichier `.json` en sauvegarde (le programme ⭐ et l'avancement des thèmes y sont inclus).
@@ -60,3 +60,10 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 ## Recherche automatique des vidéos (session 35)
 Fait le 25/12 (clé restreinte à YouTube Data API v3 et à `https://concertinadijon.github.io/*`, enregistrée sur le téléphone de l'animateur). Sur un autre appareil animateur, il faudra la recoller (elle n'est ni exportée ni synchronisée).
 - [x] (25/12, avec Claude) Sur console.cloud.google.com : créer un projet, activer « YouTube Data API v3 », créer une clé API (gratuite), la coller dans ⚙️ Réglages → Recherche automatique. Conseil : restreindre la clé à cette API et à l'adresse du site. Ne jamais la mettre dans le dépôt.
+
+## Répétition avant le 31/12/2026 (sessions 79 à 83)
+Recharger d'abord la page de la TV, la télécommande et tous les téléphones. Les 4 essais essentiels ; la liste complète (10 essais) est en tête de `docs/A_VERIFIER.md` (⭐).
+- [ ] **TCLP avec des mises**, une vraie chanson YouTube, sur la vraie TV : les arrêts tombent-ils au bon moment, la chanson repart-elle ?
+- [ ] **Karaoké à deux** : chaque chanteur reçoit sa propre note.
+- [ ] **Équipes, binômes, puis équipes** (▶ Partie › ✔ Enregistrer) : chacun retrouve son équipe.
+- [ ] **🏁 Terminer la partie** : écran de fin sur la TV, tableau souvenir sur les téléphones.

@@ -1,6 +1,6 @@
 # Ce qu'il reste à faire (par priorité)
 
-> Bilan du 30/12/2026 (session 84) : prompts P1 à P14, P17 et P19 à P27 faits ; restent P15, P16 et P18, à faire **après** la soirée.
+> Bilan du 30/12/2026 (session 84) : prompts P1 à P14, P17, P19 à P28 faits ; restent P15, P16 et P18, à faire **après** la soirée, et P29 (revue du code, en cours dans un autre fil).
 
 ## Avant la soirée (priorité haute)
 - [ ] LiLoo : les 10 essais ⭐ en tête de `docs/A_VERIFIER.md` (répétition générale d'environ 45 min).
