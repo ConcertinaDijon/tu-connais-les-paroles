@@ -658,3 +658,10 @@ Demande de LiLoo.
 - Partie finie en solo ou en binômes : l'écran de fin ne classe que les équipes qui ont marqué des points ensemble.
 - Joueur arrivé après le tirage : il joue seul jusqu'au tirage suivant, même s'il avait une équipe.
 - Seule la télécommande change (`VERSION` inchangée). Test complété : `docs/test-e2e-mises.mjs` ; `equipes`, `partie` et `douze` relancés, réussis.
+
+## Session 84 — 30/12/2026 (point sur la qualité du code)
+Demande de LiLoo. Aucun code modifié. Rapport : https://claude.ai/artifact/7BaCdaeSDXbvfcc4vfe7Au
+- Presque aucun doublon (un passage de 3 lignes) et une dizaine de lignes mortes : `incoherentes`, `logReady`, `click` (remote.js), `candPrev` (remote.js) et `answeredKey` (player.js) écrits mais jamais lus, `avatarName` (avatars.js, généré), `.gsl` (style.css).
+- Téléphone simulé (processeur 6 fois plus lent), 12 joueurs, 300 chansons par jeu : `render()` 1,3 s, dont `renderBase()` 0,5 s et `renderList()` 0,26 s par jeu, même cachés ; `pstate` 38 Ko par joueur, à cause de la file du karaoké. Avec 60 chansons : 0,4 s et 9 Ko.
+- Essai hors du dépôt (listes et base dessinées seulement si leur onglet est affiché, file limitée à 40) : 0,12 s et 7 Ko.
+- TV : environ 9 % du processeur simulé au blind test, rien à alléger.

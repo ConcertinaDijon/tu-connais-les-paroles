@@ -467,3 +467,7 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 ## Session 83 — 30/12/2026 (chacun retrouve son équipe après les binômes)
 - [ ] (LiLoo) Équipes, puis binômes, puis équipes sur les vrais téléphones : chacun retrouve la sienne (recharger la télécommande avant).
 - [x] (test auto) Même chose après deux tirages et une télécommande rechargée, et à la fin de la partie.
+
+## Session 84 — 30/12/2026 (point sur la qualité du code)
+- [ ] (LiLoo) Vitesse réelle de la télécommande sur le téléphone et la tablette avec la vraie base : les mesures sont simulées, sans YouTube ni Freebox.
+- [ ] Prompts P28 et P29 : l'essai n'a pas passé la série complète de tests.

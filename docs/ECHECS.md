@@ -266,3 +266,7 @@
 
 ## Session 83 — 30/12/2026 (chacun retrouve son équipe après les binômes)
 - Rendre les équipes aux joueurs à la fin d'une partie en binômes faisait apparaître une « Équipe de la soirée » calculée sur le karaoké seul : `finVue()` ne garde que celles qui ont leurs propres points.
+
+## Session 84 — 30/12/2026 (point sur la qualité du code)
+- `jscpd` ignore par défaut les fichiers de plus de 1 000 lignes (donc `remote.js`) et annonce « 0 doublon » : ajouter `--max-lines 20000 --max-size 5mb`.
+- Classes CSS construites en JavaScript (`'cols' + n`, `n${i}`, `p${i}`) : une recherche du nom complet les croit inutilisées. Ne pas les supprimer.
