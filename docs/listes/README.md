@@ -66,3 +66,7 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Des titres en un seul mot](56-un-seul-mot.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
 - [À chanter à tue-tête](57-a-tue-tete.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
 - [Soleil, pluie et clair de lune](58-ciel-et-meteo.md) : 30 blind test, 5 karaoké, 5 TCLP (chansons reprises des autres listes)
+- [Chansons françaises des années 2000](60-chansons-francaises-2000.md) : 41 blind test, 11 karaoké, 12 TCLP
+- [Chansons françaises des années 2010](61-chansons-francaises-2010.md) : 36 blind test, 11 karaoké, 11 TCLP
+- [Chansons françaises des années 2020](62-chansons-francaises-2020.md) : 31 blind test, 9 karaoké, 9 TCLP
+- [Chansons Disney](59-chansons-disney.md) : 38 blind test, 8 karaoké, 8 TCLP (version française ; l'artiste est le film)

@@ -684,7 +684,20 @@ Demande de LiLoo : toutes, l'une après l'autre, avant la soirée. Aucun changem
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Demande de LiLoo. Aucun code modifié. Prompts P34 à P43 en tête de `docs/PROMPTS.md`. `CLAUDE.md` : version française pour les chansons de films.
 
-## Session 88 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+## Session 88 — 30/12/2026 (thème « Chansons Disney », P40)
+- Thème 59 « Chansons Disney » (`docs/listes/59-chansons-disney.md`, famille « Écran et scène ») : 38 titres de blind test, 8 karaoké, 8 TCLP, tous en version française ; 28 nouvelles chansons, 10 déjà dans la liste 08 (mêmes liens). L'« artiste » est le film.
+- Chaque lien contrôlé sur sa fiche YouTube : titre, film (album), chaîne, durée, disponible en France. `durees.tsv` complété, `js/listes.js` régénéré. Aucune parole ajoutée, aucun code de l'appli modifié.
+- Introuvables et choix particuliers : `docs/VIDEOS_A_VERIFIER.md`.
+
+## Session 89 — 30/12/2026 (chansons françaises 2000, 2010, 2020, P41)
+Demande de LiLoo. Aucun code de l'appli modifié (`VERSION` inchangée) : seules les listes changent.
+- Thèmes **60** (années 2000 : 41 blind test, 11 karaoké, 12 TCLP), **61** (années 2010 : 36, 11, 11) et **62** (années 2020 : 31, 9, 9), dans la famille « Français : années 90 à aujourd'hui ». 108 chansons absentes de l'appli, jamais deux titres de suite du même artiste, durées ajoutées.
+- Audio officiel pour chaque titre (notice « Provided to YouTube by », chaîne de l'artiste).
+- Dates : année lue sur la notice de l'audio, sinon Wikipédia ou NRJ. Une seule sans source lue : Comme des enfants (Cœur de pirate, premier album, 2008 de mémoire).
+- Titres de 2024 et 2025 laissés à P43 (Ceux qu'on était, Recommence-moi, Ma meilleure ennemie, Imagine, maman).
+- Tests : `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles` et `charger-liste` réussis (les autres non relancés, à la demande de LiLoo de réduire les tests).
+
+## Session 90 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
 Demande de LiLoo (reprise d'une session coupée, dont rien n'avait été envoyé). `VERSION` = 2026-12-30c.
 - **Télécommande, Blind test** : ▶ Extrait, ↺ Réécouter et +10 s forment une ligne tout en haut de l'onglet, visible sans défiler. Quand un joueur buzze, la carte de jugement passe devant, puis la ligne reprend sa place.
 - **Joueurs** : le nom proposé à la première connexion est « Jean Bonnot » (il n'apparaissait que dans `player.html`).

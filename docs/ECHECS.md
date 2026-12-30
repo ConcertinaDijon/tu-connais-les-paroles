@@ -288,6 +288,15 @@
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Rien à signaler.
 
-## Session 88 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+## Session 88 — 30/12/2026 (thème « Chansons Disney », P40)
+- `tools/cherche_audio.py` : 403 dès la première recherche. Solution : outil Firecrawl, fournisseur `youtube-com` : `videos/search_videos` (`hl: fr`, `gl: FR`, ajouter « Topic » à la recherche) puis `videos/video_details`, qui donne la description « Provided to YouTube by » (album, interprètes, traducteur) **et la durée**, contrairement à la recherche web.
+- Un titre français ne prouve pas la version du film : beaucoup de reprises (We Love Disney, Cerise Calixte, SARA'H, karaokés). Vérifier l'album et l'année dans la description.
+
+## Session 89 — 30/12/2026 (chansons françaises 2000, 2010, 2020, P41)
+- **Crédits Firecrawl** : une recherche `youtube-com videos/search_videos` coûte 5 crédits ; 118 recherches (590 crédits) ont épuisé le compte et bloqué aussi les autres fils. Grouper par artiste, prévoir le budget, et prévenir les autres fils. La recharge quotidienne arrive vers 9 h 45.
+- `videos/search_videos` suffit seule : la réponse contient la notice « Provided to YouTube by », l'année et la durée. Une recherche `"Provided to YouTube by" Artiste Titre` met souvent l'audio officiel en tête, mais aussi des reprises (« Best Of Hits », « Audio Idols », « Union of Sound ») : regarder la chaîne.
+- Traiter plusieurs résultats en une fois : `firecrawl_batch_create` puis `firecrawl_batch_export` (JSON téléchargeable depuis storage.googleapis.com, autorisé).
+
+## Session 90 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
 - Session précédente arrêtée par la limite horaire sans rien envoyer : tout était à refaire. Envoyer sur sa branche dès qu'un morceau marche.
 - Lancer plusieurs `test-tout.mjs` en même temps se heurte aux ports 8080 et 9000 : les lancer l'un après l'autre. Un réseau séparé (`unshare -n`) ne convient qu'aux tests avec `faux-peer.js` : sans vraie interface réseau, la liaison PeerJS ne s'établit pas et le lanceur reste bloqué (le serveur PeerJS du test arrêté continue de tourner).
