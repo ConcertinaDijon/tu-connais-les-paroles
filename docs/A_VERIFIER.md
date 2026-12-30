@@ -525,3 +525,9 @@ Rien à vérifier (documentation seulement).
 ## Session 94 — 30/12/2026 (années 2024 à 2026, P43)
 - [ ] (LiLoo) Recharger la télécommande, charger « Année 2024 », « Année 2025 », « Année 2026 » (et les suites), puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 22 titres n'ont pas encore de lien. Contrôler que l'appli a bien pris l'audio officiel.
 - [ ] (LiLoo) « 🔍 Tester les vidéos » en blind test, et « ⬇ Paroles manquantes » en karaoké et TCLP (les titres de 2026 sont récents : leurs paroles synchronisées peuvent manquer).
+
+## Session 96 — 30/12/2026 (génériques de dessins animés, famille « Films, TV, scène »)
+- [ ] (LiLoo) Recharger la télécommande, charger les quatre thèmes et leurs suites, puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 112 titres n'ont pas de lien. Pour ceux qui restent, « 🔎 ». La recherche automatique refuse les vidéos de moins d'une minute : certains génériques courts seront à choisir à la main.
+- [ ] (LiLoo) Écouter les titres dont l'artiste est « Générique » : l'interprète n'a pas été confirmé par une source, et la version trouvée doit être chantée en français.
+- [ ] (LiLoo) Une famille « ★ Toute la famille : Écran et scène » chargée avant ce changement garde son ancien nom et passe dans « Mes listes ».
+- [x] (test auto) Chargement des listes, tuiles et nom de la famille : `listes`, `listes-complet`, `charger-liste`, `themes-tuiles`.

@@ -129,3 +129,6 @@ Année à confirmer (déduite des classements ou d'une source indirecte, sans da
 - [ ] 2026 : La lune, Roses et dentelles (vue au classement de décembre 2026).
 
 Choix : « Ma faute » est la nouvelle version de janvier 2025 (la première date de 2022). « Soirée mondaine » est en 2025 (sortie le 12/12/2025). Écartés : Austin, Beau et Petit génie (2023), Pilé (août 2025, non retenu), Zoo (chaîne « - Topic » de l'artiste non trouvée).
+
+## Génériques de dessins animés (thèmes 71 à 74, 30/12/2026)
+112 titres sans lien, à compléter dans l'appli (demande de LiLoo) : tous ceux qui n'ont pas d'adresse dans `docs/listes/71-*.md` à `74-*.md`. Version française chantée obligatoire. Quand l'artiste est « Générique », l'interprète reste à confirmer.

@@ -88,3 +88,10 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Année 2025 (suite)](83-annee-2025-suite.md) : 23 karaoké, 19 TCLP (les autres chansons du blind test de la liste 68)
 - [Année 2026](69-annee-2026.md) : 24 blind test, 6 karaoké, 7 TCLP
 - [Année 2026 (suite)](84-annee-2026-suite.md) : 18 karaoké, 15 TCLP (les autres chansons du blind test de la liste 69)
+- [Génériques de dessins animés : années 80](71-generiques-dessins-animes-80.md) : 47 blind test, 8 karaoké, 8 TCLP (versions françaises, liens à chercher dans l'appli)
+- [Génériques de dessins animés : années 80 (suite)](85-generiques-dessins-animes-80-suite.md) : 39 karaoké, 39 TCLP
+- [Génériques de dessins animés : années 90](72-generiques-dessins-animes-90.md) : 27 blind test, 6 karaoké, 6 TCLP
+- [Génériques de dessins animés : années 90 (suite)](86-generiques-dessins-animes-90-suite.md) : 21 karaoké, 21 TCLP
+- [Génériques de dessins animés : années 2000](73-generiques-dessins-animes-2000.md) : 33 blind test, 7 karaoké, 7 TCLP
+- [Génériques de dessins animés : années 2000 (suite)](87-generiques-dessins-animes-2000-suite.md) : 26 karaoké, 26 TCLP
+- [Génériques de dessins animés : années 2020](74-generiques-dessins-animes-2020.md) : 10 blind test, 10 karaoké, 10 TCLP
