@@ -604,13 +604,16 @@ section[data-mode=anim] .list [data-edit],section[data-mode=anim] .list [data-de
 .step-hint:empty{display:none}
 #tab-karaoke .btn.is-big,#tab-blind .btn.is-big,#tab-lyrics .btn.is-big{display:none}
 /* dans les cartes, les boutons deviennent secondaires : le gros bouton est le seul plein */
-#tab-blind .card .grid3 .btn.p,#b-extrait .btn.p,#tab-lyrics .card .grid3 .btn.p{background:#3a3170;color:var(--txt);box-shadow:none}
+#tab-blind .card .grid3 .btn.p,#tab-lyrics .card .grid3 .btn.p{background:#3a3170;color:var(--txt);box-shadow:none}
 
-/* Blind test : ▶ Extrait, ↺ Réécouter et +10 s en tête, visibles sans défiler (P34) ; pendant un buzz, le jugement passe devant */
+/* Blind test : le bloc de l'extrait (réponse, boutons, points) en tête, visible sans défiler (P34) ; pendant un buzz, le jugement passe devant */
 #tab-blind .col-jeu{display:flex;flex-direction:column}
 #tab-blind .col-jeu>*{flex:none}
-#b-extrait{order:-2;display:flex;gap:8px;margin-bottom:10px}
-#b-extrait .btn{flex:1;min-width:0;min-height:48px;padding:6px 4px;font-size:15px;white-space:nowrap}
+#b-extrait{order:-2;padding:10px 12px}
+#b-extrait .grid3 .btn{min-width:0;min-height:48px;padding:4px;font-size:15px;line-height:1.15}
+#b-extrait #b-teams{margin-top:4px!important}
+#b-extrait #b-teams summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#b-extrait #b-teams>details{min-width:0;max-width:100%}
 #b-juge{order:-1}
 #tab-blind .tour>#b-juge{order:-3}
 

@@ -149,7 +149,7 @@ function renderBuzz() {
   else if (buzzOn()) h = '<p class="muted">Les joueurs buzzent depuis leur téléphone : le premier met la musique en pause et a ' + buzzSec() + ' s pour répondre à voix haute. Vous jugez le titre et l\'artiste séparément.</p>';
   $('b-buzz-aide').classList.toggle('hidden', !buzzOn() || hostOn());
   $('b-juge').classList.toggle('hidden', !h);            // tout en haut : juger sans faire défiler l'écran
-  $('b-juge').parentNode.classList.toggle('tour', !!(z && (z.cur || z.last)));   // pendant un tour, le jugement passe avant ▶ Extrait, ↺ et +10 s
+  $('b-juge').parentNode.classList.toggle('tour', !!(z && (z.cur || z.last)));   // pendant un tour, le jugement passe avant le bloc de l'extrait
   $('b-buzz-etat').innerHTML = h ? h + etat() : '';
   $('b-buzz-etat').querySelectorAll('[data-bzj]').forEach(b => b.onclick = () => buzzJuge(b.dataset.bzj, b.dataset.v === '1'));
   const voir = $('bz-voir'); if (voir) voir.onclick = () => { const y = bzOf(); if (y) { y.saw = true; y.until = 0; clearTimeout(bzTimer); saveSession(); renderBuzz(); sendScene(); } };

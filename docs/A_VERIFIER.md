@@ -509,5 +509,5 @@ Rien à vérifier (documentation seulement).
 - [ ] LiLoo : écouter les versions particulières notées dans `docs/VIDEOS_A_VERIFIER.md` (thèmes 60 à 62).
 
 ## Session 90 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
-- [ ] (LiLoo) Recharger la TV et la télécommande, puis vérifier sur le vrai téléphone et la vraie tablette que « +10 s » se voit sans défiler pendant un extrait et prolonge bien la musique.
-- [x] (test auto) Position des trois boutons sur téléphone et tablette, avec et sans buzzer, et jugement d'un buzz : `docs/test-e2e-blind-boutons.mjs`.
+- [ ] (LiLoo) Recharger la TV et la télécommande, puis vérifier sur le vrai téléphone et la vraie tablette que le bloc de l'extrait se voit sans défiler et que « +10 s » prolonge bien la musique.
+- [x] (test auto) Position du bloc sur téléphone et tablette, avec et sans buzzer, et jugement d'un buzz : `docs/test-e2e-blind-boutons.mjs`.

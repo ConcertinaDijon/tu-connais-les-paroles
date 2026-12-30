@@ -1,4 +1,4 @@
-// P34 : pendant un extrait de blind test, « ▶ Extrait », « ↺ Réécouter » et « +10 s » sont visibles sans défiler,
+// P34 : pendant un extrait de blind test, tout le bloc de l'extrait (réponse, boutons, points) est visible sans défiler,
 // avec et sans buzzer, animateur joueur ou non, en mode soirée ou non, sur téléphone et sur tablette ; nom proposé au joueur.
 // Sans serveur PeerJS (faux-peer.js). Prérequis : python3 -m http.server 8080 à la racine. CAPTURES=dossier : enregistre les écrans.
 import { createRequire } from 'node:module';
@@ -50,8 +50,8 @@ for (const soiree of [false, true]) {
     for (const [w, h] of TAILLES) {
       await host.setViewportSize({ width: w, height: h }); await host.evaluate(() => scrollTo(0, 0)); await host.waitForTimeout(60);
       const nom = `${w}×${h}${buzzer ? ', buzzer' : ''}${joue ? ', animateur joueur' : ''}${soiree ? ', soirée' : ''}`;
-      const cache = await vus(['#b-play', '#b-replay', '#b-more']);
-      ok(!cache.length, nom + ' : ▶ Extrait, ↺ et +10 s visibles sans défiler', cache);
+      const cache = await vus(['#b-now', '#b-play', '#b-replay', '#b-more', '#b-next', '#b-hide', '#b-teams']);
+      ok(!cache.length, nom + ' : bloc de l\'extrait visible sans défiler', cache);
       if (DIR) await host.screenshot({ path: `${DIR}/${w}x${h}${buzzer ? '-buzzer' : ''}${joue ? '-joue' : ''}${soiree ? '-soiree' : ''}.png` });
     }
   }
@@ -60,7 +60,7 @@ for (const soiree of [false, true]) {
 const d0 = await host.evaluate(() => scene.blind.duration);
 await go('#b-more');
 ok(await host.evaluate(() => scene.blind.duration) === d0 + 10, '+10 s ajoute 10 secondes');
-// un joueur buzze : le jugement passe devant les boutons de l'extrait, puis reprend sa place
+// un joueur buzze : le jugement passe devant le bloc de l'extrait, puis reprend sa place
 await host.setViewportSize({ width: 390, height: 844 });
 const haut = s => host.$eval(s, e => e.getBoundingClientRect().top);
 await p1.evaluate(() => document.querySelector('#a-buzz').click());
@@ -70,6 +70,6 @@ ok(await haut('#b-juge') < await haut('#b-extrait'), 'buzz : jugement tout en ha
 ok(!(await vus(['#b-juge [data-bzj=t][data-v="1"]', '#b-juge [data-bzj=t][data-v="0"]'])).length, 'buzz : Juste et Faux visibles sans défiler');
 if (DIR) await host.screenshot({ path: DIR + '/buzz.png' });
 await go('#b-more');
-ok(await until(async () => await haut('#b-extrait') < await haut('#b-juge')), 'après le tour : boutons de l\'extrait de nouveau en tête');
+ok(await until(async () => await haut('#b-extrait') < await haut('#b-juge')), 'après le tour : bloc de l\'extrait de nouveau en tête');
 ok(!jsErr.length, 'aucune erreur JavaScript', jsErr);
 await b.close(); console.log(fails ? fails + ' échec(s)' : 'Tout est bon'); process.exit(fails ? 1 : 0);
