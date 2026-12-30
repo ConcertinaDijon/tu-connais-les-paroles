@@ -69,9 +69,10 @@ ok(await until(() => tv.evaluate(() => TCLP.sons.perso().join() === 'calimero'))
 ok(!(await host.evaluate(() => JSON.stringify(data))).includes('data:audio'), 'la voix n\'est pas dans les données exportées');
 await tv.reload(); await tv.click('#start-btn');
 ok(await until(() => tv.evaluate(() => { const c = new AudioContext(); TCLP.sons.preload(c); return new Promise(r => setTimeout(() => r(TCLP.sons.perso().join() === 'calimero'), 300)); }), 25000), 'TV rechargée : la voix revient');
-await until(() => P.Chloe.evaluate(id => !!document.querySelector(`#react-to option[value="${id}"]`), bob), 25000);
-await pret(P.Chloe); await reagir(P.Chloe, 'calimero', bob);
-ok(await until(() => P.Bob.evaluate(() => window.__sons.includes('calimero+voix'))), 'la voix part aussi vers le téléphone d\'un joueur');
+// la TV vient d'être rechargée : attendre que les deux téléphones soient revenus
+for (const n of ["Bob", "Chloe"]) await until(() => host.evaluate(n => playersArr().find(p => p.pseudo === n).online, n), 25000);
+await pret(P.Chloe); await until(() => P.Chloe.evaluate(id => !!document.querySelector(`#react-to option[value="${id}"]`), bob), 25000); await reagir(P.Chloe, 'calimero', bob);
+ok(await until(() => P.Bob.evaluate(() => window.__sons.includes('calimero+voix'))), 'la voix part aussi vers le téléphone d\'un joueur', await Promise.all([P.Chloe.textContent('#react-status'), P.Bob.evaluate(() => window.__sons.join()), P.Bob.textContent('#react-in')]));
 await clic(host, '[data-ms=del][data-k=calimero]');
 ok(await until(() => tv.evaluate(() => !TCLP.sons.perso().length)), 'son d\'origine remis');
 
