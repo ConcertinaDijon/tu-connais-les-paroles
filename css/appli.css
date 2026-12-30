@@ -331,8 +331,22 @@ label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
 .sfx-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sfx-bar::-webkit-scrollbar{display:none}
 .sfx-bar .btn{flex:0 0 auto;white-space:nowrap}
-.react-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.react-btns .btn{font-size:17px;padding:12px 6px}
+.react-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.react-btns .btn{font-size:15px;padding:8px 2px;line-height:1.15}
+.react-btns .btn i{display:block;font-style:normal;font-size:26px}
+#react-to{width:100%}
+#react-status.verrou{color:#ffd166;font-weight:700}
+#react-in{position:fixed;left:50%;top:22%;z-index:60;translate:-50% 0;pointer-events:none;background:rgba(10,6,18,.92);border:3px solid #ffd166;border-radius:26px;padding:16px 24px;text-align:center;max-width:86vw}
+#react-in.on{animation:recu 3.5s ease-out forwards}
+#react-in i{display:block;font-style:normal;font-size:84px;line-height:1.1}
+#react-in b{display:block;font-size:22px;overflow-wrap:anywhere}
+#react-in small{display:block;margin-top:6px;font-size:14px;color:#d3cee4}
+@keyframes recu{0%{transform:scale(.3);opacity:0}10%{transform:scale(1.12);opacity:1}18%{transform:none}85%{opacity:1}100%{opacity:0}}
+.paillettes{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+.paillettes i{position:absolute;top:-4vh;width:max(7px,.7vw);height:max(7px,.7vw);border-radius:2px;opacity:0;animation:paillette 2s linear both}
+@keyframes paillette{0%{translate:0 0;rotate:0deg;opacity:0}8%{opacity:1}50%{opacity:.6}60%{opacity:1}100%{translate:3vw 108vh;rotate:720deg;opacity:.8}}
+.vr-l{display:flex;align-items:center;gap:10px;margin:8px 0}.vr-l .av{width:42px;height:42px}.vr-l b{flex:1;min-width:0;overflow-wrap:anywhere}
+.ms-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.ms-l b{flex:1 1 60%}.ms-l .muted{flex:0 0 auto}
 .react-btns .btn:disabled{opacity:.45}
 
 /* Karaoké sans .lrc (P7) : bandeau discret en bas de la TV */
@@ -759,7 +773,7 @@ section[data-mode=prep] .list li.replie{display:none}
 .player .qz{font-size:21px;line-height:1.2}
 .player #a-buzz{font-size:34px}
 .player #bz-chrono{font-size:56px}
-.player .react-btns .btn{font-size:19px;min-height:54px}
+.player .react-btns .btn{font-size:16px;min-height:66px}
 .player .notes20 button{font-size:25px}
 .player .alerte-note{font-size:16px}
 .player .list .t b{font-size:19px}
@@ -820,7 +834,8 @@ section[data-mode=prep] .list li.replie{display:none}
   body[data-zone] #transport{bottom:calc(62px + env(safe-area-inset-bottom));max-height:none}
   .remote .tr-main .btn,.remote #transport #btn-next{min-height:56px;font-size:16px}
   .tr-main #sfx-jingle{flex:1.3;font-size:18px}
-  .sfx-bar{grid-template-columns:repeat(5,1fr)}
+  .sfx-bar{grid-template-columns:repeat(6,1fr)}
+  .sfx-bar #sfx-players{grid-column:span 2}
   #tr-more{display:flex;gap:16px;align-items:center}
   #tr-more .row{flex:1;flex-wrap:nowrap;margin-top:4px}
   #tr-more .btn{flex:1;white-space:nowrap}

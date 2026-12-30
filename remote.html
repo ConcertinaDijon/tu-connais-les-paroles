@@ -56,7 +56,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <button class="btn" id="sfx-jingle">🎺 Jingle</button>
   </div>
   <div id="sfx-bar" class="sfx-bar" aria-label="Effets sonores sur la TV">
-    <button class="btn s ok" id="cue-good">🎺 Bonne</button><button class="btn s ko" id="cue-bad">📯 Mauvaise</button>
+    <button class="btn s ok" id="cue-good">🎺 Bonne</button><button class="btn s ko" id="cue-bad">📯 Mauvaise</button><button class="btn s" id="btn-verrou" aria-haspopup="dialog">🔇 Verrou</button>
     <button class="btn s" data-sfx="applause">👏 Bravo</button><button class="btn s" data-sfx="rires">😂 Rires</button><button class="btn s" data-sfx="huees">👎 Huées</button>
     <button class="btn s" data-sfx="tambour">🥁 Tambour</button><button class="btn s" data-sfx="suspense">😱 Suspense</button><button class="btn s" data-sfx="fanfare">🎉 Fanfare</button>
     <button class="btn s" data-sfx="ohnon">😩 Oh non</button><button class="btn s" id="sfx-players">📱 Sons des joueurs : oui</button>
@@ -357,6 +357,12 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <div id="j-list" class="journal"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">📋 Copier</button><button class="btn g" id="j-export">⬇ Exporter (.txt)</button><button class="btn ko" id="j-clear">Vider</button></div>
   </details>
+  <details class="card" id="r-sons">
+    <summary>🎙 Mes sons pour les réactions</summary>
+    <p class="muted">Enregistrez votre voix au micro de ce téléphone (3 secondes au plus). Elle remplace le son d'origine sur la TV et sur les téléphones. Elle reste sur cet appareil et n'est jamais publiée.</p>
+    <div id="ms-l"></div>
+    <p class="muted" id="ms-status" aria-live="polite"></p>
+  </details>
   <details class="card" id="r-relais">
     <summary>🛰 Relais de connexion</summary>
     <p class="muted avance">Si les téléphones restent sur « Connexion… » (Wi-Fi invité, répéteur, 4G), les échanges passent par un relais sur Internet. Un relais gratuit est déjà prévu ; pour un relais plus sûr, créez un compte gratuit sur <a href="https://dashboard.metered.ca/signup?tool=turnserver" target="_blank" rel="noopener">metered.ca</a> (20 Go par mois), puis collez ici le lien de l'API (<code>https://….metered.live/api/v1/turn/credentials?apiKey=…</code>) ou le bloc « iceServers ». Il est envoyé à la TV à la connexion, et aux autres téléphones animateur par la synchronisation (☁️, dépôt privé).</p>
@@ -432,6 +438,12 @@ body:not(.soiree) .soiree-only { display: none !important; }
 </dialog>
 
 <!-- Lancement et fin d'une partie -->
+<dialog id="dlg-verrou">
+  <h2>🔇 Verrouiller les réactions</h2>
+  <p class="muted">Le joueur ne peut plus envoyer de réaction pendant 5 minutes. Il peut toujours répondre et proposer des chansons.</p>
+  <div id="verrou-l"></div>
+  <button type="button" class="btn p" id="verrou-fermer" style="width:100%;margin-top:10px">Fermer</button>
+</dialog>
 <dialog id="dlg-partie">
   <form method="dialog" id="partie-form">
     <h2 id="partie-titre"></h2>
@@ -504,6 +516,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/animateur/listes.js"></script>
 <script src="js/animateur/sessions.js"></script>
 <script src="js/animateur/karaoke.js"></script>
+<script src="js/animateur/reactions.js"></script>
 <script src="js/animateur/blind.js"></script>
 <script src="js/animateur/tclp.js"></script>
 <script src="js/animateur/scores.js"></script>

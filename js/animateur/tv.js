@@ -20,7 +20,7 @@ lienJoueur();
 const lk = TCLP.link({
   room: () => room,
   onConn: c => { conn = c; },
-  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
+  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); envoyerSons(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
   onData: m => onTv(m),
   onState: s => {
     if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }

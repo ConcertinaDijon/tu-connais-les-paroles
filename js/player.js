@@ -147,7 +147,7 @@
     }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
     if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
-    if (m.t === 'pstate') { state = m.state; if (state && state.kvote) kvFin = Date.now() + (state.kvote.left || 0); render(); }
+    if (m.t === 'pstate') { state = m.state; verrouFin = Date.now() + ((state && state.verrous || {})[me.id] || 0); if (state && state.kvote) kvFin = Date.now() + (state.kvote.left || 0); render(); }
     if (m.t === 'lack') onLack(m);
     if (m.t === 'rapportAck') {
       if (m.ok) localStorage.removeItem(RAP);
@@ -181,7 +181,8 @@
       renderQuiz();
     }
     if (m.t === 'ackEquipe') { if (m.ok) { if (eqAtt) { eqAtt = false; eqOuvert = false; $('eq-nom').value = ''; } } else { eqAtt = false; $('eq-status').textContent = '⚠ ' + m.reason; } renderEquipe(); }
-    if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; $('react-status').textContent = m.ok ? '🔊 Joué sur la télé !' : '⚠ ' + m.reason; renderReact(); }
+    if (m.t === 'ackReact') { reactUntil = m.ok ? Date.now() + 10000 : 0; reactOkAt = m.ok ? Date.now() : 0; reactFait = m.to ? '📱 Envoyé à ' + m.to + ' !' : '🔊 Joué sur la télé !'; if (m.ok) $('react-to').value = ''; $('react-status').textContent = m.ok ? reactFait : '⚠ ' + m.reason; renderReact(); }
+    if (m.t === 'reaction') recevoir(m);
     if (m.t === 'ackKvote') onAckKvote(m);
     if (m.t === 'cat') onCat(m);
     if (m.t === 'sgInfo') sgSay(m.msg);
@@ -475,16 +476,38 @@
     const b = m.bets[me.id]; return b == null ? '🎲 Tu n\'as pas misé sur cette chanson : écoute et profite !' : `🎲 Ta mise : ${m.niv[b].nom} (${points(m.niv[b].pts)}). ` + (b > m.cur ? 'Ton tour arrive, écoute bien !' : b === m.cur ? 'C\'est bientôt à toi, écoute bien !' : 'Tu as déjà joué.');
   };
   /* ---------- Réactions (P6) : le son est joué par la TV, l'animateur filtre (10 s, pas de cascade, interrupteur) ---------- */
-  let reactUntil = 0, reactT = null, reactOkAt = 0;
+  let reactUntil = 0, reactT = null, reactOkAt = 0, reactFait = '', verrouFin = 0;
+  function renderReactTo() {                                // à qui : la TV (par défaut) ou un joueur ; candidat et chanteur d'abord (P36)
+    const sel = $('react-to'), st = state || {}, scene = new Set([...(st.singing || []), ...((st.lcand && st.lcand.ids) || [])]);
+    const l = (st.board || []).filter(p => p.on && p.id !== me.id).sort((a, b) => scene.has(b.id) - scene.has(a.id) || a.pseudo.localeCompare(b.pseudo, 'fr'));
+    const h = '<option value="">📺 Sur la télé</option>' + l.map(p => `<option value="${TCLP.esc(p.id)}">${scene.has(p.id) ? '🎤' : '📱'} À ${TCLP.esc(p.pseudo)}</option>`).join('');
+    if (sel.dataset.h === h) return;
+    const v = sel.value; sel.dataset.h = h; sel.innerHTML = h; sel.value = l.some(p => p.id === v) ? v : '';
+  }
+  /* Réaction reçue sur ce téléphone (P36). Le son n'est permis qu'après un geste sur la page (règle des navigateurs, surtout iPhone) :
+     le contexte audio est donc ouvert au premier toucher ; sans lui, seule l'animation s'affiche. */
+  let actx = null, recuT = null;
+  const ouvrirSon = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume().catch(() => {}); } catch (e) {} };
+  ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, ouvrirSon, { passive: true }));
+  function recevoir(m) {
+    const el = $('react-in'), muet = !actx || actx.state !== 'running';
+    el.innerHTML = `<i>${TCLP.esc(String(m.emo || '').slice(0, 4))}</i><b>${TCLP.esc(m.de || '')}</b>` + (muet ? '<small>🔇 Touche l\'écran pour avoir le son la prochaine fois</small>' : '');
+    el.className = ''; void el.offsetWidth; el.className = 'on'; clearTimeout(recuT); recuT = setTimeout(() => { el.className = 'hidden'; }, 3500);
+    if (m.kind === 'paillettes') TCLP.paillettes(45);
+    if (!muet && !micWanted && !lcRec) TCLP.sons.jouerSeul(m.kind, actx, m.son).catch(() => {});
+    navigator.vibrate && navigator.vibrate(80);
+  }
   function renderReact() {
-    const r = (state && state.react) || { ok: true }, wait = Math.ceil((reactUntil - Date.now()) / 1000);
-    document.querySelectorAll('[data-react]').forEach(b => b.disabled = !r.ok || wait > 0);
-    const st = $('react-status');
-    if (!r.ok) st.textContent = r.reason; else if (wait > 0) { if (reactOkAt) st.textContent = Date.now() - reactOkAt < 1900 ? '🔊 Joué sur la télé !' : '🚫 N\'abusez pas des Wizz ! Prochaine réaction dans ' + wait + ' s'; } else if (/Prochaine|Chut|coupés/.test(st.textContent)) st.textContent = '';
+    const r = (state && state.react) || { ok: true }, wait = Math.ceil((reactUntil - Date.now()) / 1000), verrou = Math.ceil((verrouFin - Date.now()) / 1000);
+    renderReactTo();
+    document.querySelectorAll('[data-react]').forEach(b => b.disabled = !r.ok || wait > 0 || verrou > 0);
+    const st = $('react-status'); st.classList.toggle('verrou', verrou > 0);
+    if (verrou > 0) { st.textContent = '🔇 L\'animateur a verrouillé tes réactions : encore ' + TCLP.fmt(verrou) + '. Tu peux toujours répondre et proposer.'; clearTimeout(reactT); reactT = setTimeout(renderReact, 1000); return; }
+    if (!r.ok) st.textContent = r.reason; else if (wait > 0) { if (reactOkAt) st.textContent = Date.now() - reactOkAt < 1900 ? reactFait : '🚫 N\'abusez pas des Wizz ! Prochaine réaction dans ' + wait + ' s'; } else if (/Prochaine|Chut|coupés|verrouillé/.test(st.textContent)) st.textContent = '';
     clearTimeout(reactT); if (wait > 0) reactT = setTimeout(renderReact, 1000);
   }
   document.querySelectorAll('[data-react]').forEach(b => b.onclick = () => {
-    if (!send({ t: 'react', k: b.dataset.react })) { $('react-status').textContent = '⚠ Pas de connexion.'; return; }
+    if (!send(Object.assign({ t: 'react', k: b.dataset.react }, $('react-to').value ? { to: $('react-to').value } : {}))) { $('react-status').textContent = '⚠ Pas de connexion.'; return; }
     reactUntil = Date.now() + 1500; reactOkAt = 0; $('react-status').textContent = 'Envoi…'; renderReact();         // en attendant la réponse de l'animateur
   });
   /* ---------- Catalogue (P27) : demandé à l'animateur morceau par morceau (voir js/animateur/joueurs.js), jamais de lien ni de paroles ---------- */

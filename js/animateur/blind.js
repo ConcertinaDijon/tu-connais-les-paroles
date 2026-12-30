@@ -183,6 +183,7 @@ function syncHostPlayer() {
 }
 function onHostMsg(m) {
   if (m.t === 'ackBuzz') { if (!m.ok) notice('⚠ ' + (m.reason || 'Buzz refusé.')); renderHost(); return; }
+  if (m.t === 'reaction') { notice(m.emo + ' de la part de ' + m.de); return; }
   if (m.t === 'ackKvote') { if (!m.ok) notice('⚠ ' + m.reason); return; }
   if (m.t === 'ackAnswer') hostAck = m.ok ? (m.good ? '✔ ' + [m.vt && 'titre', m.va && 'artiste'].filter(Boolean).join(' et ') + ' trouvé' + (m.vt && m.va ? 's' : '') + ' !' : '✘ Raté… vous pouvez retenter.') : '⚠ ' + (m.reason || 'Réponse refusée.');
   renderHost();

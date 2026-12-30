@@ -83,7 +83,7 @@ function pushPlayers() {
   const ses = Object.entries(sessions()).filter(([, c]) => c && c.active).sort((a, b) => (b[1].startedAt || 0) - (a[1].startedAt || 0))[0];
   send({ t: 'pstate', state: { mode: scene.mode, teams: equipesVue(), jeu: ses ? { g: ses[0], at: ses[1].startedAt || 0 } : null, quiz, blind, queue, queueN: file.length, board, suggestOpen: data.settings.suggestOpen !== false, suggest: suggestRule(null),
     singing: scene.mode === 'karaoke' && curK && !curK.done && !curK.tous ? chanteursDe(curK) : [],
-    react: reactRule(),
+    react: reactRule(), verrous: verrousVue(),
     lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
     lcand: scene.mode === 'lyrics' && L && candIds().length && L.hideIndex != null && !(chacun() && Q) ? { pid: candIds()[0], ids: candIds(), mode: chacun() ? 'tous' : lmode(), mise: L.mises ? L.level : '', key: candKey(), lang: langDe(cours('lyrics')), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(),
       prop: lmode() === 'equipe' ? L.propDe || null : null, res: chacun() && multiRes() || null, eq: lmode() === 'equipe' && (equipe(data.lteq) || {}).name || '', ...lcandSize() } : null,

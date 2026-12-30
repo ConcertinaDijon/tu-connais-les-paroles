@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'sonsPerso', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -600,6 +600,7 @@
       case 'cue': playCue(m.kind); break;
       // jingle:false = son seul, sans animation (scores de fin de session, P24)
       case 'sfx': if (m.kind === 'jingle') { playJingleSound(); if (m.jingle === false) hideJingle(); else showJingle(m.jingle || true); } else playSfx(m); break;
+      case 'sonsPerso': TCLP.sons.setPerso(m.map); break;                          // voix enregistrées par LiLoo (P35)
       case 'play': play(); break;
       case 'pause': pause(); break;
       case 'toggle': isPlaying() ? pause() : play(); break;
@@ -740,6 +741,7 @@
   function playSfx(m) {
     const c = audioCtx(); if (!c || !TCLP.sons.has(m.kind)) return;
     TCLP.sons.play(m.kind, c);
+    if (m.kind === 'paillettes') TCLP.paillettes(80);
     if (m.pid || m.emo) showReact(m);
   }
   function showReact(m) {                                 // petit avatar du joueur (ou seulement l'emoji) qui monte en bas à gauche

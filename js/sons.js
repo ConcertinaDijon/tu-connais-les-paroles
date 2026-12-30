@@ -1,5 +1,5 @@
 /* Sons de la TV.
-   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | applause | rires | huees | tambour | suspense | fanfare | ohnon | bisou | trombone | ding (mot juste au TCLP, P24). Aucun son ne dépasse 3 s (MAX_S).
+   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | applause | rires | huees | tambour | suspense | fanfare | ohnon | bisou | trombone | prout | peutetre | klaxon | woohoo | paillettes | colere | calimero | what (P35) | ding (mot juste au TCLP, P24). Aucun son ne dépasse 3 s (MAX_S).
    Les sons listés dans FICHIERS sont de vrais enregistrements libres de droits (CC0, sources dans sons/SOURCES.md), choisis par LiLoo ;
    les autres sont synthétisés en WebAudio. Si un fichier ne se charge pas (hors ligne, navigateur ancien), la synthèse prend le relais.
    TCLP.sons.preload(ctx) charge les fichiers (appelé au premier son ; docs/sons-wav.mjs l'attend avant de rendre).
@@ -203,22 +203,64 @@
         g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(.5, s0 + .05); g.gain.linearRampToValueAtTime(0.0001, s0 + len);
         o.connect(lp); lp.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .05);
       });
-    }
+    },
+    // Secours des réactions de P35, si le fichier manque
+    prout: (c, t) => glisse(c, t, 'sawtooth', [[0, 95], [.25, 70], [.55, 88], [.9, 48]], .5, 420, 26),
+    peutetre: (c, t) => glisse(c, t, 'triangle', [[0, 190], [.35, 175], [.6, 200], [1, 260]], .5, 700),
+    klaxon: (c, t) => { [0, .28].forEach((d, i) => [370, 466].forEach(f => glisse(c, t + d, 'square', [[0, f], [i ? .5 : .18, f]], .16, 2200))); },
+    woohoo: (c, t) => { glisse(c, t, 'triangle', [[0, 330], [.3, 520]], .5, 1500); glisse(c, t + .36, 'triangle', [[0, 520], [.25, 880], [.8, 620]], .5, 1800); },
+    paillettes: (c, t) => { for (let i = 0; i < 16; i++) glisse(c, t + i * .09, 'sine', [[0, 1400 + (i * 367) % 1900], [.35, 1400 + (i * 367) % 1900]], .16, 9000); },
+    colere: (c, t) => glisse(c, t, 'sawtooth', [[0, 85], [.5, 130], [1.1, 75]], .6, 900, 32),
+    calimero: (c, t) => { [[0, 620, 520], [.35, 560, 470], [.7, 520, 380]].forEach(([d, a, z]) => glisse(c, t + d, 'triangle', [[0, a], [.3, z]], .4, 1600)); },
+    what: (c, t) => { glisse(c, t, 'sawtooth', [[0, 180], [.2, 170]], .4, 900); glisse(c, t + .3, 'sawtooth', [[0, 190], [.45, 390]], .45, 1300); }
   };
+  // Une note qui suit des points [seconde, fréquence], filtrée ; trem = tremblement (Hz)
+  function glisse(c, t, type, pts, vol, coupe, trem) {
+    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), fin = pts[pts.length - 1][0];
+    o.type = type; o.frequency.setValueAtTime(pts[0][1], t); pts.slice(1).forEach(([d, f]) => o.frequency.exponentialRampToValueAtTime(f, t + d));
+    lp.type = 'lowpass'; lp.frequency.value = coupe; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + .02);
+    g.gain.setValueAtTime(vol, t + fin * .7); g.gain.linearRampToValueAtTime(0.0001, t + fin);
+    if (trem) { const l = c.createOscillator(), lg = c.createGain(), v = c.createGain(); l.type = 'square'; l.frequency.value = trem; lg.gain.value = .45; v.gain.value = .55; l.connect(lg); lg.connect(v.gain); o.connect(lp); lp.connect(v); v.connect(g); l.start(t); l.stop(t + fin + .05); }
+    else { o.connect(lp); lp.connect(g); }
+    g.connect(c.destination); o.start(t); o.stop(t + fin + .05);
+  }
   // Enregistrements : kind -> fichier (dans sons/). Volume déjà égalisé à l'export (ffmpeg loudnorm), VOL_FICHIER ajuste l'ensemble.
-  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', bisou: 'bisou.mp3', jingle: 'jingle.mp3' };
+  const FICHIERS = { applause: 'applause.mp3', rires: 'rires.mp3', huees: 'huees.mp3', tambour: 'tambour.mp3', suspense: 'suspense.mp3', fanfare: 'fanfare.mp3', ohnon: 'ohnon.mp3', bisou: 'bisou.mp3', jingle: 'jingle.mp3',
+    prout: 'prout.mp3', peutetre: 'peutetre.mp3', klaxon: 'klaxon.mp3', woohoo: 'woohoo.mp3', paillettes: 'paillettes.mp3', colere: 'colere.mp3', calimero: 'calimero.mp3', what: 'what.mp3' };
   const VOL_FICHIER = .9, MAX_S = 3;
   let bufs = {}, bufsCtx = null, chargement = null;
+  const decoder = (ctx, a) => new Promise((ok, ko) => { const p = ctx.decodeAudioData(a, ok, ko); if (p && p.catch) p.catch(ko); });
+  const charger = (ctx, k) => fetch(new URL('sons/' + FICHIERS[k], location.href)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(a => decoder(ctx, a)).then(b => { if (bufsCtx === ctx) bufs[k] = b; })
+    .catch(e => console.warn('son ' + k + ' non chargé, synthèse à la place', e));
   function preload(ctx) {
     if (!ctx) return Promise.resolve();
     if (bufsCtx === ctx && chargement) return chargement;
-    bufsCtx = ctx; bufs = {};
-    chargement = Promise.all(Object.entries(FICHIERS).map(([k, f]) =>
-      fetch(new URL('sons/' + f, location.href)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(a => new Promise((ok, ko) => { const p = ctx.decodeAudioData(a, ok, ko); if (p && p.catch) p.catch(ko); }))
-        .then(b => { if (bufsCtx === ctx) bufs[k] = b; })
-        .catch(e => console.warn('son ' + k + ' non chargé, synthèse à la place', e))));
+    bufsCtx = ctx; bufs = {}; persoBufs = {}; Object.keys(perso).forEach(k => decoderPerso(ctx, k));
+    chargement = Promise.all(Object.keys(FICHIERS).map(k => charger(ctx, k)));
     return chargement;
+  }
+  /* Sons enregistrés par LiLoo (P35) : {kind: 'data:audio/…;base64,…'}, envoyés par la télécommande, jamais écrits dans le dépôt.
+     Ils passent avant le fichier d'origine ; un enregistrement illisible par ce navigateur est ignoré. */
+  let perso = {}, persoBufs = {};
+  const octets = url => { const b = atob(url.slice(url.indexOf(',') + 1)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+  function decoderPerso(ctx, k) {
+    const src = perso[k];
+    return Promise.resolve().then(() => decoder(ctx, octets(src))).then(b => { if (bufsCtx === ctx && perso[k] === src) persoBufs[k] = b; }).catch(e => console.warn('enregistrement ' + k + ' illisible, son d\'origine', e));
+  }
+  function setPerso(map) {
+    perso = {}; persoBufs = {};
+    for (const [k, v] of Object.entries(map || {})) if (FICHIERS[k] && /^data:audio\//.test(v)) perso[k] = v;
+    return bufsCtx ? Promise.all(Object.keys(perso).map(k => decoderPerso(bufsCtx, k))) : Promise.resolve();
+  }
+  // Téléphone d'un joueur (P36) : ne charge que le son demandé, puis le joue. src = enregistrement de LiLoo, ou rien
+  async function jouerSeul(kind, ctx, src) {
+    if (!FICHIERS[kind] && !SFX[kind]) return;
+    if (bufsCtx !== ctx) { bufsCtx = ctx; bufs = {}; persoBufs = {}; perso = {}; chargement = Promise.resolve(); }
+    if (src && /^data:audio\//.test(src)) { if (perso[kind] !== src || !persoBufs[kind]) { perso[kind] = src; delete persoBufs[kind]; await decoderPerso(ctx, kind); } }
+    else { delete perso[kind]; delete persoBufs[kind]; }
+    if (!persoBufs[kind] && FICHIERS[kind] && !bufs[kind]) await charger(ctx, kind);
+    play(kind, ctx);
   }
   function jouerFichier(ctx, b, t) {
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = VOL_FICHIER;
@@ -233,12 +275,12 @@
     if (bufsCtx !== ctx) preload(ctx);
     const t = ctx.currentTime + 0.05;
     try {
-      if (bufs[kind] && bufsCtx === ctx) jouerFichier(ctx, bufs[kind], t);
+      if ((persoBufs[kind] || bufs[kind]) && bufsCtx === ctx) jouerFichier(ctx, persoBufs[kind] || bufs[kind], t);
       else if (kind === 'good') victoire(t);
       else if (kind === 'bad') { buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45); }     // bê ... bêêêê
       else if (kind === 'jingle') SFX.fanfare(ctx, t);                                    // secours si jingle.mp3 manque
       else if (SFX[kind]) SFX[kind](ctx, t);
     } catch (e) { console.warn(e); }
   }
-  TCLP.sons = { play, preload, loaded: k => !!bufs[k] && !!bufsCtx, fichiers: () => Object.assign({}, FICHIERS), has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
+  TCLP.sons = { play, preload, setPerso, jouerSeul, perso: () => Object.keys(persoBufs), loaded: k => !!bufs[k] && !!bufsCtx, fichiers: () => Object.assign({}, FICHIERS), has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
 })();
