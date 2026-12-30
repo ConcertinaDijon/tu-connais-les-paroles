@@ -10,29 +10,9 @@
     return { karaoke: [], blind: [], lyrics: [], reserve: { karaoke: {}, blind: {}, lyrics: {} }, teams: [{ name: 'Équipe 1', score: 0 }, { name: 'Équipe 2', score: 0 }], players: {},
       settings: { blindDuration: 20, title: '', sub: '', kLyrics: true, suggestOpen: true, quiz: false, quizTime: 20, levels: true, perLevel: 2, pauseEvery: 10, blindScore: { t: 1, a: 1, b: [3, 2, 1] }, hostPlays: false, hostPseudo: 'Animateur', hostAvatar: 'boule-disco', autoNext: 10 }, cur: { karaoke: null, blind: null, lyrics: null } };
   }
-  /* Stockage : le navigateur limite à environ 5 millions de caractères. Les mêmes paroles existent en plusieurs copies (jeux, base) :
-     au-delà de SEUIL, chaque texte n'est écrit qu'une fois dans « textes », et les chansons y renvoient par « \u0001numéro ». */
-  const SEUIL = 1500000, RENVOI = '\u0001';
-  function lireStock(brut = localStorage.getItem(STORE)) {
-    if (!brut) return null;
-    const d = JSON.parse(brut), t = d && d.textes;
-    if (!t) return d;
-    delete d.textes;
-    return JSON.parse(JSON.stringify(d), (k, v) => k === 'lrc' && typeof v === 'string' && v[0] === RENVOI ? t[v.slice(1)] || '' : v);
-  }
-  function ecrireStock(d) {
-    let txt = JSON.stringify(d);
-    if (txt.length > SEUIL) {
-      const textes = [], rang = new Map();
-      const corps = JSON.stringify(d, (k, v) => {
-        if (k !== 'lrc' || typeof v !== 'string' || !v) return v;
-        if (!rang.has(v)) rang.set(v, textes.push(v) - 1);
-        return RENVOI + rang.get(v);
-      });
-      txt = corps.slice(0, -1) + ',"textes":' + JSON.stringify(textes) + '}';
-    }
-    localStorage.setItem(STORE, txt); dernierStock = txt;
-  }
+  /* Stockage : voir js/stock.js (les paroles vont dans IndexedDB quand la base est grosse). */
+  const lireStock = (brut = localStorage.getItem(STORE)) => TCLP_STOCK.lire(brut);
+  function ecrireStock(d) { dernierStock = TCLP_STOCK.ecrire(STORE, d, persist); }
   /* Animateur ouvert dans deux onglets (P22) : chacun réécrivait TOUTES les données à partir de sa copie, et vider un jeu dans l'un
      faisait revenir (ou disparaître) les listes des autres jeux. Avant d'écrire, on reprend donc ce que l'autre onglet a changé et que
      celui-ci n'a pas touché, jeu par jeu. dernierStock = texte lu ou écrit en dernier par cet onglet. */
@@ -75,14 +55,22 @@
     try { ecrireStock(data); pleinSignale = false; }
     catch (e) {                                          // mémoire pleine : le dire, au lieu d'échouer sans message
       console.error(e);
-      if (!pleinSignale) { pleinSignale = true; alert('⚠ Mémoire de l\'appli pleine : la dernière modification n\'est pas enregistrée. Exportez une sauvegarde (⚙️ Réglages).'); }
+      const dire = () => { if (!pleinSignale) { pleinSignale = true; alert('⚠ Mémoire de l\'appli pleine : la dernière modification n\'est pas enregistrée. Exportez une sauvegarde (⚙️ Réglages).'); } };
+      const depot = TCLP_STOCK.enCours();                 // paroles en route vers IndexedDB : la place va se libérer, et persist() sera rappelé
+      if (depot) depot.then(ok => { if (!ok) dire(); }); else dire();
     }
   };
   const synchro = TCLP_SYNCHRO({ data: () => data, persist, changed: () => { if (harmoniser()) save(); render(); }, skip: new Set(TCLP_DEMO.lyrics.map(s => s.id)),
-    status: t => { $('s-status').textContent = t; },
+    status: t => { $('s-status').textContent = t; }, pret: () => !TCLP_STOCK.attente(data).length,
     relaisRecu: () => { $('t-turn').value = localStorage.getItem('tclp-turn-url') || (TCLP.ownTurn().length ? JSON.stringify(TCLP.ownTurn()) : ''); $('t-status').textContent = '✓ Relais reçu par la synchronisation.'; sendTurn(); } });
   const save = () => { reprendreAutreOnglet(); synchro.note(); persist(); schedulePush(); };
-  window.addEventListener('storage', e => { if (e.key === STORE && reprendreAutreOnglet()) render(); });
+  window.addEventListener('storage', e => { if (e.key === STORE && reprendreAutreOnglet()) { render(); if (TCLP_STOCK.attente(data).length) combler().then(render, () => {}); } });
+  // Paroles rangées dans IndexedDB : remplit les chansons qui attendent la leur. Ce n'est pas une modification (synchro.adopter)
+  const combler = () => TCLP_STOCK.completer(() => data).then(r => {
+    if (r.n || r.perdus) ['karaoke', 'blind', 'lyrics'].forEach(g => synchro.adopter(g));
+    if (r.perdus) { J.log('info', r.perdus + ' paroles introuvables dans IndexedDB'); alertMsg('⚠ Les paroles de ' + r.perdus + ' chanson(s) ont été effacées par le navigateur. « ⟳ Synchroniser » (⚙️ Réglages) ou un import les fera revenir.', true); }
+    return r;
+  });
   /* Chanson lancée en dernier dans chaque jeu : elle continue (révélation, points, décalage) même si elle n'est plus dans la liste
      (« Vider la liste », 🗑, mélange, liste vidée sur un autre appareil). cours(jeu) = la chanson en cours. */
   const lancee = { karaoke: null, blind: null, lyrics: null };
@@ -3834,15 +3822,25 @@
     laterStep();
   }
 
-  // Restaure la chanson de la manche « Paroles » sans rien envoyer
-  lireLancees();
-  if (cours('lyrics')) { parsed = TCLP.parseLrc(cours('lyrics').lrc); if (parsed.lines.length) { L = null; newRound(false); } }
-  restoreSession();
-  if (harmoniser()) save();                             // copies d'une même chanson : une seule fiche
-  render();
-  if (!synchro.config().pause) reessayer();
-  setMode('karaoke');
-  appliquerSoiree();
-  connect();
-  TCLP.keepAwake();
+  function demarrer(paroles = true) {
+    // Restaure la chanson de la manche « Paroles » sans rien envoyer
+    lireLancees();
+    if (cours('lyrics')) { parsed = TCLP.parseLrc(cours('lyrics').lrc); if (parsed.lines.length) { L = null; newRound(false); } }
+    restoreSession();
+    if (paroles && harmoniser()) save();                             // copies d'une même chanson : une seule fiche
+    render();
+    if (!synchro.config().pause) reessayer();
+    setMode('karaoke');
+    appliquerSoiree();
+    connect();
+    TCLP.keepAwake();
+  }
+  /* Petite base : tout est déjà lu, on démarre tout de suite. Sinon, on attend les paroles d'IndexedDB (quelques dizaines de ms).
+     Si elles restent illisibles, l'appli démarre sans elles : elles ne sont ni effacées ni synchronisées (s.lrcRef, voir stock.js). */
+  if (!TCLP_STOCK.attente(data).length) demarrer();
+  else combler().catch(() => new Promise(r => setTimeout(r, 800)).then(combler)).then(() => demarrer(), e => {
+    demarrer(false); J.log('info', 'Paroles illisibles dans IndexedDB : ' + (e && e.message || e));
+    alertMsg('⚠ Paroles momentanément illisibles sur cet appareil. Elles ne sont pas perdues : fermez les autres onglets de l\'appli, puis rechargez la page.', true);
+  });
+  setTimeout(() => TCLP_STOCK.menage(STORE), 60000);
 })();

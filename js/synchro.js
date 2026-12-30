@@ -8,7 +8,7 @@
    { karaoke|blind|lyrics: { id: { maj, s } ou { maj, suppr: true } } }, la date la plus récente gagne par chanson.
    « relais.json » : { version: 1, relais: { maj, url, list } } = relais de connexion (TURN) des Réglages, le plus récent gagne.
    La clé d'accès reste dans localStorage['tclp-synchro'] : jamais dans l'export JSON ni dans le dépôt. */
-window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set(), relaisRecu = () => {} }) {
+window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set(), relaisRecu = () => {}, pret = () => true }) {
   const CFG = 'tclp-synchro', FILE = 'paroles.json', LISTES = 'listes.json', JEUX = ['karaoke', 'blind', 'lyrics'], DEPOT = 'ConcertinaDijon/tclp-paroles';
   const config = () => { try { return JSON.parse(localStorage.getItem(CFG) || 'null') || {}; } catch (e) { return {}; } };
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
@@ -279,6 +279,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   }
 
   async function une() {
+    if (!pret()) throw new Error('les paroles de cet appareil ne sont pas encore lues, rechargez la page');   // sinon elles passeraient pour effacées
     await verifier();
     for (let essai = 0; essai < 3; essai++) {
       const paroles = await lire(FILE, 'songs'), listes = await lire(LISTES, 'listes');
