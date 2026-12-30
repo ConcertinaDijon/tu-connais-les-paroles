@@ -703,3 +703,6 @@ Demande de LiLoo : le blind test avait plus de chansons que les autres jeux.
 - Une liste « (suite) » a un bloc « Blind test (0 titres) » vide : `js/animateur/listes.js` la masque quand on charge une liste pour le blind test. `VERSION` inchangée (télécommande seule).
 - Même forme pour les suites des thèmes P40, P42 et P43 (numéros réservés : 70 à 74 Disney, 78 à 81 années 2020 à 2023, 82 à 84 années 2024 à 2026).
 - Tests : `charger-liste` (complété), `listes`, `listes-jeu`, `listes-complet`, `themes-tuiles` réussis.
+
+## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
+- Thème 70 (`docs/listes/70-chansons-disney-suite.md`, sans blind test, famille « Écran et scène ») : 30 karaoké et 30 TCLP, les chansons du blind test 59 absentes de ses listes courtes (demande de LiLoo). `js/listes.js` régénéré.

@@ -299,3 +299,6 @@ Rien à signaler.
 
 ## Session 90 — 30/12/2026 (listes « suite » karaoké et TCLP, 2000, 2010, 2020)
 Rien à signaler.
+
+## Session 91 — 30/12/2026 (liste « Chansons Disney (suite) »)
+Rien à signaler.
