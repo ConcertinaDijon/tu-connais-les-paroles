@@ -287,3 +287,7 @@
 
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Rien à signaler.
+
+## Session 88 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+- Session précédente arrêtée par la limite horaire sans rien envoyer : tout était à refaire. Envoyer sur sa branche dès qu'un morceau marche.
+- Lancer plusieurs `test-tout.mjs` en même temps se heurte aux ports 8080 et 9000 : donner à chaque série son propre réseau (`unshare -n`, puis activer l'interface `lo`).

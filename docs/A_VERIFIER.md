@@ -499,3 +499,7 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 
 ## Session 87 — 30/12/2026 (nouvelles demandes rangées en prompts P34 à P43)
 Rien à vérifier (documentation seulement).
+
+## Session 88 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
+- [ ] (LiLoo) Recharger la TV et la télécommande, puis vérifier sur le vrai téléphone et la vraie tablette que « +10 s » se voit sans défiler pendant un extrait et prolonge bien la musique.
+- [x] (test auto) Position des trois boutons sur téléphone et tablette, avec et sans buzzer, et jugement d'un buzz : `docs/test-e2e-blind-boutons.mjs`.

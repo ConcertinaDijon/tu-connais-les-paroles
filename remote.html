@@ -116,6 +116,11 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <h2>🎧 Blind test</h2>
   <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
   <div class="col-jeu">
+  <div class="anim-only" id="b-extrait" role="group" aria-label="Extrait en cours">
+    <button class="btn p" id="b-play">▶ Extrait</button>
+    <button class="btn" id="b-replay">↺ Réécouter</button>
+    <button class="btn" id="b-more">+10 s</button>
+  </div>
   <div class="card anim-only hidden" id="b-juge"><div id="b-buzz-etat" aria-live="polite"></div></div>
   <div class="step-box anim-only" id="step-blind"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
   <div class="card anim-only" id="b-host">
@@ -140,9 +145,6 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <div class="card anim-only">
     <div class="now" id="b-now">Choisissez un morceau ou lancez le suivant.</div>
     <div class="grid3" style="margin-top:8px">
-      <button class="btn p" id="b-play">▶ Extrait</button>
-      <button class="btn" id="b-replay">↺ Réécouter</button>
-      <button class="btn" id="b-more">+10 s</button>
       <button class="btn g" id="b-reveal">👁 Révéler</button>
       <button class="btn" id="b-next">⏭ Suivant</button>
       <button class="btn" id="b-hide" disabled title="Remet la réponse en mode caché sur la TV après « Révéler »">🙈 Masquer la réponse</button>
