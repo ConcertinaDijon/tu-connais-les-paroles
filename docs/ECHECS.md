@@ -307,3 +307,7 @@ Rien à signaler.
 - Premier essai refusé par LiLoo : seuls ▶ Extrait, ↺ et +10 s avaient été remontés, le bloc était coupé en deux. « Plus haut » vaut pour **tout le bloc**.
 - Session précédente arrêtée par la limite horaire sans rien envoyer : tout était à refaire. Envoyer sur sa branche dès qu'un morceau marche.
 - Lancer plusieurs `test-tout.mjs` en même temps se heurte aux ports 8080 et 9000 : les lancer l'un après l'autre. Un réseau séparé (`unshare -n`) ne convient qu'aux tests avec `faux-peer.js` : sans vraie interface réseau, la liaison PeerJS ne s'établit pas et le lanceur reste bloqué (le serveur PeerJS du test arrêté continue de tourner).
+
+## Session 93 — 30/12/2026 (années 2020 à 2023, P42)
+- Recherche de liens freinée partout : crédits Firecrawl épuisés, `youtubei.googleapis.com` en 403 après quelques requêtes (une toutes les 12 s, pause de 90 s après un refus : passe par moments), lecture de pages limitée à 100 par heure. Vérifier un lien sans Firecrawl : `https://www.youtube.com/oembed?url=…&format=json` donne la chaîne (« … - Topic » = audio officiel).
+- Une ligne de liste sans lien s'écrit `Titre | Artiste` : le générateur et le chargement l'acceptent, et « 🪄 Corriger automatiquement » cherche le lien.

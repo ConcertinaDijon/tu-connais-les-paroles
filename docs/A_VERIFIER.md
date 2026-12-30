@@ -517,3 +517,7 @@ Rien à vérifier (documentation seulement).
 ## Session 92 — 30/12/2026 (P34 : « +10 s » en haut du blind test, nom proposé)
 - [ ] (LiLoo) Recharger la TV et la télécommande, puis vérifier sur le vrai téléphone et la vraie tablette que le bloc de l'extrait se voit sans défiler et que « +10 s » prolonge bien la musique.
 - [x] (test auto) Position du bloc sur téléphone et tablette, avec et sans buzzer, et jugement d'un buzz : `docs/test-e2e-blind-boutons.mjs`.
+
+## Session 93 — 30/12/2026 (années 2020 à 2023, P42)
+- [ ] (LiLoo) Recharger la télécommande, charger les thèmes « Année 2020 » à « Année 2023 » (et les suites), puis ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement » : 32 titres n'ont pas encore de lien. Contrôler que l'appli a bien pris l'audio officiel.
+- [ ] (LiLoo) « 🔍 Tester les vidéos » en blind test, et « ⬇ Paroles manquantes » en karaoké et TCLP.

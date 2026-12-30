@@ -74,3 +74,11 @@ Le moment du **refrain** (m:ss) est à renseigner par vous après avoir trouvé 
 - [Chansons françaises des années 2000 (suite)](75-chansons-francaises-2000-suite.md) : 30 karaoké, 29 TCLP (les autres chansons du blind test de la liste 60)
 - [Chansons françaises des années 2010 (suite)](76-chansons-francaises-2010-suite.md) : 25 karaoké, 25 TCLP (les autres chansons du blind test de la liste 61)
 - [Chansons françaises des années 2020 (suite)](77-chansons-francaises-2020-suite.md) : 22 karaoké, 22 TCLP (les autres chansons du blind test de la liste 62)
+- [Année 2020](63-annee-2020.md) : 21 blind test, 6 karaoké, 6 TCLP
+- [Année 2021](64-annee-2021.md) : 21 blind test, 6 karaoké, 6 TCLP
+- [Année 2022](65-annee-2022.md) : 21 blind test, 5 karaoké, 5 TCLP
+- [Année 2023](66-annee-2023.md) : 22 blind test, 5 karaoké, 5 TCLP
+- [Année 2020 (suite)](78-annee-2020-suite.md) : 15 karaoké, 15 TCLP (les autres chansons du blind test de la liste 63)
+- [Année 2021 (suite)](79-annee-2021-suite.md) : 15 karaoké, 15 TCLP (les autres chansons du blind test de la liste 64)
+- [Année 2022 (suite)](80-annee-2022-suite.md) : 16 karaoké, 16 TCLP (les autres chansons du blind test de la liste 65)
+- [Année 2023 (suite)](81-annee-2023-suite.md) : 17 karaoké, 17 TCLP (les autres chansons du blind test de la liste 66)

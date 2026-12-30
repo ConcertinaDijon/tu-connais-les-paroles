@@ -100,3 +100,19 @@ Introuvables en audio officiel de la version française du film, donc absents du
 - [ ] Tarzan : Toujours dans mon cœur, Entre deux mondes, Enfant de l'homme (Phil Collins). Seul « Je veux savoir » a été trouvé.
 - [ ] Le Livre de la jungle : Être un homme comme vous, Aie confiance.
 - [ ] Mary Poppins : Supercalifragilisticexpialidocious (l'audio officiel de la liste 08 est en anglais).
+
+## Années 2020 à 2023 (thèmes 63 à 66, session 93)
+
+Titres sans lien, à chercher dans l'appli avec « 🪄 Corriger automatiquement » (audio officiel seulement) :
+- [ ] 2020 : Bande organisée (JUL, SCH, Kofs et Naps), Head Shoulders Knees & Toes (Ofenbach et Quarterhead), Dynamite (BTS), Head & Heart (Joel Corry et MNEK), Save Your Tears (The Weeknd).
+- [ ] 2021 : Imagine (Zaz), Never Going Home (Kungs), Montero (Call Me By Your Name) (Lil Nas X), Good 4 U (Olivia Rodrigo), Cold Heart (Elton John et Dua Lipa), I Wanna Be Your Slave (Måneskin).
+- [ ] 2022 : Bolide allemand (SDM), Dégaine (Aya Nakamura et Damso), Mon soleil (Dadju et Anitta), Tee (Lomepal), Tout savoir (Adé), Suavemente (Soolking), Tout va bien (Alonzo, Ninho et Naps), I'm Good (Blue) (David Guetta et Bebe Rexha), Calm Down (Rema), About Damn Time (Lizzo), Anti-Hero (Taylor Swift), Clap Your Hands (Kungs), Made You Look (Meghan Trainor).
+- [ ] 2023 : Baby (Aya Nakamura), C'est aujourd'hui que ça se passe (Grand Corps Malade), Overdrive (Ofenbach et Norma Jean Martine), Flowers (Miley Cyrus), Padam Padam (Kylie Minogue), Tattoo (Loreen), Dance The Night (Dua Lipa), Water (Tyla).
+
+Année de sortie donnée de mémoire, sans page lue (à corriger si l'une est fausse) :
+- [ ] 2020 : Break My Heart, Midnight Sky, Rain On Me et les titres sans lien.
+- [ ] 2021 : Libre, Dieu merci, 1, 2, 3, Qu'importe, Amour toujours, Animaux fragiles, Monde nouveau, Stay, Bad Habits et les titres sans lien.
+- [ ] 2022 : tous, sauf Secret et Mon cœur (lues) et Coup de vieux, Sacré bordel, Fils de joie, Meuda (année de l'album).
+- [ ] 2023 : R+V, Rêve, L'amour, The Fool, Daylight, Comment on fait, Mauvais rêve, Casanova, Bécane, Origami et les titres sans lien.
+
+Hésitations : « Derrière le brouillard » est sorti en 2020 (album de Louane), mais une page le date de 2021 ; « Chez toi » est compté en 2023 comme single. Écartés : Popopop et Angela (2019), C'est une chanson (2018).
