@@ -1101,3 +1101,7 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 .tv #prep .pl2 b,.tv #prep .pl2 em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}.tv #prep .pl2 em{font-size:1.5vw}
 .tv #prep .many div{width:8.4vw;font-size:1.4vw}.tv #prep .many img{width:4.4vw;height:4.4vw}
 .tv #stage.binon #prep{padding-bottom:26vh}
+
+/* Blind test : chanter la suite (P38) */
+.tv #stage.chant #found{display:none}
+#b-chant{margin-top:10px}#b-chant .row{align-items:center}#b-chant .btn:not(.s){flex:1 1 150px;min-height:52px}#b-chant-etat{flex:1}#b-chant .off-box{margin-top:8px}

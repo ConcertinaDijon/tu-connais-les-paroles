@@ -287,7 +287,7 @@ function playBlind(i) {
   $('b-now').innerHTML = '▶ ' + extrait() + '. ' + blindLabel();
   $('now-label').innerHTML = 'Blind test : <b>titre ' + (i + 1) + '</b>';
   alertMsg('');
-  render();
+  render(); chercherChant(s);
 }
 $('b-play').onclick = () => { if (scene.mode === 'blind' && cours('blind')) { bzAbandon(); send({ t: 'play' }); } else playBlind(data.cur.blind ?? 0); };
 $('b-replay').onclick = () => {
@@ -309,7 +309,7 @@ function revealBlind(toChorus) {
 }
 $('b-reveal').onclick = () => revealBlind(false);
 // « 🙈 Masquer la réponse » : remet la TV en mode caché après « Révéler » (grisé tant que rien n'est révélé)
-$('b-hide').onclick = () => { if (scene.mode !== 'blind' || !scene.blind.revealed) return; scene.blind.revealed = false; scene.banner = null; sendScene(); renderHideBtn(); };
+$('b-hide').onclick = () => { if (scene.mode !== 'blind' || !scene.blind.revealed) return; scene.blind.revealed = false; scene.blind.chant = false; scene.lyrics = null; scene.banner = null; sendScene(); renderHideBtn(); };
 function renderHideBtn() { const b = $('b-hide'); if (b) b.disabled = !(scene.mode === 'blind' && scene.blind && scene.blind.revealed); }
 const suiteBlind = (x, j, c) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x));
 function nextBlind(auto) {

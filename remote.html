@@ -128,6 +128,12 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <button class="btn" id="b-next">⏭ Suivant</button>
       <button class="btn" id="b-hide" disabled title="Remet la réponse en mode caché sur la TV après « Révéler »">🙈 Masquer la réponse</button>
     </div>
+    <div id="b-chant" class="hidden">
+      <div class="row"><button type="button" class="btn p" id="b-chanter">🎤 Chanter la suite</button><button type="button" class="btn" id="b-chanter-refrain">🎵 Depuis le refrain</button></div>
+      <div class="row"><span class="muted" id="b-chant-etat" aria-live="polite"></span><button type="button" class="btn s hidden" id="b-chant-re">↻ Chercher encore</button></div>
+      <div class="off-box hidden" id="b-chant-deca"><div class="off-head"><span class="muted">Décalage des paroles : <b>+</b> si elles sont en avance, <b>−</b> si elles sont en retard</span><b id="b-chant-offset">0 s</b></div>
+        <div class="off-btns"><button type="button" class="btn s" data-boff="-5">−5 s</button><button type="button" class="btn s" data-boff="-0.25">−0,25</button><button type="button" class="btn s" data-boff="0">0</button><button type="button" class="btn s" data-boff="0.25">+0,25</button><button type="button" class="btn s" data-boff="5">+5 s</button></div></div>
+    </div>
     <div id="b-teams" class="row" style="margin-top:10px"></div>
   </div>
   <div class="card anim-only hidden" id="b-juge"><div id="b-buzz-etat" aria-live="polite"></div></div>
@@ -521,6 +527,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/animateur/karaoke.js"></script>
 <script src="js/animateur/reactions.js"></script>
 <script src="js/animateur/blind.js"></script>
+<script src="js/animateur/chant.js"></script>
 <script src="js/animateur/tclp.js"></script>
 <script src="js/animateur/preparation.js"></script>
 <script src="js/animateur/scores.js"></script>

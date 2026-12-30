@@ -258,7 +258,7 @@ function sendScene() {
   const pa = scene.partie = partieVue();
   if (scene.mode === 'home') { scene.title = scene.title || (pa && pa.nom ? '🎉 ' + pa.nom : data.settings.title); scene.sub = scene.sub || (pa ? TCLP.dateFr(pa.date) : data.settings.sub); }
   send({ t: 'scene', scene });
-  saveSession(); renderPrep();
+  saveSession(); renderPrep(); renderChant();
 }
 const cue = kind => send({ t: 'cue', kind });            // son + lumière verte (good) ou rouge (bad) sur la TV
 function setScene(s) { scene = Object.assign({ showScores: false }, s); sendScene(); }

@@ -679,12 +679,14 @@
     }
 
     // Karaoké
-    if (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn) pw.classList.add('dim');
+    const chant = !!(blind && blind.revealed && blind.chant);           // P38 : on chante la suite du titre révélé, paroles comme au karaoké
+    if (chant || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) pw.classList.add('dim');
+    $('stage').classList.toggle('chant', chant);
     // Sans .lrc, l'audio officiel n'a pas de texte : on le dit plutôt que de laisser croire à une panne
     $('nolyrics').classList.toggle('hidden', !(mode === 'karaoke' && scene.karaoke && scene.karaoke.noLyrics));
 
     // Paroles
-    const ly = (mode === 'lyrics' || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;
+    const ly = (mode === 'lyrics' || chant || (mode === 'karaoke' && scene.karaoke && scene.karaoke.lyricsOn)) ? scene.lyrics : null;
     if (ly) {
       show('lyrics');
       if (mode === 'lyrics' && !ly.showVideo) pw.classList.add('off');      // la vidéo continue (son) mais ne se voit pas : image fixe à la place
