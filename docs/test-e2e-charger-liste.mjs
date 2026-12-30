@@ -18,6 +18,7 @@ await p.screenshot({ path: '/tmp/liste-ouvert.png' });
 await p.click('[data-mode-bk=tout]');
 const tout = await lignes();
 check('« Tous les titres » : le thème choisi suit', tout > court && await p.inputValue('#bulk-theme') === 'a01' && await p.$eval('#bulk-list details[data-fam="0"]', d => d.open), tout + '');
+check('TCLP : listes « (suite) » proposées', await p.$$eval('#bulk-list .bk-item', l => l.some(e => /2000 \(suite\)/.test(e.textContent))));
 await p.fill('#bulk-q', 'goldman');
 check('recherche', await p.$$eval('#bulk-list .bk-item:not(.bk-fam)', l => l.length > 0 && l.every(e => /Goldman/.test(e.textContent))));
 await p.press('#bulk-q', 'Enter');
@@ -25,5 +26,6 @@ check('Entrée ne ferme pas la fenêtre', await p.$eval('#dlg-bulk', d => d.open
 await p.$eval('#dlg-bulk button[value=cancel]', e => e.click());
 await p.$eval('[data-bulk=blind]', e => e.click());
 check('blind test : pas de choix sélection / tous', !(await p.isVisible('#bulk-mode')) && await lignes() === 0);
+check('blind test : listes « (suite) » masquées', await p.$$eval('#bulk-list .bk-item', l => l.length > 40 && !l.some(e => /\(suite\)/.test(e.textContent))) && await p.$$eval('#bulk-theme option', l => !l.some(o => /\(suite\)/.test(o.textContent))));
 check('aucune erreur JS', !errs.length, errs.join(';'));
 await b.close(); process.exit(fails.length ? 1 : 0);
