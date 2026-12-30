@@ -487,7 +487,7 @@
     if (!send({ t: 'react', k: b.dataset.react })) { $('react-status').textContent = '⚠ Pas de connexion.'; return; }
     reactUntil = Date.now() + 1500; reactOkAt = 0; $('react-status').textContent = 'Envoi…'; renderReact();         // en attendant la réponse de l'animateur
   });
-  /* ---------- Catalogue (P27) : demandé à l'animateur morceau par morceau (voir remote.js), jamais de lien ni de paroles ---------- */
+  /* ---------- Catalogue (P27) : demandé à l'animateur morceau par morceau (voir js/animateur/joueurs.js), jamais de lien ni de paroles ---------- */
   let sgOu = 'sg-status', sgAtt = null;                     // où écrire la réponse de l'animateur ; clé de la proposition du catalogue en attente
   const sgSay = t => { $(sgOu).textContent = t; };
   const catFaits = new Set();                               // déjà proposées depuis ce téléphone

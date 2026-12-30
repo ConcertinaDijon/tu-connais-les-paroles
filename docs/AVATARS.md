@@ -2,7 +2,7 @@
 
 Dessins SVG originaux dans `avatars/`, générés par `tools/make_avatars.py` (qui réutilise les pièces de dessin de `tools/avatar_parts.py`).
 **Pour modifier un avatar** : éditer son dessin dans `tools/make_avatars.py`, lancer `python3 tools/make_avatars.py` (régénère `avatars/*.svg` et `js/avatars.js`), vérifier le rendu (ouvrir les SVG dans une page HTML).
-Style : caricatures bon enfant de personnes connues, désignées par leur nom, + 6 avatars humoristiques. Planche de référence : `docs/avatars-v2/planche-v2.png` (elle contient encore Dujardin, supprimé depuis).
+Style : caricatures bon enfant de personnes connues, désignées par leur nom, + 6 avatars humoristiques. Planche de référence : `tclp/archives-depot/planche-v2.png` dans la Bibliothèque du projet, retirée du dépôt en session 86 (elle contient encore Dujardin, supprimé depuis).
 
 | Catégorie | Avatars |
 |---|---|

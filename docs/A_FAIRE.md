@@ -1,24 +1,17 @@
 # Ce qu'il reste à faire (par priorité)
 
+> Bilan du 30/12/2026 (session 84) : prompts P1 à P14, P17, P19 à P28 faits. Sessions 85 et 86 : P15, P16 et P29 à P33 faits. Reste P18, après la soirée.
+
 ## Avant la soirée (priorité haute)
-- [ ] (29/12) Essai LiLoo de la session 81 : équipes sur les vrais téléphones, et confirmer la règle des points en équipe.
-- [ ] (29/12) Essai LiLoo de la session 80 : lancer et terminer une partie avec nom et date.
-- [ ] (29/12) Essais LiLoo de la session 79 (A_VERIFIER.md) : début des extraits du blind test, TCLP à plusieurs avec dictée, propositions, fin de soirée et souvenir.
-- [x] (23/12) Retours de test : prompts P1 à P7 de `docs/PROMPTS.md` faits (sessions 29 et 30).
-- [x] (24/12, session 32) Les 19 titres introuvables ont un lien ou sont remplacés/retirés : écoutés et validés par LiLoo le 27/12 (P9, session 54).
-- [x] (27/12, retirés des listes à la demande de LiLoo) 5 titres des thèmes 32 à 36 sans lien (Être et avoir, Ça se fait, Juste un peu d'amour, Laissez-nous respirer, Finesse) : trouver un lien ou remplacer le titre (`docs/VIDEOS_A_VERIFIER.md`).
-- [ ] (23/12) Tester la nouvelle connexion en vrai (A_VERIFIER, sessions 29, 43, 44). Relais Metered personnel en place depuis le 25/12 (⚙️ Réglages › 🛰 Relais) ; reste à voir un joueur en 4G/5G passer par le relais de la TV.
-- [ ] (26/12) Recharger la page de la TV après chaque fusion (alerte « rechargez la page de la TV » sur l'animateur) puis faire les tests LiLoo des sessions 41 bis et 44 (jingle, joueur ouvert deux fois, « Copier »).
-- [ ] (28/12) Tests LiLoo des sessions 59 à 61 (A_VERIFIER.md) : buzzer, annonce du jeu et du thème sur la TV, « 🙋 Je joue aussi » au blind test, tuiles de thèmes avec la vraie base. Préparer le ⭐ programme de la soirée sur le téléphone animateur.
-- [ ] (22/12) Tester sur téléphone la recherche de paroles multi-sources (voir A_VERIFIER.md, session 18).
-- [x] (22/12) Nouveau thème, fonds par jeu et nouveaux noms publiés dans `main`.
-- [ ] (24/12, décision de LiLoo) Karaoké = audio officiel + `.lrc` obligatoire : la veille, « ⬇ Paroles manquantes » sur les listes Karaoké et TCLP, retirer les chansons Karaoké restées sans paroles, puis exporter le JSON (LiLoo le fera).
-- [ ] (24/12) Répétition générale de 30 min (TV + animateur + 3 téléphones dont un en 4G, 3 chansons par jeu, une coupure Wi-Fi, une veille) : LiLoo dira quand.
+- [ ] LiLoo : les 10 essais ⭐ en tête de `docs/A_VERIFIER.md` (répétition générale d'environ 45 min).
+- [ ] LiLoo : la veille, « ⬇ Paroles manquantes » sur les listes Karaoké et TCLP, retirer les chansons Karaoké restées sans paroles, préparer le ⭐ programme, puis exporter le JSON.
+- [ ] LiLoo : confirmer ou changer les choix de Claude (A_VERIFIER, session 82) : trio si nombre impair, nouveaux binômes à la moitié du thème, mises visibles sur la TV, chanteurs d'un même groupe qui ne se notent pas entre eux.
+- [ ] Claude : corriger ce qui casse pendant la répétition. Pas de nouveauté d'ici la soirée.
 
 ## Retours du test du 29/12 (priorité haute, voir docs/PROMPTS.md)
 - [x] P20 (session 71) : réponse du candidat TCLP depuis son téléphone.
 - [x] P21 (session 72) : blind test (extrait, limite) et buzzer.
-- [ ] Réparer deux tests qui échouaient déjà avant P21 : `test-e2e-liens.mjs` et `test-e2e-fiche-unique.mjs` (voir ECHECS, session 72) ; et `test-e2e-relais.mjs`, qui échoue aussi sans P24 (ECHECS, session 75). Ajoutés en session 78 : `test-e2e-themes-proposees.mjs` (échoue) et `test-e2e-saut.mjs` (instable).
+- [x] (session 86) Tests réparés : `-liens`, `-themes-proposees`, `-saut`, `-blind-auto`.
 - [x] P22 (session 73) : listes par jeu, vidage sans coupure, jamais deux fois de suite le même artiste.
 - [x] P23 (session 74) : lecture plus réactive. **À essayer par LiLoo sur la Freebox avant le 31/12** (A_VERIFIER, session 74).
 - [x] P24 (session 75) : sons à 3 s, bisou, « Flop », « ding », jingle. Bisou et cymbale choisis par LiLoo.
@@ -29,12 +22,12 @@
 ## Prochaines évolutions (28/12, voir docs/PROMPTS.md)
 - [x] (session 62) P19 : choisir et lancer les thèmes depuis la TV. Flèches de la Freebox OK (LiLoo, 28/12) ; reste un essai complet en soirée (OK, Retour).
 - [ ] P18 : vote pour la prochaine chanson karaoké.
-- [ ] P15 (IndexedDB) et P16 (découpage de remote.js) : techniques, plutôt après la soirée.
+- [x] (session 86) P15 (IndexedDB) et P16 (découpage de remote.js).
 
 ## Après la soirée (revue du 24/12, détail dans le Claude Doc cité dans FAIT.md, session 31)
 - ✅ (session 57, P13) Mode « soirée » qui replie les réglages avancés. Reste : ne garder que les sources de paroles qui répondent en vrai.
 - Numéro de version : fait côté TV (`TCLP.VERSION`, session 41 bis). Reste : synchro refusée depuis une version plus ancienne.
-- Découper `js/remote.js` par jeu (P16) ; ranger les tests e2e dans `tests/` ; `tools/__pycache__` dans `.gitignore`. (✅ session 55 : tests réparés et lanceur commun.)
+- Ranger les tests e2e dans `tests/`. (✅ session 86 : `js/remote.js` découpé, `__pycache__` ignoré.) (✅ session 55 : tests réparés et lanceur commun.)
 - Compléter le format JSON de `DESCRIPTIF.md` ; archiver les vieilles sessions de `FAIT.md` ; nettoyer `A_VERIFIER.md`, `A_FAIRE.md` et `A_FAIRE_LILOO.md` (éléments périmés depuis P7).
 - Dépôt public alors que l'usage est privé : revoir avec Cloudflare Pages.
 - [x] (27/12, session 55, P12 : 40/40 réussis, lanceur `docs/test-tout.mjs`) Réparer les tests e2e en retard sur l'interface (voir ECHECS.md) ; le 24/12 (session 36) : `test-e2e-joueurs`, `-reprise`, `-quiz`, `-media` échouent sur `main` ; le 25/12 : `test-e2e` (sessions 43), `-synchro` (session 42). Prompt P12.
@@ -63,11 +56,11 @@
 - ✅ Import de fichiers audio/vidéo locaux avec `.lrc` (session 3). Reste : mode hors ligne PWA, lecture des `.kar`/`.mid`.
 - (fait, session 35, pour les propositions) Recherche YouTube avec clé API. Reste possible : même bouton dans « ＋ Ajouter ».
 - ✅ (sessions 36 et 39) Points du proposeur sur sa propre chanson (P10).
-- ~~Mode « buzzer »~~ : fait (session 59, P17). Reste à voir : `test-e2e-quiz.mjs` en échec.
+- ✅ Mode « buzzer » (session 59, P17).
 - Plusieurs lignes cachées / niveaux de points façon émission (10, 20, 30… points).
 - ✅ (sessions 39 bis, 42 bis, 43) Relais TURN : Open Relay par défaut, relais Metered personnel synchronisé et envoyé à la TV.
 - Mode hors ligne (PWA) pour les fichiers importés.
-- Minuteur visible pour le candidat TCLP.
+- ✅ Minuteur visible pour le candidat TCLP (session 58, P14).
 
 ## Suite session 3
 1. **Outil « synchroniser des paroles »** dans la télécommande : coller un texte, écouter le morceau, toucher à chaque ligne → génère le `.lrc` (pas encore fait).
@@ -106,5 +99,6 @@
 - Si un joueur en 4G/5G échoue alors que la TV affiche « ✓ relais joignable » : donner aussi le relais aux joueurs (par exemple dans le lien du QR code), au prix d'identifiants Metered visibles par les invités. À décider avec LiLoo, journal de l'animateur à l'appui.
 
 ## Après la session 82 (30/12)
-- [ ] Bilan de ce qui est fait et de ce qui reste (fil séparé, demandé par LiLoo).
-- [x] (session 84) Revue de la qualité du code : https://claude.ai/artifact/7BaCdaeSDXbvfcc4vfe7Au. Suite, après la soirée, dans cet ordre : P30, P31, P32, P15, P16, puis P33.
+- [x] (session 84) Bilan de ce qui est fait et de ce qui reste.
+- [x] (sessions 85 et 86) Revue de la qualité du code (https://claude.ai/artifact/7BaCdaeSDXbvfcc4vfe7Au), puis ses 7 améliorations.
+- [ ] Fermer le ticket GitHub n° 11 (« Vérifier les 230 vidéos ») : dépassé depuis l'audio officiel (P7) et l'écoute de LiLoo (P9). Accord de LiLoo à demander.

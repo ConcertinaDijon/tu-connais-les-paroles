@@ -816,7 +816,7 @@
       return `<div class="mr ${r.win ? 'ok' : 'ko'}"><img src="${srcOf(p.avatar, r.id)}" alt=""><span><b>${TCLP.esc(p.pseudo)}</b><q>${TCLP.esc(r.t)}</q></span><i>${r.win ? '+' + TCLP.fmtPts(r.pts) : '✘'}</i></div>`; }).join('');
   }
 
-  /* Fin de soirée : scene.fin = {at, nom, date, sub, rows, prix, chiffres} (voir finVue dans remote.js) */
+  /* Fin de soirée : scene.fin = {at, nom, date, sub, rows, prix, chiffres} (voir finVue dans js/animateur/sessions.js) */
   function renderFin() {
     const f = scene.mode === 'fin' && scene.fin, el = $('fin');
     if (!f) { el.classList.add('hidden'); el.innerHTML = ''; return; }

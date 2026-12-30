@@ -2,11 +2,25 @@
 
 > 20/12/2026 : LiLoo indique que le site en ligne « semble fonctionner » (détail des points testés à préciser lors des prochains retours).
 
+## ⭐ À faire en premier, avant la soirée du 31/12 (bilan du 30/12, session 84)
+Les autres lignes de ce fichier peuvent attendre. Essai d'environ 45 min : TV, animateur et au moins 3 téléphones.
+1. [ ] **Exporter** les données (⚙️ Réglages), fermer les autres onglets de la télécommande, puis **recharger** la TV, la télécommande et tous les téléphones (session 86 : la télécommande a été réorganisée).
+2. [ ] ▶ Partie : lancer avec un nom, faire équipes → binômes → équipes (chacun retrouve la sienne), puis terminer et ouvrir le souvenir (sessions 80 à 83).
+3. [ ] TCLP avec **mises** sur une vraie vidéo : arrêts au bon moment, la chanson repart (session 82).
+4. [ ] Blind test : aucune image de la vidéo au début, la musique reprend après un buzz, réponse révélée à 60 s (sessions 72, 79).
+5. [ ] Karaoké à deux chanteurs : une note chacun, score sur 100 (sessions 77, 82).
+6. [ ] Enchaîner 5 chansons : la suivante démarre vite et avec le son ; sinon décocher « ⚡ Chanson suivante préparée d'avance » (session 74).
+7. [ ] Dictée sur Android et sur iPhone, dont plusieurs téléphones en même temps (sessions 76, 79).
+8. [ ] Un téléphone en 4G/5G rejoint la partie ; un téléphone mis en veille 1 min revient seul (sessions 29, 43).
+9. [ ] Télécommande sur la tablette SM-T510 (session 78).
+10. [ ] « 🔍 Tester les vidéos » et « ⬇ Paroles manquantes » sur les listes qui serviront vraiment.
+
+## Session 1
 Le bac à sable de développement n'avait accès ni à YouTube ni au serveur public PeerJS : ces points sont **à tester par LiLoo** (ou une prochaine session avec accès).
 
-- [ ] **Lecture YouTube** sur l'écran TV (chargement, lecture, pause, avance, volume, début à un temps donné). Code écrit selon la doc de l'API IFrame, jamais exécuté.
+- [x] (LiLoo, essai réel du 29/12) **Lecture YouTube** sur l'écran TV (chargement, lecture, pause, avance, volume, début à un temps donné). Code écrit selon la doc de l'API IFrame, jamais exécuté.
 - [ ] **Bouton « Tester les vidéos »** de la télécommande (lecteur caché, muet) : détecte-t-il bien les vidéos non intégrables (erreurs 101/150) sur mobile ?
-- [ ] **Serveur public PeerJS (0.peerjs.com)** : connexion TV ↔ téléphone sur le même Wi-Fi, puis avec le téléphone en 4G/5G (WebRTC peut échouer derrière certains réseaux sans serveur TURN).
+- [ ] **Serveur public PeerJS** : plusieurs téléphones en Wi-Fi OK (LiLoo, 29/12) ; reste un téléphone en **4G/5G** (Wi-Fi coupé), par le relais Metered.
 - [x] **Freebox Pop** : marche avec un navigateur intégré (LiLoo, 21/12/2026). Reste à confirmer : bloqueur de pubs, son, plein écran, QR codes.
 - [ ] **Bloqueur de pubs du navigateur de la Freebox** : il gênait l'ouverture des vidéos ; le désactiver pour le site et revérifier.
 - [ ] Détail Freebox Pop (Android TV) : un navigateur du Play Store (TV Bro ou autre) ouvre-t-il `tv.html` ? Le bouton Démarrer est-il cliquable à la télécommande Freebox ? La vidéo YouTube intégrée se lit-elle ? Le plein écran marche-t-il ?
@@ -18,7 +32,7 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Publicités YouTube : comportement du masque blind test pendant une pub (la pub pourrait être visible/masquée).
 
 ## Ajouts session 2 (joueurs sur smartphone)
-- [ ] **Avatars à valider par LiLoo** (voir docs/AVATARS.md) : garder, remplacer ou ajouter des personnages.
+- [x] (LiLoo, 20/12) **Avatars à valider par LiLoo** (voir docs/AVATARS.md) : garder, remplacer ou ajouter des personnages.
 - [ ] Connexion de **plusieurs vrais téléphones** (Android + iPhone/Safari) en même temps via PeerJS public : stabilité, reconnexion quand l'écran du téléphone s'éteint.
 - [ ] Saisie sur iPhone : le clavier ne zoome pas (champs 16 px), le bouton « Envoyer » reste visible.
 - [ ] Qualité de la correction automatique sur de vraies réponses (titres longs, titres anglais, artistes avec « feat. »). Penser à renseigner titre/artiste (avec « / » pour les variantes) dans chaque chanson du blind test.
@@ -40,7 +54,7 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Mauvais déclenchements : un joueur qui lit le titre affiché ailleurs n'est pas détecté ; un titre très court (« Words ») peut être « trouvé » par hasard.
 - [ ] Saut au refrain : renseigner le champ « Refrain à » de chaque chanson du blind test (rien n'est deviné automatiquement).
 - [ ] Les listes de `docs/listes/` : vérifier titres/artistes (rédigées de mémoire, sans accès web).
-- [ ] Liens YouTube de `docs/listes/` : intégrables ? bonne version (paroles, bon morceau) ? « 🔍 Tester les vidéos ».
+- [x] (sans objet depuis le 23/12 : audio officiel, plus de vidéo avec paroles) Liens YouTube de `docs/listes/` : intégrables ? bonne version (paroles, bon morceau) ? « 🔍 Tester les vidéos ».
 - [ ] **Bouton LRCLIB** : fonctionne depuis le navigateur (CORS) ? trouve-t-il les chansons françaises ? la durée correspond-elle à la vidéo YouTube choisie (sinon décalage ±0,25 s ou autre version) ?
 - [ ] **Télécommande sur ordinateur** (Chrome/Edge/Firefox, Chromebook) : lisibilité, raccourcis clavier, import de fichiers audio depuis le PC. Rien n'a été testé sur un vrai PC (seulement Chrome sans interface, 1440×900).
 
@@ -84,11 +98,11 @@ Le bac à sable de développement n'avait accès ni à YouTube ni au serveur pub
 - [ ] Thèmes 15 à 21 : « 🔍 Tester les vidéos » et vérifier que les paroles s'affichent.
 
 ## Session 11 (listes par famille)
-- [ ] `docs/test-e2e-session9.mjs` adapté (`t01`) mais non relancé (pas de PeerJS dans ce bac à sable) : à relancer.
+- [x] (test auto, 30/12, session 84) `docs/test-e2e-session9.mjs` adapté (`t01`) mais non relancé (pas de PeerJS dans ce bac à sable) : à relancer.
 - [ ] LiLoo : tester sur téléphone « Charger une liste » en blind test avec une famille, et jouer une session de 30 titres.
 - [ ] Pimba : LRCLIB a-t-il les .lrc de ces chansons portugaises ? (non testé : lrclib.net inaccessible du bac à sable). Sinon importer des .lrc à la main. Vérifier aussi les décennies.
 - [ ] Bouton « ⬇ Paroles manquantes » du karaoké (non testé en vrai).
-- [ ] Liens pimba (12) : vérifier qu'ils s'ouvrent, s'intègrent et montrent les paroles ; 20 titres sans lien.
+- [x] (sans objet depuis le 23/12 : audio officiel, plus de vidéo avec paroles) Liens pimba (12) : vérifier qu'ils s'ouvrent, s'intègrent et montrent les paroles ; 20 titres sans lien.
 - [ ] Pimba : les 32 liens (12 avec paroles, 20 audios officiels) ; voir si LRCLIB fournit les .lrc, sinon les importer. Certains audios Topic peuvent refuser l'intégration (🔍 Tester les vidéos).
 - [ ] « Vider la liste » : tester sur téléphone, en particulier pendant qu'une chanson joue (la TV est mise en pause) et avec un fichier audio importé.
 - [ ] « Annuler » : tester sur téléphone après un « Charger une liste » (le bouton apparaît à côté de « Vider la liste »). Pas d'annulation de « Vider la liste » (volontaire : confirmation demandée avant).
@@ -152,8 +166,8 @@ Testé avec un GitHub simulé seulement.
 
 ## Ajouts session 25 (listes 24 à 26)
 - [ ] « Tester les vidéos » sur les trois thèmes, puis vérifier que les paroles s'affichent et que c'est la voix d'origine.
-- [ ] En priorité : Tourner les serviettes (karaoké instrumental ?), La Bomba, Chihuahua, Joue pas, La Seine, Ça va ça vient, Un peu de rêve.
-- [ ] Trouver les liens : Il est vraiment phénoménal, La Danse des canards, Un homme et une femme.
+- [x] (liens remplacés par l’audio officiel, écoutés par LiLoo le 27/12) En priorité : Tourner les serviettes (karaoké instrumental ?), La Bomba, Chihuahua, Joue pas, La Seine, Ça va ça vient, Un peu de rêve.
+- [x] (liens présents dans les listes) Trouver les liens : Il est vraiment phénoménal, La Danse des canards, Un homme et une femme.
 
 ## Ajouts session 26
 - [ ] Charger un thème entier (30 titres) en TCLP : recherche des paroles `.lrc` et synchro avec les vidéos « paroles ».
@@ -202,11 +216,11 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Sur le téléphone de la soirée : Réglages › Base de chansons › « 🔄 Mettre à jour les liens depuis les listes », puis vérifier qu'une chanson Karaoké avec paroles reste bien calée (sinon régler le décalage : la pastille ⏱ disparaît).
 - [ ] (LiLoo) Synchro : après la mise à jour sur un appareil, « ⟳ Synchroniser » sur un autre : les nouveaux liens arrivent.
 - [ ] (LiLoo) « 🔍 Tester les vidéos » sur quelques listes : les Art Tracks « - Topic » s'intègrent-ils sur la TV (Freebox / PC) ? Les vignettes (image fixe en TCLP) sont celles des pochettes.
-- [ ] (LiLoo) Écouter les choix particuliers et les 19 introuvables : `docs/VIDEOS_A_VERIFIER.md`.
+- [x] (LiLoo, 27/12, session 54) (LiLoo) Écouter les choix particuliers et les 19 introuvables : `docs/VIDEOS_A_VERIFIER.md`.
 - [ ] (LiLoo) « ⏱ Vérifier les durées » avec la vraie connexion à LRCLIB : les écarts signalés correspondent-ils à des paroles décalées ?
 
 ## Session 32 — titres introuvables (P8)
-- [ ] (LiLoo) Écouter les 19 choix de `docs/VIDEOS_A_VERIFIER.md` (section « Anciens introuvables »), surtout Pour la peine (clip ou audio ?), les 4 audios mis en ligne par des particuliers et les 3 versions « en public ».
+- [x] (LiLoo, 27/12, session 54) (LiLoo) Écouter les 19 choix de `docs/VIDEOS_A_VERIFIER.md` (section « Anciens introuvables »), surtout Pour la peine (clip ou audio ?), les 4 audios mis en ligne par des particuliers et les 3 versions « en public ».
 - [ ] (LiLoo) « 🔄 Mettre à jour les liens depuis les listes » : les chansons déjà enregistrées reçoivent les nouveaux liens ; les vidéos de particuliers acceptent-elles l'intégration (« 🔍 Tester les vidéos ») ?
 
 ## Session 33 — journal des problèmes
@@ -220,13 +234,13 @@ Testé avec un GitHub simulé seulement.
 ## Session 35 — propositions et réglages
 - [x] (test auto, services simulés) 3 jeux : audio officiel + paroles, joueur prévenu, limite de 3 ; ordre et replis des réglages ; correction des durées ; aucune erreur JS.
 - [x] (LiLoo, 25/12, session 39) Avec une vraie clé YouTube : proposer une chanson absente des listes dans chaque jeu ; vérifier que la vidéo choisie est bien l'audio officiel et que les paroles concordent.
-- [ ] (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).
+- [x] (test auto, 30/12, session 84) (LiLoo) Les anciens tests e2e à serveur PeerJS n'ont pas été relancés (paquet `peer` absent du bac à sable).
 
 ## Session 36 — points du proposeur
 - [x] (test auto, `test-e2e-proposeur.mjs`) Blind test : proposeur sans points ni bonus, révélation auto sans l'attendre, pas de bouton « + » ; TCLP : 2,5 au candidat proposeur (niveau 3), quiz 0,5 sans bonus et bonus au plus rapide des autres ; affichage « 2,5 » ; règle gardée après rechargement de l'animateur et du joueur.
 - [x] (test auto) `test-e2e-connexion`, `-journal`, `-chrome-micro`, `-propositions`, `-blind-auto`, `-candidat` passent après la fusion de la PR 18.
 - [ ] (LiLoo) En vrai : proposer une chanson depuis un téléphone, la jouer en blind test puis en TCLP ; vérifier les messages sur le téléphone du proposeur et chez l'animateur, et les scores avec virgule sur la TV.
-- [ ] `test-e2e-joueurs`, `-reprise` et `-quiz` échouent (délai dépassé) déjà sur `main` avant cette session : à réparer (voir A_FAIRE).
+- [x] (test auto, 30/12, session 84 : les trois passent) `test-e2e-joueurs`, `-reprise` et `-quiz` échouent (délai dépassé) déjà sur `main` avant cette session : à réparer (voir A_FAIRE).
 
 ## Session 37 — mots cachés selon le niveau (P11)
 - [x] (test auto) Niveaux 1, 2, 3, Finale et « Sans niveaux » sur la TV ; indice plafonné ; quiz à 1 mot ; candidat ; rechargement de l'animateur ; +10 en Finale : `docs/test-e2e-niveaux-mots.mjs`.
@@ -234,7 +248,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Quiz au niveau 1 : les 4 mots proposés sont-ils crédibles (même longueur) ?
 
 ## Session 38
-- [ ] Menu « Charger une liste » : les 14 thèmes et les 2 nouvelles familles (test e2e non lancé, playwright-core absent).
+- [x] (test auto, 30/12, session 84) Menu « Charger une liste » : les 14 thèmes et les 2 nouvelles familles (test e2e non lancé, playwright-core absent).
 - [x] (session 40, recherche YouTube Music) Titres et artistes des thèmes 27 à 40 : 205/210 retrouvés en Art Track officiel ; 5 douteux ou introuvables listés dans `docs/VIDEOS_A_VERIFIER.md`.
 
 ## Session 39 — clé YouTube
@@ -250,7 +264,7 @@ Testé avec un GitHub simulé seulement.
 
 ## Session 40 — liens YouTube des thèmes « Spécial artiste »
 - [ ] (LiLoo) Charger quelques thèmes 27 à 40 et lancer « 🔍 Tester les vidéos » : les 205 nouveaux liens s'intègrent-ils ?
-- [ ] (LiLoo) Écouter les choix signalés « à écouter » dans `docs/VIDEOS_A_VERIFIER.md` (section du 25/12/2026).
+- [x] (LiLoo, 27/12, session 54) (LiLoo) Écouter les choix signalés « à écouter » dans `docs/VIDEOS_A_VERIFIER.md` (section du 25/12/2026).
 - [ ] 115 nouveaux liens n'ont pas de durée dans `docs/listes/durees.tsv` (trouvés par recherche web, sans durée) : pas de comparaison avec la durée du `.lrc` pour eux. À compléter avec `tools/cherche_audio.py --duree ID` quand youtubei répond.
 
 ## Session 41 — jingle de lancement
@@ -262,7 +276,7 @@ Testé avec un GitHub simulé seulement.
 - [x] (test auto, `docs/test-e2e-themes-proposees.mjs`) Proposition d'une chanson d'une autre thématique : thématique affichée au joueur, animateur prévenu, rappel dans la carte Session, pas de doublon ; chanson de la session en cours ; refus si déjà proposée ou déjà jouée.
 - [ ] (LiLoo) En vrai : un joueur propose une chanson d'une thématique chargée mais pas lancée ; le message est-il assez visible pour l'animateur ? Le rappel 🙋 de la carte Session suffit-il ?
 - [ ] (LiLoo) La recherche ne regarde que la liste du jeu choisi (une chanson présente seulement au karaoké n'est pas signalée pour un blind test), et pas les thèmes fournis non chargés : est-ce suffisant ?
-- [ ] `test-e2e-synchro.mjs` plante sur `main` du 25/12 (`#b-game` invisible, base repliée) : à réparer.
+- [x] (test auto, 30/12, session 84 : passe) `test-e2e-synchro.mjs` plante sur `main` du 25/12 (`#b-game` invisible, base repliée) : à réparer.
 
 ## Session 42 bis — relais synchronisé
 - [x] (test auto) `docs/test-e2e-relais-synchro.mjs`.
@@ -273,7 +287,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Animateur › ⚙️ Réglages › 🛰 Relais : la ligne « 📺 TV : ✓ relais joignable » s'affiche une fois le relais Metered collé (sinon le relais ne marche pas depuis la TV Firefox).
 - [ ] (LiLoo) Un joueur en 4G/5G (Wi-Fi coupé) rejoint la partie quand la TV affiche « ✓ relais joignable » ; le journal dit « Chemin … relais TURN ».
 - [ ] (LiLoo) Si un joueur échoue encore : exporter le journal de l'**animateur** (il contient celui de la TV : lignes « Relais de la TV » et « Demande de appareil … reçue, liaison pas ouverte »).
-- [ ] `test-e2e.mjs` et `test-e2e-joueurs.mjs` plantent (TimeoutError) aussi sans les changements de la session 43 : à réparer.
+- [x] (test auto, 30/12, session 84 : passent) `test-e2e.mjs` et `test-e2e-joueurs.mjs` plantent (TimeoutError) aussi sans les changements de la session 43 : à réparer.
 
 ## Session 41 bis — jingle
 - [x] (test auto) Bouton 🎺 Jingle, alerte de version différente : `docs/test-e2e-jingle.mjs`.
@@ -306,7 +320,7 @@ Testé avec un GitHub simulé seulement.
 - [ ] (LiLoo) Exporter avant d'ouvrir la nouvelle version, puis vérifier dans Réglages › Base que les chansons déjà corrigées ont gardé leur bon lien et leurs bonnes paroles.
 - [ ] (LiLoo) « 👀 Vérifier une par une » sur le téléphone, avec écoute réelle YouTube.
 - [x] (test auto) fiche unique, propositions, contrôle de la base, suppression, thèmes proposés, paroles, listes, vider.
-- [ ] Non lancés faute du paquet `peer` : liens, decalage (et les autres tests avec serveur PeerJS local). synchro et reprise échouent dans ce bac à sable de la même façon avant et après le changement.
+- [x] (test auto, 30/12, session 84 : tous passent sauf `-liens`) Non lancés faute du paquet `peer` : liens, decalage (et les autres tests avec serveur PeerJS local). synchro et reprise échouent dans ce bac à sable de la même façon avant et après le changement.
 
 ## Session 51 — 27/12/2026
 - [ ] (LiLoo) « ▶ Extrait » ouvre bien YouTube au bon moment sur le téléphone (l'application YouTube peut reprendre une lecture précédente).
@@ -344,7 +358,7 @@ Testé avec un GitHub simulé seulement.
 - [x] Avatar du candidat TCLP sur la TV, rouge puis vert (test auto).
 - [ ] LiLoo : buzzer sur la vraie TV et de vrais téléphones (rapidité du « pause », son du buzzer, lisibilité du grand avatar), avec une vraie chanson YouTube ; recharger la page de la TV (nouvelle version).
 - [ ] LiLoo : place de l'avatar du candidat en haut à gauche de la TV (ne cache rien d'important ?).
-- [ ] `test-e2e-quiz.mjs` échoue (attend `#quiz-box` chez le joueur), avec et sans ce changement : à regarder.
+- [x] (test auto, 30/12, session 84 : passe) `test-e2e-quiz.mjs` échoue (attend `#quiz-box` chez le joueur), avec et sans ce changement : à regarder.
 
 ## Session 60 — 28/12/2026 (annonce du jeu et du thème sur la TV, animateur joueur au blind test)
 - [ ] (LiLoo) Sur la Freebox, après rechargement de la TV : « ▶ Démarrer la session » joue le jingle et l'annonce (jeu, thème, nombre de chansons) est lisible, y compris avec un nom de thème long.
@@ -361,12 +375,12 @@ Testé avec un GitHub simulé seulement.
 ## Session 63 — 28/12/2026 (10 thèmes mélangés par décennie et par style)
 - [ ] (LiLoo) Charger un thème 41 à 50 avec la vraie base : 30 titres au blind test, puis démarrer la session.
 - [ ] (LiLoo) Parcourir les années de sortie des thèmes « décennie » (choisies de mémoire) et signaler les intrus.
-- [ ] Relancer `node docs/test-tout.mjs` sur une machine avec `playwright-core` et `peer`.
+- [x] (test auto, 30/12, session 84 : 55/57) Relancer `node docs/test-tout.mjs` sur une machine avec `playwright-core` et `peer`.
 
 ## Session 64 — 28/12/2026 (on ne revérifie plus ce qui est vérifié)
 - [x] (test auto `test-e2e-controle-base`, `-fiche-unique`) liens déjà vérifiés non retestés, validation conservée.
 - [ ] (LiLoo) Sur la vraie base : « Vérifier les liens » une fois, puis une 2e fois → « Rien de nouveau à vérifier ».
-- [ ] `test-e2e-liens` et les autres tests à serveur PeerJS non relancés (`peer` absent).
+- [x] (test auto, 30/12, session 84 : `-liens` échoue sur les durées, voir ECHECS) `test-e2e-liens` et les autres tests à serveur PeerJS non relancés (`peer` absent).
 
 ## Session 65 — 28/12/2026 (8 thèmes « Idées de soirée »)
 - [ ] (LiLoo) Parcourir les thèmes 51 à 58 et signaler les chansons hors sujet.
@@ -453,7 +467,7 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 ## Session 81 — 29/12/2026 (équipes sur les téléphones, avatars en volets, dates JJ/MM/AAAA)
 Recharger la page de la TV, la télécommande et les téléphones avant d'essayer.
 - [ ] (LiLoo) Vrais téléphones : créer une équipe, la rejoindre, passer en solo entre deux sessions de blind test, puis TCLP en solo.
-- [ ] (LiLoo) Règle des points en équipe : convient-elle ?
+- [x] (remplacée par la moyenne d’équipe, LiLoo, session 82) (LiLoo) Règle des points en équipe : convient-elle ?
 - [ ] (LiLoo) Calendrier 📅 de la date sur Android et iPhone (la saisie au clavier marche toujours).
 - [x] (test auto) Équipes dans les quatre façons de jouer, corrections de l'animateur, changement pendant un extrait, changement d'équipe, page rechargée.
 
@@ -468,6 +482,17 @@ Recharger la page de la TV, la télécommande et les téléphones avant d'essaye
 - [ ] (LiLoo) Équipes, puis binômes, puis équipes sur les vrais téléphones : chacun retrouve la sienne (recharger la télécommande avant).
 - [x] (test auto) Même chose après deux tirages et une télécommande rechargée, et à la fin de la partie.
 
-## Session 84 — 30/12/2026 (point sur la qualité du code)
+## Session 84 — 30/12/2026 (bilan)
+- [x] (test auto) Série complète sur la session 83 : 55 tests sur 57 réussis, dont un (`-themes-proposees`) passe relancé seul. Reste `-liens`.
+- La liste ⭐ en tête de ce fichier est à faire par LiLoo.
+
+## Session 85 — 30/12/2026 (point sur la qualité du code)
 - [ ] (LiLoo) Vitesse réelle de la télécommande sur le téléphone et la tablette avec la vraie base : les mesures sont simulées, sans YouTube ni Freebox.
-- [ ] Prompts P30 et P31 : l'essai n'a pas passé la série complète de tests.
+- [x] (test auto, session 86) Prompts P30 et P31 : série complète passée.
+
+## Session 86 — 30/12/2026 (les 7 améliorations)
+- [ ] (LiLoo) **Avant de recharger la télécommande** : ⚙️ Réglages › exporter le JSON. Fermer les autres onglets de la télécommande, puis recharger TV, télécommande et joueurs.
+- [ ] (LiLoo) Après le rechargement : même nombre de chansons, et les paroles s'affichent sur 2 ou 3 chansons TCLP.
+- [ ] (LiLoo) Télécommande plus rapide sur le téléphone et la tablette avec la vraie base ; aspect inchangé sur la Freebox.
+- [ ] Non testé : Firefox Android, vieux Chrome de la tablette, le vrai export JSON de LiLoo.
+- [x] (test auto) Paroles déplacées et relues à l'identique, navigateur sans IndexedDB, textes effacés, deux onglets : `docs/test-e2e-stock.mjs`.

@@ -26,7 +26,8 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] Donner cette adresse à la prochaine session Claude pour qu'elle mette à jour README.md et docs/FAIT.md.
       Chaque envoi sur `main` mettra ensuite le site à jour automatiquement.
 
-## 3. Tests avant la soirée (voir aussi docs/A_VERIFIER.md)
+## 3. Tests avant la soirée
+> 30/12 : suivre d'abord la liste ⭐ en tête de `docs/A_VERIFIER.md`, plus à jour que celle-ci.
 - [x] (21/12, marche avec un navigateur intégré) **Freebox Pop** : installer un navigateur depuis le Play Store (ex. TV Bro), ouvrir `…/tv.html`, appuyer sur Démarrer avec la télécommande Freebox.
       Vérifier : QR code lisible, vidéo YouTube qui se lit avec le son, plein écran.
 - [ ] Si la Freebox ne convient pas : essayer un PC en HDMI, ou caster l'onglet Chrome d'un PC vers la Freebox (Chromecast intégré).
@@ -37,7 +38,7 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
 - [ ] Noter tout ce qui coince et le donner à la prochaine session (prompt « Retours de test » dans docs/PROMPTS.md).
 
 ## 4. Valider les avatars
-- [ ] Regarder la planche d'avatars (dans le fil du projet ou `avatars/*.svg` dans le dépôt) et dire lesquels garder, remplacer ou ajouter. Liste : docs/AVATARS.md.
+- [x] (20/12, 65 avatars validés) Regarder la planche d'avatars (dans le fil du projet ou `avatars/*.svg` dans le dépôt) et dire lesquels garder, remplacer ou ajouter. Liste : docs/AVATARS.md.
 
 ## 5. Préparer le contenu
 - [ ] Choisir les chansons karaoké. Chaînes YouTube de versions karaoké souvent citées (à vérifier : certaines vidéos refusent d'être intégrées,
@@ -45,7 +46,7 @@ et dites à la prochaine session ce qui est fait (ou cochez directement ici).
       Les vidéos « paroles » (lyrics) classiques peuvent aussi servir en karaoké, mais avec la voix du chanteur.
 - [ ] **USDB** (base de chansons UltraStar) : fichiers texte avec paroles et notes, pas des vidéos ; pas encore lisibles par l'appli (amélioration possible).
 - [ ] Préparer la liste du **blind test** (lien | titre | artiste | début) et la coller dans la télécommande. **Le titre et l'artiste sont indispensables** : ils servent à corriger les réponses des joueurs (variantes possibles avec « / », ex. `Daft Punk / Thomas Bangalter`).
-- [ ] Trouver ou créer les fichiers **.lrc** pour Tu connais les paroles ? (une ligne = `[mm:ss.xx]texte`).
+- [ ] Compléter avec « ⬇ Paroles manquantes », puis trouver ou créer les fichiers **.lrc** restants pour Tu connais les paroles ? (une ligne = `[mm:ss.xx]texte`).
 - [ ] Lancer la soirée avec **▶ Partie** et choisir le mode : solo, équipes ou binômes aléatoires. En équipes, chacun crée ou rejoint la sienne sur son téléphone (sessions 81 à 83).
 - [ ] Préparer le **⭐ programme de la soirée** : dans chaque jeu, carte 🎬, toucher ☆ sur les thèmes voulus puis ↑ pour les ranger (session 61).
 - [ ] Pour jouer au blind test sans maître du jeu : cocher « 🙋 Je joue aussi » et choisir pseudo et avatar (session 60).
@@ -61,7 +62,7 @@ Fait le 25/12 (clé restreinte à YouTube Data API v3 et à `https://concertinad
 - [x] (25/12, avec Claude) Sur console.cloud.google.com : créer un projet, activer « YouTube Data API v3 », créer une clé API (gratuite), la coller dans ⚙️ Réglages → Recherche automatique. Conseil : restreindre la clé à cette API et à l'adresse du site. Ne jamais la mettre dans le dépôt.
 
 ## Répétition avant le 31/12/2026 (sessions 79 à 83)
-Recharger d'abord la page de la TV, la télécommande et tous les téléphones. Détail de chaque essai : `docs/A_VERIFIER.md`, sessions 79 à 83.
+Recharger d'abord la page de la TV, la télécommande et tous les téléphones. Les 4 essais essentiels ; la liste complète (10 essais) est en tête de `docs/A_VERIFIER.md` (⭐).
 - [ ] **TCLP avec des mises**, une vraie chanson YouTube, sur la vraie TV : les arrêts tombent-ils au bon moment, la chanson repart-elle ?
 - [ ] **Karaoké à deux** : chaque chanteur reçoit sa propre note.
 - [ ] **Équipes, binômes, puis équipes** (▶ Partie › ✔ Enregistrer) : chacun retrouve son équipe.
