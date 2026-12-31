@@ -335,3 +335,6 @@ Rien à signaler.
 ## Session 98 — 31/12/2026 (83 avatars créés avec Canva)
 - Quota IA de Canva atteint : le connecteur répond `quota_cooldown`. Sur canva.com/ai on peut continuer avec environ 5 minutes d'attente entre deux images : demander 9 portraits par image.
 - Les cases des grilles de Canva ne sont pas exactement égales : `decoupe.py` cherche la vraie limite. Quand on reste dans la même discussion, chaque image ajoute une page au design, à l'endroit de la page affichée : vérifier le numéro de page avant d'exporter.
+
+## Session 99 — 31/12/2026 (🪄 ne touche plus aux chansons corrigées)
+- `verif` ne suffit pas à protéger une chanson : il est effacé quand le lien ou les paroles changent. Une vidéo bloquée remplacée perdait donc sa protection, et le passage suivant de 🪄 effaçait paroles et décalage. Les paroles collées dans la fenêtre « paroles seules » n'étaient pas protégées non plus. Solution : champ `texteOk`, et 🪄 ne remplace plus jamais de paroles existantes.

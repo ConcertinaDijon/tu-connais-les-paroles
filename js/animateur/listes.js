@@ -435,6 +435,10 @@ $('dlg').addEventListener('close', () => {
   }
   if (prev.yt !== yt || prev.start !== s.start || prev.chorus !== s.chorus) delete s.aRegler;   // revu à la main
   if (prev.lrc !== s.lrc) delete s.hideIndex;
+  if (game !== 'blind') {      // paroles ou décalage choisis à la main : la correction automatique n'y touche plus
+    if (!s.lrc.trim()) delete s.texteOk;
+    else if ((prev.lrc || '') !== s.lrc || (prev.offset || 0) !== s.offset) s.texteOk = true;
+  }
   if (prev.yt !== yt || prev.lrc !== s.lrc) delete s.verif;
   if (horsListe) majReserve(game, s);
   else if (i == null) { snapshot(game, 'ajout de « ' + (s.title || 'chanson') + ' »'); data[game].push(s); synchro.autoriser(synchro.nom(s)); } else data[game][i] = s;

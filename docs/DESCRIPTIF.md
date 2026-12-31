@@ -285,7 +285,7 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 `song.session` = thématique d'origine ; `song.aussi = [noms]` = autres thématiques (ajoutées au chargement d'une liste contenant une chanson déjà présente, synchronisées). Filtrer avec `estDans(song, nom)`.
 
 ## Vérifications (session 64)
-`song.lienOk` = identifiant YouTube testé avec succès ; `song.verif` = titre validé (effacé si lien ou paroles changent) ; `song.dureeVue` = durée des paroles déjà recherchée. `aTester()` et `faite()` (js/animateur/) excluent ce qui est déjà vérifié.
+`song.lienOk` = identifiant YouTube testé avec succès ; `song.verif` = titre validé (effacé si lien ou paroles changent) ; `song.dureeVue` = durée des paroles déjà recherchée. `song.texteOk` = paroles choisies ou réglées par l'animateur : elles restent protégées même si le lien change (`protegee()`), et aucune correction automatique ne les remplace. `aTester()` et `faite()` (js/animateur/) excluent ce qui est déjà vérifié.
 
 ## Listes par jeu, chanson en cours et artistes espacés (session 73, P22)
 - Deux onglets animateur : `dernierStock` = texte lu ou écrit en dernier ; `reprendreAutreOnglet()` (avant chaque écriture et sur l'événement `storage`) fusionne clé par clé et jeu par jeu : ce que cet onglet n'a pas changé est repris de l'autre.
