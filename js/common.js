@@ -508,7 +508,7 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-30i';
+  const VERSION = '2026-12-31a';
   // Pluie de paillettes (P35) sur la TV ou sur un téléphone : n petits carrés animés en CSS, retirés tout seuls
   function paillettes(n) {
     const d = document.createElement('div'); d.className = 'paillettes'; const C = ['#ffd166', '#ff5fa2', '#2fd8f5', '#fff', '#b388ff', '#2ee88f'];

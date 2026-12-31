@@ -755,3 +755,11 @@ Une seule branche et une seule fusion pour les cinq prompts (choix de LiLoo).
 - Vote pour la prochaine chanson de karaoké (P18) commencé puis annulé par LiLoo le 30/12 : aucun code gardé.
 - Test `listes-jeu` corrigé : il échouait depuis la session 96, car il prenait « Générique » (interprète non confirmé) pour un artiste.
 - Tests lancés : listes, listes-complet, listes-jeu, charger-liste, themes-tuiles (5/5).
+
+## Session 98 — 31/12/2026 (83 avatars créés avec Canva)
+Demande de LiLoo : les avatars dessinés étaient trop abstraits. `VERSION` = 2026-12-31a.
+- 65 avatars refaits avec Canva, en caricature dessinée (LiLoo a comparé avec un style 3D), planche validée par LiLoo. Mêmes identifiants : les joueurs déjà enregistrés gardent leur personnage.
+- Nouvelle catégorie « Contes et K-pop » : 9 personnages de contes et 9 personnages K-pop inventés, en 3D. Dessins originaux, rien de Disney ni de « KPop Demon Hunters » (protégés, site public).
+- Images `avatars/*.webp` (320×320, 1,5 Mo en tout). `tools/make_avatars.py` ne dessine plus : il contient la liste et génère `js/avatars.js`. Consignes Canva et découpe : `tools/avatars_canva/`. Voir docs/AVATARS.md.
+- Les anciens `avatars/*.svg` et `tools/avatar_parts.py` sont restés dans le dépôt, sans être utilisés.
+- Test : `equipes` réussi (choix de l'avatar, TV, scores).

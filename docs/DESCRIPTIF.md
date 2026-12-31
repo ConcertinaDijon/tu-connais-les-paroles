@@ -25,9 +25,10 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `CLAUDE.md` | Consignes pour les sessions Claude |
 | `player.html` + `js/player.js` | Page des **joueurs** (smartphone) : pseudo + avatar, réponses du blind test, propositions karaoké, classement |
 | `js/avatars.js` | Liste des avatars + fonctions `avatarId/avatarUrl/avatarSrc` (générée par `tools/make_avatars.py`, ne pas éditer) |
-| `avatars/*.svg` | 65 avatars dessinés (caricatures de personnes connues + avatars humoristiques) |
-| `tools/make_avatars.py` | Générateur des avatars : modifier un dessin = éditer son code puis relancer le script (voir docs/AVATARS.md) |
-| `tools/avatar_parts.py` | Pièces de dessin communes (visages, cheveux…) |
+| `avatars/*.webp` | 83 avatars (320×320, carrés, arrondis par le CSS) : 65 caricatures et avatars humoristiques, 18 personnages de contes et K-pop. Les `*.svg` sont les anciens dessins, plus utilisés |
+| `tools/make_avatars.py` | Liste des avatars (id, nom, catégorie) : vérifie les images et génère `js/avatars.js` (voir docs/AVATARS.md) |
+| `tools/avatars_canva/` | Consignes données à Canva (`prompts.py`) et découpe des grilles de 9 (`decoupe.py`) |
+| `tools/avatar_parts.py` | Ancien dessin des SVG, plus utilisé |
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/animateur/*.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |

@@ -109,7 +109,7 @@ Les « pistes » viennent d'une lecture rapide du code, sans reproduction : à c
 - [ ] **Retours de test** : « Voici mes retours après avoir testé le site sur la TV et le téléphone : [coller les retours]. Corrige ce qui ne marche pas et mets à jour docs/A_VERIFIER.md. »
 - [ ] **Préparer la playlist blind test** : « Aide-moi à remplir le blind test : voici une liste de chansons [titres/artistes ou liens]. Prépare un texte à coller dans "📋 Coller une liste" (lien | titre | artiste | début). »
 - [ ] **Points façon émission** : « Ajoute au jeu Tu connais les paroles ? des paliers de points (10, 20, 30… 50 000) et un écran de cagnotte sur la TV. »
-- [ ] **Avatars** : « Voici mes retours sur les avatars (docs/AVATARS.md) : [garder/remplacer/ajouter]. Modifie tools/make_avatars.py, régénère et montre-moi la planche. »
+- [x] (fait, session 98 : refaits avec Canva) **Avatars** : « Voici mes retours sur les avatars (docs/AVATARS.md) : [garder/remplacer/ajouter]. Modifie tools/make_avatars.py, régénère et montre-moi la planche. »
 - [x] (fait, session 3) **Fichiers MP3 locaux** : « Permets d'importer un fichier audio MP3 local avec son .lrc, pour jouer sans YouTube. »
 - [ ] **Karaoké MIDI** : « Ajoute la lecture des fichiers .kar / .mid avec affichage des paroles intégrées. »
 - [x] (fait, session 6) **Quiz « complète les paroles »** à 4 choix sur les téléphones.

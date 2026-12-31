@@ -30,7 +30,7 @@ Ce projet est développé par LiLoo avec **plusieurs comptes Claude et plusieurs
 - Télécommande : pensée pour un téléphone (gros boutons).
 - Branche : on travaille sur `main` (le site est publié depuis `main`). Petits commits clairs.
 
-- Avatars : ne pas éditer `js/avatars.js` ni `avatars/*.svg` à la main, passer par `tools/make_avatars.py` (voir docs/AVATARS.md). Les photos des joueurs sont privées : jamais dans l'export JSON, jamais envoyées à un serveur. Les réponses des joueurs ne doivent jamais contenir la solution avant la révélation (voir `pstate` dans docs/DESCRIPTIF.md).
+- Avatars : ne pas éditer `js/avatars.js` à la main, passer par `tools/make_avatars.py` ; les images `avatars/*.webp` viennent de Canva (voir docs/AVATARS.md). Les photos des joueurs sont privées : jamais dans l'export JSON, jamais envoyées à un serveur. Les réponses des joueurs ne doivent jamais contenir la solution avant la révélation (voir `pstate` dans docs/DESCRIPTIF.md).
 
 - Listes de chansons : liens YouTube **audio officiel** uniquement (chaîne de l'artiste, « - Topic » / Art Track, ou à défaut l'audio original) ; jamais de clip, de vidéo avec paroles, de reprise, de karaoké ni de live (demande de LiLoo, 23/12/2026, qui remplace celle du 21/12). Vérifier que titre et artiste concordent ; noter les introuvables dans `docs/VIDEOS_A_VERIFIER.md`. Un lien remplacé va dans `docs/listes/anciens-liens.tsv` (mise à jour des chansons déjà enregistrées) et sa durée dans `docs/listes/durees.tsv`, puis `python3 tools/make_listes.py`.
 

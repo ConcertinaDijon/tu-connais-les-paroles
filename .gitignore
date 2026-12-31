@@ -1,2 +1,4 @@
 node_modules/
 __pycache__/
+tools/avatars_canva/grilles/
+tools/avatars_canva/planche.png

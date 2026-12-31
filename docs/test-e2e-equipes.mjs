@@ -27,7 +27,7 @@ const cap = async (p, n) => { if (D) { await p.bringToFront(); await p.waitForTi
 const P = {};
 for (const [n, av] of [['Anna', 'mj'], ['Bob', 'elvis'], ['Cleo', 'piaf'], ['Dan', 'johnny']]) { const p = P[n] = await page(360, 740, true); await p.goto('http://localhost:8080/player.html?room=' + code); await p.fill('#pseudo', n);
   if (n === 'Anna') {
-    check('avatars : un volet par thème, un seul ouvert', (await p.$$('.av-cat')).length === 6 && (await p.$$('.av-cat[open]')).length === 1); await cap(p, 'eq-avatars');
+    check('avatars : un volet par thème, un seul ouvert', (await p.$$('.av-cat')).length === 7 && (await p.$$('.av-cat[open]')).length === 1); await cap(p, 'eq-avatars');
     await p.click('.av-cat:last-child summary'); check('volet déplié puis replié', await p.isVisible('.av-cat:last-child .av-btn')); await p.click('.av-cat:last-child summary'); check('… replié', !(await p.isVisible('.av-cat:last-child .av-btn'))); }
   await p.click(`.av-btn[data-id=${av}]`); await p.click('#join-btn'); await p.waitForSelector('#s-game:not(.hidden)', { timeout: 15000 }); }
 await pause(500);

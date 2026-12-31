@@ -331,3 +331,7 @@ Rien à signaler.
 ## Session 97 — 31/12/2026 (rap et R'n'B français, années 2010 et 2020)
 - La recherche web ne rend que des titres de pages : les années viennent des discographies de Wikipédia (en anglais). Surprises : Popopop, Moulaga, 40% et Adieu datent de 2019, pas de 2020.
 - Écartés, date contradictoire ou introuvable : Sous la lune et Émotif (deux années), Madrina, Praud, Khalé, Sensationnel, Loin, Toxic.
+
+## Session 98 — 31/12/2026 (83 avatars créés avec Canva)
+- Quota IA de Canva atteint : le connecteur répond `quota_cooldown`. Sur canva.com/ai on peut continuer avec environ 5 minutes d'attente entre deux images : demander 9 portraits par image.
+- Les cases des grilles de Canva ne sont pas exactement égales : `decoupe.py` cherche la vraie limite. Quand on reste dans la même discussion, chaque image ajoute une page au design, à l'endroit de la page affichée : vérifier le numéro de page avant d'exporter.
