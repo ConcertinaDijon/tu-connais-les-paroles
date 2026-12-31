@@ -331,8 +331,10 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <button class="btn s" id="b-verif-tout">↻ Retester tous les liens</button>
     <p class="muted" id="b-verif-status" aria-live="polite"></p>
     <p class="muted" id="m-durees-status" aria-live="polite"></p>
-    <p class="muted">« 🪄 » cherche un lien pour les chansons sans lien ou bloquées, des paroles pour celles qui n'en ont pas, et des paroles de la bonne durée quand l'écart dépasse 3 s. Le reste se corrige avec ✎.</p>
+    <p class="muted">« 🪄 » cherche un lien pour les chansons sans lien ou bloquées, et des paroles pour celles qui n'en ont pas. Les paroles et décalages existants ne changent jamais. Le reste se corrige avec ✎.</p>
     <button class="btn" id="b-auto">🪄 Corriger automatiquement</button>
+    <button class="btn s" id="b-auto-duree" style="margin-top:8px">⏱ Remplacer les paroles de mauvaise durée</button>
+    <p class="muted">« ⏱ » cherche d'autres paroles quand l'écart avec l'audio dépasse 3 s, sauf pour les chansons validées ou au décalage réglé.</p>
     <p class="muted" id="b-auto-status" aria-live="polite"></p>
     <button class="btn g" id="b-revoir">👀 Vérifier une par une</button>
     <div id="b-revue" class="hidden" style="border:1px solid currentColor;border-radius:12px;padding:10px;margin-top:8px"></div>

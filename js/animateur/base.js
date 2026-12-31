@@ -5,7 +5,8 @@
 function majReserve(game, s) { const e = data.reserve && data.reserve[game] && data.reserve[game][s.id]; if (e && e.s) { e.s = s; e.maj = Date.now(); } }
 // Une correction (lien, paroles, décalage) vaut aussi pour les copies de la même chanson (autres jeux, base)
 // qui avaient le même lien ou les mêmes paroles
-function propager(s, avant) {
+// garder (facultatif) : copies dont les paroles ne doivent pas être remplacées (correction automatique)
+function propager(s, avant, garder) {
   const lien = avant.yt !== s.yt, paroles = avant.lrc !== s.lrc, decalage = (avant.offset || 0) !== (s.offset || 0);
   const langue = avant.lang !== undefined && avant.lang !== (s.lang || '');      // seulement depuis la fiche de la chanson
   if (!lien && !paroles && !decalage && !langue) return;
@@ -14,6 +15,7 @@ function propager(s, avant) {
     let fait = false;
     if (langue) { if (s.lang) x.lang = s.lang; else delete x.lang; fait = true; }
     if (lien && x.yt === avant.yt) {
+      if (protegee(x)) x.texteOk = true;
       x.yt = s.yt; delete x.check; delete x.ytDuree; delete x.dureeOk;
       if (s.ytDuree) x.ytDuree = s.ytDuree;
       if (s.check) x.check = s.check;
@@ -21,8 +23,9 @@ function propager(s, avant) {
       fait = true;
     }
     const aussi = paroles && x.yt === s.yt && g !== 'blind' && (!(x.lrc || '').trim() || !!ecartDuree(x));
-    if ((paroles || decalage) && (aussi || (x.lrc === avant.lrc && (x.yt === s.yt || x.yt === avant.yt)))) {
+    if ((paroles || decalage) && !(garder && garder(x)) && (aussi || (x.lrc === avant.lrc && (x.yt === s.yt || x.yt === avant.yt)))) {
       x.lrc = s.lrc; x.offset = s.offset || 0; if (paroles) delete x.hideIndex;
+      if (s.texteOk) x.texteOk = true; else delete x.texteOk;
       fait = true;
     }
     return fait;
@@ -52,7 +55,11 @@ function valider(s, game, accepterEcart) {
 const videoKaraoke = (x, g) => g === 'karaoke' && !!x.yt && !(x.lrc || '').trim() && !(typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[x.yt]);
 const verifiee = x => !x.aRegler && x.check !== 'ko' && (!!x.verif || String(x.dureeOk || '').startsWith('vu:'));
 const rangLien = x => x.check === 'ko' ? 0 : verifiee(x) ? 3 : x.aRegler ? 1 : 2;
-const rangTexte = x => verifiee(x) ? 3 : x.aRegler || ecartDuree(x) ? 1 : 2;
+// Paroles déjà vues par l'animateur (titre validé, décalage réglé, écart accepté, paroles saisies) : jamais remplacées automatiquement.
+// texteOk le retient quand la vérification du lien (verif) est effacée par un changement de vidéo.
+const aParoles = x => !!(x.lrc || '').trim();
+const protegee = x => aParoles(x) && !!(x.texteOk || x.verif || x.offset || x.dureeOk);
+const rangTexte = x => verifiee(x) ? 3 : protegee(x) ? 2.5 : x.aRegler || ecartDuree(x) ? 1 : 2;
 const texte = x => (x.lrc || '') + '|' + (x.offset || 0);
 function fiches() {
   const de = jeuDe(), m = new Map();
@@ -96,6 +103,7 @@ function aligner(copies, de, source, jeuSource) {
       const g = de.get(x);
       if (x === r || videoKaraoke(x, g) || x.yt === r.yt || (x.yt && !forceLien && rangLien(x) >= l.top)) continue;
       const regle = !!x.yt && (g === 'blind' ? !!(x.start || x.chorus) : !!(x.lrc || '').trim());
+      if (protegee(x)) x.texteOk = true;
       x.yt = r.yt; delete x.check; delete x.ytDuree; delete x.dureeOk; delete x.verif; delete x.aRegler;
       if (r.check) x.check = r.check;
       if (r.ytDuree) x.ytDuree = r.ytDuree;
@@ -114,6 +122,7 @@ function aligner(copies, de, source, jeuSource) {
       if (texte(x) !== texte(r)) {
         if (!vide && !forceTexte && rangTexte(x) >= t.top) continue;
         x.lrc = r.lrc; x.offset = r.offset || 0; delete x.hideIndex;
+        if (r.texteOk) x.texteOk = true; else delete x.texteOk;
       }
       if (x.yt === r.yt && verifiee(r)) { delete x.aRegler; if (r.verif) x.verif = r.verif; if (r.dureeOk) x.dureeOk = r.dureeOk; }
     }
@@ -417,31 +426,47 @@ async function corrigerLien(s, table, p) {
   if (await testOne(p, yt) !== 'ok') return false;
   const avant = { yt: s.yt, lrc: s.lrc, offset: s.offset };
   if (s.yt && (s.lrc || s.start || s.chorus)) s.aRegler = true;
+  if (protegee(s)) s.texteOk = true;            // la vidéo change, les paroles et le décalage restent
   s.yt = yt; s.check = 'ok'; s.lienOk = yt; delete s.verif; delete s.ytDuree; delete s.dureeOk;
   if (!(typeof TCLP_DUREES !== 'undefined' && TCLP_DUREES[yt])) s.ytDuree = duree || Math.round((p.getDuration && p.getDuration()) || 0);
   marquer(s); propager(s, avant);
   return true;
 }
-// Paroles manquantes ou d'une autre version : on ne prend que des paroles de la bonne durée (3 s près)
-async function corrigerParoles(s) {
+// Paroles manquantes (ou, si remplacer, d'une autre version) : on ne prend que des paroles de la bonne durée (3 s près).
+// Demande de LiLoo (31/12/2026) : ne jamais toucher aux paroles ni au décalage d'une chanson déjà corrigée.
+async function corrigerParoles(s, remplacer) {
+  const garder = x => aParoles(x) && (!remplacer || protegee(x));
+  if (garder(s)) return false;
+  // Une autre copie de la chanson a déjà des paroles : on les reprend avec leur décalage
+  const soeurs = [...jeuDe()].filter(([x, g]) => x !== s && g !== 'blind' && !x.media && !s.media && synchro.nom(x) === synchro.nom(s) && aParoles(x)).map(([x]) => x);
+  if (!aParoles(s) && soeurs.length) {
+    const r = soeurs.sort((a, b) => (b.yt === s.yt) - (a.yt === s.yt) || rangTexte(b) - rangTexte(a) || (b.verif || 0) - (a.verif || 0))[0];
+    s.lrc = r.lrc; s.offset = r.offset || 0; delete s.hideIndex; if (r.texteOk) s.texteOk = true; else delete s.texteOk;
+    marquer(s);
+    return true;
+  }
   const audio = dureeAudio(s), hit = await TCLP_PAROLES.meilleure(s.title, s.artist, audio);
-  if (!hit) return false;
+  if (!hit || garder(s)) return false;          // garder : corrigée à la main pendant la recherche
   if (audio && (s.lrc || '').trim() && !(hit.duration && Math.abs(hit.duration - audio) <= TOL_DUREE)) return false;
   const lrc = TCLP_PAROLES.avecDuree(hit.lrc, hit.duration);
   if (ecartDuree(Object.assign({}, s, { lrc, offset: 0, dureeOk: '' }))) return false;
   const avant = { yt: s.yt, lrc: s.lrc, offset: s.offset };
-  s.lrc = lrc; s.offset = 0; delete s.hideIndex; delete s.aRegler; delete s.dureeOk; delete s.verif;
-  marquer(s); propager(s, avant);
+  s.lrc = lrc; s.offset = 0; delete s.hideIndex; delete s.aRegler; delete s.dureeOk; delete s.verif; delete s.texteOk;
+  marquer(s); propager(s, avant, garder);
   return true;
 }
-$('b-auto').onclick = async () => {
-  const st = $('b-auto-status'), btn = $('b-auto');
+// remplacer = false : complète seulement ce qui manque ; true : remplace les paroles de mauvaise durée jamais corrigées
+async function corrigerAuto(btn, remplacer) {
+  const st = $('b-auto-status');
   if (testing) { st.textContent = 'Une vérification des liens est en cours : attendez la fin.'; return; }
   const de = jeuDe(), tout = [...de.keys()].filter(s => s.title);
-  const liens = tout.filter(lienKo);
-  const paroles = tout.filter(s => PROBLEMES.duree(s, de.get(s)) || sansParoles(s, de.get(s)));
-  if (!liens.length && !paroles.length) { st.textContent = 'Rien à corriger automatiquement.'; return; }
-  if (!confirm('Corriger automatiquement ? Lien à trouver : ' + liens.length + ' chanson(s). Paroles à chercher ou remplacer : ' + paroles.length + ' chanson(s) (décalage remis à 0).')) return;
+  const aRemplacer = s => PROBLEMES.duree(s, de.get(s)) && !protegee(s);
+  const liens = remplacer ? [] : tout.filter(lienKo);
+  const paroles = tout.filter(s => remplacer ? aRemplacer(s) : sansParoles(s, de.get(s)));
+  if (!liens.length && !paroles.length) { st.textContent = remplacer ? 'Aucune parole à remplacer (les chansons déjà corrigées sont laissées telles quelles).' : 'Rien à compléter : toutes les chansons ont un lien et des paroles.'; return; }
+  if (!confirm(remplacer
+    ? 'Remplacer les paroles de ' + paroles.length + ' chanson(s) dont la durée ne correspond pas à l\'audio ? Les chansons validées ou au décalage réglé ne sont pas touchées.'
+    : 'Compléter ce qui manque ? Lien à trouver : ' + liens.length + ' chanson(s). Paroles à trouver : ' + paroles.length + ' chanson(s). Les paroles et décalages existants ne sont pas modifiés.')) return;
   testing = occupe = true; btn.disabled = true;
   let okL = 0, okP = 0, souci = ''; const restent = new Set();
   try {
@@ -456,18 +481,20 @@ $('b-auto').onclick = async () => {
     if (p) p.stopVideo();
     for (let i = 0; i < paroles.length; i++) {
       const s = paroles[i], g = de.get(s);
-      if (!ecartDuree(s) && !sansParoles(s, g)) { okP++; continue; }
+      if (remplacer ? !ecartDuree(s) : !sansParoles(s, g)) { okP++; continue; }
       st.textContent = `Paroles ${i + 1}/${paroles.length}…`;
-      try { if (await corrigerParoles(s)) { okP++; save(); } else restent.add(songLine(s)); }
+      try { if (await corrigerParoles(s, remplacer)) { okP++; save(); } else restent.add(songLine(s)); }
       catch (e) { restent.add(songLine(s)); }
     }
   } catch (e) { souci = e.message || String(e); }
   harmoniser(); save();
   testing = occupe = false; render();
-  st.innerHTML = '✓ Liens corrigés : ' + okL + '/' + liens.length + ' · paroles corrigées : ' + okP + '/' + paroles.length + '.'
+  st.innerHTML = '✓ ' + (remplacer ? 'Paroles remplacées : ' : 'Liens trouvés : ' + okL + '/' + liens.length + ' · paroles trouvées : ') + okP + '/' + paroles.length + '.'
     + (souci ? '<br>⚠ ' + esc(souci) : '') + (liens.length && !TCLP_YT.cle() ? '<br>Sans clé YouTube, seuls les liens des listes fournies sont retrouvés.' : '')
     + (restent.size ? '<br>À corriger à la main avec ✎ : ' + [...restent].map(esc).join(' · ') : '');
-};
+}
+$('b-auto').onclick = () => corrigerAuto($('b-auto'), false);
+$('b-auto-duree').onclick = () => corrigerAuto($('b-auto-duree'), true);
 
 /* ---------- Mise à jour des liens YouTube depuis les listes (P7 : audio officiel à la place des vidéos à paroles) ----------
    Remplace l'ancien lien (TCLP_ANCIENS) ou complète un lien manquant, dans les trois jeux et la base ; paroles, décalage et scores restent.

@@ -66,7 +66,7 @@ ok(!/Zorglub — Zorg/.test(await host.textContent('#b-list')), '✎ Enregistrer
 await host.evaluate(() => { const x = JSON.parse(localStorage.getItem('tclp-data-v1')); [...x.karaoke, ...x.blind, ...x.lyrics, x.reserve.lyrics.vx.s].forEach(c => { delete c.dureeOk; delete c.verif; }); localStorage.setItem('tclp-data-v1', JSON.stringify(x)); });
 await host.reload(); await host.click('header [data-tab=data]'); await host.$eval('#r-base', e => { e.open = true; });
 await host.selectOption('#b-game', 'lyrics'); await host.selectOption('#b-filtre', 'duree');
-await host.click('#b-auto');
+await host.click('#b-auto-duree');
 ok(await until(async () => /un deux/.test((await data()).reserve.lyrics.vx.s.lrc)), 'correction automatique', await host.textContent('#b-auto-status'));
 await host.selectOption('#b-filtre', '');
 ok(await host.$$eval('#b-list li.grp', l => l.length) >= 1, 'regroupements');

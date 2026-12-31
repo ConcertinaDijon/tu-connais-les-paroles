@@ -552,3 +552,7 @@ Rien à vérifier (documentation seulement).
 - [ ] (LiLoo) Recharger la TV, la télécommande et les téléphones, puis vérifier que les nouveaux avatars s'affichent partout, sans délai gênant au choix de l'avatar.
 - [ ] (LiLoo) Dire si les 18 avatars « Contes et K-pop » conviennent (planche envoyée après l'intégration).
 - [x] (test auto) Choix de l'avatar, 7 volets, affichage TV et scores : `equipes`.
+
+## Session 99 — 31/12/2026 (🪄 ne touche plus aux chansons corrigées)
+- [ ] (LiLoo) Recharger la télécommande, noter le décalage d'une chanson déjà réglée, lancer ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement », puis vérifier que ses paroles et son décalage n'ont pas bougé.
+- [ ] (LiLoo) Une chanson dont la vidéo était bloquée reçoit un nouveau lien : la réécouter, le décalage gardé peut ne plus convenir.

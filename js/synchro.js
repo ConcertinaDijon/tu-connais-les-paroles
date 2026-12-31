@@ -14,7 +14,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
   const setConfig = c => localStorage.setItem(CFG, JSON.stringify(c));
   const songs = () => JEUX.flatMap(g => data()[g]).filter(s => !skip.has(s.id));
   // Ce d'une chanson qui est partagé (les paroles voyagent à part, « done » reste sur l'appareil)
-  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'aussi', 'media', 'aRegler', 'dureeOk', 'ytDuree', 'verif', 'lienOk', 'dureeVue', 'lang'];
+  const CHAMPS = ['id', 'yt', 'title', 'artist', 'start', 'chorus', 'singer', 'duration', 'session', 'aussi', 'media', 'aRegler', 'dureeOk', 'ytDuree', 'verif', 'lienOk', 'dureeVue', 'lang', 'texteOk'];
   const partage = s => {
     const o = {};
     CHAMPS.forEach(c => { if (s[c]) o[c] = s[c]; });
@@ -364,7 +364,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
     for (const s of songs().concat(rangees())) {
       if (!s.lrc) continue;
       if (!key(s)) { gardees++; continue; }             // sans titre : pas en ligne, on la garde
-      s.lrc = ''; delete s.lrcMaj; delete s.hideIndex; vu.set(s.id, sig(s)); n++;
+      s.lrc = ''; delete s.texteOk; delete s.lrcMaj; delete s.hideIndex; vu.set(s.id, sig(s)); n++;
     }
     setConfig(Object.assign(config(), { pause: true }));
     persist();
@@ -386,6 +386,7 @@ window.TCLP_SYNCHRO = function ({ data, persist, changed, status, skip = new Set
       if (!vus.has(nom(s))) { vus.add(nom(s)); faits.push({ g, s, ancien: s.yt || '' }); }
       if (!appliquer) return;
       if (s.yt && (s.lrc || s.start || s.chorus)) s.aRegler = true;
+      if ((s.lrc || '').trim() && (s.verif || s.offset || s.dureeOk)) s.texteOk = true;   // paroles déjà corrigées : protégées
       s.yt = n; delete s.check; delete s.ytDuree; delete s.dureeOk; delete s.verif;
       if (e) e.maj = Date.now();
     };

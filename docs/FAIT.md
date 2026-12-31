@@ -763,3 +763,9 @@ Demande de LiLoo : les avatars dessinés étaient trop abstraits. `VERSION` = 20
 - Images `avatars/*.webp` (320×320, 1,5 Mo en tout). `tools/make_avatars.py` ne dessine plus : il contient la liste et génère `js/avatars.js`. Consignes Canva et découpe : `tools/avatars_canva/`. Voir docs/AVATARS.md.
 - Les anciens `avatars/*.svg` et `tools/avatar_parts.py` sont restés dans le dépôt, sans être utilisés.
 - Test : `equipes` réussi (choix de l'avatar, TV, scores).
+
+## Session 99 — 31/12/2026 (🪄 ne touche plus aux chansons corrigées)
+- Demande de LiLoo : « 🪄 Corriger automatiquement » remettait à zéro des paroles et des décalages déjà réglés. Il complète maintenant seulement ce qui manque (liens absents ou bloqués, paroles absentes).
+- Le remplacement des paroles de mauvaise durée passe dans un bouton à part, « ⏱ Remplacer les paroles de mauvaise durée », qui ignore les chansons protégées (`protegee` : titre validé, décalage réglé, écart accepté, paroles saisies à la main).
+- Vidéo bloquée : seul le lien change ; paroles et décalage gardés, chanson marquée « à vérifier ». Nouveau champ synchronisé `texteOk`.
+- Télécommande seulement : `VERSION` (TV) inchangée. Tests : nouveau `auto-protege` ; `controle-base`, `fiche-unique`, `liens`, `propositions`, `synchro`, `relais-synchro` réussis (7/7, tests réduits).
