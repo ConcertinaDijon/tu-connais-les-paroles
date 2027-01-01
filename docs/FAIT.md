@@ -790,3 +790,9 @@ Demandes de LiLoo. Télécommande seulement : `VERSION` (TV) inchangée.
 - **Session retrouvée** : au rechargement, la télécommande rouvre l'onglet de la session en cours (avant : toujours Karaoké) ; le bilan provisoire affiché est repris ; rappel « En cours … ↩ Y revenir » dans les autres onglets ; « ▶ Continuer la session » ne remet plus le compteur à zéro ; « ↩ Reprendre la session » après un 🏁 Terminer par erreur ; un onglet touché par erreur n'efface plus « Préparez-vous ! » de la TV.
 - Le premier extrait d'un blind test est pris dans le thème choisi (avant : toujours la 1re chanson de la liste, même d'un autre thème).
 - Tests : nouveau `repetitions` ; `equipes` et `jingle` adaptés (ils rejouaient les mêmes chansons dans une partie) ; 26 tests des écrans touchés réussis (série complète non lancée).
+
+## Session 102 — 01/01/2027 (buzzer : le temps de juger)
+- Demande de LiLoo : à la fin des 8 s du buzzer, le tour se fermait tout seul (« Temps écoulé », musique relancée) avant que l'animateur ait jugé. Maintenant le joueur ne peut plus répondre, la musique reste en pause et le tour attend le jugement, sans limite de temps (TV et téléphone : « l'animateur juge »).
+- Bouton « ✗ Tout faux ou pas de réponse » : juge titre et artiste d'un seul toucher.
+- Dictée et saisie inchangées : corrigées par l'appli dès l'envoi ; l'animateur peut encore corriger après la révélation, jusqu'au titre suivant.
+- Tests réduits : `buzzer` (adapté) et `blind-boutons` réussis.

@@ -782,7 +782,7 @@
     if (!p) { el.className = 'hidden'; el.dataset.sig = ''; }
     else {
       const quoi = L ? [L.t && '🎵 titre', L.a && '🎤 artiste'].filter(Boolean).join(' + ') : '';
-      const txt = st === 'wait' ? '🔔 a buzzé !' : L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ ' + quoi + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé' : '✘ Mauvaise réponse';
+      const txt = st === 'wait' ? z.fini ? '⏱ Temps écoulé : l\'animateur juge…' : '🔔 a buzzé !' : L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ ' + quoi + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé' : '✘ Mauvaise réponse';
       const sig = id + ':' + st + ':' + txt;
       if (el.dataset.sig !== sig) {
         el.dataset.sig = sig; el.className = st;

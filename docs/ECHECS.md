@@ -352,3 +352,6 @@ Rien à signaler.
 - Un bandeau sous l'en-tête poussait des boutons hors de l'écran de la tablette en paysage (test `ecrans`) : le rappel est dans l'en-tête.
 - Un test qui rejoue les mêmes chansons doit vider `data.histo`, ou lancer une partie.
 - Les tests avec `faux-peer.js` peuvent tourner en même temps sur un seul serveur web (8080) ; les autres, un par un.
+
+## Session 102 — 01/01/2027 (buzzer : le temps de juger)
+- Une minuterie du jeu ne doit pas décider à la place de l'animateur quand la réponse est orale : elle ferme la réponse du joueur, pas le jugement.

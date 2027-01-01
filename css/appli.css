@@ -374,7 +374,7 @@ label.inline input[type=checkbox]{width:auto}
 .tv #buzz.wait img{animation:chronoPulse .9s infinite}
 .tv #buzz.ok img{border-color:#2ee66b;box-shadow:0 0 3vw #2ee66b}
 .tv #buzz.ko img{border-color:#ff4d5e;box-shadow:0 0 3vw #ff4d5e}
-.tv #buzz b{font-size:3.6vw}.tv #buzz span{font-size:2.6vw;font-weight:800}
+.tv #buzz b{font-size:3.6vw}.tv #buzz span{text-align:center;font-size:2.6vw;font-weight:800}
 .tv #buzz.ok span{color:#2ee66b}.tv #buzz.ko span{color:#ff4d5e}
 /* P21 : compte à rebours du joueur qui a la main, verdict partiel (titre ou artiste), éléments déjà trouvés */
 @keyframes bzpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}

@@ -820,7 +820,8 @@
     const L = z.last, file = z.file || [], rang = file.indexOf(me.id);
     const peut = reste.length && rang < 0 && z.cur !== me.id && !(z.nob || []).includes(me.id) && !(z.cool || []).includes(me.id) && !(L && L.id === me.id);      // occupé : on peut prendre place dans la file
     let txt = 'Touche le buzzer dès que tu reconnais la chanson, puis réponds à voix haute en ' + (z.sec || 8) + ' s.', libre = false;
-    if (z.cur === me.id) txt = '🔔 Tu as la main ! Donne ta réponse à voix haute.';
+    if (z.cur === me.id && z.fini) txt = '⏱ Temps écoulé ! L\'animateur juge ta réponse…';
+    else if (z.cur === me.id) txt = '🔔 Tu as la main ! Donne ta réponse à voix haute.';
     else if (L && L.id === me.id) txt = L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ Bien joué : ' + [L.t && 'titre', L.a && 'artiste'].filter(Boolean).join(' et ') + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé… Tu pourras rebuzzer dans quelques secondes.' : '✘ Raté… Tu pourras rebuzzer dans quelques secondes.';
     else if (rang >= 0) txt = (rang ? '⏳ Tu es ' + (rang + 1) + 'e dans la file.' : '⏳ Tu es le prochain à répondre !') + (z.cur ? ' ' + nom(z.cur) + ' répond…' : '') + ' Prépare ta réponse.';
     else if (z.cur || L) { libre = !!peut; txt = (z.cur ? '🔔 ' + nom(z.cur) + ' a la main.' : file.length ? '⏳ Au tour de ' + nom(file[0]) + '…' : '⏳ La musique va reprendre…') + (peut ? ' Buzze pour répondre après' + (file.length ? ' (tu serais ' + (file.length + 1) + 'e dans la file).' : ' si la réponse est fausse.') : ''); }
