@@ -20,7 +20,7 @@ lienJoueur();
 const lk = TCLP.link({
   room: () => room,
   onConn: c => { conn = c; },
-  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); envoyerSons(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home') themesAuto(); },
+  onOpen: () => { setDot(true); alertMsg(''); lk.send({ t: 'hi', role: 'host' }); if (TCLP.ownTurn().length) sendTurn(); envoyerSons(); sendScene(); askTvMedia(); if (resume) { resume(); resume = null; } if (scene.mode === 'home' && !scene.prep) themesAuto(); },
   onData: m => onTv(m),
   onState: s => {
     if (s.kind === 'noroom') { $('connect-box').classList.remove('hidden'); return; }
@@ -167,16 +167,8 @@ function onReprise(m) {
 const PRECHARGE_MS = 6000;
 let joueDepuis = 0, joueId = null, demandee = null;   // demandee : évite que deux télécommandes se contredisent sans fin
 function suivante() {
-  const g = scene.mode, c = data.cur[g], l = data[g];
-  if (!l || !['karaoke', 'blind', 'lyrics'].includes(g)) return null;
-  let s = null;
-  if (g === 'karaoke') { const i = indexKaraoke(); s = l[i]; }
-  if (g === 'lyrics') s = l[indexLyrics()];
-  if (g === 'blind') {
-    s = l.find((x, j) => suiteBlind(x, j, c ?? -1));
-    const a = (cours('blind') || {}).artist;
-    if (s && a && TCLP.memeArtiste(a, s.artist)) return null;      // nextBlind changera l'ordre
-  }
+  const g = scene.mode; if (!SGAMES[g]) return null;
+  const s = data[g][prochaine(g)];
   return s && s.yt && !s.media ? { id: s.yt, start: g === 'karaoke' ? 0 : s.start || 0 } : null;
 }
 function preparerSuivante() {

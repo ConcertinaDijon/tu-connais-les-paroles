@@ -27,6 +27,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <body class="remote" data-zone="karaoke">
 <header>
   <h1><button class="btn s" id="btn-partie" aria-haspopup="dialog"></button></h1>
+  <div id="sess-retour" class="hidden"></div>
   <button class="btn s" id="btn-room"><span class="dot" id="dot"></span> <span id="room-text">Connecter la TV</span> <span id="room-label"></span></button>
   <a class="btn s" id="btn-joueur" href="player.html" target="tclp-joueur" title="Ouvrir mon onglet joueur (la télécommande continue dans celui-ci)">🎮<span class="lbl"> Jouer</span></a>
   <button class="btn s" id="btn-rapport" aria-label="Envoyer le journal des problèmes sur GitHub" title="Envoyer le journal des problèmes sur GitHub">🐞</button>
@@ -548,6 +549,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
 <script src="js/animateur/reponses.js"></script>
 <script src="js/animateur/listes.js"></script>
 <script src="js/animateur/sessions.js"></script>
+<script src="js/animateur/suite.js"></script>
 <script src="js/animateur/karaoke.js"></script>
 <script src="js/animateur/reactions.js"></script>
 <script src="js/animateur/blind.js"></script>

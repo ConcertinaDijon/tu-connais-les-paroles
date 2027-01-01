@@ -10,44 +10,35 @@ function playKaraoke(i) {
   const list = data.karaoke, s = list[i]; if (!s) return;
   if (isPending(s)) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' ». Touchez 🔎 pour chercher l\'audio officiel sur YouTube, puis ✎ pour coller le lien.'); return; }
   if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
-  data.cur.karaoke = i; lancee.karaoke = s; s.done = false; if (s.suggestedBy) s.joue = true; compter('karaoke', s); save();
+  data.cur.karaoke = i; lancee.karaoke = s; s.done = false; if (s.suggestedBy) s.joue = true; compter('karaoke', s); noterPassee('karaoke', s); save();
   countPlayed('karaoke', s);
   kvNouveau();
   setScene(karaokeScene(s));
   send({ t: 'load', video: withJingle('karaoke', videoOf(s, true, 0)) });
-  const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
+  const nxt = list[prochaine('karaoke')];
   const sp = data.players[s.tous ? '' : chanteursDe(s)[0]];
   flashBanner(s.singer ? '🎤 ' + s.singer : songLine(s), s.singer ? songLine(s) : (nxt ? 'Ensuite : ' + songLine(nxt) : ''), 7000, sp ? sp.avatar : null, sp ? sp.id : null);
   $('now-label').innerHTML = 'Karaoké : <b>' + esc(songLine(s)) + '</b>';
   alertMsg('');
   render();
 }
-// Chanson que « Suivant » lancerait (-1 : aucune) : sert aussi au préchargement (suivante)
-function indexKaraoke() {
-  const list = data.karaoke, c = data.cur.karaoke;
-  const ok = x => !x.done && !isPending(x) && inSession('karaoke', x);
-  const i = list.findIndex((x, j) => j > (c ?? -1) && ok(x));
-  return i >= 0 ? i : list.findIndex((x, j) => j !== c && ok(x));
-}
 $('k-next').onclick = () => {
   const list = data.karaoke, c = data.cur.karaoke;
-  const i = indexKaraoke();
+  const i = prochaine('karaoke');
   if (i < 0 && sessions().karaoke && sessions().karaoke.active) { if (c != null && list[c]) { list[c].done = true; save(); } endSession('karaoke'); return; }
-  if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } if (list.some(x => !x.done)) alert('Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.'); else finDeListe('karaoke', 'Plus de chanson dans la file 🎉'); render(); return; }
+  if (i < 0) { if (c != null && list[c]) { list[c].done = true; save(); } if (list.some(x => !x.done && isPending(x))) alert('Il ne reste que des propositions sans vidéo : cherchez-les avec 🔎.'); else finDeListe('karaoke', 'Plus de chanson dans la file 🎉' + toutPasse('karaoke')); render(); return; }
   if (autoPause('karaoke')) return;
   playKaraoke(i);
 };
-// Paroles (TCLP) : chanson suivante de la liste (ou de la session en cours)
-const indexLyrics = (apres = data.cur.lyrics ?? -1) => data.lyrics.findIndex((x, j) => j > apres && inSession('lyrics', x) && (x.lrc || '').trim() && !(x.suggestedBy && isPending(x)));
 function nextLyrics() {
   if (CH && scene.mode === 'choix') return fermerChoix();
-  const n = indexLyrics();
+  const n = prochaine('lyrics');
   if (n < 0) {
     if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
-    finDeListe('lyrics', 'Plus de chanson dans la liste des paroles 🎉'); return;
+    finDeListe('lyrics', 'Plus de chanson dans la liste des paroles 🎉' + toutPasse('lyrics')); return;
   }
   if (autoPause('lyrics')) return;
-  const m = choixOn() && conn && conn.open ? indexLyrics(n) : -1;
+  const m = choixOn() && conn && conn.open ? prochaine('lyrics', data.lyrics[n]) : -1;
   if (m >= 0) proposerChoix([data.lyrics[n].id, data.lyrics[m].id]); else selectLyrics(n, true);
 }
 // Bouton commun de la barre de lecture : « chanson suivante » du jeu de l'onglet affiché

@@ -177,7 +177,7 @@ function binomesAvant(game, s) {
   if (modeP() !== 'binomes') return false;
   if (!data.teams.some(t => t.bin)) return tirerBinomes();
   const c = sessions()[game]; if (game !== 'blind' || !c || !c.active || c.mi || (c.played || []).includes(s.id)) return false;
-  const tot = data.blind.filter(x => inSessionActive('blind', x)).length;
+  const tot = (c.played || []).length + restantes('blind').length + 1;      // chansons déjà passées dans la partie : jamais jouées, donc pas comptées
   if (tot < 4 || (c.played || []).length < Math.ceil(tot / 2)) return false;
   c.mi = true; return tirerBinomes();
 }

@@ -1141,3 +1141,10 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 .tv #over .ov-r{display:flex;align-items:center;gap:1.4vw;background:rgba(255,255,255,.08);border-radius:1.2vw;padding:1vh 1.6vw;font-size:2.8vw}.tv #over .deux .ov-r{font-size:1.9vw}
 .tv #over .ov-r img{width:2em;height:2em;border-radius:50%;object-fit:cover;background:#fff;flex:none}.tv #over .ov-r b{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tv #over .ov-r span{display:flex;gap:1vw;font-size:.8em}.tv #over .ov-r i{font-style:normal;white-space:nowrap}.tv #over .ov-r em{font-style:normal;font-weight:900;color:var(--gold);min-width:1.6em;text-align:right}
+/* Rappel de la session en cours, vu des autres onglets : sous les boutons de l'en-tête, ou entre eux sur grand écran (ne prend alors aucune place) */
+.remote header:has(#sess-retour:not(.hidden)){flex-wrap:wrap}
+#sess-retour{order:9;flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;font-size:15px;color:#ffe9b0}
+#sess-retour.hidden{display:none}
+#sess-retour span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sess-retour .btn{flex:none}
+@media (min-width:1000px){ .remote header:has(#sess-retour:not(.hidden)){flex-wrap:nowrap} #sess-retour{order:0;flex:0 1 auto;font-size:14px} }

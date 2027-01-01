@@ -143,7 +143,7 @@ function selectLyrics(i, announce) {
   binomesAvant('lyrics', s);
   parsed = TCLP.parseLrc(s.lrc);
   if (!parsed.lines.length) { alert('Cette chanson n\'a pas de paroles. Modifiez-la (✎) pour en ajouter.'); return; }
-  countPlayed('lyrics', s); if (s.suggestedBy && !s.joue) { s.joue = true; save(); }
+  noterPassee('lyrics', s); save(); countPlayed('lyrics', s); if (s.suggestedBy && !s.joue) { s.joue = true; save(); }
   advanceLevel();
   L = null; newRound(false);
   scene = lyricsScene();

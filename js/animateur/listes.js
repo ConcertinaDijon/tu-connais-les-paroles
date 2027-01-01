@@ -91,13 +91,17 @@ $('l-prop').addEventListener('input', renderStep);
 
 /* ---------- Onglets ---------- */
 let tab = 'karaoke';
-document.querySelectorAll('button[data-tab]').forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
+function ouvrirOnglet(t) {
+  tab = t;
   document.body.dataset.zone = tab;          // couleur de la zone (css/appli.css)
-  document.querySelectorAll('button[data-tab]').forEach(x => x.classList.toggle('act', x === b));
+  document.querySelectorAll('button[data-tab]').forEach(x => x.classList.toggle('act', x.dataset.tab === tab));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
+}
+document.querySelectorAll('button[data-tab]').forEach(b => b.onclick = () => {
+  ouvrirOnglet(b.dataset.tab);
   render();
   if (stepFns[tab]) setMode(tab); else renderStep();
+  if (scene.mode === 'home' && scene.prep) return;      // session annoncée, pas encore commencée : un onglet touché par erreur n'efface pas « Préparez-vous ! »
   if (stepFns[tab] && (scene.mode === 'home' || scene.mode === 'themes') && !themesAuto() && scene.mode === 'themes') setScene({ mode: 'home' });
 });
 
@@ -194,11 +198,11 @@ function renderList(game) {
   const ul = $('list-' + game), list = data[game];
   if (!list.length) { ul.innerHTML = '<li class="muted">Liste vide. Ajoutez des chansons avec ＋.</li>'; return; }
   // en mode Préparer : un bloc repliable par session (dans l'ordre d'apparition)
-  const ses = sessions()[game], enCours = ses && ses.active && ses.name;
+  const h = histo(), ses = sessions()[game], enCours = ses && ses.active && ses.name;
   const grp = s => enCours && estDans(s, ses.name) ? ses.name : s.session || '';
   const noms = [...new Set(list.map(grp))], groupes = noms.length > 1 || !!noms[0];
   const ligne = (s, i) => `
-    <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done ? 'done' : ''} ${groupes && replis.has(game + '|' + grp(s)) ? 'replie' : ''}">
+    <li class="${data.cur[game] === i ? 'cur' : ''} ${s.done || (data.cur[game] !== i && passee(s, h)) ? 'done' : ''} ${groupes && replis.has(game + '|' + grp(s)) ? 'replie' : ''}">
       <button class="btn s p" data-play="${i}">▶</button>
       <div class="t"><b>${i + 1}. ${game === 'blind' && hostHides(s) ? '🙈 Titre caché (vous jouez aussi)' : esc(songLine(s))}</b><small>${esc(s.singer ? '🎤 ' + s.singer + ' · ' : s.proposePar ? '🙋 ' + s.proposePar + ' · ' : '')}${s.catProp ? '🏷 ' + esc(s.catProp) + ' · ' : ''}${s.start ? 'début ' + TCLP.fmt(s.start) + ' · ' : ''}</small>${checkTag(s)}${pastilleLrc(game, s, i)}</div>
       ${isPending(s) || (game !== 'karaoke' && !s.yt && !s.media) ? `<a class="btn s g" target="_blank" rel="noopener" href="${esc(searchUrl(s, game))}" title="Chercher sur YouTube">🔎</a>` : ''}
@@ -304,7 +308,7 @@ function dropMedia(id, except) {            // supprime le fichier si plus aucun
   if (allMedia().some(x => x !== except && x.media.id === id)) return;
   M.del(id).catch(() => {}); localHas.delete(id); tvHas.delete(id); send({ t: 'mediaDel', id });
 }
-function play(game, i) { if (game === 'karaoke') playKaraoke(i); if (game === 'blind') playBlind(i); if (game === 'lyrics') selectLyrics(i, true); }
+function play(game, i) { if (!confirmerRepetition(game, data[game][i])) return; if (game === 'karaoke') playKaraoke(i); if (game === 'blind') playBlind(i); if (game === 'lyrics') selectLyrics(i, true); }
 
 /* ---------- Édition d'une chanson ---------- */
 let editing = null;

@@ -94,7 +94,7 @@ function pushPlayers() {
       results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, brut: r.brut, bonus: r.bonus, rank: r.rank, eq: r.eq ? 1 : undefined, rep: r.rep }])), buzz: buzzVue() };
   }
   const file = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
-    avec: s.tous ? [] : s.singers || [], cur: i === data.cur.karaoke, done: !!s.done, pending: isPending(s) })).filter(q => !q.done);
+    avec: s.tous ? [] : s.singers || [], cur: i === data.cur.karaoke, done: !!s.done || (i !== data.cur.karaoke && dansPartie(s)), pending: isPending(s) })).filter(q => !q.done);
   // P31 : une longue liste karaoké partait en entier à chaque joueur, à chaque message. Restent le début, la chanson en cours et
   // celles d'un joueur, avec leur rang (n) ; queueN = longueur réelle de la file.
   const queue = file.map((q, i) => Object.assign(q, { n: i + 1 })).filter(q => q.n <= FILE_MAX || q.cur || q.pid || q.avec.length);
@@ -184,7 +184,8 @@ function onPlayer(pid, m) {
     const theme = deja ? themeDe(deja) : '', dansTheme = theme ? ` (thématique « ${theme} »)` : '';
     if (deja && dejaJouee(game, deja)) return nak('Cette chanson a déjà été jouée' + dansTheme + '.');
     if (deja && deja.suggestedBy) return nak((deja.suggestedBy === pid ? 'Tu as déjà proposé cette chanson' : (deja.proposePar || 'Un autre joueur') + ' a déjà proposé cette chanson') + dansTheme + '.');
-    const mine = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid).length + discretesDe(pid).length;
+    if (!deja && dansPartie({ title, artist, yt })) return nak('Cette chanson a déjà été jouée dans cette partie.');
+    const mine = Object.keys(SGAMES).flatMap(g => data[g].filter(x => !x.done && !dejaJouee(g, x) && x.suggestedBy === pid)).length + discretesDe(pid).length;
     if (mine >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
     if (deja) {                                // la proposition est rattachée à la chanson existante (règles du proposeur, P10)
       deja.suggestedBy = pid; deja.proposePar = p.pseudo;
@@ -218,9 +219,10 @@ function ajouterProposition(pid, p, m, { game, title, artist, yt }) {
 }
 // Proposition pour le blind test ou le TCLP pendant une manche : rien dans la réponse, ni dans son délai, ne dépend de la liste de l'animateur
 function proposerDiscret(pid, p, m, { game, title, artist, yt, deja, nak }) {
-  const cur = cours(game), l = discretesDe(pid), encours = Object.keys(SGAMES).flatMap(g => data[g]).filter(x => !x.done && !x.joue && x.suggestedBy === pid && !l.some(y => y.id === x.id));
+  const cur = cours(game), l = discretesDe(pid), encours = Object.keys(SGAMES).flatMap(g => data[g].filter(x => !x.done && !dejaJouee(g, x))).filter(x => x.suggestedBy === pid && !l.some(y => y.id === x.id));
   if (l.some(x => x.game === game && memeTitre(x, title, artist)) || (deja && deja !== cur && deja.suggestedBy === pid)) return nak('Tu as déjà proposé cette chanson.');
   if (encours.length + l.length >= MAX_PENDING) return nak(`Tu as déjà ${MAX_PENDING} chansons en attente : laisse les autres proposer.`);
+  if (dansPartie({ title, artist, yt })) return nak('Cette chanson a déjà été jouée dans cette partie.');
   let s = null;
   if (!deja) s = ajouterProposition(pid, p, m, { game, title, artist, yt }).s;
   else if (deja !== cur && !deja.suggestedBy && !dejaJouee(game, deja)) { deja.suggestedBy = pid; deja.proposePar = p.pseudo; deja.rattachee = true; stat(pid, 'pr'); s = deja; save(); render(); }
@@ -391,11 +393,13 @@ async function completer(game, id, pid) {
   if (pid && !(enManche() && game !== 'karaoke')) toPlayer(pid, { t: 'sgInfo', msg: manque ? `« ${s.title} » est ajoutée ; l'animateur doit encore trouver ${manque}.` : `✓ « ${s.title} » est prête !` });
 }
 const MAX_PENDING = 3;
+const dansPartie = s => passee(s) && !(enManche() && cours(scene.mode === 'choix' ? 'lyrics' : scene.mode) && memeChanson(cours(scene.mode), s));
 // Même chanson : titre identique (sans accents ni ponctuation) et artiste compatible (le joueur peut ne pas le donner)
 const memeTitre = (x, titre, artiste) => TCLP.simplify(x.title || '') === TCLP.simplify(titre) && (!artiste || !x.artist || TCLP.fuzzy(artiste, x.artist, true) || TCLP.fuzzy(x.artist, artiste, true));
 const themeDe = s => (s.session && s.session !== PROPOSITIONS ? s.session : '');
 // Déjà jouée : passée (karaoké, blind test), marquée jouée, ou comptée dans la session de son jeu
-const dejaJouee = (game, s) => !!s.joue || (game !== 'lyrics' && !!s.done) || ((sessions()[game] || {}).played || []).includes(s.id);
+// ou passée dans un autre jeu de la partie. Chanson en cours d'un autre jeu : non, la réponse à une proposition la dévoilerait.
+const dejaJouee = (game, s) => !!s.joue || dansPartie(s) || (game !== 'lyrics' && !!s.done) || ((sessions()[game] || {}).played || []).includes(s.id);
 const inSessionActive = (game, s) => { const c = sessions()[game]; return !!(c && c.active && (!c.name || estDans(s, c.name))); };
 // Thématiques à lancer : elles contiennent une chanson proposée par un joueur, pas encore jouée, hors session en cours
 function themesALancer(game) {
