@@ -789,4 +789,4 @@ Demandes de LiLoo. Télécommande seulement : `VERSION` (TV) inchangée.
 - ▶ à la main sur une chanson bloquée : une question avant de la lancer.
 - **Session retrouvée** : au rechargement, la télécommande rouvre l'onglet de la session en cours (avant : toujours Karaoké) ; le bilan provisoire affiché est repris ; rappel « En cours … ↩ Y revenir » dans les autres onglets ; « ▶ Continuer la session » ne remet plus le compteur à zéro ; « ↩ Reprendre la session » après un 🏁 Terminer par erreur ; un onglet touché par erreur n'efface plus « Préparez-vous ! » de la TV.
 - Le premier extrait d'un blind test est pris dans le thème choisi (avant : toujours la 1re chanson de la liste, même d'un autre thème).
-- Tests : nouveau `repetitions` ; `equipes` et `jingle` adaptés (ils rejouaient les mêmes chansons dans une partie) ; 22 tests des écrans touchés réussis (série complète non lancée).
+- Tests : nouveau `repetitions` ; `equipes` et `jingle` adaptés (ils rejouaient les mêmes chansons dans une partie) ; 26 tests des écrans touchés réussis (série complète non lancée).
