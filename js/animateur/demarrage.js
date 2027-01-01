@@ -63,7 +63,7 @@ const SESSION = 'tclp-session-v1';
 let resume = null;                 // à faire une fois reconnecté à la TV
 function saveSession() {
   try {
-    localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, Q, KV, kPass, jeu: jeuCourant, lancee: lancee[scene.mode] || null,
+    localStorage.setItem(SESSION, JSON.stringify({ at: Date.now(), room, L, CH, Q, KV, kPass, jeu: jeuCourant, lancee: lancee[scene.mode] || null,
       scene: Object.assign({}, scene, { banner: null }), B: B && Object.assign({}, B, { revealTimer: undefined }) }));
   } catch (e) {}                   // stockage plein : la partie continue, sans reprise possible
 }
@@ -75,26 +75,28 @@ function lireLancees() {
     if (s && s.lancee && s.scene && s.scene.mode in lancee && s.room === room && Date.now() - s.at <= 3 * 3600 * 1000) lancee[s.scene.mode] = s.lancee;
   } catch (e) {}
 }
-function forgetSession() { Object.keys(lancee).forEach(g => { lancee[g] = null; }); jeuCourant = null; cancelQuiz(); clearTimeout(kvT); KV = null; kPass = TCLP.uid(); clearTimeout(miseT); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
+function forgetSession() { Object.keys(lancee).forEach(g => { lancee[g] = null; }); jeuCourant = null; cancelQuiz(); clearTimeout(kvT); KV = null; kPass = TCLP.uid(); clearTimeout(miseT); oublierChoix(); B = null; L = null; scene = { mode: 'home' }; sendScene(); }
 function restoreSession() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}
   if (!s || !s.scene || s.room !== room || Date.now() - s.at > 3 * 3600 * 1000) return;
   const mode = s.scene.mode;
   const cur = data[mode] ? cours(mode) : null;
-  if (mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
+  if (s.CH && s.CH.ids) CH = s.CH;
+  if (mode === 'choix' ? !CH : mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
   scene = s.scene; B = s.B || null;
-  if (mode === 'karaoke') { KV = s.KV && s.KV.votes && s.kPass ? s.KV : null; if (s.kPass) kPass = s.kPass; }
+  if (mode === 'karaoke' || (mode === 'blind' && scene.blind && scene.blind.chant)) { KV = s.KV && s.KV.votes && s.kPass ? s.KV : null; if (s.kPass) kPass = s.kPass; }
   if (B) {                                            // ancienne manche (avant les points automatiques) : rien n'est redonné
     B.revealTimer = null; B.fix = B.fix || {}; B.doneIds = B.doneIds || []; if (B.bz) bzOf();
     if (!B.applied) B.applied = B.awarded && B.results ? Object.fromEntries(Object.entries(B.results).map(([k, v]) => [k, v.pts || 0])) : {};
     if (!B.awarded && !B.open && !Object.keys(B.applied).length) applyBlind();
   }
   if (s.L && parsed && parsed.lines.length) { L = s.L; Q = s.Q || null; $('l-prop').value = L.proposal || ''; chronoArme(); }
+  if (mode === 'choix') L = null;
   if (cur) $('now-label').innerHTML = ({ karaoke: 'Karaoké', blind: 'Blind test', lyrics: 'Paroles' })[mode] + ' : <b>' + esc(songLine(cur)) + '</b>';
   if (mode === 'blind') $('b-now').innerHTML = '▶ ' + extrait() + '. ' + blindLabel();
   resume = () => {
-    armQuiz(); chronoArme(); kvArme();
+    armQuiz(); chronoArme(); kvArme(); choixArme();
     // révélation ou verdict qui attendaient un minuteur au moment du rechargement
     if (scene.mode === 'blind' && B && B.open) { checkAutoReveal(); bzArme(); }
     if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = (L.check.words ? L.check.words.every(r => r.ok) : verifierMots(L.check.proposal).win) ? 'good' : 'bad'; pushLyrics(); }
@@ -112,6 +114,7 @@ function render() {
   teamButtons($('b-teams')); teamButtons($('l-teams'));
   renderTeams(); renderPlayers(); renderBlindPanel(); renderBuzz(); renderHost(); renderHideBtn();
   if (tab === 'lyrics') renderLyricsPanel();
+  renderChoix();
   renderLevels();
   laterStep();
 }

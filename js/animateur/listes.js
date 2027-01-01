@@ -37,6 +37,7 @@ function karaokeStep() {
 function blindStep() {
   if (!data.blind.length && !(scene.mode === 'blind' && scene.blind && !scene.blind.revealed && cours('blind'))) return empty('blind');
   const cur = cours('blind');
+  if (KV && KV.open && kvChanson()) return { step: 3, label: '✔ Clore la notation', target: 'k-note-end' };
   if (paused() && scene.recap.game === SGAMES.blind) return { step: 3, label: '⏭ Reprendre : morceau suivant', target: 'b-next', next: true };
   if (scene.mode !== 'blind' || !scene.blind) return cur && cur.done ? { step: 3, label: '⏭ Morceau suivant', target: 'b-next', next: true } : { step: 0, label: '▶ Lancer l\'extrait', target: 'b-play' };
   if (!scene.blind.revealed && buzzOn() && B && B.bz && B.bz.cur) return { step: 1, label: '🔔 ' + ((data.players[B.bz.cur] || {}).pseudo || '?') + ' a buzzé', off: true, hint: 'Jugez le titre et l\'artiste tout en haut (✓ Juste / ✗ Faux).' };
@@ -46,7 +47,13 @@ function blindStep() {
 }
 function lyricsStep() {
   if (!data.lyrics.length && !(scene.mode === 'lyrics' && L && L.started && !L.continued)) return empty('lyrics');
-  if (!L) return { step: 0, label: '▶ Préparer la première chanson', run: nextLyrics };
+  if (CH) {
+    if (scene.mode !== 'choix') return { step: 0, label: '🎵 Reprendre le choix de la chanson', run: () => { if (needTv()) return; setScene({ mode: 'choix' }); choixArme(); } };
+    const v = choixVue();
+    return v.gagne != null ? { step: 0, label: '🎵 ' + v.l[v.gagne].title, off: true, hint: 'Les mises commencent tout de suite.' }
+      : { step: 0, label: v.n ? `✔ Clore le vote (${v.n} sur ${v.sur})` : '🎲 Tirer au sort entre les 2', run: () => fermerChoix(), hint: 'À égalité, l\'appli tire au sort. L\'autre chanson part à la fin de la liste.' };
+  }
+  if (!L) return { step: 0, label: data.cur.lyrics == null ? '▶ Préparer la première chanson' : '⏭ Chanson suivante', run: nextLyrics };
   if (paused() && scene.recap.game === SGAMES.lyrics) return { step: 3, label: '⏭ Reprendre : chanson suivante', run: nextLyrics, next: true };
   if (L.mises && L.mises.open) {
     if (scene.mode !== 'lyrics') return { step: 0, label: '🎲 Ouvrir les mises', target: 'l-start' };
@@ -201,7 +208,7 @@ function renderList(game) {
     </li>`;
   ul.innerHTML = bilanLrc(game, list) + (!groupes ? list.map(ligne).join('') : noms.map((nom, g) => {
     const n = list.filter(s => grp(s) === nom).length, ferme = replis.has(game + '|' + nom);
-    return `<li class="grp"><button type="button" data-grp="${g}" aria-expanded="${!ferme}">${ferme ? '▸' : '▾'} ${esc(nom || 'Hors session')} <small>${n} chanson${n > 1 ? 's' : ''}</small></button></li>`
+    return `<li class="grp"><button type="button" data-grp="${g}" aria-expanded="${!ferme}">${ferme ? '▸' : '▾'} ${esc(nom || 'Hors session')} <small>${n} chanson${n > 1 ? 's' : ''}</small></button>${nom === PROPOSITIONS ? '' : `<button type="button" class="btn s grp-del" data-grpdel="${g}" title="Supprimer ce thème de la liste" aria-label="Supprimer le thème ${esc(nom || 'Hors session')}">🗑</button>`}</li>`
       + list.map((s, i) => grp(s) === nom ? ligne(s, i) : '').join('');
   }).join(''));
   ul.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => {
@@ -210,6 +217,7 @@ function renderList(game) {
     try { localStorage.setItem('tclp-replis', JSON.stringify([...replis])); } catch (e) {}
     renderList(game);
   });
+  ul.querySelectorAll('[data-grpdel]').forEach(b => b.onclick = () => retirerTheme(game, noms[Number(b.dataset.grpdel)]));
   ul.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { setMode(game, 'anim'); play(game, Number(b.dataset.play)); });
   ul.querySelectorAll('[data-lrc]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.lrc), true));
   ul.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openSong(game, Number(b.dataset.edit)));
@@ -225,7 +233,8 @@ function renderList(game) {
   ul.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     const i = Number(b.dataset.del);
     if (!confirm('Retirer « ' + songLine(list[i]) + ' » de la liste ? Elle reste dans la base (⚙️ Réglages).')) return;
-    synchro.ranger(game, list.splice(i, 1));
+    const s = list[i]; if (aGarder(game, s)) stat(s.suggestedBy, 'pr', -1);
+    rangerBase(game, list.splice(i, 1));
     if (data.cur[game] === i) data.cur[game] = null; else if (data.cur[game] > i) data.cur[game]--;
     save(); render();
   });
@@ -250,16 +259,47 @@ document.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => {
 function renderUndo() {
   document.querySelectorAll('[data-undo]').forEach(b => { const u = undo[b.dataset.undo]; b.hidden = !u; if (u) b.textContent = '↩ Annuler : ' + u.label; });
 }
-// « Vider la liste » : liste, session et position du seul jeu affiché ; les chansons restent dans la base
+/* « Vider la liste » et « 🗑 » d'un thème (demandes de LiLoo, 01/01/2027) : seules les chansons chargées partent (elles restent dans la base).
+   Les propositions des joueurs pas encore jouées restent, rangées dans « 🙋 Propositions » ; elles se retirent une par une.
+   s.themeAv : thème d'origine d'une chanson de l'animateur gardée comme proposition, rendu quand elle repart dans la base. */
+const aGarder = (g, s) => !!s.suggestedBy && !dejaJouee(g, s);
+function garderProposition(s) {
+  if (s.rattachee && themeDe(s)) s.themeAv = s.session;
+  s.session = PROPOSITIONS; delete s.aussi; delete s.rattachee;
+}
+function rangerBase(g, l) { l.forEach(s => { if (s.themeAv) { s.session = s.themeAv; delete s.themeAv; } }); synchro.ranger(g, l); }
+function garderSeulement(game, reste) {                 // nouvelle liste ; la chanson en cours garde sa place, ou continue sans la liste (cours)
+  const cur = data[game][data.cur[game]], i = cur ? reste.indexOf(cur) : -1;
+  data[game] = reste; data.cur[game] = i < 0 ? null : i;
+}
 document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
   const game = b.dataset.clear, list = data[game];
   if (!list.length) { alert('La liste est déjà vide.'); return; }
-  if (!confirm('Vider la liste « ' + SGAMES[game] + ' » ? Les ' + list.length + ' chanson(s) sont retirées de ce jeu et restent dans la base (⚙️ Réglages). Les scores sont conservés et la chanson en cours continue.')) return;
-  synchro.ranger(game, list);
-  data[game] = []; data.cur[game] = null;
+  const gardees = list.filter(s => aGarder(game, s)), partent = list.filter(s => !gardees.includes(s)), n = gardees.length;
+  if (!partent.length) { alert('Il ne reste que des propositions de joueurs : retirez-les une par une avec 🗑.'); return; }
+  if (!confirm('Vider la liste « ' + SGAMES[game] + ' » ? Les ' + partent.length + ' chanson(s) chargées sont retirées de ce jeu et restent dans la base (⚙️ Réglages).' + (n ? ' Les ' + n + ' proposition(s) des joueurs sont gardées.' : '') + ' Les scores sont conservés et la chanson en cours continue.')) return;
+  rangerBase(game, partent); gardees.forEach(garderProposition);
+  garderSeulement(game, gardees);
   if (data.sessions) delete data.sessions[game];
   save(); render();                                    // pas de pause : la lecture en cours continue (P22)
 });
+// 🗑 sur le titre d'un thème (mode Préparer) : nom '' = chansons hors session. Une chanson rangée aussi dans un autre thème y reste.
+function retirerTheme(game, nom) {
+  const list = data[game], dedans = s => nom ? s.session === nom : !s.session, autre = s => (s.aussi || []).find(x => x !== nom);
+  const partent = list.filter(s => dedans(s) && !autre(s) && !aGarder(game, s)), gardees = list.filter(s => dedans(s) && !autre(s) && aGarder(game, s));
+  const ailleurs = list.filter(s => dedans(s) && autre(s)).length, c = sessions()[game], titre = nom || 'Hors session';
+  if (!confirm('Supprimer le thème « ' + titre + ' » de ce jeu ? ' + partent.length + ' chanson(s) retirée(s), elles restent dans la base (⚙️ Réglages).'
+    + (ailleurs ? ' ' + ailleurs + ' autre(s) restent dans un autre thème.' : '') + (gardees.length ? ' ' + gardees.length + ' proposition(s) de joueurs gardée(s).' : '') + (c && c.active && c.name === nom && nom ? ' La session en cours de ce thème s\'arrête.' : ''))) return;
+  snapshot(game, 'suppression du thème « ' + titre + ' »');
+  list.forEach(s => {
+    if (dedans(s) && autre(s)) { s.session = autre(s); s.aussi = s.aussi.filter(x => x !== s.session && x !== nom); } else if (nom && s.aussi) s.aussi = s.aussi.filter(x => x !== nom);
+    if (s.aussi && !s.aussi.length) delete s.aussi;
+  });
+  rangerBase(game, partent); gardees.forEach(garderProposition);
+  garderSeulement(game, list.filter(s => !partent.includes(s)));
+  if (nom && c && c.name === nom) delete data.sessions[game];
+  save(); render();
+}
 function dropMedia(id, except) {            // supprime le fichier si plus aucune chanson ne l'utilise
   if (allMedia().some(x => x !== except && x.media.id === id)) return;
   M.del(id).catch(() => {}); localHas.delete(id); tvHas.delete(id); send({ t: 'mediaDel', id });

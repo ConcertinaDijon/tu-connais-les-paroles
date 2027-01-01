@@ -556,3 +556,12 @@ Rien à vérifier (documentation seulement).
 ## Session 99 — 31/12/2026 (🪄 ne touche plus aux chansons corrigées)
 - [ ] (LiLoo) Recharger la télécommande, noter le décalage d'une chanson déjà réglée, lancer ⚙️ Réglages › 📚 Base de chansons › « 🪄 Corriger automatiquement », puis vérifier que ses paroles et son décalage n'ont pas bougé.
 - [ ] (LiLoo) Une chanson dont la vidéo était bloquée reçoit un nouveau lien : la réécouter, le décalage gardé peut ne plus convenir.
+
+## Session 100 — 01/01/2027 (retours de la soirée : propositions, buzzer, points, réactions, TCLP)
+Recharger la TV, la télécommande et tous les téléphones avant d'essayer.
+- [ ] (LiLoo) Volume des réactions par rapport aux vraies chansons : 35 % convient-il ? Sinon 📊 Réactions › curseur.
+- [ ] (LiLoo) Tic-tac des 5 dernières secondes : bien audible sur la vraie TV, pas gênant pendant la musique du blind test.
+- [ ] (LiLoo) Buzzer à plusieurs vrais téléphones : ordre de la file, passage au suivant après une mauvaise réponse.
+- [ ] (LiLoo) TCLP avec mises : vote entre 2 chansons, puis mises, avec de vraies vidéos.
+- [ ] (LiLoo) Blind test › « Chanter la suite » › « Noter le chanteur ».
+- [ ] (LiLoo) Choix de Claude à confirmer : bilan provisoire classé sur le total de la soirée ; flèches par rapport au bilan précédent (ou au début de la session) ; pas d'initiales au niveau Maîtrise ; la note donnée au blind test compte dans le score Karaoké ; les propositions déjà jouées partent avec « Vider la liste ».

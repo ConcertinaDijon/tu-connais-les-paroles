@@ -12,7 +12,7 @@
   const photos = {};                 // photos des autres joueurs (reçues de la télé)
   const srcOf = (id, av) => avatarSrc(av, id === (me && me.id) ? (me && me.photo) : photos[id]);
   let lastKey = null, usedVoice = false, tab = 'jeu', lastMode = null;
-  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?' };
+  const PHASES = { karaoke: '🎤 Phase en cours : Karaoké', blind: '🎧 Phase en cours : Blind test', lyrics: '📝 Phase en cours : Tu connais les paroles ?', choix: '📝 Phase en cours : Tu connais les paroles ?' };
 
   /* ---------- Écran « rejoindre » ---------- */
   function buildAvatars() {
@@ -146,7 +146,7 @@
       return;
     }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
-    if (m.t === 'joined') { joined = true; joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
+    if (m.t === 'joined') { joined = true; setTimeout(() => send({ t: 'mesProps' }), 300); joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
     if (m.t === 'pstate') { state = m.state; verrouFin = Date.now() + ((state && state.verrous || {})[me.id] || 0); if (state && state.kvote) kvFin = Date.now() + (state.kvote.left || 0); render(); }
     if (m.t === 'lack') onLack(m);
     if (m.t === 'rapportAck') {
@@ -187,6 +187,8 @@
     if (m.t === 'ackKvote') onAckKvote(m);
     if (m.t === 'cat') onCat(m);
     if (m.t === 'sgInfo') sgSay(m.msg);
+    if (m.t === 'mesProps') renderMesProps(m.l || []);
+    if (m.t === 'ackSuggestDel') $('mp-status').textContent = m.ok ? '✓ « ' + m.title + ' » est retirée.' : '⚠ Cette proposition ne peut plus être retirée.';
     if (m.t === 'ackSuggest') {
       sgSay(!m.ok ? '⚠ ' + (m.reason || 'Proposition refusée.')
         : m.discret ? `✓ Proposition envoyée à l'animateur (${m.jeu}).`
@@ -213,7 +215,7 @@
       kvKey = k.key; myVote = {}; $('kv-status').textContent = '';
       try { const v = JSON.parse(sessionStorage.getItem(KV_MEM) || 'null'); if (v && v.key === k.key && v.v) myVote = v.v; } catch (e) {}
       kvQui = S.find(x => myVote[x] == null) || S[0];
-      if (k.open && !mine) { setTab('jeu'); navigator.vibrate && navigator.vibrate(120); }
+      if (k.open && !mine) { setTab('jeu'); enHaut('kv-box'); navigator.vibrate && navigator.vibrate(120); }
     }
     const r = k.result, par = (r && r.par) || {}, moi = par[me.id], nn = r && r.n ? ' (' + r.n + ' note' + (r.n > 1 ? 's' : '') + ')' : '';
     const res = Object.keys(par).map(x => (S.length > 1 ? nom(x) + ' ' : '') + TCLP.fmtPts(par[x].avg)).join(' · ');
@@ -455,10 +457,23 @@
     // P11 : combien de mots chercher (jamais les mots eux-mêmes)
     const n = lc.mots || 0, pl = n > 1 ? 's' : '';
     $('lc-size').textContent = !n ? '' : lc.lignes > 1 ? `À trouver : 2 lignes entières (${n} mots)` : lc.part ? (n > 1 ? `À trouver : les ${n} derniers mots de la ligne` : 'À trouver : le dernier mot de la ligne') : `À trouver : toute la ligne (${n} mot${pl})`;
+    $('lc-ini').classList.toggle('hidden', !lc.ini); $('lc-ini').textContent = lc.ini ? '🔤 Initiales : ' + lc.ini : '';
     lcChrono(lc.chrono);
     if (lc.key !== lcKey) { lcKey = lc.key; lcAlts = null; lcBase = ''; lcSent = null; lcTxt.value = ''; lcSay(''); clearTimeout(lcAckT); setTab('jeu'); J.log('info', 'Candidat TCLP : à toi de répondre (dictée ' + (lcNoSR ? 'indisponible' : 'disponible') + ')'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
     return true;
   }
+  /* Choix entre 2 chansons avant les mises : state.choix = {key, l: [{title, artist} × 2], votes: {pid: 0 | 1}, n, sur, gagne} */
+  let choixCle = null;
+  function renderChoix() {
+    const c = state && state.choix; $('choix-box').classList.toggle('hidden', !c); if (!c) return false;
+    if (choixCle !== c.key) { choixCle = c.key; $('choix-status').textContent = ''; setTab('jeu'); enHaut('choix-box'); navigator.vibrate && navigator.vibrate([100, 50, 100]); }
+    const v = c.votes[me.id], h = c.l.map((s, i) => `<button type="button" class="btn mise-n ${(c.gagne == null ? v : c.gagne) === i ? 'ok' : ''}" data-choix="${i}" aria-pressed="${v === i}" ${c.gagne != null ? 'disabled' : ''}><b>${esc(s.title)}</b><small>${esc(s.artist)}</small><em>${v === i ? '✓' : ''}</em></button>`).join('');
+    if ($('choix-l').dataset.h !== h) { $('choix-l').innerHTML = h; $('choix-l').dataset.h = h; }
+    if (c.gagne != null) $('choix-status').textContent = '🎵 C\'est « ' + c.l[c.gagne].title + ' » ! Prépare ta mise.';
+    else if (v != null) $('choix-status').textContent = `✓ Ton vote est compté (${c.n} sur ${c.sur}). Tu peux encore changer.`;
+    return true;
+  }
+  $('choix-l').onclick = e => { const b = e.target.closest('[data-choix]'); if (b && state.choix) $('choix-status').textContent = send({ t: 'choix', key: state.choix.key, n: Number(b.dataset.choix) }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie.'; };
   /* Mises (TCLP) : state.mises = {key, open, title, artist, cur, bets: {pid: niveau}, niv: [{nom, pts, mots}]} ; je peux changer jusqu'au départ */
   let miseCle = null;
   function renderMise() {
@@ -562,6 +577,17 @@
     }
     $('cat-songs').innerHTML = h;
   }
+  /* Mes propositions pas encore jouées (01/01/2027) : liste envoyée par l'animateur à ce joueur seulement ; 🗑 en retire une ({t:'suggestDel', id}) */
+  let mesProps = [];
+  function renderMesProps(l) {
+    for (const x of mesProps) if (!l.some(y => y.title === x.title && !y.cat === !x.cat)) for (const k of [...catFaits]) if (x.cat ? k.endsWith('||' + x.title) : k.split('|')[1] === x.title) catFaits.delete(k);      // retirée ou jouée : proposable à nouveau
+    mesProps = l; $('mp-box').classList.toggle('hidden', !l.length && !$('mp-status').textContent); renderCat();
+    $('mp-liste').innerHTML = l.map(x => `<li><span class="t"><b>${x.cat ? '📚 ' : ''}${esc(x.title)}</b><small>${esc([x.artist, x.jeu, x.cat ? 'toute la catégorie' : x.etat].filter(Boolean).join(' · '))}</small></span><button type="button" class="btn s" data-mp="${esc(x.id)}" aria-label="Retirer ${esc(x.title)}">🗑</button></li>`).join('');
+  }
+  $('mp-liste').onclick = e => {
+    const b = e.target.closest('[data-mp]'), x = b && mesProps.find(y => y.id === b.dataset.mp); if (!x || !confirm('Retirer ta proposition « ' + x.title + ' » ?')) return;
+    b.disabled = true; if (!send({ t: 'suggestDel', id: x.id })) { b.disabled = false; $('mp-status').textContent = '⚠ Pas de connexion, réessaie dans un instant.'; }
+  };
   /* Qui va chanter (karaoké seulement) : moi par défaut, d'autres joueurs à cocher, ou tout le monde. Envoyé avec la proposition : sing = 'tous' ou [ids]. */
   let chante = null;                                        // null = moi ; 'tous' ; ou [ids]
   const quiChante = () => $('sg-game').value !== 'karaoke' ? undefined : chante || [me.id];
@@ -624,6 +650,7 @@
   ['input', 'click'].forEach(x => $('tab-kara').addEventListener(x, () => { sgTouche = true; }));
   const sgRegle = () => { const s = (state && state.suggest) || { ok: true }, r = s.par && s.par[me.id]; return r == null ? s : { ok: !r, reason: r, manche: s.manche }; };
   /* ---------- Onglets ---------- */
+  const enHaut = id => setTimeout(() => { const r = $(id).getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .6) scrollTo(0, Math.max(0, scrollY + r.top - 80)); }, 60);      // un vote s'ouvre : il doit se voir, même si la page était plus bas
   function setTab(t) {
     tab = t;
     document.querySelectorAll('.player nav button').forEach(b => b.classList.toggle('act', b.dataset.tab === t));
@@ -632,7 +659,7 @@
   }
   // Couleur de la zone (css/appli.css) : suit l'onglet, et le jeu lancé par l'animateur sur l'onglet « Jeu »
   function setZone() {
-    const game = state && ['karaoke', 'blind', 'lyrics'].includes(state.mode) ? state.mode : 'home';
+    const game = state && ['karaoke', 'blind', 'lyrics'].includes(state.mode) ? state.mode : state && state.mode === 'choix' ? 'lyrics' : 'home';
     document.body.dataset.game = game;
     document.body.dataset.zone = tab === 'kara' ? 'karaoke' : tab === 'board' ? 'scores' : game;
   }
@@ -661,7 +688,7 @@
     const moi = board.find(p => p.id === me.id);
     if (moi && moi.jokers) jokers = moi.jokers;
     renderChante(); renderSouvenir();
-    renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = renderCand() || renderMise();
+    renderLangues(); renderQuiz(); renderKvote(); renderReact(); const cand = [renderCand() || renderMise(), renderChoix()].some(Boolean);
     $('own-lyrics').classList.toggle('hidden', !(state && state.mode === 'lyrics' && state.lown === me.id));
     $('idle').classList.toggle('hidden', !!b || !!(state && (state.quiz || (state.kvote && state.kvote.open))) || cand);
     const pa = state && state.partie;                       // partie lancée par l'animateur : son nom sur l'écran d'attente
@@ -785,22 +812,23 @@
   $('eq-quitter').onclick = () => { localStorage.setItem(EQ_VU, eqVuCle()); eqAtt = true; eqEnvoie({ t: 'equipe', id: '' }); };
 
   /* ---------- Buzzer du blind test (P17, revu en P21) : l'animateur décide de l'ordre (heure de réception) ----------
-     b.buzz = {cur, left, sec, ft, fa, art, last, cool, nob} : ids seulement, jamais la solution. */
+     b.buzz = {cur, left, sec, ft, fa, art, last, cool, nob, file} : ids seulement, jamais la solution. */
   let bzFin = 0, bzMsg = null;
   function renderBuzz(b) {
     const z = b.buzz, nom = id => ((state.board || []).find(p => p.id === id) || {}).pseudo || 'Quelqu\'un';
     const reste = [!z.ft && '🎵 le titre', z.art && !z.fa && '🎤 l\'artiste'].filter(Boolean);
-    const L = z.last;
+    const L = z.last, file = z.file || [], rang = file.indexOf(me.id);
+    const peut = reste.length && rang < 0 && z.cur !== me.id && !(z.nob || []).includes(me.id) && !(z.cool || []).includes(me.id) && !(L && L.id === me.id);      // occupé : on peut prendre place dans la file
     let txt = 'Touche le buzzer dès que tu reconnais la chanson, puis réponds à voix haute en ' + (z.sec || 8) + ' s.', libre = false;
     if (z.cur === me.id) txt = '🔔 Tu as la main ! Donne ta réponse à voix haute.';
     else if (L && L.id === me.id) txt = L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ Bien joué : ' + [L.t && 'titre', L.a && 'artiste'].filter(Boolean).join(' et ') + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé… Tu pourras rebuzzer dans quelques secondes.' : '✘ Raté… Tu pourras rebuzzer dans quelques secondes.';
-    else if (z.cur) txt = '🔔 ' + nom(z.cur) + ' a buzzé… Attends le verdict.';
-    else if (L) txt = '⏳ La musique va reprendre…';
+    else if (rang >= 0) txt = (rang ? '⏳ Tu es ' + (rang + 1) + 'e dans la file.' : '⏳ Tu es le prochain à répondre !') + (z.cur ? ' ' + nom(z.cur) + ' répond…' : '') + ' Prépare ta réponse.';
+    else if (z.cur || L) { libre = !!peut; txt = (z.cur ? '🔔 ' + nom(z.cur) + ' a la main.' : file.length ? '⏳ Au tour de ' + nom(file[0]) + '…' : '⏳ La musique va reprendre…') + (peut ? ' Buzze pour répondre après' + (file.length ? ' (tu serais ' + (file.length + 1) + 'e dans la file).' : ' si la réponse est fausse.') : ''); }
     else if (!reste.length) txt = '✔ Tout est trouvé ! Attends la révélation sur l\'écran.';
     else if ((z.nob || []).includes(me.id)) txt = '👁 Tu as vu la réponse pour juger : pas de buzz pour toi sur ce titre.';
     else if ((z.cool || []).includes(me.id)) txt = '⏳ Attends un instant avant de rebuzzer…';
     else libre = true;
-    if (libre && (z.ft || z.fa)) txt = 'Reste à trouver : ' + reste.join(' et ') + '. Buzze !';
+    if (libre && !z.cur && !L && (z.ft || z.fa)) txt = 'Reste à trouver : ' + reste.join(' et ') + '. Buzze !';
     $('a-buzz').disabled = !libre;
     $('a-buzz').classList.toggle('on', z.cur === me.id);
     if (bzMsg && Date.now() - bzMsg.at < 4000 && z.cur !== me.id) txt = bzMsg.txt + ' ' + txt;     // refus gardé quelques secondes

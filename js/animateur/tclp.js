@@ -9,9 +9,9 @@ let verdictTimer = null;
 // P11 : le niveau dit combien de mots sont cachés, toujours à la fin de la ligne choisie (cache = nombre de mots, null = ligne entière ;
 // lignes = 2 : la ligne choisie et la suivante). Une ligne trop courte est cachée entière (TCLP.cut).
 const LEVELS = [
-  { nom: 'Facile', cache: 1, lignes: 1, pts: 2, mots: 'le dernier mot', quiz: true, hint: false },
-  { nom: 'Moyen', cache: 3, lignes: 1, pts: 4, mots: 'les 3 derniers mots', quiz: false, hint: true },
-  { nom: 'Difficile', cache: null, lignes: 1, pts: 10, mots: 'la ligne entière', quiz: false, hint: true },
+  { nom: 'Facile', cache: 1, lignes: 1, pts: 2, mots: 'le dernier mot', quiz: true, hint: false, ini: true },
+  { nom: 'Moyen', cache: 3, lignes: 1, pts: 4, mots: 'les 3 derniers mots', quiz: false, hint: true, ini: true },
+  { nom: 'Difficile', cache: null, lignes: 1, pts: 10, mots: 'la ligne entière', quiz: false, hint: true, ini: true },
   { nom: 'Maîtrise', cache: null, lignes: 2, pts: 20, mots: '2 lignes entières', quiz: false, hint: false }];
 const cutNow = () => L && parsed && L.hideIndex != null ? TCLP.cut(parsed.lines, L.hideIndex, L.hideWords, L.hideLines) : null;
 const truthNow = () => { const c = cutNow(); return c ? c.truth : ''; };
@@ -30,12 +30,17 @@ const levelText = l => l.nom + ' · ' + plur(l.pts);
 function renderLevels() {
   const l = level();
   document.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('ok', l ? Number(b.dataset.lv) === lv().i : b.dataset.lv === '-1'));
-  $('lv-info').textContent = l ? `${plur(l.pts)} · ${l.mots} · ${lv().played.length} chanson(s) jouée(s) sur ${data.settings.perLevel}${l.quiz ? ' · quiz possible' : ''}${l.hint ? '' : ' · sans aide'}`
+  $('lv-info').textContent = l ? `${plur(l.pts)} · ${l.mots} · ${lv().played.length} chanson(s) jouée(s) sur ${data.settings.perLevel}${l.quiz ? ' · quiz possible' : ''}${l.hint ? '' : l.ini ? ' · indice : les initiales' : ' · sans aide'}`
     : 'Sans niveaux : 1 point par réponse, quiz et indice toujours possibles.';
   $('lv-per').value = data.settings.perLevel;
   $('l-hint').disabled = (!!l && !l.hint) || (!!L && (L.hints || 0) >= hintMax());
+  $('l-choix-lbl').classList.toggle('hidden', data.lmode !== 'mises');
+  $('l-ini').disabled = (!!l && !l.ini) || !L || L.hideIndex == null || !!L.check || !!L.revealAll;
+  $('l-ini').classList.toggle('ok', !!(L && L.ini)); $('l-ini').setAttribute('aria-pressed', !!(L && L.ini));
   $('q-go').disabled = !quizAllowed();
 }
+$('l-choix-on').checked = data.settings.lChoix !== false;
+$('l-choix-on').onchange = e => { data.settings.lChoix = e.target.checked; save(); };
 function setLevel(i) {
   data.settings.levels = i >= 0;
   if (i >= 0) data.lv = { i, played: [] };
@@ -58,6 +63,62 @@ function autoPick(lines, l = level(), de = 0.3, a = 0.85, min = 0) {
   }
   return null;
 }
+/* ---------- Choix entre 2 chansons avant les mises (demande de LiLoo, 01/01/2027) ----------
+   Mode « 🎲 Mises » : « chanson suivante » propose les 2 prochaines de la liste. Les joueurs votent sur leur téléphone ({t:'choix', key, n}), l'animateur
+   peut trancher ; égalité = tirage au sort. La gagnante est lancée (mises), l'autre part à la fin de la liste. data.settings.lChoix = false : pas de choix.
+   CH = {key, ids: [id, id], votes: {pid: 0 | 1}, gagne: null | 0 | 1}, gardé dans tclp-session-v1 ; scène {mode:'choix', choix: choixVue()}. */
+let CH = null, choixT = null;
+const choixOn = () => data.lmode === 'mises' && data.settings.lChoix !== false;
+const choixChansons = () => CH ? CH.ids.map(id => data.lyrics.find(s => s.id === id)) : [];
+function choixVue() {
+  if (!CH) return null;
+  const ids = Object.keys(CH.votes).filter(id => data.players[id]);
+  return { key: CH.key, l: choixChansons().map(s => ({ title: (s || {}).title || 'Sans titre', artist: (s || {}).artist || '' })), votes: Object.fromEntries(ids.map(id => [id, CH.votes[id]])),
+    n: ids.length, sur: new Set([...ids, ...joueursTel().map(p => p.id)]).size, gagne: CH.gagne };
+}
+function proposerChoix(ids) {
+  clearTimeout(choixT); clearTimeout(miseT); chronoStop(); cancelQuiz(); L = null;
+  CH = { key: TCLP.uid(), ids, votes: {}, gagne: null };
+  send({ t: 'pause' }); setScene({ mode: 'choix' });
+  $('now-label').textContent = 'Paroles : choix entre 2 chansons'; alertMsg(''); render();
+}
+function oublierChoix() { clearTimeout(choixT); CH = null; renderChoix(); }
+const choixTousVote = () => { const l = joueursTel(); return !!l.length && l.every(p => CH.votes[p.id] != null); };
+function choixArme() {                                  // tout le monde a voté : 1,5 s pour changer d'avis ; gagnante annoncée : 2,5 s puis les mises
+  clearTimeout(choixT); if (!CH || scene.mode !== 'choix') return;
+  if (CH.gagne != null) choixT = setTimeout(lancerChoix, 2500); else if (choixTousVote()) choixT = setTimeout(() => fermerChoix(), 1500);
+}
+function onChoix(pid, m) {
+  if (!CH || CH.gagne != null || m.key !== CH.key || scene.mode !== 'choix' || ![0, 1].includes(m.n)) return;
+  CH.votes[pid] = m.n; choixArme(); sendScene(); renderChoix(); renderStep();
+}
+function fermerChoix(n) {                               // n : chanson choisie par l'animateur ; sinon majorité, égalité = hasard
+  if (!CH || CH.gagne != null) return;
+  const l = choixChansons(), v = Object.values(CH.votes), d = v.filter(x => x === 1).length * 2 - v.length;
+  if (n == null) n = d ? (d > 0 ? 1 : 0) : Math.random() < .5 ? 0 : 1;
+  CH.gagne = l[n] ? n : 1 - n; choixArme(); sendScene(); renderChoix(); renderStep();
+}
+function lancerChoix() {
+  if (!CH || scene.mode !== 'choix') return;
+  const l = choixChansons(), g = l[CH.gagne], autre = l[1 - CH.gagne], cur = data.lyrics[data.cur.lyrics]; oublierChoix();
+  if (!g) { notice('⚠ Cette chanson n\'est plus dans la liste.'); setScene({ mode: 'home' }); return; }
+  const reste = data.lyrics.filter(s => s !== g && s !== autre);
+  reste.splice(cur ? reste.indexOf(cur) + 1 : 0, 0, g); if (autre) reste.push(autre);
+  data.lyrics = reste; data.cur.lyrics = cur ? reste.indexOf(cur) : null;
+  selectLyrics(reste.indexOf(g), true);
+}
+function renderChoix() {
+  const el = $('l-choix'), v = choixVue(); el.classList.toggle('hidden', !v); $('l-panel').classList.toggle('hidden', !!v); if (!v) return;
+  const noms = n => Object.keys(v.votes).filter(id => v.votes[id] === n).map(id => data.players[id].pseudo).join(', ');
+  const manque = joueursTel().filter(p => v.votes[p.id] == null).map(p => p.pseudo).join(', ');
+  el.innerHTML = '<h2>🎵 Quelle chanson ?</h2><p class="muted">Les joueurs votent sur leur téléphone. Touchez une chanson pour la choisir vous-même.</p>'
+    + v.l.map((s, i) => `<button type="button" class="btn choix-b ${v.gagne === i ? 'ok' : ''}" data-choix="${i}" ${v.gagne != null ? 'disabled' : ''}><b>${esc(songLine(s))}</b><small>${Object.values(v.votes).filter(x => x === i).length} vote(s)${noms(i) ? ' : ' + esc(noms(i)) : ''}</small></button>`).join('')
+    + (manque && v.gagne == null ? `<p class="muted">En attente : ${esc(manque)}</p>` : '') + '<button type="button" class="btn s" data-choix="non">✖ Annuler ce choix</button>';
+  el.querySelectorAll('[data-choix]').forEach(b => b.onclick = () => {
+    if (scene.mode !== 'choix') { if (b.dataset.choix === 'non') return oublierChoix(), render(); setScene({ mode: 'choix' }); }
+    if (b.dataset.choix === 'non') { oublierChoix(); setScene({ mode: 'home' }); render(); } else fermerChoix(Number(b.dataset.choix));
+  });
+}
 function lyricsScene() {
   const s = cours('lyrics');
   return { mode: 'lyrics', lyrics: Object.assign({ lrc: s.lrc }, L, { multi: undefined, propDe: undefined, envoye: undefined, mises: undefined }), verdict: L.verdict || null };
@@ -69,7 +130,7 @@ function newRound(keepHide) {
   const lvl = level(), vu = !!(M && keep && L.multi && L.multi.res);      // mises : niveau déjà vérifié, jamais compté deux fois
   L = { key: TCLP.uid(), level: keep ? L.level : M ? '' : lvl ? levelText(lvl) : '', pts: keep ? L.pts : lvl ? lvl.pts : 1,
     hideIndex: keep ? L.hideIndex : lvl && !s.hideManual ? null : (s.hideIndex ?? null),
-    hideWords: keep ? L.hideWords : lvl ? lvl.cache : null, hideLines: keep ? L.hideLines : lvl ? lvl.lignes : 1, hints: 0, proposal: '', check: null, revealAll: vu,
+    hideWords: keep ? L.hideWords : lvl ? lvl.cache : null, hideLines: keep ? L.hideLines : lvl ? lvl.lignes : 1, hints: 0, ini: false, proposal: '', check: null, revealAll: vu,
     continued: false, started: false, stopped: false, showVideo: L ? L.showVideo : false, manualIndex: 0, offset: s.offset || 0, verdict: null, mises: M, multi: vu ? L.multi : null };
   cancelQuiz(); clearTimeout(chronoT);
   if (L.hideIndex == null || L.hideIndex >= parsed.lines.length) { L.hideIndex = autoPick(parsed.lines); if (!lvl) { s.hideIndex = L.hideIndex; save(); } }
@@ -77,6 +138,7 @@ function newRound(keepHide) {
 }
 function selectLyrics(i, announce) {
   const s = data.lyrics[i]; if (!s) return;
+  if (CH) oublierChoix();
   data.cur.lyrics = i; lancee.lyrics = s; save();
   binomesAvant('lyrics', s);
   parsed = TCLP.parseLrc(s.lrc);
@@ -168,7 +230,7 @@ let directT = null;
 // Correction mot à mot : petites fautes admises, jamais un autre mot qui existe (dictionnaires de js/dico.js)
 const verifierMots = prop => TCLP.compare(prop, truthNow(), { lang: langDe(cours('lyrics')), dico: TCLP.dico.mots });
 TCLP.dico.charger();
-const lcandSize = () => { const c = cutNow(); return c ? { mots: c.n, lignes: c.lines, part: !!c.pre } : {}; };   // taille de la réponse, jamais son texte
+const lcandSize = () => { const c = cutNow(); return c ? { mots: c.n, lignes: c.lines, part: !!c.pre, ini: L.ini ? TCLP.tokens(c.truth).map(TCLP.initiale).join(' ') : undefined } : {}; };   // taille de la réponse, jamais son texte
 const candKey = () => ((cours('lyrics') || {}).id || '') + ':' + (L ? L.hideIndex : '');   // stable pour une chanson et une ligne (pas changé par ▶ / Rejouer)
 function onCandWords(pid, m) {
   const nack = reason => { toPlayer(pid, { t: 'lack', key: m.key, ok: false, reason }); J.log('info', 'Réponse du candidat refusée : ' + reason); };
@@ -239,7 +301,7 @@ function fermerMises() {
 }
 function miseNiveau(k) {
   const M = L.mises, l = LEVELS[M.ordre[k]]; M.k = k;
-  Object.assign(L, { key: TCLP.uid(), level: levelText(l), pts: l.pts, hideIndex: M.plan[k], hideWords: l.cache, hideLines: l.lignes, hints: 0, proposal: '', check: null, revealAll: false,
+  Object.assign(L, { key: TCLP.uid(), level: levelText(l), pts: l.pts, hideIndex: M.plan[k], hideWords: l.cache, hideLines: l.lignes, hints: 0, ini: false, proposal: '', check: null, revealAll: false,
     continued: false, stopped: false, verdict: null, multi: null, propDe: null, envoye: null });
 }
 function renderMises() {
@@ -368,6 +430,8 @@ $('l-check').onclick = () => {
   verdictTimer = setTimeout(() => { L.verdict = cmp.win ? 'good' : 'bad'; if (cmp.win) awardCand(); pushLyrics(); cue(L.verdict); }, 700 + cmp.words.length * 900 + 300);
 };
 $('l-hint').onclick = () => { if (!needSong() || (L.hints || 0) >= hintMax()) return; clearVerdict(); L.hints++; L.proposal = ''; L.check = null; pushLyrics(); };
+// « 🔤 Initiales » (demande de LiLoo, 01/01/2027) : la 1re lettre de chaque mot caché, sur la TV et sur le téléphone de ceux qui répondent. Pas en Maîtrise.
+$('l-ini').onclick = () => { if (!needSong() || $('l-ini').disabled) return; clearVerdict(); L.ini = !L.ini; pushLyrics(); render(); };
 const multiEnAttente = () => chacun() && !!L.multi && !L.multi.res && Object.keys(L.multi.rep).length > 0;      // réponses reçues, pas encore vérifiées
 $('l-revealall').onclick = () => { if (!needSong()) return; if (multiEnAttente()) return checkMulti(); clearVerdict(); if (Q && Q.open) return closeQuiz(); L.revealAll = true; L.check = null; L.proposal = ''; pushLyrics(); };
 $('l-continue').onclick = () => {
@@ -408,7 +472,7 @@ $('l-nextline').onclick = () => {
 function renderLyricsPanel() {
   renderQuizPanel(); renderLevels();
   const s = cours('lyrics');
-  if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; return; }
+  if (!L || !s) { $('l-lines').innerHTML = ''; $('l-truth').textContent = ''; $('l-now').textContent = 'Choisissez une chanson dans la liste.'; renderCand(); return; }
   $('l-now').innerHTML = '🎵 <b>' + esc(songLine(s)) + '</b>' + (s.yt ? '' : ' <span class="tag">sans vidéo : paroles à l\'horloge</span>');
   $('l-offset').textContent = (L.offset > 0 ? '+' : '') + String(L.offset).replace('.', ',') + ' s';
   renderCand(); renderAward(); renderChrono();
@@ -423,7 +487,7 @@ function renderLyricsPanel() {
     const i = Number(d.dataset.line);
     if (L.mises) { if (L.mises.open || (L.multi && L.multi.res)) return; L.mises.plan[L.mises.k] = i; L.hideIndex = i; }
     else { L.hideIndex = i; s.hideIndex = i; s.hideManual = true; save(); }
-    cancelQuiz(); chronoStop(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null; L.multi = L.propDe = L.envoye = null;
+    cancelQuiz(); chronoStop(); L.key = TCLP.uid(); L.stopped = false; L.hints = 0; L.ini = false; L.proposal = ''; L.check = null; L.revealAll = false; L.continued = false; L.verdict = null; L.multi = L.propDe = L.envoye = null;
     pushLyrics();
   });
   highlightLine();

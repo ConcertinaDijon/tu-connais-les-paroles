@@ -104,6 +104,9 @@ Les « pistes » viennent d'une lecture rapide du code, sans reproduction : à c
 - [x] (fait, session 86) **P32. Tests fiables** : « Répare les tests en échec ou instables cités dans docs/A_FAIRE.md (liens, fiche-unique, themes-proposees, saut, relais). Corrige la cause, ne désactive aucun test. À faire avant P15 et P16. »
 - [x] (fait, session 86) **P33. Ménage** : « Retire le code mort listé dans docs/FAIT.md (session 84), réunis `css/style.css` et `css/theme.css` sans changer l'aspect (captures avant/après), ajoute `__pycache__` à .gitignore, et demande-moi avant de retirer la planche d'avatars et le journal du 24/12 de docs/. »
 
+## Demandes du 01/01/2027
+- [x] (fait, session 100) Vider sans perdre les propositions, supprimer un thème, file du buzzer, volume et statistiques des réactions, sanctions, points retirés, flèches du bilan, initiales, choix entre 2 chansons, tic-tac, note en blind test chanté.
+
 ## Autres prompts
 
 - [ ] **Retours de test** : « Voici mes retours après avoir testé le site sur la TV et le téléphone : [coller les retours]. Corrige ce qui ne marche pas et mets à jour docs/A_VERIFIER.md. »

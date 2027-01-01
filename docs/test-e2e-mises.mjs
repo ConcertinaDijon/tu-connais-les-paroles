@@ -58,6 +58,11 @@ await T('nav [data-tab=lyrics]'); await T('#sess-go-lyrics'); await pause(500); 
 // solo pour la suite, en cours de partie
 await T('#btn-partie'); await anim.check('[name=partie-mode][value=solo]'); await T('#partie-ok'); await pause(500); check('mode solo : plus d\'équipe', !(await groupes()).length && !(await P.Anna.isVisible('#eq-box')));
 await T('#step-lyrics .bigbtn'); await pause(700);
+// Session 100 : choix entre 2 chansons avant les mises
+const choisir = async votes => { for (const [n, k] of votes) { await P[n].click(`#choix-box [data-choix="${k}"]`); await pause(150); } await tv.waitForFunction(() => !document.getElementById('mises').classList.contains('hidden'), null, { timeout: 9000 }); await pause(300); };
+check('2 chansons au choix, pas encore de mises', await tv.$$eval('#choix .cc', l => l.length) === 2 && !(await tv.isVisible('#mises')) && await P.Anna.isVisible('#choix-box')); const titre2 = await P.Anna.$eval('#choix-box [data-choix="1"]', e => e.textContent);
+await P.Anna.click('#choix-box [data-choix="1"]'); await cap(tv, 'choix-tv'); await cap(P.Anna, 'choix-tel'); await cap(anim, 'choix-animateur');
+await choisir([['Bob', 1], ['Cleo', 0], ['Dan', 1], ['Eve', 0]]); { const Ls = await anim.evaluate(() => JSON.parse(localStorage.getItem('tclp-session-v1')).L), d = await D1(); check('la chanson la plus demandée est lancée', !!Ls && titre2.includes((d.lyrics[d.cur.lyrics] || {}).title), titre2); }
 check('avant la chanson : chacun mise', await P.Anna.isVisible('[data-mise="0"]') && await tv.isVisible('#mises') && /Robot/.test(await P.Anna.textContent('#mise-titre')));
 check('bouton de lancement en attente', await anim.$eval('#step-lyrics .bigbtn', e => e.disabled)); await cap(P.Anna, 'mises-tel'); 
 const mise = async (n, k) => { await P[n].click(`[data-mise="${k}"]`); await pause(200); };
@@ -81,7 +86,7 @@ await T('#step-lyrics .bigbtn'); await pause(400); e = await etat(); check('diff
 await T(`[data-rep="${id.Eve}"]`); check('l\'animateur refuse la réponse d\'Eve', (await etat()).Eve === av.Eve); await T(`[data-rep="${id.Eve}"]`);
 await T('#step-lyrics .bigbtn'); await arret(); await pause(500); const v3 = await verite(); await repond('Dan', v3); await T('#step-lyrics .bigbtn'); await pause(400); e = await etat();
 check('maîtrise : 2 lignes, +20', v3.split(' ').length === 12 && e.Dan - av.Dan === 20, v3); check('dernier niveau : finir la chanson', /Finir/.test(await anim.textContent('#step-lyrics .bigbtn')));
-await T('#step-lyrics .bigbtn'); await T('#step-lyrics .bigbtn'); await pause(600); check('chanson suivante : nouvelles mises, à zéro', await tv.isVisible('#mises') && /0 mise sur 5/.test(await tv.textContent('#mises')));
+await T('#step-lyrics .bigbtn'); await T('#step-lyrics .bigbtn'); await pause(600); await choisir(['Anna', 'Bob', 'Cleo', 'Dan', 'Eve'].map(n => [n, 0])); check('chanson suivante : nouvelles mises, à zéro', await tv.isVisible('#mises') && /0 mise sur 5/.test(await tv.textContent('#mises')));
 await T('[data-lm=solo]'); await pause(400); check('autre mode avant le départ : plus de mises', !(await tv.isVisible('#mises')) && !(await P.Anna.isVisible('#mise-box')));
 
 /* --- Karaoké : une note par chanteur, moyenne sur 100 --- */

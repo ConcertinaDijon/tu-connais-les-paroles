@@ -365,3 +365,14 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - `suggestRule(pid)` est individuelle : `enManche()` et `resteARepondre(pid)` (js/animateur/joueurs.js). `pstate.suggest = {ok, reason, manche, par: {pid: raison ou ''}}`. `L.envoye` = candidat qui a envoyé sa réponse.
 - Pendant une manche, propositions pour le blind test ou le TCLP : `proposerDiscret()`, toujours la même réponse `ackSuggest{ok, jeu, discret}` ; la chanson en cours n'est jamais rattachée au joueur (cela la dévoilerait) ; `discretes[pid]` compte ces propositions pour la limite de 3. Aucun `sgInfo`. Catalogue : `catThemes(jeu, true)`, listes fournies seulement.
 - Hors manche, la règle d'avant reste (thématique annoncée au joueur, demande de LiLoo du 25/12).
+
+## Session 100 (01/01/2027) : protocole et données
+- **Propositions** : animateur → joueur `{t:'mesProps', l:[{id, title, artist, jeu, cat?, etat}]}` (les siennes seulement) ; joueur → animateur `{t:'suggestDel', id}`. `song.themeAv` = thème d'origine d'une proposition gardée par « Vider ».
+- **Buzzer** : `B.bz.file = [{pid, at}]` ; `buzzVue().file` = pids dans l'ordre (TV et `pstate`). `bzSuivant()` donne la main.
+- **Choix TCLP** : `CH = {key, ids, votes, gagne}` (js/animateur/tclp.js, gardé dans `tclp-session-v1`) ; scène `{mode:'choix', choix}` et `pstate.choix = {key, l:[{title, artist}], votes, n, sur, gagne}` ; joueur → `{t:'choix', key, n}`. `settings.lChoix` (vrai par défaut), seulement avec `lmode === 'mises'`.
+- **Initiales** : `L.ini` ; la TV et les candidats affichent `TCLP.initiale(mot)`. Niveaux avec `ini: true`.
+- **Par-dessus la scène** : `{t:'over', over: null | {type:'stats', rows, ms} | {type:'msg', ico, titre, txt, qui, ms}}` ; `showOver` (js/tv.js), s'efface seul.
+- **Réactions** : `{t:'sfx', …, vol}` (0 à 1) ; `settings.reactVol` (35) ; `p.rx = {réaction: nombre}`, effacé avec les scores.
+- **Bilan provisoire** : `sessions()[jeu].rangs / rangsN / rangsAv` ; lignes `{rang, mv}` dans `scene.recap` (`bilanRows`).
+- **Note des chanteurs** : `kvChanson()` = chanson du karaoké ou du blind test chanté ; remplace le test `scene.mode === 'karaoke'`. Les points vont dans `sc.karaoke`.
+- `settings.ptsPas` : pas des boutons − / + de l'onglet Scores.

@@ -357,7 +357,7 @@ label.inline{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
 details.card>summary{cursor:pointer;font-size:18px;font-weight:700;padding:4px 0}
 details.card[open]>summary{margin-bottom:8px}
 label.inline input[type=checkbox]{width:auto}
-#b-list li.grp button{width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-weight:700;padding:4px 0}
+#b-list li.grp button:not(.grp-del){width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-weight:700;padding:4px 0}
 
 /* Minuteur du candidat TCLP (P14) : en haut à droite, sous la barre du jeu */
 .tv #chrono{position:absolute;top:7vh;right:2vw;z-index:12;font-size:3.6vw;font-weight:800;color:var(--gold);background:rgba(11,8,32,.85);border:.3vw solid var(--gold);border-radius:2vw;padding:.6vh 1.8vw;font-variant-numeric:tabular-nums}
@@ -645,7 +645,8 @@ section[data-mode=anim] .list [data-edit],section[data-mode=anim] .list [data-de
 
 /* Sessions repliables dans les listes (mode Préparer) */
 .list li.grp{padding:10px 0 4px;border:0}
-.list li.grp button{width:100%;text-align:left;background:color-mix(in srgb,var(--z) 16%,transparent);color:inherit;border:0;border-left:4px solid var(--z);border-radius:8px;padding:10px;font:inherit;font-weight:700}
+.list li.grp button:not(.grp-del){flex:1;min-width:0;text-align:left;background:color-mix(in srgb,var(--z) 16%,transparent);color:inherit;border:0;border-left:4px solid var(--z);border-radius:8px;padding:10px;font:inherit;font-weight:700}
+.list li.grp .grp-del{flex:none}
 .list li.grp small{color:var(--muted);font-weight:400;margin-left:6px}
 section[data-mode=anim] .list li.grp{display:none}
 section[data-mode=prep] .list li.replie{display:none}
@@ -1105,3 +1106,38 @@ nav .nb.ko{background:#ff5a6e;color:#1a0408}
 /* Blind test : chanter la suite (P38) */
 .tv #stage.chant #found{display:none}
 #b-chant{margin-top:10px}#b-chant .row{align-items:center}#b-chant .btn:not(.s){flex:1 1 150px;min-height:52px}#b-chant-etat{flex:1}#b-chant .off-box{margin-top:8px}
+
+/* ---------- Session 100 (01/01/2027) ---------- */
+.tv #buzz .bz-file{margin:1vh 0 0;font-size:2.2vw;font-weight:700;display:flex;flex-wrap:wrap;gap:1vw;justify-content:center;align-items:center}
+.tv #buzz .bz-file:empty{display:none}
+.tv #buzz .bz-file .qui{display:inline-flex;align-items:center;gap:.5vw}
+.tv #buzz .bz-file img{width:3.4vw;height:3.4vw;border-radius:50%;border:0;margin:0;box-shadow:none}
+.bz-file>div{display:flex;align-items:center;gap:8px;margin:4px 0}.bz-file>div .btn{margin-left:auto}
+.tv .blank.ini{text-align:center;color:var(--gold);font-weight:900;height:auto;min-width:1.3em;line-height:1.05}
+#lc-ini{color:var(--gold);letter-spacing:.08em}
+.choix-b{display:block;width:100%;text-align:left;margin:8px 0;min-height:60px}.choix-b b,.choix-b small{display:block}
+.tv #choix{z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:9vh 4vw calc(var(--sbh,0px) + 2vh)}
+.tv #choix.hidden{display:none}
+.tv #choix h2{font-size:5vw;margin:0;color:var(--gold)}.tv #choix .mf{margin:0;font-size:2.4vw}
+.tv #choix .cg{display:flex;align-items:stretch;justify-content:center;gap:2vw;width:100%}
+.tv #choix .cc{flex:1 1 0;min-width:0;max-width:40vw;min-height:34vh;background:rgba(12,10,23,.85);border:.4vw solid #2fd8f5;border-radius:1.6vw;padding:3vh 2vw;text-align:center;transition:transform .4s,opacity .4s}
+.tv #choix .c1{border-color:#ff5cae}.tv #choix .ou{align-self:center;font-style:normal;font-weight:900;font-size:3vw}
+.tv #choix .cc>b{display:block;font-size:3.6vw;line-height:1.15;overflow-wrap:anywhere}.tv #choix .cc>em{display:block;font-style:normal;font-size:2.4vw;color:var(--gold);margin-top:1vh}
+.tv #choix .gagne{border-color:#2ee66b;box-shadow:0 0 4vw #2ee66b;transform:scale(1.05)}.tv #choix .perdu{opacity:.35}
+.tv #choix .mq{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh 1vw;margin-top:2.5vh}
+.pp{display:inline-flex;gap:2px}.pp .btn:first-child{border-radius:10px 0 0 10px;padding-left:10px;padding-right:10px}.pp .btn:last-child{border-radius:0 10px 10px 0}
+.row.pas{margin-bottom:8px}
+.tv #scores .rg{font-style:normal;font-weight:900;min-width:1.4em;color:#9a93c9}
+.tv #scores .mv{text-decoration:none;font-weight:900;font-size:.85em;min-width:2.6em;text-align:right;color:#9a93c9;white-space:nowrap}
+.tv #scores .up{color:#2ee66b}.tv #scores .dn{color:#ff5a68}
+.rx-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:6px 2px}
+.rx-r>span{flex:1;min-width:0}.rx-r b,.rx-r small{display:block}.rx-r small{overflow-wrap:anywhere}.rx-r strong{font-size:22px;color:var(--gold)}.rx-b{display:block;height:6px;border-radius:3px;background:var(--gold);margin:3px 0}
+#rx-modeles{display:grid;gap:6px;margin:6px 0}#rx-modeles .btn{text-align:left;white-space:normal}#rx-txt{width:100%;min-height:0;height:72px}
+.tv #over{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:5vh 5vw;text-align:center;color:#fff;background:rgba(8,6,20,.93);animation:ovin .35s ease-out}
+.tv #over.hidden{display:none}@keyframes ovin{from{opacity:0;transform:scale(.92)}}
+.tv #over h2{font-size:5vw;margin:0;color:var(--gold)}.tv #over.msg p{font-size:4.2vw;font-weight:800;line-height:1.2;margin:0;max-width:86vw;overflow-wrap:anywhere}
+.tv #over .ov-i{font-size:11vw;line-height:1}.tv #over .ov-q{display:flex;align-items:center;gap:1.5vw;font-size:4vw}.tv #over .ov-q img{width:9vw;height:9vw;border-radius:50%;object-fit:cover;background:#fff;border:.5vw solid #ff5a68}
+.tv #over .ov-l{display:grid;gap:1.4vh 2vw;width:86vw}.tv #over .ov-l.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv #over .ov-r{display:flex;align-items:center;gap:1.4vw;background:rgba(255,255,255,.08);border-radius:1.2vw;padding:1vh 1.6vw;font-size:2.8vw}.tv #over .deux .ov-r{font-size:1.9vw}
+.tv #over .ov-r img{width:2em;height:2em;border-radius:50%;object-fit:cover;background:#fff;flex:none}.tv #over .ov-r b{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv #over .ov-r span{display:flex;gap:1vw;font-size:.8em}.tv #over .ov-r i{font-style:normal;white-space:nowrap}.tv #over .ov-r em{font-style:normal;font-weight:900;color:var(--gold);min-width:1.6em;text-align:right}

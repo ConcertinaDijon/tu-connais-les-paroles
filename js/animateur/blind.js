@@ -2,8 +2,9 @@
    Fichiers de js/animateur/ : portée commune, chargés dans l'ordre par remote.html (voir docs/DESCRIPTIF.md). */
 /* ---------- Buzzer du blind test (P17, revu en P21) ----------
    Facultatif (data.settings.buzzer, désactivé par défaut). Le joueur touche 🔔 sur sa page ({t:'buzz', key}) ; c'est CE téléphone
-   (l'animateur) qui décide de l'ordre, à l'heure de réception : le premier buzz gagne la main (musique en pause), les autres attendent.
-   B.bz = {cur, ms, until, j, found, last, cool, tries, saw} :
+   (l'animateur) qui décide de l'ordre, à l'heure de réception : le premier buzz gagne la main (musique en pause), les suivants attendent dans
+   la file (demande de LiLoo, 01/01/2027) et répondent à leur tour, sans reprise de la musique, tant qu'il reste quelque chose à trouver.
+   B.bz = {cur, ms, until, j, found, last, cool, tries, saw, file} : file = [{pid, at}] dans l'ordre des buzz (at = heure de réception),
      cur = joueur qui a la main, until = fin de son temps pour répondre (heure de ce téléphone, 0 = l'animateur juge déjà),
      j = jugements du tour en cours {t, a} (true / false), found = {t: pid, a: pid} qui a trouvé le titre, l'artiste,
      last = verdict du tour fini {id, v:'ok'|'part'|'ko'|'temps', t, a}, affiché 1,5 s avant la reprise (puis l'avatar disparaît),
@@ -15,7 +16,7 @@
 const buzzOn = () => !!data.settings.buzzer;
 const BZ_COOL = 3000, BZ_HOLD = 600, BZ_VERDICT = 1500;
 const buzzSec = () => Math.max(3, Math.min(60, Number(data.settings.buzzSec) || 8));
-const bzNew = () => ({ cur: null, ms: 0, until: 0, j: {}, found: { t: null, a: null }, last: null, cool: {}, tries: {}, saw: false });
+const bzNew = () => ({ cur: null, ms: 0, until: 0, j: {}, found: { t: null, a: null }, last: null, cool: {}, tries: {}, saw: false, file: [] });
 function bzOf() {
   if (!B) return null;
   const z = B.bz || (B.bz = bzNew());
@@ -23,6 +24,7 @@ function bzOf() {
     z.found = { t: z.ok || null, a: z.ok && songHasArtist() ? z.ok : null };
     z.j = {}; z.cool = {}; z.tries = {}; z.last = null; z.until = 0; z.saw = false; delete z.ok; delete z.locked; delete z.ko;
   }
+  if (!z.file) z.file = [];
   return z;
 }
 const bzKeys = () => ['t', songHasArtist() && 'a'].filter(Boolean);
@@ -41,7 +43,7 @@ function buzzVue() {
   const cool = Object.keys(z.cool).filter(id => z.cool[id] > now);
   const nob = z.saw && hostPid() ? [hostPid()] : [];
   return { cur: z.cur, left: z.cur && z.until ? Math.max(0, z.until - now) : null, sec: buzzSec(), ft: z.found.t, fa: z.found.a, art: songHasArtist(),
-    last: z.last, cool, nob };
+    last: z.last, cool, nob, file: z.file.map(x => x.pid) };
 }
 function onBuzz(pid, m) {
   const nak = reason => toPlayer(pid, { t: 'ackBuzz', ok: false, key: m.key, reason });
@@ -52,26 +54,37 @@ function onBuzz(pid, m) {
   if (z.cur === pid) return toPlayer(pid, { t: 'ackBuzz', ok: true, key: B.key });       // même buzz renvoyé (reconnexion)
   if (z.saw && pid === hostPid()) return nak('Vous avez vu la réponse pour juger : pas de buzz pour vous sur ce titre.');
   if (!bzReste(z).length) return nak('Tout est trouvé : attends la révélation.');
-  if (z.cur) return nak(nom(z.cur) + ' a buzzé avant toi.');
-  if (z.last) return nak('Attends que la musique reprenne.');
+  const rang = z.file.findIndex(x => x.pid === pid); if (rang >= 0) return toPlayer(pid, { t: 'ackBuzz', ok: true, key: B.key, pos: rang + 1 });
   const wait = Math.ceil(((z.cool[pid] || 0) - Date.now()) / 1000);
   if (wait > 0) return nak('Attends encore ' + wait + ' s avant de rebuzzer.');
+  if (z.cur || z.last) return bzAttend(pid, Date.now());
   const tries = z.tries[pid] || 0;
   if (bzHold) {                                   // un buzz attend (joueur qui a déjà eu la main) : priorité à qui ne l'a pas encore eue
     if (bzHold.pid === pid) return;
-    if (tries < bzHold.tries) { const h = bzHold; clearTimeout(h.timer); bzHold = null; takeBuzz(pid); toPlayer(h.pid, { t: 'ackBuzz', ok: false, key: B.key, reason: nom(pid) + ' a buzzé en même temps : priorité à qui n\'a pas encore eu la main.' }); return; }
-    return nak(nom(bzHold.pid) + ' a buzzé avant toi.');
+    if (tries < bzHold.tries) { const h = bzHold; clearTimeout(h.timer); bzHold = null; takeBuzz(pid); bzAttend(h.pid, h.at); return; }
+    return bzAttend(pid, Date.now());
   }
   if (tries > 0) {                                // a déjà eu la main sur ce titre : on attend un court instant les autres
     const key = B.key;
-    bzHold = { pid, tries, timer: setTimeout(() => { bzHold = null; const y = bzOf(); if (B && B.key === key && B.open && y && !y.cur && !y.last && scene.mode === 'blind' && buzzOn()) takeBuzz(pid); else nak('Trop tard.'); }, BZ_HOLD) };
+    bzHold = { pid, tries, at: Date.now(), timer: setTimeout(() => { bzHold = null; const y = bzOf(); if (B && B.key === key && B.open && y && !y.cur && !y.last && scene.mode === 'blind' && buzzOn()) takeBuzz(pid); else nak('Trop tard.'); }, BZ_HOLD) };
     return;
   }
   takeBuzz(pid);
 }
-function takeBuzz(pid) {
+// Un autre joueur a la main (ou le verdict s'affiche) : place dans la file, selon l'heure du buzz
+function bzAttend(pid, at) {
+  const z = bzOf(); z.file.push({ pid, at }); z.file.sort((a, b) => a.at - b.at);
+  toPlayer(pid, { t: 'ackBuzz', ok: true, key: B.key, pos: z.file.findIndex(x => x.pid === pid) + 1 });
+  renderBuzz(); sendScene(); render();
+}
+function bzSuivant() {                       // premier de la file encore connecté, ou null
+  const z = bzOf(); let x;
+  while ((x = z.file.shift())) { const p = data.players[x.pid]; if (p && p.online && !(z.saw && x.pid === hostPid())) return x; }
+  return null;
+}
+function takeBuzz(pid, at) {
   const z = bzOf(), now = Date.now();
-  z.cur = pid; z.ms = now - (B.t0 || now); z.until = now + buzzSec() * 1000; z.j = {}; z.last = null; z.tries[pid] = (z.tries[pid] || 0) + 1;
+  z.cur = pid; z.ms = (at || now) - (B.t0 || now); z.until = now + buzzSec() * 1000; z.j = {}; z.last = null; z.tries[pid] = (z.tries[pid] || 0) + 1;
   send({ t: 'pause' });
   playSfx('buzzer');
   toPlayer(pid, { t: 'ackBuzz', ok: true, key: B.key });
@@ -115,13 +128,14 @@ function finTour(raison) {
 function bzAbandon() {
   const z = B && B.bz; if (!z || (!z.cur && !z.last)) return false;
   if (z.last && !bzReste(bzOf()).length) return false;          // tout est trouvé : la révélation arrive
-  z.cur = null; z.until = 0; z.j = {}; z.last = null; bzClear();
+  z.cur = null; z.until = 0; z.j = {}; z.last = null; z.file = []; bzClear();
   renderBuzz(); sendScene(); render(); return true;
 }
 function bzReprise() {                       // après le verdict : révélation si tout est trouvé, sinon la musique reprend
   const z = B && bzOf(); if (!z || !z.last || !B.open || scene.mode !== 'blind') return;
   z.last = null;
   if (!bzReste(z).length) { revealBlind(true); return; }
+  const suiv = bzSuivant(); if (suiv) { takeBuzz(suiv.pid, suiv.at); return; }          // la musique reste en pause
   send({ t: 'play' });
   clearTimeout(bzCoolT); bzCoolT = setTimeout(() => { if (B && B.open) { sendScene(); renderBuzz(); } }, BZ_COOL + 100);   // fin de l'anti-spam
   renderBuzz(); sendScene(); render();
@@ -134,24 +148,26 @@ function renderBuzz() {
   const av = id => { const p = data.players[id]; return p ? `<img class="av" src="${pSrc(p)}" alt="">` : ''; };
   const s = cours('blind'), LIB = { t: '🎵 Titre', a: '🎤 Artiste' };
   const etat = () => z ? '<p class="muted">' + bzKeys().map(k => LIB[k] + ' : ' + (z.found[k] ? '✔ ' + nom(z.found[k]) : 'à trouver')).join(' · ') + '</p>' : '';
+  const file = z && z.file.length ? '<div class="bz-file"><small>⏳ File d\'attente, dans l\'ordre des buzz :</small>' + z.file.map((x, i) => `<div>${i + 1}. ${av(x.pid)}<b>${nom(x.pid)}</b><button type="button" class="btn s" data-bzf="${esc(x.pid)}" aria-label="Retirer ${nom(x.pid)} de la file">✖</button></div>`).join('') + '</div>' : '';
   let h = '';
   if (z && z.cur) {
     const voir = s && hostHides(s) && !z.saw
       ? '<button class="btn" id="bz-voir">👁 Voir la réponse pour juger</button><p class="muted">Vous jouez aussi : après l\'avoir vue, vous ne pourrez plus buzzer sur ce titre.</p>'
       : s ? `<p>Réponse : <b>${esc(songLine(s))}</b></p>` : '';
     const lignes = bzReste(z).map(k => `<div class="bz-k"><span>${LIB[k]}</span>${z.j[k] != null ? `<b class="${z.j[k] ? 'ok' : 'ko'}">${z.j[k] ? '✓ juste' : '✗ faux'}</b>` : `<button class="btn ok" data-bzj="${k}" data-v="1">✓ Juste</button><button class="btn ko" data-bzj="${k}" data-v="0">✗ Faux</button>`}</div>`).join('');
-    h = `<div class="bz-now">${av(z.cur)}<b>🔔 ${nom(z.cur)} a buzzé !</b> <span class="bz-left" id="bz-left"></span></div>${voir}${lignes}`;
+    h = `<div class="bz-now">${av(z.cur)}<b>🔔 ${nom(z.cur)} a buzzé !</b> <span class="bz-left" id="bz-left"></span></div>${voir}${lignes}${file}`;
   } else if (z && z.last) {
     const L = z.last, quoi = [L.t && 'titre', L.a && 'artiste'].filter(Boolean).join(' et ');
-    h = `<p>${av(L.id)} <b>${nom(L.id)}</b> : ${L.v === 'temps' ? '⏱ temps écoulé' : quoi ? '✔ ' + quoi + ' trouvé' + (L.t && L.a ? 's' : '') : '✘ faux'}. ${bzReste(z).length ? 'La musique reprend…' : 'Tout est trouvé : révélation…'}</p>`;
+    h = `<p>${av(L.id)} <b>${nom(L.id)}</b> : ${L.v === 'temps' ? '⏱ temps écoulé' : quoi ? '✔ ' + quoi + ' trouvé' + (L.t && L.a ? 's' : '') : '✘ faux'}. ${bzReste(z).length ? z.file.length ? 'Au suivant : <b>' + nom(z.file[0].pid) + '</b>…' : 'La musique reprend…' : 'Tout est trouvé : révélation…'}</p>${file}`;
   } else if (z && !bzReste(z).length) h = '<p>✔ Tout est trouvé. Révélez la réponse quand vous voulez.</p>';
   else if (z) h = '<p class="muted">En attente d\'un buzz… Un joueur peut rebuzzer quelques secondes après son tour.</p>';
-  else if (buzzOn()) h = '<p class="muted">Les joueurs buzzent depuis leur téléphone : le premier met la musique en pause et a ' + buzzSec() + ' s pour répondre à voix haute. Vous jugez le titre et l\'artiste séparément.</p>';
+  else if (buzzOn()) h = '<p class="muted">Les joueurs buzzent depuis leur téléphone : le premier met la musique en pause et a ' + buzzSec() + ' s pour répondre à voix haute. S\'il ne trouve pas, c\'est au suivant dans l\'ordre des buzz. Vous jugez le titre et l\'artiste séparément.</p>';
   $('b-buzz-aide').classList.toggle('hidden', !buzzOn() || hostOn());
   $('b-juge').classList.toggle('hidden', !h);            // tout en haut : juger sans faire défiler l'écran
   $('b-juge').parentNode.classList.toggle('tour', !!(z && (z.cur || z.last)));   // pendant un tour, le jugement passe avant le bloc de l'extrait
   $('b-buzz-etat').innerHTML = h ? h + etat() : '';
   $('b-buzz-etat').querySelectorAll('[data-bzj]').forEach(b => b.onclick = () => buzzJuge(b.dataset.bzj, b.dataset.v === '1'));
+  $('b-buzz-etat').querySelectorAll('[data-bzf]').forEach(b => b.onclick = () => { const y = bzOf(); if (y) { y.file = y.file.filter(x => x.pid !== b.dataset.bzf); renderBuzz(); sendScene(); } });
   const voir = $('bz-voir'); if (voir) voir.onclick = () => { const y = bzOf(); if (y) { y.saw = true; y.until = 0; clearTimeout(bzTimer); saveSession(); renderBuzz(); sendScene(); } };
   bzLeft(); renderHost();
 }
@@ -214,12 +230,13 @@ function renderHost() {
   $('b-host-go').disabled = !ouvert;
   let h = '';
   const z = buzzOn() && B && B.open && scene.mode === 'blind' ? bzOf() : null;
-  const peutBuzzer = on && !hostOnglet() && z && !z.saw && !z.cur && !z.last && bzReste(z).length && !((z.cool[HOST] || 0) > Date.now());
+  const peutBuzzer = on && !hostOnglet() && z && !z.saw && z.cur !== HOST && !z.file.some(x => x.pid === HOST) && bzReste(z).length && !((z.cool[HOST] || 0) > Date.now());
   $('b-host-buzz').classList.toggle('hidden', !(on && !hostOnglet() && z));
   $('b-host-buzz').disabled = !peutBuzzer;
   $('b-host-buzz').classList.toggle('on', !!(z && z.cur === HOST));
   if (on && buzzOn() && z && z.saw) h = '👁 Vous avez vu la réponse pour juger : pas de buzz pour vous sur ce titre.';
   else if (on && buzzOn() && z && z.cur === HOST) h = '🔔 Vous avez la main : répondez à voix haute, puis touchez « 👁 Voir la réponse pour juger » et jugez-vous honnêtement !';
+  else if (on && buzzOn() && z && z.file.some(x => x.pid === HOST)) h = '⏳ Vous êtes ' + (z.file.findIndex(x => x.pid === HOST) + 1) + 'e dans la file d\'attente.';
   else if (on && buzzOn() && hostOnglet()) h = '🔔 Mode buzzer : buzzez dans votre onglet joueur. Pour juger un buzz, « 👁 Voir la réponse » ici vous empêche de buzzer sur ce titre.';
   else if (on && buzzOn() && z) h = '🔔 Mode buzzer : buzzez avec le bouton ci-dessus. Pour juger un buzz, « 👁 Voir la réponse » vous empêche de buzzer sur ce titre.';
   else if (on && buzzOn()) h = '🔔 Mode buzzer : lancez l\'extrait, vous buzzerez ici.';
@@ -299,7 +316,7 @@ $('b-more').onclick = () => { if (scene.mode !== 'blind') return; bzAbandon(); s
 function revealBlind(toChorus) {
   if (scene.mode !== 'blind') return;
   const s = cours('blind');
-  if (B && B.bz) { bzOf(); B.bz.cur = null; B.bz.until = 0; B.bz.last = null; bzClear(); }   // buzz pas encore jugé : abandonné
+  if (B && B.bz) { bzOf(); B.bz.cur = null; B.bz.until = 0; B.bz.last = null; B.bz.file = []; bzClear(); }   // buzz pas encore jugé : abandonné
   if (B && B.open) { B.open = false; clearTimeout(B.revealTimer); B.revealTimer = null; applyBlind(); Object.values(blindResults()).forEach(r => { if (r.t || r.a) stat(r.id, 'bt'); if (r.rank === 1) stat(r.id, 'b1'); }); }
   scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
   if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain

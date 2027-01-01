@@ -338,3 +338,9 @@ Rien à signaler.
 
 ## Session 99 — 31/12/2026 (🪄 ne touche plus aux chansons corrigées)
 - `verif` ne suffit pas à protéger une chanson : il est effacé quand le lien ou les paroles changent. Une vidéo bloquée remplacée perdait donc sa protection, et le passage suivant de 🪄 effaçait paroles et décalage. Les paroles collées dans la fenêtre « paroles seules » n'étaient pas protégées non plus. Solution : champ `texteOk`, et 🪄 ne remplace plus jamais de paroles existantes.
+
+## Session 100 — 01/01/2027 (retours de la soirée : propositions, buzzer, points, réactions, TCLP)
+- Le « tic tac » entendu après la fin du temps était le son `temps`, joué à zéro. Il est coupé en deux : `tic`/`tac` avant, un bip à la fin.
+- `sessionRows` donne le score **du jeu**, pas le total : un classement général doit reprendre `p.score`.
+- Tests en parallèle : `unshare -rn` (un réseau local par test) marche pour ceux qui utilisent `faux-peer.js`. Les autres (vrai WebRTC) ne se relient pas dans ce cas : les lancer un par un.
+- La carte `#k-note` est unique et déplacée d'un onglet à l'autre (`renderKNote`) : ne pas la dupliquer, ses identifiants servent partout.

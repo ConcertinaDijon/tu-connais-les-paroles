@@ -210,6 +210,6 @@ function onEquipe(pid, m, jeu) {                                // jeu : choix f
 const ownerOf = g => { const s = data[g] && cours(g); return (s && s.suggestedBy) || null; };
 const ptsFor = (pid, pts) => pid && pid === ownerOf('lyrics') ? pts / 2 : pts;      // TCLP seulement
 const fmt = TCLP.fmtPts;
-const gameNow = () => scene.mode === 'lyrics' ? 'lyrics' : scene.mode === 'karaoke' ? 'karaoke' : 'blind';
+const gameNow = () => ['lyrics', 'choix'].includes(scene.mode) ? 'lyrics' : scene.mode === 'karaoke' ? 'karaoke' : 'blind';
 const scOf = p => Object.assign({ blind: 0, lyrics: 0, karaoke: 0 }, p.sc || {});
 const clip = (x, n = 60) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);

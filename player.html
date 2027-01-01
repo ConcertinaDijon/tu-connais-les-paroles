@@ -85,12 +85,14 @@
       <p class="muted" id="qz-status"></p>
     </div>
 
+    <div id="choix-box" class="card hidden"><h2>🎵 Quelle chanson ?</h2><p class="muted">Vote pour celle que tu veux. Les mises viennent juste après.</p><div id="choix-l"></div><p class="said" id="choix-status" aria-live="polite"></p></div>
     <div id="mise-box" class="card hidden"><h2>🎲 Fais ta mise !</h2><p id="mise-titre"></p><p class="muted">Tu connais bien cette chanson ? Plus le niveau est difficile, plus il rapporte.</p><div id="mise-choix"></div><p class="said" id="mise-status" aria-live="polite"></p></div>
     <div id="lc-res" class="card center said hidden" aria-live="polite"></div>
     <div id="lc-box" class="card hidden">
       <h2 id="lc-title">🎤 C'est à toi ! Chante la suite</h2>
       <p id="lc-equipe" class="said" aria-live="polite"></p>
       <p id="lc-size" class="said"></p>
+      <p id="lc-ini" class="said hidden"></p>
       <p id="lc-chrono" class="said hidden" aria-live="off"></p>
       <div class="row langues" data-langues></div>
       <button class="btn g big" id="lc-mic" type="button">🎤 Maintiens appuyé et chante</button>
@@ -166,6 +168,7 @@
       <button class="btn p big" id="sg-send">Proposer</button>
       <p class="muted" id="sg-status">L'appli cherche la vidéo et les paroles. Maximum 3 chansons en attente par personne.</p>
     </div>
+    <div class="card hidden" id="mp-box"><h2>🙋 Mes propositions</h2><p class="muted">Pas encore jouées. 🗑 pour en retirer une.</p><ol id="mp-liste" class="list"></ol><p class="said" id="mp-status" aria-live="polite"></p></div>
     <div class="card"><h2>⏭ File d'attente du karaoké</h2><ol id="queue" class="list"></ol></div>
   </section>
 
@@ -179,7 +182,7 @@
     <div class="card"><h2>📏 Qui donne les points ?</h2>
       <ul class="rules">
         <li><b>🎧 Blind test</b> : l'appli, dès que tu réponds (titre, artiste, bonus aux 3 plus rapides). L'animateur peut corriger.</li>
-        <li><b>📝 Tu connais les paroles ?</b> : avant la chanson, tu mises sur un niveau : facile (2 points), moyen (4), difficile (10) ou maîtrise (20). Tu gagnes les points si tous les mots cachés sont justes ; l'animateur peut corriger.</li>
+        <li><b>📝 Tu connais les paroles ?</b> : vous votez entre 2 chansons, puis tu mises sur un niveau : facile (2 points), moyen (4), difficile (10) ou maîtrise (20). Tu gagnes les points si tous les mots cachés sont justes ; l'animateur peut corriger.</li>
         <li><b>👥 En équipe</b> : chacun répond sur son téléphone, puis chaque membre reçoit la moyenne des points de l'équipe. Ne pas répondre compte zéro. Le karaoké reste individuel.</li>
         <li><b>🙈 Ta chanson</b> (celle que tu as proposée) : tu connais la réponse ! Blind test : pas de points pour toi sur ce titre. Tu connais les paroles ? : moitié des points et pas de bonus du plus rapide au quiz.</li>
         <li><b>🎤 Karaoké</b> : vous ! Chacun note sur 20, sauf ceux qui chantent, et chaque chanteur a sa propre note. La moyenne de toutes tes notes donne un score sur 100, ajouté à ton total.</li>
