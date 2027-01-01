@@ -106,6 +106,7 @@ Les « pistes » viennent d'une lecture rapide du code, sans reproduction : à c
 
 ## Demandes du 01/01/2027
 - [x] (fait, session 100) Vider sans perdre les propositions, supprimer un thème, file du buzzer, volume et statistiques des réactions, sanctions, points retirés, flèches du bilan, initiales, choix entre 2 chansons, tic-tac, note en blind test chanté.
+- [x] (fait, session 101) Chanson jamais rejouée dans la partie, artiste absent pendant 5 chansons, session retrouvée après une déconnexion ou un changement d'onglet.
 
 ## Autres prompts
 

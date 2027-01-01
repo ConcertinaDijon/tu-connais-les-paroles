@@ -4,6 +4,7 @@
 
 ## Demandes du 01/01/2027
 - [x] Douze améliorations (session 100) ; reste à LiLoo : essais et choix à confirmer (`docs/A_VERIFIER.md`, session 100).
+- [x] Ni chanson ni artiste répétés, session retrouvée (session 101) ; reste à LiLoo : essai sur la tablette (`docs/A_VERIFIER.md`, session 101).
 - [ ] Claude : test `session8`, « proposition refusée pendant une manche TCLP » : attente dépassée depuis P39 (session 95, un joueur qui n'est pas candidat peut proposer). Échoue aussi sur main avant la session 100 ; corriger le test.
 
 ## Demandes du 30/12 (voir docs/PROMPTS.md)

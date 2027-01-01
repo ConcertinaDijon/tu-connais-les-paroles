@@ -344,3 +344,11 @@ Rien à signaler.
 - `sessionRows` donne le score **du jeu**, pas le total : un classement général doit reprendre `p.score`.
 - Tests en parallèle : `unshare -rn` (un réseau local par test) marche pour ceux qui utilisent `faux-peer.js`. Les autres (vrai WebRTC) ne se relient pas dans ce cas : les lancer un par un.
 - La carte `#k-note` est unique et déplacée d'un onglet à l'autre (`renderKNote`) : ne pas la dupliquer, ses identifiants servent partout.
+
+## Session 101 — 01/01/2027 (ni chanson ni artiste répétés, session retrouvée)
+- « La session n'est plus accessible » : les données étaient intactes, mais la page rouvrait l'onglet Karaoké ; en redémarrant la session, l'animateur remettait lui-même à zéro le compteur du bilan et des binômes.
+- `confirm()` répond « non » aussitôt, sans rien afficher, si Chrome bloque les boîtes de dialogue de la page : une réponse en moins de 100 ms est donc prise pour un blocage et le bilan s'affiche.
+- Les noms des fichiers `js/animateur/` sont communs : un `const` déjà pris (`cleTitre`) empêche tout le fichier de se charger, et `node --check` ne le voit pas.
+- Un bandeau sous l'en-tête poussait des boutons hors de l'écran de la tablette en paysage (test `ecrans`) : le rappel est dans l'en-tête.
+- Un test qui rejoue les mêmes chansons doit vider `data.histo`, ou lancer une partie.
+- Les tests avec `faux-peer.js` peuvent tourner en même temps sur un seul serveur web (8080) ; les autres, un par un.

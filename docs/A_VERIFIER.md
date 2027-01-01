@@ -565,3 +565,10 @@ Recharger la TV, la télécommande et tous les téléphones avant d'essayer.
 - [ ] (LiLoo) TCLP avec mises : vote entre 2 chansons, puis mises, avec de vraies vidéos.
 - [ ] (LiLoo) Blind test › « Chanter la suite » › « Noter le chanteur ».
 - [ ] (LiLoo) Choix de Claude à confirmer : bilan provisoire classé sur le total de la soirée ; flèches par rapport au bilan précédent (ou au début de la session) ; pas d'initiales au niveau Maîtrise ; la note donnée au blind test compte dans le score Karaoké ; les propositions déjà jouées partent avec « Vider la liste ».
+
+## Session 101 — 01/01/2027 (ni chanson ni artiste répétés, session retrouvée)
+Recharger la télécommande (la TV n'a pas besoin de l'être).
+- [ ] (LiLoo) Sur la tablette : pendant une session de blind test en binômes, couper le Wi-Fi ou fermer l'onglet, revenir : même onglet, nombre de chansons gardé, bilan après 10 chansons, changement de binômes à la mi-session.
+- [ ] (LiLoo) Si la session se perd encore : bouton 🐞, puis donner l'heure. Les journaux n'ont pas pu être lus (dépôt `tclp-paroles` non accessible à la session) : la cause a été trouvée dans le code et reproduite par un rechargement, pas confirmée sur la tablette.
+- [ ] (LiLoo) Lancer une nouvelle partie (▶ Partie) à chaque soirée : sinon les chansons de la partie restée ouverte ne repassent pas.
+- [x] (test auto) Répétitions, rechargement, rappel de session, bilan : `repetitions`.

@@ -32,7 +32,7 @@ la **TV affiche** (Freebox Pop = Android TV) et **un autre écran commande** (t�
 | `index.html` | Accueil : choisir « Écran TV » ou « Télécommande » |
 | `tv.html` + `js/tv.js` | Écran TV : lecteur YouTube, masque blind test, paroles, scores, QR code. Affiche ce que la télécommande envoie. |
 | `remote.html` + `js/animateur/*.js` | Télécommande : listes de chansons (localStorage `tclp-data-v1`), logique des 3 jeux, scores, import/export JSON |
-| `js/animateur/` | 12 fichiers chargés dans cet ordre par `remote.html` (session 86) : `donnees` (base, enregistrement), `tv` (liaison, lecture), `joueurs` (`pushPlayers`, propositions), `reponses`, `listes`, `sessions` (thèmes, parties), `karaoke`, `blind`, `tclp`, `scores`, `base` (réglages, contrôles), `demarrage` (`render`, `demarrer`). Scripts simples : ils partagent les mêmes noms globaux, donc un nom déclaré une seule fois, et rien n'est appelé au chargement avant `demarrage` |
+| `js/animateur/` | Fichiers chargés dans l'ordre de `remote.html` ; les principaux par `remote.html` (session 86) : `donnees` (base, enregistrement), `tv` (liaison, lecture), `joueurs` (`pushPlayers`, propositions), `reponses`, `listes`, `sessions` (thèmes, parties), `suite` (chanson suivante, reprise), `karaoke`, `blind`, `tclp`, `scores`, `base` (réglages, contrôles), `demarrage` (`render`, `demarrer`). Scripts simples : ils partagent les mêmes noms globaux, donc un nom déclaré une seule fois, et rien n'est appelé au chargement avant `demarrage` |
 | `js/stock.js` | Paroles dans IndexedDB quand la base est trop grosse (voir § Stockage local) |
 | `js/sons.js` | Sons de la TV : enregistrements CC0 de `sons/*.mp3` quand il y en a, sinon synthèse WebAudio (effets de réponse, ambiance, réactions) |
 | `sons/` | Enregistrements libres de droits (CC0) choisis par LiLoo, un mp3 par `kind` ; sources et passages gardés dans `sons/SOURCES.md` |
@@ -376,3 +376,8 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - **Bilan provisoire** : `sessions()[jeu].rangs / rangsN / rangsAv` ; lignes `{rang, mv}` dans `scene.recap` (`bilanRows`).
 - **Note des chanteurs** : `kvChanson()` = chanson du karaoké ou du blind test chanté ; remplace le test `scene.mode === 'karaoke'`. Les points vont dans `sc.karaoke`.
 - `settings.ptsPas` : pas des boutons − / + de l'onglet Scores.
+
+## Chanson suivante et session retrouvée (session 101)
+- `js/animateur/suite.js`. `data.histo = [{title, artist, yt, g, at}]` : chansons lancées dans la partie, tous jeux confondus, dans l'ordre (propre à l'appareil, non synchronisé). Vidé par `lancerPartie()` ; sans partie en cours, oublié après 12 h. `noterPassee(jeu, s)` au lancement ; `passee(s)` ; `dansPartie(s)` = pareil sans la chanson en cours d'une manche (à utiliser pour répondre aux joueurs).
+- `prochaine(jeu, sauf)` = rang de la chanson suivante, seule fonction à modifier pour « Suivant », le préchargement (`suivante()`) et le choix TCLP. Elle remplace `indexKaraoke`, `indexLyrics` et `suiteBlind`. `ECART` = 5.
+- `sessions()[jeu].vu` = dernière activité ; `sessionRecente()` choisit l'onglet au démarrage (`ouvrirOnglet`) ; `renderRetour()` (`#sess-retour`) ; `reprendreSession(jeu)`. `startSession` du thème déjà en cours continue au lieu de recommencer.

@@ -41,11 +41,12 @@ function ensureSessionUi() {
     $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card prop-card hidden" id="prop-${g}"></div>`);
     $('list-' + g).insertAdjacentHTML('beforebegin', `<div class="card sess-card" id="sess-${g}"><div class="row"><b>🎬 Thème de la session</b><select id="sess-sel-${g}" class="sr-only" aria-label="Thème"></select></div>
       <div class="ts-choix" id="sess-choix-${g}"></div>
-      <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button><button class="btn" id="sess-tv-${g}" title="Afficher les thèmes sur la TV : on choisit avec les flèches et OK de la télécommande de la TV">📺 Choisir sur la TV</button><button class="btn sess-plus" id="sess-plus-${g}" aria-expanded="false">🎬 Changer de thème</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn g" id="sess-go-${g}">▶ Démarrer la session</button><button class="btn g hidden" id="sess-re-${g}">↩ Reprendre la session</button><button class="btn" id="sess-end-${g}">🏁 Terminer</button><button class="btn" id="sess-pause-${g}">⏸ Bilan provisoire</button><button class="btn" id="sess-tv-${g}" title="Afficher les thèmes sur la TV : on choisit avec les flèches et OK de la télécommande de la TV">📺 Choisir sur la TV</button><button class="btn sess-plus" id="sess-plus-${g}" aria-expanded="false">🎬 Changer de thème</button></div>
       <div class="muted" id="sess-st-${g}"></div><div class="alert hidden" id="sess-ask-${g}" style="margin:8px 0 0"></div>
       <div class="ts-bar"><input type="search" id="sess-q-${g}" placeholder="🔎 Chercher un thème" autocomplete="off"><label class="inline"><input type="checkbox" id="sess-neuf-${g}"> Pas encore joués</label><button class="btn s" id="sess-rnd-${g}" title="Choisir un thème au hasard parmi ceux pas encore joués">🎲 Au hasard</button></div>
       <div id="sess-tiles-${g}" class="ts-fams"></div></div>`);
     $('sess-go-' + g).onclick = () => startSession(g, $('sess-sel-' + g).value);
+    $('sess-re-' + g).onclick = () => { if (!needTv()) reprendreSession(g); };
     $('sess-pause-' + g).onclick = () => showPause(g);
     $('sess-tv-' + g).onclick = () => themesOnTv(g);
     $('sess-plus-' + g).onclick = e => { e.currentTarget.setAttribute('aria-expanded', $('sess-' + g).classList.toggle('ouvert')); };   // grand écran, session en cours
@@ -180,7 +181,9 @@ function renderSessions() {
       const t = themesForTv(g);
       if (JSON.stringify(t) !== JSON.stringify(scene.themes)) { scene.themes = t; sendScene(); }
     }
-    $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
+    $('sess-st-' + g).textContent = c && c.active ? '▶ Session en cours : ' + (c.name || 'toutes les chansons') + ((c.played || []).length ? ' (' + nbJouees(c) + ')' : '') : c && c.endedAt ? '✔ Dernière session terminée : ' + (c.name || 'toutes les chansons') : 'Aucune session lancée. Chaque liste chargée forme sa propre session.';
+    $('sess-re-' + g).classList.toggle('hidden', !reprenable(g));
+    $('sess-go-' + g).textContent = c && c.active && (c.name || '') === sel.value && (c.played || []).length ? '▶ Continuer la session' : '▶ Démarrer la session';
     $('sess-end-' + g).disabled = !(c && c.active);
     $('tab-' + g).classList.toggle('session-on', !!(c && c.active));
     $('sess-pause-' + g).disabled = !(c && c.active);
@@ -198,8 +201,12 @@ function startSession(game, name) {
   if (needTv()) return;
   const list = data[game].filter(s => !name || estDans(s, name));
   if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
+  const av = sessions()[game];
+  if (av && av.active && (av.name || '') === (name || '') && (av.played || []).length) return reprendreSession(game);      // déjà en cours : on continue
+  const neuves = list.filter(s => !passee(s)).length;
+  if (!neuves) { alert('Toutes les chansons de ce thème sont déjà passées dans cette partie. Choisissez un autre thème, ou lancez une nouvelle partie (bouton ▶ Partie).'); return; }
   const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
-  sessions()[game] = { name, base, active: true, startedAt: Date.now(), rangs: playersArr().some(p => p.score) ? rangsNow() : null, rangsN: -1 };
+  sessions()[game] = { name, base, active: true, startedAt: Date.now(), vu: Date.now(), rangs: playersArr().some(p => p.score) ? rangsNow() : null, rangsN: -1 };
   if (name) delete demandesDe(game)[name];                                  // catégorie demandée par un joueur : la voilà
   themesInfo(game)[name || ''] = { at: Date.now(), played: [] };            // avancement du thème (tuiles)
   if (game !== 'lyrics') list.forEach(s => s.done = false);
@@ -210,8 +217,8 @@ function startSession(game, name) {
   save();
   send({ t: 'pause' });
   const bin = modeP() === 'binomes' && game !== 'karaoke' && tirerBinomes();
-  setScene({ mode: 'home', prep: prepVide(game, name, list.length), binomes: bin ? equipesOn().map(t => ({ coul: t.coul, ids: membres(t.id) })) : null, title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + list.length + ' chanson' + (list.length > 1 ? 's' : '') });
-  announce(game, name, list.length);
+  setScene({ mode: 'home', prep: prepVide(game, name, neuves), binomes: bin ? equipesOn().map(t => ({ coul: t.coul, ids: membres(t.id) })) : null, title: '🎬 ' + (name || SGAMES[game]), sub: SGAMES[game] + ' · ' + neuves + ' chanson' + (neuves > 1 ? 's' : '') });
+  announce(game, name, neuves);
   $('now-label').textContent = 'Session : ' + (name || 'toutes les chansons');
   notice('🎺 La TV annonce le jeu et le thème avec le jingle.');
   render();
@@ -278,6 +285,7 @@ function showPause(game) {
 const paused = () => scene.mode === 'recap' && !!(scene.recap && scene.recap.pause);
 function countPlayed(game, s) {
   const c = sessions()[game]; if (!c || !c.active || !inSession(game, s)) return;
+  c.vu = Date.now();
   const l = c.played || (c.played = []);
   if (!l.includes(s.id)) { l.push(s.id); save(); }
   const h = themesInfo(game)[c.name || ''] || (themesInfo(game)[c.name || ''] = { at: c.startedAt || Date.now(), played: [] });
@@ -288,8 +296,10 @@ function autoPause(game) {
   const c = sessions()[game], n = Number(data.settings.pauseEvery) || 0;
   if (!c || !c.active || !n || (c.played || []).length - (c.pauseAt || 0) < n) return false;
   c.pauseAt = c.played.length; save();
-  // Onglet caché (l'animateur joue dans l'autre) : pas de question, personne ne la verrait ; le bilan s'affiche.
-  if (!document.hidden && !confirm(n + ' chansons jouées : afficher le bilan provisoire sur la TV ?')) return false;
+  // Onglet caché (l'animateur joue dans l'autre) : pas de question, personne ne la verrait ; le bilan s'affiche. De même si Chrome bloque les
+  // questions de la page (« Empêcher cette page d'ouvrir d'autres boîtes de dialogue ») : confirm() répond alors non aussitôt, sans rien montrer.
+  const t0 = Date.now();
+  if (!document.hidden && !confirm(n + ' chansons jouées : afficher le bilan provisoire sur la TV ?') && Date.now() - t0 > 100) return false;
   showPause(game); return true;
 }
 function endSession(game) {
@@ -442,6 +452,7 @@ function lancerPartie(nom, date, zero, mode) {
   oterBinomes(); data.lmode = 'mises';                   // TCLP : mises sur le niveau de difficulté, modifiable à chaque chanson
   data.partie = { id: TCLP.uid(), nom, date: date || auj(), debut: Date.now(), fin: 0, mode };
   J.log('info', 'partie lancée' + (zero ? ', scores à zéro' : ''));
+  data.histo = [];                                       // nouvelle partie : toutes les chansons peuvent repasser
   save(); forgetSession(); setScene({ mode: 'home' });
   if (conn && conn.open) { send({ t: 'sfx', kind: 'jingle', jingle: { title: nom || 'C\'est parti !', sub: TCLP.dateFr(data.partie.date) } }); notice('🎺 La partie est lancée : choisissez un jeu et un thème.'); }
   else notice('▶ La partie est lancée. Connectez la TV pour l\'afficher.');

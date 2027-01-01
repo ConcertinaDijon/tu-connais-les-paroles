@@ -95,7 +95,7 @@ check('liste finie sans session : scores et jingle', e.jingles === 1 && !e.anim 
 await raz(); await rc('#b-next'); await tv.waitForTimeout(500); e = await etat();
 check('nouvel appui : pas de second jingle', e.jingles === 0, JSON.stringify(e));
 // « Démarrer la session » d'un autre jeu : un seul jingle, pas de second au 1er morceau
-await rc('nav [data-tab=karaoke]'); await raz(); await rc('#sess-go-karaoke'); await tv.waitForTimeout(3400); await rc('#k-next'); await tv.waitForTimeout(700); e = await etat();
+await rc('nav [data-tab=karaoke]'); await raz(); await rm.evaluate(() => { data.histo = []; save(); }); await rc('#sess-go-karaoke'); await tv.waitForTimeout(3400); await rc('#k-next'); await tv.waitForTimeout(700); e = await etat();
 check('nouvelle session d\'un autre jeu : un seul jingle', e.jingles === 1 && e.yt.includes('load'), JSON.stringify(e));
 check('TV et animateur : même version, pas d\'alerte', !/autre version/.test(await rm.textContent('#global-alert')));
 // TV restée ouverte sur une ancienne version : l'animateur prévient

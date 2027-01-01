@@ -111,13 +111,13 @@ await P.Anna.click('nav [data-tab=board]'); check('téléphone : classement des 
 await P.Anna.click('[data-eqo]'); await cap(P.Anna, 'eq-changer'); check('rien ne déborde sur le téléphone', await P.Anna.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await P.Anna.click('[data-eqid]'); await pause(500); d = await D1(); check('Anna change d\'équipe', eq('Anna').name === 'Les Bleus');
 await P.Anna.click('[data-eqo]'); await P.Anna.click('#eq-quitter'); await pause(500); d = await D1(); check('puis la quitte, ses points restent', !qui('Anna').eq && qui('Anna').score > 0);
 /* --- « Préparez-vous ! » : animateur joueur, rechargement, partie en solo, binômes --- */
-await anim.evaluate(() => { data.settings.hostPlays = true; data.settings.hostPseudo = 'Maestro'; syncHostPlayer(); save(); }); await T('#fin-go'); await T('nav [data-tab=karaoke]'); await T('#sess-go-karaoke'); await pause(500);
+await anim.evaluate(() => { data.settings.hostPlays = true; data.settings.hostPseudo = 'Maestro'; syncHostPlayer(); data.histo = []; save(); }); await T('#fin-go'); await T('nav [data-tab=karaoke]'); await T('#sess-go-karaoke'); await pause(500);
 check('animateur joueur : lui aussi choisit en plein écran', await anim.isVisible('#prep-moi [data-pr=solo]')); await cap(anim, 'prep-animateur-joueur'); await anim.click('#prep-moi [data-pr=equipe]'); await anim.click('#prep-moi .pr-l button'); await pause(400);
 check('… il rejoint une équipe, choix enregistré', /Tu joues avec/.test(await anim.textContent('#prep-moi')) && !!(await D1()).players.animateur.eq);
 await P.Dan.reload(); await P.Dan.waitForSelector('#dot.on', { timeout: 15000 }); check('Dan recharge : la question est encore là', await P.Dan.waitForSelector('#prep [data-pr=solo]').then(() => true, () => false));
 await anim.evaluate(() => { data.partie = { id: 'x', nom: '', date: '2026-12-31', debut: Date.now(), mode: 'solo' }; save(); }); await T('#sess-go-karaoke'); await pause(500);
 check('partie en solo : rien à choisir, « solo » annoncé', /Préparez-vous.*Tu joues en solo/.test(await pr('Dan')) && !(await P.Dan.$('#prep [data-pr=solo]')) && /Chacun joue en solo/.test(await tv.textContent('#prep')));
-await anim.evaluate(() => { data.partie.mode = 'binomes'; save(); }); await T('nav [data-tab=blind]'); await T('#sess-go-blind'); await pause(500);
+await anim.evaluate(() => { data.partie.mode = 'binomes'; data.histo = []; delete data.sessions.blind; save(); }); await T('nav [data-tab=blind]'); await T('#sess-go-blind'); await pause(500);
 check('binômes : le nom du binôme', /Tu joues avec/.test(await pr('Dan')) && !(await P.Dan.$('#prep [data-pr=solo]'))); await cap(P.Dan, 'prep-tel-binome'); await tv.waitForTimeout(3300); await cap(tv, 'prep-tv-binomes');
 await anim.evaluate(() => { data.partie = null; oterBinomes(); save(); setScene({ mode: 'home' }); render(); }); await pause(300);
 await P.Bob.reload(); await P.Bob.waitForSelector('#dot.on', { timeout: 15000 }); await pause(500); check('Bob recharge sa page : toujours dans son équipe', /Les Rouges/.test(await P.Bob.textContent('#eq-moi')));

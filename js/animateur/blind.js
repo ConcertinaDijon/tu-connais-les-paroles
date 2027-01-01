@@ -288,7 +288,7 @@ const extrait = () => 'Extrait ' + (data.cur.blind != null ? (data.cur.blind + 1
 function playBlind(i) {
   const s = data.blind[i]; if (!s) return;
   if (!s.yt && !s.media) { alert('Pas encore de vidéo pour « ' + songLine(s) + ' » : touchez 🔎 puis ✎ pour coller le lien YouTube.'); return; }
-  data.cur.blind = i; lancee.blind = s; if (s.suggestedBy) s.joue = true; compter('blind', s); save();
+  data.cur.blind = i; lancee.blind = s; if (s.suggestedBy) s.joue = true; compter('blind', s); noterPassee('blind', s); save();
   const tirage = binomesAvant('blind', s);
   countPlayed('blind', s);
   const duration = s.duration || data.settings.blindDuration || 20;
@@ -306,7 +306,7 @@ function playBlind(i) {
   alertMsg('');
   render(); chercherChant(s);
 }
-$('b-play').onclick = () => { if (scene.mode === 'blind' && cours('blind')) { bzAbandon(); send({ t: 'play' }); } else playBlind(data.cur.blind ?? 0); };
+$('b-play').onclick = () => { if (scene.mode === 'blind' && cours('blind')) { bzAbandon(); send({ t: 'play' }); } else if (data.cur.blind != null) playBlind(data.cur.blind); else nextBlind(false); };
 $('b-replay').onclick = () => {
   if (scene.mode !== 'blind') return;
   bzAbandon(); scene.blind.key = TCLP.uid(); sendScene();
@@ -328,21 +328,19 @@ $('b-reveal').onclick = () => revealBlind(false);
 // « 🙈 Masquer la réponse » : remet la TV en mode caché après « Révéler » (grisé tant que rien n'est révélé)
 $('b-hide').onclick = () => { if (scene.mode !== 'blind' || !scene.blind.revealed) return; scene.blind.revealed = false; scene.blind.chant = false; scene.lyrics = null; scene.banner = null; sendScene(); renderHideBtn(); };
 function renderHideBtn() { const b = $('b-hide'); if (b) b.disabled = !(scene.mode === 'blind' && scene.blind && scene.blind.revealed); }
-const suiteBlind = (x, j, c) => j > c && inSession('blind', x) && !(x.suggestedBy && isPending(x));
 function nextBlind(auto) {
   cancelAutoNext();
-  const c = data.cur.blind ?? -1;
-  const suite = (x, j) => suiteBlind(x, j, c);
-  const n = data.blind.findIndex(suite), avant = (cours('blind') || {}).artist;
-  // la suivante est du même artiste (chanson lancée à la main, ajoutée, plusieurs thèmes…) : on range la suite de la session
-  if (n >= 0 && avant && TCLP.memeArtiste(avant, data.blind[n].artist)) { espacerBlind(suite, avant); save(); renderList('blind'); }
+  const n = prochaine('blind');
   if (n < 0) {
     if (auto) { notice('🏁 Dernière chanson jouée : touchez ⏭ Suivant pour terminer.'); return; }
     if (sessions().blind && sessions().blind.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('blind'); return; }
-    finDeListe('blind', 'Fin du blind test 🏆'); return;
+    finDeListe('blind', 'Fin du blind test 🏆' + toutPasse('blind')); return;
   }
   if (autoPause('blind')) return;
-  playBlind(n);
+  // la chanson choisie prend place juste après celle en cours : les numéros d'extrait continuent de se suivre
+  const l = data.blind, cur = l[data.cur.blind], s = l[n];
+  if (cur && l[data.cur.blind + 1] !== s) { l.splice(n, 1); l.splice(l.indexOf(cur) + 1, 0, s); data.cur.blind = l.indexOf(cur); }
+  playBlind(l.indexOf(s));
 }
 $('b-next').onclick = () => nextBlind(false);
 $('b-shuffle').onclick = () => {

@@ -80,10 +80,11 @@ function restoreSession() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}
   if (!s || !s.scene || s.room !== room || Date.now() - s.at > 3 * 3600 * 1000) return;
-  const mode = s.scene.mode;
+  let mode = s.scene.mode;
+  if (mode === 'themes') { mode = 'home'; s.scene = { mode }; }
   const cur = data[mode] ? cours(mode) : null;
   if (s.CH && s.CH.ids) CH = s.CH;
-  if (mode === 'choix' ? !CH : mode !== 'home' && mode !== 'lobby' && !cur) return;           // la chanson a disparu entre-temps
+  if (mode === 'choix' ? !CH : !['home', 'lobby', 'recap', 'fin'].includes(mode) && !cur) return;           // la chanson a disparu entre-temps
   scene = s.scene; B = s.B || null;
   if (mode === 'karaoke' || (mode === 'blind' && scene.blind && scene.blind.chant)) { KV = s.KV && s.KV.votes && s.kPass ? s.KV : null; if (s.kPass) kPass = s.kPass; }
   if (B) {                                            // ancienne manche (avant les points automatiques) : rien n'est redonné
@@ -108,7 +109,7 @@ function restoreSession() {
 function render() {
   if (SGAMES[tab]) renderList(tab);
   if (tab === 'data') { renderBase(); renderMajLiens(); }
-  renderPrep(); renderKOffset(); renderKNote(); renderSessions(); renderPropos(); renderUndo(); renderJournal();
+  renderRetour(); renderPrep(); renderKOffset(); renderKNote(); renderSessions(); renderPropos(); renderUndo(); renderJournal();
   $('k-suggest').textContent = data.settings.suggestOpen === false ? '🙋 Propositions : fermées' : '🙋 Propositions : ouvertes';
   $('k-lyrics').textContent = data.settings.kLyrics ? '📝 Paroles .lrc : affichées' : '📝 Paroles .lrc : masquées';
   teamButtons($('b-teams')); teamButtons($('l-teams'));
@@ -127,7 +128,8 @@ function demarrer(paroles = true) {
   if (paroles && harmoniser()) save();                             // copies d'une même chanson : une seule fiche
   render();
   if (!synchro.config().pause) reessayer();
-  setMode('karaoke');
+  const ici = scene.mode in lancee ? scene.mode : scene.mode === 'choix' ? 'lyrics' : (sessionRecente() || ['karaoke'])[0];      // la session en cours, pas toujours le karaoké
+  ouvrirOnglet(ici); setMode(ici);
   appliquerSoiree();
   connect();
   TCLP.keepAwake();

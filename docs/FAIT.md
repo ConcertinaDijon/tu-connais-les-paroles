@@ -781,3 +781,12 @@ Douze demandes de LiLoo, une seule pull request.
 - **Tic-tac** pendant les 5 dernières secondes (chrono TCLP, quiz, buzzer, limite du blind test), puis un seul bip à zéro.
 - **Blind test, « Chanter la suite »** : notation des chanteurs sur 20 comme au karaoké.
 - Téléphone : la page remonte quand un vote s'ouvre. Tests réduits : nouveau `session100`, `mises`, `chanter`, `buzzer`, `sons`, `minuteur` adaptés ; 25 tests concernés réussis ; `session8` échoue déjà sur main (voir A_FAIRE).
+
+## Session 101 — 01/01/2027 (ni chanson ni artiste répétés, session retrouvée)
+Demandes de LiLoo. Télécommande seulement : `VERSION` (TV) inchangée.
+- **Chanson jamais rejouée** dans une partie, quels que soient le jeu, le mode ou la liste (rapprochement par lien YouTube, ou titre + artiste). Seul « Lancer une partie » remet tout en jeu, pas « Scores à 0 ». Une chanson déjà passée est grisée dans la liste ; proposée par un joueur, elle est refusée (sans dévoiler la chanson en cours).
+- **Artiste absent pendant 5 chansons**, tous jeux confondus. S'il ne reste que des artistes trop récents (thème « Spécial … »), celui qui attend depuis le plus longtemps passe.
+- ▶ à la main sur une chanson bloquée : une question avant de la lancer.
+- **Session retrouvée** : au rechargement, la télécommande rouvre l'onglet de la session en cours (avant : toujours Karaoké) ; le bilan provisoire affiché est repris ; rappel « En cours … ↩ Y revenir » dans les autres onglets ; « ▶ Continuer la session » ne remet plus le compteur à zéro ; « ↩ Reprendre la session » après un 🏁 Terminer par erreur ; un onglet touché par erreur n'efface plus « Préparez-vous ! » de la TV.
+- Le premier extrait d'un blind test est pris dans le thème choisi (avant : toujours la 1re chanson de la liste, même d'un autre thème).
+- Tests : nouveau `repetitions` ; `equipes` et `jingle` adaptés (ils rejouaient les mêmes chansons dans une partie) ; 26 tests des écrans touchés réussis (série complète non lancée).
