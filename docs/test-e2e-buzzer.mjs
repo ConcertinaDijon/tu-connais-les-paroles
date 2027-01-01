@@ -98,9 +98,7 @@ ok((await host.textContent('.bz-file')).includes(second), 'rechargement : la fil
 await host.$eval('[data-bzf]', e => e.click()); ok(await until(async () => !(await host.$('[data-bzf]')) && /Buzze pour répondre après/.test(await P[second].textContent('#bz-status'))), 'animateur : ✖ retire ' + second + ' de la file');
 // faux sur les deux
 await cmds();
-await host.$eval('[data-bzj=t][data-v="0"]', e => e.click());
-ok(await until(async () => /✗ faux/.test(await host.textContent('#b-buzz-etat'))) && /a buzzé/.test(await host.textContent('#b-buzz-etat')), 'titre jugé faux : l\'artiste reste à juger');
-await host.$eval('[data-bzj=a][data-v="0"]', e => e.click());
+await host.$eval('#bz-rien', e => e.click());
 ok(await until(() => tv.$eval('#buzz', e => e.className === 'ko')), 'faux : avatar cerclé de rouge sur la TV');
 ok(await until(async () => (await cmds()).includes('play'), 4000), 'faux : l\'extrait reprend tout seul');
 ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden')), 1500), 'la lecture reprend : l\'avatar disparaît de la TV');
@@ -123,8 +121,12 @@ ok(!(await cmds()).includes('play'), 'file : la musique reste en pause entre les
 ok(!(await tv.evaluate(() => document.getElementById('mask').classList.contains('gone'))), 'pas encore de révélation (artiste à trouver)');
 ok(!(await host.$('[data-bzj=t]')) && await host.isVisible('[data-bzj=a]'), 'animateur : seul l\'artiste reste à juger');
 await cmds();
-ok(await until(() => tv.$eval('#buzz', e => e.className === 'ko' && /Temps écoulé/.test(e.textContent)), 7000), 'à zéro : « Temps écoulé » sur la TV');
-ok(await until(async () => (await cmds()).includes('play'), 4000), 'à zéro : l\'extrait reprend tout seul');
+ok(await until(() => tv.$eval('#buzz', e => e.className === 'wait' && /l'animateur juge/.test(e.textContent)), 7000), 'à zéro : la TV attend le jugement de l\'animateur');
+ok(await until(async () => /Temps écoulé/.test(await P[premier].textContent('#bz-status'))), premier + ' : « Temps écoulé, l\'animateur juge »', await P[premier].textContent('#bz-status')); await host.screenshot({ path: '/tmp/s102-juger.png' }); await tv.screenshot({ path: '/tmp/s102-tv.png' });
+await host.waitForTimeout(2500); ok(!(await cmds()).includes('play') && await host.isVisible('[data-bzj=a][data-v="1"]'), 'à zéro : musique en pause, « Juste » et « Faux » toujours là');
+await host.$eval('[data-bzj=a][data-v="0"]', e => e.click());
+ok(await until(() => tv.$eval('#buzz', e => e.className === 'ko')), 'jugé faux après la fin du temps : tour terminé');
+ok(await until(async () => (await cmds()).includes('play'), 4000), 'ensuite : l\'extrait reprend tout seul');
 // artiste juste au buzz suivant → révélation automatique
 ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled)), 7000), premier + ' peut rebuzzer');
 await P[premier].$eval('#a-buzz', e => e.click());

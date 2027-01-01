@@ -99,7 +99,7 @@ function restoreSession() {
   resume = () => {
     armQuiz(); chronoArme(); kvArme(); choixArme();
     // révélation ou verdict qui attendaient un minuteur au moment du rechargement
-    if (scene.mode === 'blind' && B && B.open) { checkAutoReveal(); bzArme(); }
+    if (scene.mode === 'blind' && B && B.open) { if (B.sursis) revelerAuto(); else checkAutoReveal(); bzArme(); }
     if (scene.mode === 'lyrics' && L && L.check && !L.verdict && L.hideIndex != null) { L.verdict = (L.check.words ? L.check.words.every(r => r.ok) : verifierMots(L.check.proposal).win) ? 'good' : 'bad'; pushLyrics(); }
   };
 }

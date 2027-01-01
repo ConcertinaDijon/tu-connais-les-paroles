@@ -572,3 +572,7 @@ Recharger la télécommande (la TV n'a pas besoin de l'être).
 - [ ] (LiLoo) Si la session se perd encore : bouton 🐞, puis donner l'heure. Les journaux n'ont pas pu être lus (dépôt `tclp-paroles` non accessible à la session) : la cause a été trouvée dans le code et reproduite par un rechargement, pas confirmée sur la tablette.
 - [ ] (LiLoo) Lancer une nouvelle partie (▶ Partie) à chaque soirée : sinon les chansons de la partie restée ouverte ne repassent pas.
 - [x] (test auto) Répétitions, rechargement, rappel de session, bilan : `repetitions`.
+
+## Session 102 — 01/01/2027 (buzzer : le temps de juger ; blind test : le temps d'écrire)
+- [ ] (LiLoo) Recharger TV, télécommande et téléphones. Buzzer : laisser passer les 8 s, puis juger ; la musique ne doit repartir qu'après le jugement.
+- [ ] (LiLoo) Saisie : commencer à écrire juste avant la limite de 60 s ; le joueur a encore 15 s. Dictée : réponse vérifiée tout de suite.

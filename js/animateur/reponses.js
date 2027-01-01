@@ -48,6 +48,36 @@ function onBlindAnswer(pid) {
   renderBlindPanel(); sendScene(); render();
   checkAutoReveal();
 }
+/* Le temps d'écrire (demande de LiLoo, 01/01/2027) : quand la révélation automatique arrive (limite, ou réponses suffisantes) et qu'un joueur a commencé
+   à écrire sans envoyer (ou tient le micro), elle attend SAISIE_MAX au plus. Le téléphone le signale ({t:'saisie', key, on}) et envoie son texte tout seul
+   à zéro. Plus personne n'écrit : révélation tout de suite. Une dictée est corrigée dès qu'elle est entendue. « Révéler » (animateur) n'attend jamais.
+   B.saisie = {pid: true}, B.sursis = heure de fin sur ce téléphone ; scene.blind.sursis et pstate.blind.sursis = temps restant (ms). */
+const SAISIE_MAX = 15000, SAISIE_RESEAU = 800;
+let sursisT = null, hostEnvoye = '';
+const hostTexte = () => hostOn() && !hostOnglet() ? [$('b-host-t').value.trim(), $('b-host-a').value.trim()].join('|') : '|';
+const hostEcrit = () => { const x = hostTexte(), e = blindEff(HOST); return x !== '|' && x !== hostEnvoye && !(e && (e.t || e.a)); };
+const enSaisie = () => !B || buzzOn() ? [] : Object.keys(B.saisie || {}).filter(id => data.players[id] && data.players[id].online && id !== ownerOf('blind')).concat(hostEcrit() && ownerOf('blind') !== HOST ? [HOST] : []);
+const sursisVue = () => B && B.open && B.sursis && !buzzOn() ? Math.max(0, B.sursis - Date.now()) : null;
+function revelerAuto() {
+  clearTimeout(sursisT); if (!B || !B.open || scene.mode !== 'blind') return;
+  const l = enSaisie(), now = Date.now();
+  if (!l.length || (B.sursis && now >= B.sursis + SAISIE_RESEAU)) { revealBlind(true); return; }
+  if (!B.sursis) {
+    B.sursis = now + SAISIE_MAX;
+    notice('✍️ ' + l.map(id => (data.players[id] || {}).pseudo || '?').join(', ') + (l.length > 1 ? ' écrivent' : ' écrit') + ' : révélation dans ' + SAISIE_MAX / 1000 + ' s au plus.'); sendScene();
+  }
+  if (now >= B.sursis && l.includes(HOST)) hostGo();
+  sursisT = setTimeout(revelerAuto, now < B.sursis ? B.sursis - now : B.sursis + SAISIE_RESEAU - now);
+}
+function onSaisie(pid, on) {
+  if (!B || !B.open) return;
+  const s = B.saisie || (B.saisie = {}); if (on) s[pid] = true; else delete s[pid];
+  suiteSaisie();
+}
+function suiteSaisie() {                       // plus personne n'écrit : 1,2 s pour la dernière réponse, puis révélation
+  if (!B || !B.open || !B.sursis) return;
+  clearTimeout(sursisT); sursisT = setTimeout(revelerAuto, enSaisie().length ? Math.max(0, B.sursis - Date.now()) : 1200);
+}
 /* Révélation automatique : 3 joueurs ont tout trouvé, ou tous les joueurs connectés ont une réponse validée
    (2,5 s pour laisser les derniers), ou fin de l'extrait (blindEnd), ou l'animateur. */
 function checkAutoReveal() {
@@ -55,7 +85,7 @@ function checkAutoReveal() {
   const own = ownerOf('blind'), online = playersArr().filter(p => p.online && p.pseudo && p.id !== own).map(p => p.id);
   // « fini » : tout trouvé, ou réponse écrite validée (un joueur au micro peut encore compléter)
   const done = Object.keys(B.answers).filter(id => id !== own && blindDone(id)).length, fini = online.filter(id => { const e = blindEff(id); return blindDone(id) || (e && (e.t || e.a) && !B.answers[id].voice); }).length;
-  if (done >= 3 || (online.length && fini === online.length)) B.revealTimer = setTimeout(() => { if (B && B.open && scene.mode === 'blind') revealBlind(true); }, 2500);
+  if (done >= 3 || (online.length && fini === online.length)) B.revealTimer = setTimeout(revelerAuto, 2500);
 }
 function renderBlindPanel() {
   const el = $('b-answers'); if (!el) return;

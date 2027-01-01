@@ -209,7 +209,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'choix' || m.t === 'mesProps' || m.t === 'suggestDel' || m.t === 'equipe' || m.t === 'eqMode' || m.t === 'prep') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'saisie' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'choix' || m.t === 'mesProps' || m.t === 'suggestDel' || m.t === 'equipe' || m.t === 'eqMode' || m.t === 'prep') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -773,16 +773,18 @@
      Pastilles « 🎵 Titre ✔ / 🎤 Artiste à trouver » en bas quand un élément est déjà trouvé.
      Candidat TCLP : scene.cand = {id, v} → avatar en haut à gauche, vert / rouge selon le verdict. */
   let bzFin = 0, bzSig = '';
+  let sursisFin = 0;                                      // un joueur écrit encore : la révélation attend (15 s au plus)
   function renderBuzz() {
     const b = scene.mode === 'blind' && scene.blind, z = b && !b.revealed && b.buzz, el = $('buzz');
     const L = z && z.last, id = z && (z.cur || (L && L.id)), st = !z ? '' : z.cur ? 'wait' : L ? (L.v === 'ok' ? 'ok' : L.v === 'part' ? 'ok part' : 'ko') : '';
     const who = x => roster.get(x) || (scene.players || []).find(q => q.id === x);   // TV rechargée : joueurs pas encore revenus
     const p = id && who(id);
+    sursisFin = b && !b.revealed && b.sursis != null ? performance.now() + b.sursis : 0;
     if (z && z.cur && z.left != null) bzFin = performance.now() + z.left; else bzFin = 0;
     if (!p) { el.className = 'hidden'; el.dataset.sig = ''; }
     else {
       const quoi = L ? [L.t && '🎵 titre', L.a && '🎤 artiste'].filter(Boolean).join(' + ') : '';
-      const txt = st === 'wait' ? '🔔 a buzzé !' : L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ ' + quoi + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé' : '✘ Mauvaise réponse';
+      const txt = st === 'wait' ? z.fini ? '⏱ Temps écoulé : l\'animateur juge…' : '🔔 a buzzé !' : L.v === 'ok' ? '✔ Bonne réponse !' : L.v === 'part' ? '✔ ' + quoi + ' trouvé !' : L.v === 'temps' ? '⏱ Temps écoulé' : '✘ Mauvaise réponse';
       const sig = id + ':' + st + ':' + txt;
       if (el.dataset.sig !== sig) {
         el.dataset.sig = sig; el.className = st;
@@ -894,7 +896,7 @@
     const c = scene.mode === 'lyrics' && scene.lyrics && scene.lyrics.chrono; if (c && c.running && !c.done) l.push((chronoFin - t) / 1000);
     if (scene.quiz && scene.quiz.open) l.push((quizEnd - t) / 1000);
     const b = scene.mode === 'blind' && scene.blind;
-    if (b && !b.revealed) { if (bzFin) l.push((bzFin - t) / 1000); else if (b.limit && isPlaying() && t - blindKeyAt > 3000) l.push((b.start || 0) + Math.max(b.limit, b.duration || 0) - now()); }
+    if (b && !b.revealed) { if (bzFin) l.push((bzFin - t) / 1000); else if (sursisFin) l.push((sursisFin - t) / 1000); else if (b.limit && isPlaying() && t - blindKeyAt > 3000) l.push((b.start || 0) + Math.max(b.limit, b.duration || 0) - now()); }
     return l.length ? Math.min(...l) : null;
   }
   function tickTac() {
@@ -1170,8 +1172,8 @@
       // P21 : à la fin de l'extrait, la musique continue ; le décompte passe à la limite de révélation (b.limit, depuis le début)
       const lim = b.limit ? (b.start || 0) + Math.max(b.limit, b.duration || 0) : null;
       const apres = left === 0 && lim != null;
-      $('countdown').textContent = b.revealed ? '' : apres ? '⏳ ' + Math.ceil(Math.max(0, lim - t)) : left != null ? Math.ceil(left) : '';
-      $('countdown').classList.toggle('limite', apres);
+      $('countdown').textContent = b.revealed ? '' : sursisFin ? '✍️ Réponses écrites : ' + Math.ceil(Math.max(0, sursisFin - performance.now()) / 1000) : apres ? '⏳ ' + Math.ceil(Math.max(0, lim - t)) : left != null ? Math.ceil(left) : '';
+      $('countdown').classList.toggle('limite', apres || !!sursisFin);
       $('eq').classList.toggle('paused', !isPlaying());
       if (blindArmed && !b.revealed && b.duration && t >= end && isPlaying()) {
         blindArmed = false; broadcast({ t: 'blindEnd' });
