@@ -573,6 +573,6 @@ Recharger la télécommande (la TV n'a pas besoin de l'être).
 - [ ] (LiLoo) Lancer une nouvelle partie (▶ Partie) à chaque soirée : sinon les chansons de la partie restée ouverte ne repassent pas.
 - [x] (test auto) Répétitions, rechargement, rappel de session, bilan : `repetitions`.
 
-## Session 102 — 01/01/2027 (buzzer : le temps de juger)
+## Session 102 — 01/01/2027 (buzzer : le temps de juger ; blind test : le temps d'écrire)
 - [ ] (LiLoo) Recharger TV, télécommande et téléphones. Buzzer : laisser passer les 8 s, puis juger ; la musique ne doit repartir qu'après le jugement.
-- [ ] (LiLoo) Dictée / saisie : décider si un court délai est utile après la limite de 60 s (texte écrit mais pas encore envoyé).
+- [ ] (LiLoo) Saisie : commencer à écrire juste avant la limite de 60 s ; le joueur a encore 15 s. Dictée : réponse vérifiée tout de suite.

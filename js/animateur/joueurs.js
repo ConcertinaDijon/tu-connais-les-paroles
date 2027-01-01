@@ -91,7 +91,7 @@ function pushPlayers() {
   if (scene.mode === 'blind' && scene.blind && B) {
     const s = cours('blind') || {}, rev = !!scene.blind.revealed;
     blind = { key: B.key, n: B.n, lang: langDe(s), open: B.open, revealed: rev, own: ownerOf('blind'), title: rev ? s.title || '' : null, artist: rev ? s.artist || '' : null,
-      results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, brut: r.brut, bonus: r.bonus, rank: r.rank, eq: r.eq ? 1 : undefined, rep: r.rep }])), buzz: buzzVue() };
+      results: Object.fromEntries(Object.values(blindResults()).map(r => [r.id, { t: r.t, a: r.a, pts: r.pts, brut: r.brut, bonus: r.bonus, rank: r.rank, eq: r.eq ? 1 : undefined, rep: r.rep }])), buzz: buzzVue(), sursis: sursisVue() };
   }
   const file = data.karaoke.map((s, i) => ({ title: s.title || (s.yt ? 'Vidéo ' + s.yt : 'Sans titre'), artist: s.artist || '', by: s.singer || '', pid: s.suggestedBy || '',
     avec: s.tous ? [] : s.singers || [], cur: i === data.cur.karaoke, done: !!s.done || (i !== data.cur.karaoke && dansPartie(s)), pending: isPending(s) })).filter(q => !q.done);
@@ -134,6 +134,7 @@ function onPlayer(pid, m) {
     if (m.t === 'answer') toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'Mode buzzer : touche 🔔 puis réponds à voix haute.' });
     return;
   }
+  if (m.t === 'saisie') { if (B && m.key === B.key && !buzzOn()) onSaisie(pid, !!m.on); return; }
   if (m.t === 'answer') {                      // réponse écrite : corrigée tout de suite, rang = heure de réception
     if (!B || !B.open || m.key !== B.key) { toPlayer(pid, { t: 'ackAnswer', ok: false, reason: 'Les réponses sont closes.' }); return; }
     if (pid === ownerOf('blind')) { toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'C\'est ta chanson : pas de points pour toi.' }); return; }

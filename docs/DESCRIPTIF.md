@@ -366,6 +366,9 @@ Tests automatisés : `docs/test-e2e*.mjs` (Playwright + Chrome). Lanceur commun 
 - Pendant une manche, propositions pour le blind test ou le TCLP : `proposerDiscret()`, toujours la même réponse `ackSuggest{ok, jeu, discret}` ; la chanson en cours n'est jamais rattachée au joueur (cela la dévoilerait) ; `discretes[pid]` compte ces propositions pour la limite de 3. Aucun `sgInfo`. Catalogue : `catThemes(jeu, true)`, listes fournies seulement.
 - Hors manche, la règle d'avant reste (thématique annoncée au joueur, demande de LiLoo du 25/12).
 
+## Session 102 (01/01/2027) : le temps d'écrire au blind test
+- Joueur → TV → animateur : `{t:'saisie', key, on}` (texte commencé pas encore envoyé, ou micro tenu). `B.saisie = {pid: true}`, `B.sursis` = fin du délai. `revelerAuto()` (js/animateur/reponses.js) remplace la révélation directe à la limite et après `checkAutoReveal`. `scene.blind.sursis` et `pstate.blind.sursis` = ms restantes ou null. Sans effet en mode buzzer.
+
 ## Session 100 (01/01/2027) : protocole et données
 - **Propositions** : animateur → joueur `{t:'mesProps', l:[{id, title, artist, jeu, cat?, etat}]}` (les siennes seulement) ; joueur → animateur `{t:'suggestDel', id}`. `song.themeAv` = thème d'origine d'une proposition gardée par « Vider ».
 - **Buzzer** : `B.bz.file = [{pid, at}]` ; `buzzVue().file` = pids dans l'ordre (TV et `pstate`). `bzSuivant()` donne la main.

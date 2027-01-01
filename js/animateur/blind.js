@@ -199,6 +199,7 @@ const HOST = 'animateur';
 const hostOn = () => !!data.settings.hostPlays;
 const hostOnglet = () => data.settings.hostTab === 'onglet';      // l'animateur répond dans son onglet joueur
 const hostHides = s => hostOn() && s && !s.done;
+let hostGo = () => {};                                  // envoie la réponse écrite de l'animateur joueur
 let hostAck = '', autoNextT = null, autoNextAt = 0;
 function syncHostPlayer() {
   const p = data.players[HOST];
@@ -274,16 +275,16 @@ function renderHost() {
     syncHostPlayer(); save(); sendScene(); render();
   };
   $('b-host-pseudo').onchange = cfg; $('b-host-av').onchange = cfg; $('b-autonext').onchange = cfg;
-  const go = () => {
+  const go = hostGo = () => {
     if (!B || !B.open) return;
     const title = $('b-host-t').value.trim(), artist = $('b-host-a').value.trim();
     if (!title && !artist) { $('b-host-t').focus(); return; }
-    syncHostPlayer();
-    onPlayer(HOST, { t: 'answer', key: B.key, title, artist });
+    syncHostPlayer(); hostEnvoye = hostTexte();
+    onPlayer(HOST, { t: 'answer', key: B.key, title, artist }); suiteSaisie();
   };
   $('b-host-go').onclick = go;
   $('b-host-buzz').onclick = () => { if (!B || !B.open) return; syncHostPlayer(); onBuzz(HOST, { t: 'buzz', key: B.key }); renderHost(); };
-  ['b-host-t', 'b-host-a'].forEach(id => $(id).onkeydown = e => { if (e.key === 'Enter') go(); });
+  ['b-host-t', 'b-host-a'].forEach(id => { $(id).onkeydown = e => { if (e.key === 'Enter') go(); }; $(id).oninput = suiteSaisie; });
   syncHostPlayer();
 })();
 
@@ -304,7 +305,7 @@ function playBlind(i) {
   if (B) clearTimeout(B.revealTimer);
   B = { t0: Date.now(), key: TCLP.uid(), n: i + 1, open: true, answers: {}, grade: {}, fix: {}, applied: {}, doneIds: [], bz: bzNew(),
     eq: Object.fromEntries(playersArr().map(p => [p.id, (eqJoue(p.id, 'blind') || {}).id]).filter(x => x[1])), on: playersArr().filter(p => p.online).map(p => p.id) };
-  bzClear(); cancelAutoNext(); hostAck = ''; if ($('b-host-t')) $('b-host-t').value = $('b-host-a').value = '';
+  bzClear(); cancelAutoNext(); clearTimeout(sursisT); hostEnvoye = ''; hostAck = ''; if ($('b-host-t')) $('b-host-t').value = $('b-host-a').value = '';
   setScene({ mode: 'blind', blind: { key: TCLP.uid(), label: 'Titre n°' + (i + 1), revealed: false, start: s.start || 0, duration, limit: blindMax() } });
   renderBlindPanel(); renderBuzz();
   if (tirage) flashBanner('🎲 Nouveaux binômes', binomesTxt(), 10000);
@@ -326,7 +327,8 @@ function revealBlind(toChorus) {
   if (scene.mode !== 'blind') return;
   const s = cours('blind');
   if (B && B.bz) { bzOf(); B.bz.cur = null; B.bz.until = 0; B.bz.last = null; B.bz.file = []; bzClear(); }   // buzz pas encore jugé : abandonné
-  if (B && B.open) { B.open = false; clearTimeout(B.revealTimer); B.revealTimer = null; applyBlind(); Object.values(blindResults()).forEach(r => { if (r.t || r.a) stat(r.id, 'bt'); if (r.rank === 1) stat(r.id, 'b1'); }); }
+  clearTimeout(sursisT);
+  if (B && B.open) { B.open = false; B.sursis = 0; B.saisie = {}; clearTimeout(B.revealTimer); B.revealTimer = null; applyBlind(); Object.values(blindResults()).forEach(r => { if (r.t || r.a) stat(r.id, 'bt'); if (r.rank === 1) stat(r.id, 'b1'); }); }
   scene.blind.revealed = true; scene.banner = { title: s.title || 'Réponse', sub: s.artist || '' }; sendScene(); send({ t: 'play' });
   if (toChorus && s.chorus) send({ t: 'seek', s: s.chorus });             // tout le monde peut chanter le refrain
   s.done = true; save(); renderList('blind'); renderBlindPanel(); renderBuzz();

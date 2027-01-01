@@ -791,8 +791,9 @@ Demandes de LiLoo. Télécommande seulement : `VERSION` (TV) inchangée.
 - Le premier extrait d'un blind test est pris dans le thème choisi (avant : toujours la 1re chanson de la liste, même d'un autre thème).
 - Tests : nouveau `repetitions` ; `equipes` et `jingle` adaptés (ils rejouaient les mêmes chansons dans une partie) ; 26 tests des écrans touchés réussis (série complète non lancée).
 
-## Session 102 — 01/01/2027 (buzzer : le temps de juger)
+## Session 102 — 01/01/2027 (buzzer : le temps de juger ; blind test : le temps d'écrire)
 - Demande de LiLoo : à la fin des 8 s du buzzer, le tour se fermait tout seul (« Temps écoulé », musique relancée) avant que l'animateur ait jugé. Maintenant le joueur ne peut plus répondre, la musique reste en pause et le tour attend le jugement, sans limite de temps (TV et téléphone : « l'animateur juge »).
 - Bouton « ✗ Tout faux ou pas de réponse » : juge titre et artiste d'un seul toucher.
-- Dictée et saisie inchangées : corrigées par l'appli dès l'envoi ; l'animateur peut encore corriger après la révélation, jusqu'au titre suivant.
-- Tests réduits : `buzzer` (adapté) et `blind-boutons` réussis.
+- Saisie (demande de LiLoo) : quand la révélation automatique arrive et qu'un joueur a commencé à écrire sans envoyer, elle attend 15 s au plus (`SAISIE_MAX`). Décompte ✍️ sur la TV et sur le téléphone ; à zéro, le texte part tout seul. Plus personne n'écrit : révélation tout de suite. « Révéler » n'attend jamais.
+- Dictée : corrigée par l'appli dès qu'elle est entendue, sans attendre ; un micro tenu à la limite a le même délai.
+- Tests réduits : `buzzer` et `blind-auto` (adaptés), `blind-boutons`, `animateur-joueur`, `candidat-tel` réussis.

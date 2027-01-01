@@ -213,9 +213,9 @@ function onTv(m) {
     // P21 : la musique continue ; la révélation vient des réponses, de l'animateur ou de la limite (blindLimit)
     if (B && B.open && scene.mode === 'blind') { $('b-now').innerHTML = '⏱ Fin de l\'extrait : la musique continue' + (blindMax() ? ' (révélation au plus tard à ' + blindMax() + ' s)' : '') + '. ' + blindLabel(); navigator.vibrate && navigator.vibrate(100); }
   }
-  if (m.t === 'blindLimit' && B && B.open && scene.mode === 'blind' && scene.blind && !scene.blind.revealed) {
-    J.log('info', 'blind test : limite atteinte (' + (m.why || 'temps') + '), révélation');
-    notice('⏱ Temps écoulé : révélation.'); revealBlind(true);
+  if (m.t === 'blindLimit' && B && B.open && !B.sursis && scene.mode === 'blind' && scene.blind && !scene.blind.revealed) {
+    J.log('info', 'blind test : limite atteinte (' + (m.why || 'temps') + '), ' + (enSaisie().length ? 'un joueur écrit' : 'révélation'));
+    if (!enSaisie().length) notice('⏱ Temps écoulé : révélation.'); revelerAuto();
   }
 }
 
@@ -236,7 +236,7 @@ function sendScene() {
   laterStep(); renderHideBtn();
   scene.teams = equipesVue();
   scene.players = scenePlayers(); prepAvant();
-  if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); scene.blind.buzz = buzzVue(); }
+  if (scene.mode === 'blind' && scene.blind && B) { const R = blindResults(); scene.blind.found = []; scene.blind.answered = Object.keys(B.answers); scene.blind.bubbles = blindBubbles(R); scene.blind.results = Object.values(R).map(r => ({ id: r.id, pts: r.pts })); scene.blind.buzz = buzzVue(); scene.blind.sursis = sursisVue(); }
   // Candidat TCLP sur la TV (demande de LiLoo, 28/12/2026) : son avatar, entouré de vert (bonne réponse) ou de rouge (mauvaise) après « Vérifier »
   const cands = scene.mode === 'lyrics' && L && L.hideIndex != null ? candIds() : [];
   scene.cand = cands.length && !chacun() ? { id: cands[0], ids: cands, eq: lmode() === 'equipe' && (equipe(data.lteq) || {}).name || '', v: L.verdict || null } : null;

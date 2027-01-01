@@ -83,6 +83,19 @@ for (const buzz of [false, true]) {
   ok(/⏳/.test(await tv.textContent('#countdown')), nom + 'TV : décompte jusqu\'à la révélation', await tv.textContent('#countdown'));
   ok(await until(async () => !(await masque()), 9000) && await joue(), nom + 'limite atteinte : révélation');
 }
+// Session 102 : un joueur écrit encore à la limite → 15 s au plus, texte envoyé tout seul à zéro ; plus personne n'écrit → révélation tout de suite
+await rm.$eval('#b-buzzer', e => { e.checked = false; e.dispatchEvent(new Event('change')); });
+const ecrire = (n, t) => P[n].evaluate(t => { document.getElementById('a-manual').open = true; const i = document.getElementById('a-title'); i.value = t; i.dispatchEvent(new Event('input')); }, t);
+for (const envoie of [true, false]) {
+  const nom = envoie ? 'il envoie : ' : 'il n\'envoie pas : ';
+  await rm.$eval('#list-blind [data-play="1"]', e => e.click()); await P.Bob.waitForFunction(() => document.getElementById('a-title').value === '', null, { timeout: 5000 }); await P.Bob.waitForTimeout(900);
+  const avant = (await D()).Bob; await ecrire('Bob', 'Thriller');
+  ok(await until(async () => /✍️/.test(await tv.textContent('#countdown')), 13000) && await masque(), nom + 'limite atteinte pendant qu\'il écrit : la TV attend', await tv.textContent('#countdown'));
+  ok(await until(() => P.Bob.evaluate(() => /Plus que 1[0-5] s/.test(document.getElementById('a-sursis').textContent)), 3000), nom + 'son téléphone affiche le temps restant'); if (envoie) await P.Bob.screenshot({ path: '/tmp/s102-tel.png' });
+  const t0 = Date.now(); if (envoie) await P.Bob.$eval('#a-send', e => e.click());
+  ok(await until(async () => !(await masque()), 19000), nom + 'révélation'); const dt = Date.now() - t0;
+  ok(envoie ? dt < 4000 : dt > 11000 && dt < 17500, nom + (envoie ? 'sans attendre les 15 s' : 'après 15 s'), dt); ok((await D()).Bob > avant, nom + 'réponse comptée', [avant, await D()]);
+}
 ok(!jsErr.length, 'aucune erreur JS', jsErr);
 await tv.waitForTimeout(1500); await tv.screenshot({ path: '/tmp/p3-tv.png' }); await rm.evaluate(() => document.querySelector('nav [data-tab=blind]').click()); await rm.screenshot({ path: '/tmp/p3-host.png', fullPage: true });
 console.log(fails ? 'ÉCHECS : ' + fails : 'TOUT OK');

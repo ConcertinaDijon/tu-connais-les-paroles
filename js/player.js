@@ -147,7 +147,7 @@
     }
     if (m.t === 'photos') { Object.assign(photos, m.map || {}); render(); }
     if (m.t === 'joined') { joined = true; setTimeout(() => send({ t: 'mesProps' }), 300); joinMsg(''); send({ t: 'log', list: ownLogs(J.recent(150)), envoyer: rapAttend() }); me.pseudo = m.pseudo; me.avatar = m.avatar; if (me.avatar !== 'photo') delete me.photo; localStorage.setItem(KEY, JSON.stringify(me)); setDot(true); showGame(); }
-    if (m.t === 'pstate') { state = m.state; verrouFin = Date.now() + ((state && state.verrous || {})[me.id] || 0); if (state && state.kvote) kvFin = Date.now() + (state.kvote.left || 0); render(); }
+    if (m.t === 'pstate') { state = m.state; verrouFin = Date.now() + ((state && state.verrous || {})[me.id] || 0); if (state && state.kvote) kvFin = Date.now() + (state.kvote.left || 0); sursisAt = state && state.blind && state.blind.sursis != null ? Date.now() + state.blind.sursis : 0; render(); }
     if (m.t === 'lack') onLack(m);
     if (m.t === 'rapportAck') {
       if (m.ok) localStorage.removeItem(RAP);
@@ -286,10 +286,26 @@
   $('qz-hint').onclick = () => { if (state && state.quiz) send({ t: 'joker', key: state.quiz.key, k: 'hint' }); };
 
   /* ---------- Envois ---------- */
+  /* J'écris (ou je tiens le micro) : signalé à l'animateur, qui retarde alors la révélation automatique de 15 s au plus (state.blind.sursis = ms restantes).
+     À zéro, le texte pas encore envoyé part tout seul. */
+  let ecrisDit = '', ecrisEnvoye = '', sursisAt = 0;
+  const monTexte = () => $('a-title').value.trim() + '|' + $('a-artist').value.trim();
+  function direSaisie() {
+    const b = state && state.blind; if (!b || !b.open || b.buzz) { ecrisDit = ''; return; }
+    const on = !$('blind-form').classList.contains('hidden') && (micWanted || (monTexte() !== '|' && monTexte() !== ecrisEnvoye)), cle = b.key + on;
+    if (cle !== ecrisDit && (on || ecrisDit === b.key + true) && send({ t: 'saisie', key: b.key, on })) ecrisDit = cle;
+  }
+  [$('a-title'), $('a-artist')].forEach(i => i.addEventListener('input', direSaisie));
+  setInterval(() => {
+    direSaisie(); const b = state && state.blind, form = b && b.open && sursisAt && !$('blind-form').classList.contains('hidden'); $('a-sursis').classList.toggle('hidden', !form); if (!form) return;
+    const r = Math.max(0, sursisAt - Date.now()); $('a-sursis').textContent = '⏱ Plus que ' + Math.ceil(r / 1000) + ' s pour envoyer ta réponse !';
+    if (!r && monTexte() !== '|' && monTexte() !== ecrisEnvoye) $('a-send').click();
+  }, 250);
   $('a-send').onclick = () => {
     const b = state && state.blind; if (!b || !b.open) return;
     const t = $('a-title').value.trim(), a = $('a-artist').value.trim();
     if (!t && !a) { $('a-status').textContent = 'Écris au moins le titre ou l\'artiste.'; return; }
+    ecrisEnvoye = t + '|' + a;
     $('a-status').textContent = send({ t: 'answer', key: b.key, title: t, artist: a }) ? 'Envoi…' : '⚠ Pas de connexion, réessaie dans un instant.';
   };
   /* Réponse au micro (reconnaissance vocale du navigateur : Chrome Android, Safari récent ; nécessite Internet) */
@@ -699,7 +715,7 @@
       if (b.key !== lastKey) {                                    // nouvelle manche
         micWanted = false; stopMic(); $('a-heard').textContent = 'Garde le doigt sur le bouton en disant le titre et/ou l\'artiste : l\'appli reconnaît ce qui est juste.';
         $('c-t').classList.remove('ok'); $('c-a').classList.remove('ok');
-        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; usedVoice = false;
+        lastKey = b.key; $('a-title').value = ''; $('a-artist').value = ''; ecrisEnvoye = ''; usedVoice = false;
         $('a-status').textContent = 'Titre et artiste rapportent des points, et les 3 plus rapides ont un bonus. Tu peux retenter tant que ta réponse est fausse.'; $('a-manual').open = !SR;
         setTab('jeu'); navigator.vibrate && navigator.vibrate(120);
       }

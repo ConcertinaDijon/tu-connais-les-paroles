@@ -353,5 +353,5 @@ Rien à signaler.
 - Un test qui rejoue les mêmes chansons doit vider `data.histo`, ou lancer une partie.
 - Les tests avec `faux-peer.js` peuvent tourner en même temps sur un seul serveur web (8080) ; les autres, un par un.
 
-## Session 102 — 01/01/2027 (buzzer : le temps de juger)
+## Session 102 — 01/01/2027 (buzzer : le temps de juger ; blind test : le temps d'écrire)
 - Une minuterie du jeu ne doit pas décider à la place de l'animateur quand la réponse est orale : elle ferme la réponse du joueur, pas le jugement.
