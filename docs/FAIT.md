@@ -769,3 +769,15 @@ Demande de LiLoo : les avatars dessinés étaient trop abstraits. `VERSION` = 20
 - Le remplacement des paroles de mauvaise durée passe dans un bouton à part, « ⏱ Remplacer les paroles de mauvaise durée », qui ignore les chansons protégées (`protegee` : titre validé, décalage réglé, écart accepté, paroles saisies à la main).
 - Vidéo bloquée : seul le lien change ; paroles et décalage gardés, chanson marquée « à vérifier ». Nouveau champ synchronisé `texteOk`.
 - Télécommande seulement : `VERSION` (TV) inchangée. Tests : nouveau `auto-protege` ; `controle-base`, `fiche-unique`, `liens`, `propositions`, `synchro`, `relais-synchro` réussis (7/7, tests réduits).
+
+## Session 100 — 01/01/2027 (retours de la soirée : propositions, buzzer, points, réactions, TCLP)
+Douze demandes de LiLoo, une seule pull request.
+- **Listes** : « 🗑 Vider la liste » garde les propositions des joueurs non jouées (`aGarder`, `garderProposition`) ; 🗑 sur le titre d'un thème (mode Préparer, annulable) ; carte « Mes propositions » sur le téléphone, chaque joueur retire les siennes ; l'animateur les retire une par une comme avant.
+- **Buzzer** : file d'attente dans l'ordre des buzz (TV, télécommande, téléphones). Mauvaise réponse : la main passe au suivant, musique toujours en pause.
+- **Réactions** : 35 % du volume des chansons, curseur dans 📊 Réactions (`settings.reactVol`). Statistiques par joueur (`p.rx`), affichables sur la TV ; avertissements et sanctions (modèles ou texte libre), avec points retirés et réactions coupées 5 min au choix.
+- **Points** : boutons − à côté des + (pendant le jeu et onglet Scores, pas de 0,5 à 10).
+- **Bilan provisoire** : classement de la soirée, ▲ vert et ▼ rouge avec le nombre de places.
+- **TCLP** : indice « 🔤 Initiales » (sauf Maîtrise) ; choix entre 2 chansons avant les mises (vote, majorité, hasard à égalité, l'animateur peut trancher, case pour le couper) ; l'autre chanson part à la fin de la liste.
+- **Tic-tac** pendant les 5 dernières secondes (chrono TCLP, quiz, buzzer, limite du blind test), puis un seul bip à zéro.
+- **Blind test, « Chanter la suite »** : notation des chanteurs sur 20 comme au karaoké.
+- Téléphone : la page remonte quand un vote s'ouvre. Tests réduits : nouveau `session100`, `mises`, `chanter`, `buzzer`, `sons`, `minuteur` adaptés ; 25 tests concernés réussis ; `session8` échoue déjà sur main (voir A_FAIRE).

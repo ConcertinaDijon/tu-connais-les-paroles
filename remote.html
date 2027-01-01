@@ -58,7 +58,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <button class="btn" id="sfx-jingle">🎺 Jingle</button>
   </div>
   <div id="sfx-bar" class="sfx-bar" aria-label="Effets sonores sur la TV">
-    <button class="btn s ok" id="cue-good">🎺 Bonne</button><button class="btn s ko" id="cue-bad">📯 Mauvaise</button><button class="btn s" id="btn-verrou" aria-haspopup="dialog">🔇 Verrou</button>
+    <button class="btn s ok" id="cue-good">🎺 Bonne</button><button class="btn s ko" id="cue-bad">📯 Mauvaise</button><button class="btn s" id="btn-verrou" aria-haspopup="dialog">🔇 Verrou</button><button class="btn s" id="btn-rx" aria-haspopup="dialog">📊 Réactions</button>
     <button class="btn s" data-sfx="applause">👏 Bravo</button><button class="btn s" data-sfx="rires">😂 Rires</button><button class="btn s" data-sfx="huees">👎 Huées</button>
     <button class="btn s" data-sfx="tambour">🥁 Tambour</button><button class="btn s" data-sfx="suspense">😱 Suspense</button><button class="btn s" data-sfx="fanfare">🎉 Fanfare</button>
     <button class="btn s" data-sfx="ohnon">😩 Oh non</button><button class="btn s" id="sfx-players">📱 Sons des joueurs : oui</button>
@@ -76,6 +76,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
   <div class="col-jeu">
   <div class="step-box anim-only" id="step-karaoke"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div id="k-note-place" style="display:contents">
   <div class="card anim-only" id="k-note">
     <div id="k-note-prep">
       <div class="row"><label for="k-chanteur" class="sr-only">Chanteur à noter</label><select id="k-chanteur" style="flex:1;min-width:9em"></select><button class="btn s" type="button" id="k-plusieurs" aria-pressed="false">👥 Plusieurs</button><label class="inline" style="margin:0">⏱ <input type="number" id="k-note-sec" min="10" max="180" step="5" style="width:4.5em" aria-label="Durée de la notation en secondes"> s</label></div>
@@ -92,6 +93,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <div class="notes20" id="k-note-grille"></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="k-note-end" type="button">✔ Clore maintenant</button><button class="btn" id="k-note-annuler" type="button">✖ Annuler</button></div>
     </div>
+  </div>
   </div>
   <div class="card anim-only">
     <div class="row">
@@ -133,6 +135,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <div class="row"><span class="muted" id="b-chant-etat" aria-live="polite"></span><button type="button" class="btn s hidden" id="b-chant-re">↻ Chercher encore</button></div>
       <div class="off-box hidden" id="b-chant-deca"><div class="off-head"><span class="muted">Décalage des paroles : <b>+</b> si elles sont en avance, <b>−</b> si elles sont en retard</span><b id="b-chant-offset">0 s</b></div>
         <div class="off-btns"><button type="button" class="btn s" data-boff="-5">−5 s</button><button type="button" class="btn s" data-boff="-0.25">−0,25</button><button type="button" class="btn s" data-boff="0">0</button><button type="button" class="btn s" data-boff="0.25">+0,25</button><button type="button" class="btn s" data-boff="5">+5 s</button></div></div>
+      <div id="b-chant-note"></div>
     </div>
     <div id="b-teams" class="row" style="margin-top:10px"></div>
   </div>
@@ -175,6 +178,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <div class="modes"><button type="button" data-mode="anim">▶ Animer</button><button type="button" data-mode="prep">🛠 Préparer</button></div>
   <div class="col-jeu">
   <div class="step-box anim-only" id="step-lyrics"><ol class="steps"></ol><button type="button" class="btn p bigbtn"></button><div class="muted step-hint"></div></div>
+  <div class="card anim-only hidden" id="l-choix" aria-live="polite"></div>
   <div class="card anim-only" id="l-panel">
     <div id="lv-box">
     <label style="margin-top:0">Niveau de la partie</label>
@@ -191,6 +195,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
     <div id="l-chrono-box" class="row hidden" style="margin-top:8px"><span class="muted">⏱ Minuteur du candidat</span><b id="l-chrono" style="font-size:22px;color:var(--gold)">—</b><button class="btn s" id="l-chrono-pause">⏸ Pause</button><button class="btn s" id="l-chrono-plus">+15 s</button></div>
     <label class="prio lm-lbl">Qui répond ? (réponse dictée ou écrite sur le téléphone)</label>
     <div class="lm-choix prio" role="group" aria-label="Qui répond"><button type="button" class="btn s" data-lm="mises">🎲 Mises</button><button type="button" class="btn s" data-lm="solo">🎤 Un candidat</button><button type="button" class="btn s" data-lm="equipe">👥 Une équipe</button><button type="button" class="btn s" data-lm="tous">⚔️ Chacun pour soi</button></div>
+    <label class="inline prio" id="l-choix-lbl"><input type="checkbox" id="l-choix-on"> 🎵 Mises : proposer d'abord un choix entre 2 chansons</label>
     <div class="prio" id="l-mises" aria-live="polite"></div>
     <div class="row prio" id="l-eqs"></div>
     <div class="coches prio" id="l-equipe"></div>
@@ -206,6 +211,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
       <button class="btn" id="l-showprop">📺 Afficher</button>
       <button class="btn g" id="l-check">✔ Vérifier</button>
       <button class="btn" id="l-hint">💡 Indice : 1 mot</button>
+      <button class="btn" id="l-ini" aria-pressed="false" title="Affiche la première lettre de chaque mot caché">🔤 Initiales</button>
       <button class="btn" id="l-revealall">👁 Tout révéler</button>
       <button class="btn p" id="l-continue">▶ Suite</button>
       <button class="btn" id="l-reset">↺ Rejouer</button>
@@ -247,6 +253,7 @@ body:not(.soiree) .soiree-only { display: none !important; }
   </div>
   <div class="card">
     <h2 style="margin-top:0">📱 Joueurs</h2>
+    <div class="row pas" role="group" aria-label="Points ajoutés ou retirés à chaque toucher"><span class="muted">Points par toucher :</span><button type="button" class="btn s" data-pas="0.5">0,5</button><button type="button" class="btn s" data-pas="1">1</button><button type="button" class="btn s" data-pas="2">2</button><button type="button" class="btn s" data-pas="5">5</button><button type="button" class="btn s" data-pas="10">10</button></div>
     <div id="players"></div>
     <div class="row"><button class="btn p" id="p-qr">📺 QR code joueurs sur la TV</button><button class="btn" id="p-reset">Scores à 0</button></div>
     <p class="muted">Les joueurs scannent le QR code de la TV, choisissent un pseudo et un avatar. S'il y a des joueurs, ce sont eux qui sont affichés et comptés ; sinon, les équipes ci-dessous.</p>
@@ -454,6 +461,20 @@ body:not(.soiree) .soiree-only { display: none !important; }
   <p class="muted">Le joueur ne peut plus envoyer de réaction pendant 5 minutes. Il peut toujours répondre et proposer des chansons.</p>
   <div id="verrou-l"></div>
   <button type="button" class="btn p" id="verrou-fermer" style="width:100%;margin-top:10px">Fermer</button>
+</dialog>
+<dialog id="dlg-rx">
+  <h2>📊 Réactions des joueurs</h2>
+  <label for="sfx-vol">🔉 Volume des réactions, par rapport aux chansons</label><input type="range" id="sfx-vol" min="0" max="100" step="5" value="35" style="width:100%">
+  <div id="rx-l"></div>
+  <div class="row"><button type="button" class="btn p" id="rx-tv">📺 Afficher sur la TV</button><button type="button" class="btn" id="rx-off">✖ Retirer de la TV</button><button type="button" class="btn s" id="rx-zero">↺ Remettre à zéro</button></div>
+  <h3>📣 Avertissement ou sanction</h3>
+  <label for="rx-qui">Pour qui ?</label><select id="rx-qui"></select>
+  <label for="rx-txt">Message affiché en grand sur la TV</label><textarea id="rx-txt" rows="2" maxlength="140" placeholder="Choisissez un modèle ou écrivez le vôtre"></textarea>
+  <details><summary>💡 Modèles</summary><div id="rx-modeles"></div></details>
+  <div class="row"><label class="inline"><input type="checkbox" id="rx-verrou"> 🔇 Couper ses réactions 5 min</label><label class="inline">Retirer <select id="rx-pts"><option value="0">0 point</option><option value="1">1 point</option><option value="2">2 points</option><option value="5">5 points</option><option value="10">10 points</option></select></label></div>
+  <button type="button" class="btn g" id="rx-envoi" style="width:100%">📺 Afficher le message</button>
+  <p class="muted" id="rx-etat" aria-live="polite"></p>
+  <button type="button" class="btn" id="rx-fermer" style="width:100%">Fermer</button>
 </dialog>
 <dialog id="dlg-partie">
   <form method="dialog" id="partie-form">

@@ -2,6 +2,10 @@
 
 > Bilan du 30/12/2026 (session 84) : prompts P1 à P14, P17, P19 à P28 faits. Sessions 85 et 86 : P15, P16 et P29 à P33 faits. Reste P18, après la soirée.
 
+## Demandes du 01/01/2027
+- [x] Douze améliorations (session 100) ; reste à LiLoo : essais et choix à confirmer (`docs/A_VERIFIER.md`, session 100).
+- [ ] Claude : test `session8`, « proposition refusée pendant une manche TCLP » : attente dépassée depuis P39 (session 95, un joueur qui n'est pas candidat peut proposer). Échoue aussi sur main avant la session 100 ; corriger le test.
+
 ## Demandes du 30/12 (voir docs/PROMPTS.md)
 - [x] P34 : « +10 s » en haut du blind test, nom proposé (session 92).
 - [x] P35 à P39 : réactions, « Préparez-vous », chanter la suite, propositions (session 95 ; reste à LiLoo : essais de A_VERIFIER, choix des sons).

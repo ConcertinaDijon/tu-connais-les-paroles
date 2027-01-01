@@ -77,6 +77,8 @@ const TCLP = (() => {
   // Découpage en mots commun aux blancs de la TV, au remplissage et à la vérification :
   // on coupe aussi après les apostrophes et traits d'union (« n'ai » = « n' » + « ai ») ; la ponctuation seule est ignorée.
   function tokens(x) { return String(x || '').split(/\s+|(?<=['’-])/).filter(w => norm(w)); }
+  // Indice « initiales » : première lettre (ou premier chiffre) du mot, en majuscule
+  const initiale = w => ((String(w).match(/[\p{L}\p{N}]/u) || ['?'])[0]).toUpperCase();
   /* Partie cachée en TCLP (P11) : les `cache` derniers mots de la ligne i (null ou 0 = la ligne entière),
      sur `lignes` lignes (2 en Finale : la ligne i entière et la suivante). Si la ligne a moins de mots que prévu, elle est cachée entière.
      Un « mot » = séparé par des espaces et pas seulement de la ponctuation (« t'aime » compte pour un).
@@ -508,7 +510,7 @@ const TCLP = (() => {
     }
     return sortie.map(e => e.x);
   }
-  const VERSION = '2026-12-31a';
+  const VERSION = '2027-01-01a';
   // Pluie de paillettes (P35) sur la TV ou sur un téléphone : n petits carrés animés en CSS, retirés tout seuls
   function paillettes(n) {
     const d = document.createElement('div'); d.className = 'paillettes'; const C = ['#ffd166', '#ff5fa2', '#2fd8f5', '#fff', '#b388ff', '#2ee88f'];
@@ -521,7 +523,7 @@ const TCLP = (() => {
   const dateIso = t => { const m = String(t).trim().match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/); if (!m) return ''; const [, j, mo, a] = m.map(Number), d = new Date(a, mo - 1, j, 12); return d.getMonth() === mo - 1 && d.getDate() === j ? `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}` : ''; };
   /* Équipes : couleurs, dans l'ordre de création */
   const COUL_EQ = ['#ff5c5c', '#4da3ff', '#2ee88f', '#ffb627', '#c58bff', '#ff8ad1', '#2fd8f5', '#ff9f5c', '#b5e61d', '#f5f5f5', '#9aa7ff', '#d4a373'];
-  return { VERSION, paillettes, dateFr, dateIso, COUL_EQ, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
+  return { VERSION, paillettes, dateFr, dateIso, COUL_EQ, LANGUES, memeArtiste, espacer, simplify, fuzzy, inText, newId, peerOptions, iceServers, compactIce, openRelay, ownTurn, hmacSha1B64, link, PREFIX, makeCode, ytId, parseTime, fmt, parseLrc, words, tokens, initiale, norm, cut, compare, uid, esc, loadYouTube, YT_ERRORS };
 })();
 
 /* Points affichés « à la française » : demi-points possibles (P10, TCLP : 2,5), virgule décimale, pas de ,0 inutile. */

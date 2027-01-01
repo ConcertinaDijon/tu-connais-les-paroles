@@ -12,7 +12,7 @@ function playKaraoke(i) {
   if (data.cur.karaoke != null && list[data.cur.karaoke] && data.cur.karaoke !== i) list[data.cur.karaoke].done = true;
   data.cur.karaoke = i; lancee.karaoke = s; s.done = false; if (s.suggestedBy) s.joue = true; compter('karaoke', s); save();
   countPlayed('karaoke', s);
-  closeKVote(true); KV = null; kPass = TCLP.uid(); kChoix = null;   // nouveau passage : la notation est lancée par l'animateur (P26)
+  kvNouveau();
   setScene(karaokeScene(s));
   send({ t: 'load', video: withJingle('karaoke', videoOf(s, true, 0)) });
   const nxt = list.slice(i + 1).find(x => !x.done && !isPending(x));
@@ -38,15 +38,17 @@ $('k-next').onclick = () => {
   playKaraoke(i);
 };
 // Paroles (TCLP) : chanson suivante de la liste (ou de la session en cours)
-const indexLyrics = () => data.lyrics.findIndex((x, j) => j > (data.cur.lyrics ?? -1) && inSession('lyrics', x) && (x.lrc || '').trim() && !(x.suggestedBy && isPending(x)));
+const indexLyrics = (apres = data.cur.lyrics ?? -1) => data.lyrics.findIndex((x, j) => j > apres && inSession('lyrics', x) && (x.lrc || '').trim() && !(x.suggestedBy && isPending(x)));
 function nextLyrics() {
+  if (CH && scene.mode === 'choix') return fermerChoix();
   const n = indexLyrics();
   if (n < 0) {
     if (sessions().lyrics && sessions().lyrics.active) { if (confirm('Dernière chanson de la session. Terminer et afficher le récapitulatif ?')) endSession('lyrics'); return; }
     finDeListe('lyrics', 'Plus de chanson dans la liste des paroles 🎉'); return;
   }
   if (autoPause('lyrics')) return;
-  selectLyrics(n, true);
+  const m = choixOn() && conn && conn.open ? indexLyrics(n) : -1;
+  if (m >= 0) proposerChoix([data.lyrics[n].id, data.lyrics[m].id]); else selectLyrics(n, true);
 }
 // Bouton commun de la barre de lecture : « chanson suivante » du jeu de l'onglet affiché
 $('btn-next').onclick = () => { if (tab === 'karaoke') $('k-next').click(); else if (tab === 'blind') $('b-next').click(); else if (tab === 'lyrics') nextLyrics(); };
@@ -74,7 +76,9 @@ const REACTS = { bravo: { kind: 'applause', emo: '👏' }, moque: { kind: 'tromb
   paillettes: { kind: 'paillettes', emo: '✨' }, colere: { kind: 'colere', emo: '😡' }, calimero: { kind: 'calimero', emo: '🐣' }, what: { kind: 'what', emo: '🤨' } };
 let sfxBusy = 0; const reactAt = {}, recuAt = {};           // recuAt : fin du son en cours sur le téléphone d'un joueur
 const dureeSon = kind => sonsPerso[kind] ? 3 : SFX_DUR[kind] || 2;
-function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, extra || {})); sfxBusy = Date.now() + dureeSon(kind) * 1000; }
+/* Volume des réactions et des effets (demande de LiLoo, 01/01/2027) : data.settings.reactVol, en % du volume des chansons. Le « ding » du buzzer reste à fond. */
+const reactVol = () => Math.max(0, Math.min(100, Number(data.settings.reactVol ?? 35)));
+function playSfx(kind, extra) { send(Object.assign({ t: 'sfx', kind }, kind === 'buzzer' ? {} : { vol: reactVol() / 100 }, extra || {})); sfxBusy = Date.now() + dureeSon(kind) * 1000; }
 document.querySelectorAll('[data-sfx]').forEach(b => b.onclick = () => { if (!needTv()) playSfx(b.dataset.sfx); });
 $('sfx-jingle').onclick = () => {                     // jingle + animation à la demande, sans retarder la chanson
   if (needTv()) return;
@@ -102,16 +106,18 @@ function onReact(pid, m) {
     if (Date.now() < (recuAt[m.to] || 0)) return nak(c.pseudo + ' reçoit déjà une réaction, réessaie juste après.', true);
     reactAt[pid] = Date.now(); recuAt[m.to] = Date.now() + Math.max(3, dureeSon(r.kind)) * 1000;
     toPlayer(m.to, { t: 'reaction', kind: r.kind, emo: r.emo, de: p.pseudo, son: sonsPerso[r.kind] });
-    toPlayer(pid, { t: 'ackReact', ok: true, k: m.k, to: c.pseudo });
+    toPlayer(pid, { t: 'ackReact', ok: true, k: m.k, to: c.pseudo }); compterReact(p, m.k);
     return;
   }
   if (Date.now() < sfxBusy) return nak('Un autre son est en cours, réessaie juste après.', true);
   reactAt[pid] = Date.now(); playSfx(r.kind, { pid, emo: r.emo });
-  toPlayer(pid, { t: 'ackReact', ok: true, k: m.k });
+  toPlayer(pid, { t: 'ackReact', ok: true, k: m.k }); compterReact(p, m.k);
 }
 function renderSfxSwitch() { $('sfx-players').textContent = '📱 Sons des joueurs : ' + (data.settings.playerSfx === false ? 'non' : 'oui'); $('sfx-players').classList.toggle('ko', data.settings.playerSfx === false); }
 $('sfx-players').onclick = () => { data.settings.playerSfx = data.settings.playerSfx === false; save(); renderSfxSwitch(); schedulePush(); };
 renderSfxSwitch();
+$('sfx-vol').value = reactVol();
+$('sfx-vol').onchange = e => { data.settings.reactVol = Number(e.target.value); save(); if (conn && conn.open && Date.now() > sfxBusy && !blindListening()) playSfx('applause'); };      // on entend tout de suite le réglage
 $('k-note-go').onclick = () => { if (needTv()) return; openKVote(); };
 $('k-note-end').onclick = () => closeKVote(false);
 $('k-note-annuler').onclick = cancelKVote;

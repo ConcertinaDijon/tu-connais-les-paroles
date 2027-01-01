@@ -1,5 +1,5 @@
 /* Sons de la TV.
-   TCLP.sons.play(kind, ctx) : kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | applause | rires | huees | tambour | suspense | fanfare | ohnon | bisou | trombone | prout | peutetre | klaxon | woohoo | paillettes | colere | calimero | what (P35) | ding (mot juste au TCLP, P24). Aucun son ne dépasse 3 s (MAX_S).
+   TCLP.sons.play(kind, ctx, vol) : vol = 0 à 1, facultatif ; kind = good | bad (effets de réponse) | buzzer (P17) | temps (P14) | tic | tac (5 dernières secondes) | applause | rires | huees | tambour | suspense | fanfare | ohnon | bisou | trombone | prout | peutetre | klaxon | woohoo | paillettes | colere | calimero | what (P35) | ding (mot juste au TCLP, P24). Aucun son ne dépasse 3 s (MAX_S).
    Les sons listés dans FICHIERS sont de vrais enregistrements libres de droits (CC0, sources dans sons/SOURCES.md), choisis par LiLoo ;
    les autres sont synthétisés en WebAudio. Si un fichier ne se charge pas (hors ligne, navigateur ancien), la synthèse prend le relais.
    TCLP.sons.preload(ctx) charge les fichiers (appelé au premier son ; docs/sons-wav.mjs l'attend avant de rendre).
@@ -186,14 +186,13 @@
         o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + .65);
       }));
     },
-    temps: (c, t) => {                                      // temps écoulé (P14) : bip, bip, bip, biiiip
-      const out = c.createGain(); out.gain.value = .5; out.connect(c.destination);
-      [[0, .12], [.3, .12], [.6, .12], [.9, .7]].forEach(([d, len], i) => {
-        const o = c.createOscillator(), g = c.createGain(), s0 = t + d; o.type = 'square'; o.frequency.value = i < 3 ? 880 : 660;
-        g.gain.setValueAtTime(0.0001, s0); g.gain.linearRampToValueAtTime(.35, s0 + .01); g.gain.setValueAtTime(.3, s0 + len - .02); g.gain.linearRampToValueAtTime(0.0001, s0 + len);
-        o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + len + .02);
-      });
+    temps: (c, t) => {                                      // temps écoulé (P14, puis 01/01/2027) : un seul biiiip ; l'urgence est donnée avant par le tic-tac
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 660;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(.17, t + .01); g.gain.setValueAtTime(.15, t + .78); g.gain.linearRampToValueAtTime(0.0001, t + .8);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .82);
     },
+    tic: (c, t) => toc(c, t, 1900),                         // horloge des 5 dernières secondes (demande de LiLoo, 01/01/2027)
+    tac: (c, t) => toc(c, t, 1250),
     trombone: (c, t) => {                                   // trombone triste : wah wah wah waaah
       const out = c.createGain(); out.gain.value = .95; out.connect(c.destination);
       [[0, .45, 233.08], [.5, .45, 220], [1, .45, 207.65], [1.5, 1.1, 196]].forEach(([d, len, f], i) => {
@@ -214,6 +213,14 @@
     calimero: (c, t) => { [[0, 620, 520], [.35, 560, 470], [.7, 520, 380]].forEach(([d, a, z]) => glisse(c, t + d, 'triangle', [[0, a], [.3, z]], .4, 1600)); },
     what: (c, t) => { glisse(c, t, 'sawtooth', [[0, 180], [.2, 170]], .4, 900); glisse(c, t + .3, 'sawtooth', [[0, 190], [.45, 390]], .45, 1300); }
   };
+  // Battement d'horloge : un claquement de bois très bref, avec un peu de corps dans le grave
+  function toc(c, t, f) {
+    [[f, .9, .05, 'triangle'], [f * 2.3, .35, .02, 'square'], [f / 4, .5, .07, 'sine']].forEach(([h, v, d, type]) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(h, t); o.frequency.exponentialRampToValueAtTime(h * .7, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + .002); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .01);
+    });
+  }
   // Une note qui suit des points [seconde, fréquence], filtrée ; trem = tremblement (Hz)
   function glisse(c, t, type, pts, vol, coupe, trem) {
     const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), fin = pts[pts.length - 1][0];
@@ -269,18 +276,24 @@
       g.gain.setValueAtTime(VOL_FICHIER, t + MAX_S - .5); g.gain.linearRampToValueAtTime(0.0001, t + MAX_S); s.stop(t + MAX_S);
     }
   }
-  function play(kind, ctx) {
+  // vol (0 à 1, facultatif) : volume de ce son. Les synthèses se branchent sur c.destination : on leur donne un contexte dont la sortie est réglée.
+  function regle(ctx, vol) {
+    const g = ctx.createGain(); g.gain.value = Math.max(0, Math.min(1, vol)); g.connect(ctx.destination);
+    return new Proxy(ctx, { get: (o, k) => { if (k === 'destination') return g; const v = o[k]; return typeof v === 'function' ? v.bind(o) : v; } });
+  }
+  function play(kind, ctx, vol) {
     if (!ctx) return;
     if (ctx !== C) { C = ctx; buzzWave = harpe = claps = noiseBuf = null; }
     if (bufsCtx !== ctx) preload(ctx);
-    const t = ctx.currentTime + 0.05;
+    const t = ctx.currentTime + 0.05, reel = ctx;
     try {
-      if ((persoBufs[kind] || bufs[kind]) && bufsCtx === ctx) jouerFichier(ctx, persoBufs[kind] || bufs[kind], t);
+      if (vol != null && vol < 1) C = ctx = regle(ctx, vol);
+      if ((persoBufs[kind] || bufs[kind]) && bufsCtx === reel) jouerFichier(ctx, persoBufs[kind] || bufs[kind], t);
       else if (kind === 'good') victoire(t);
       else if (kind === 'bad') { buzz(t, .135, .6, .9); buzz(t + .17, .53, .65, .45); }     // bê ... bêêêê
       else if (kind === 'jingle') SFX.fanfare(ctx, t);                                    // secours si jingle.mp3 manque
       else if (SFX[kind]) SFX[kind](ctx, t);
-    } catch (e) { console.warn(e); }
+    } catch (e) { console.warn(e); } finally { C = reel; }
   }
   TCLP.sons = { play, preload, setPerso, jouerSeul, perso: () => Object.keys(persoBufs), loaded: k => !!bufs[k] && !!bufsCtx, fichiers: () => Object.assign({}, FICHIERS), has: k => k === 'good' || k === 'bad' || !!SFX[k], kinds: () => ['good', 'bad', ...Object.keys(SFX)] };
 })();

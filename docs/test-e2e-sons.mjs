@@ -39,7 +39,7 @@ const durees = await tv.evaluate(async () => {
   }
   return out;
 });
-ok(Object.values(durees).every(d => d > .1 && d <= 3.06), 'tous les sons s\'entendent et durent 3 s au plus', durees);
+ok(Object.entries(durees).every(([k, d]) => d > (/^t[ai]c/.test(k) ? .02 : .1) && d <= 3.06), 'tous les sons s\'entendent et durent 3 s au plus', durees);
 ok(await tv.evaluate(async () => { const c = new OfflineAudioContext(1, 44100, 44100); await TCLP.sons.preload(c); return Object.keys(TCLP.sons.fichiers()).every(k => TCLP.sons.loaded(k)); }), 'tous les fichiers de sons/ se chargent');
 ok(/Flop/.test(await P.Alice.textContent('[data-react=moque]')) && /Bisou/.test(await P.Alice.textContent('[data-react=coeur]')), 'téléphone : « Flop » et « Bisou »');
 await tv.evaluate(() => { window.__sons = []; const p = TCLP.sons.play; TCLP.sons.play = (k, c) => { window.__sons.push(k); return p(k, c); }; });

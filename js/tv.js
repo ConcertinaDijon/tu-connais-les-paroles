@@ -6,7 +6,7 @@
   const players = new Map();        // id joueur -> connexion
   const roster = new Map();         // id joueur -> {id, pseudo, avatar, online}
   let pstate = null;                // dernier état envoyé par l'animateur aux joueurs
-  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'sonsPerso', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
+  const HOST_CMDS = new Set(['scene', 'load', 'play', 'pause', 'toggle', 'seek', 'rel', 'volume', 'continue', 'ping', 'pstate', 'toPlayers', 'toPlayer', 'forget', 'cue', 'sfx', 'over', 'sonsPerso', 'mediaStart', 'mediaChunk', 'mediaEnd', 'mediaList', 'mediaDel', 'precharge']);
   let peer = null, player = null, playerReady = false;
   let scene = { mode: 'lobby' };
   let video = null;                // {id, start, end} chargé dans le lecteur
@@ -209,7 +209,7 @@
       return;
     }
     if (!c._pid) return;                  // il faut avoir rejoint avant d'envoyer quoi que ce soit
-    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'equipe' || m.t === 'eqMode' || m.t === 'prep') broadcast({ t: 'player', pid: c._pid, msg: m });
+    if (m.t === 'answer' || m.t === 'suggest' || m.t === 'suggestCat' || m.t === 'cat' || m.t === 'voice' || m.t === 'quiz' || m.t === 'joker' || m.t === 'kvote' || m.t === 'log' || m.t === 'lwords' || m.t === 'react' || m.t === 'buzz' || m.t === 'mise' || m.t === 'choix' || m.t === 'mesProps' || m.t === 'suggestDel' || m.t === 'equipe' || m.t === 'eqMode' || m.t === 'prep') broadcast({ t: 'player', pid: c._pid, msg: m });
   }
 
   function renderRoster() {
@@ -600,6 +600,7 @@
       case 'cue': playCue(m.kind); break;
       // jingle:false = son seul, sans animation (scores de fin de session, P24)
       case 'sfx': if (m.kind === 'jingle') { playJingleSound(); if (m.jingle === false) hideJingle(); else showJingle(m.jingle || true); } else playSfx(m); break;
+      case 'over': showOver(m.over); break;
       case 'sonsPerso': TCLP.sons.setPerso(m.map); break;                          // voix enregistrées par LiLoo (P35)
       case 'play': play(); break;
       case 'pause': pause(); break;
@@ -665,7 +666,8 @@
       else if (scene.prep && !scene.showScores) hide('titlecard'); else { show('titlecard'); $('tc-title').textContent = scene.title || '🎤 Tu connais les paroles ?'; $('tc-sub').textContent = scene.sub || ''; }
     }
 
-    if (mode === 'recap' || mode === 'fin') pw.classList.add('off');
+    if (mode === 'recap' || mode === 'fin' || mode === 'choix') pw.classList.add('off');
+    renderChoix();
     renderFin();
     if (mode === 'themes') { pw.classList.add('off'); renderThemes(prev); }
     // Blind test : masque tant que la réponse n'est pas révélée
@@ -742,7 +744,7 @@
      interrupteur) ; la TV joue le son et, pour un joueur, montre son petit avatar avec l'emoji. */
   function playSfx(m) {
     const c = audioCtx(); if (!c || !TCLP.sons.has(m.kind)) return;
-    TCLP.sons.play(m.kind, c);
+    TCLP.sons.play(m.kind, c, m.vol == null ? undefined : m.vol * volume / 100);      // réactions : réglées par l'animateur, et suivent le volume des chansons
     if (m.kind === 'paillettes') TCLP.paillettes(80);
     if (m.pid || m.emo) showReact(m);
   }
@@ -752,6 +754,17 @@
     d.innerHTML = (r ? `<img src="${srcOf(r.avatar, r.id)}" alt="">` : '') + `<span>${TCLP.esc(String(m.emo || '').slice(0, 4))}</span>` + (r ? `<b>${TCLP.esc(r.pseudo)}</b>` : '');
     box.appendChild(d); setTimeout(() => d.remove(), 3200);
     while (box.children.length > 4) box.firstChild.remove();
+  }
+
+  /* Par-dessus la scène (demande de LiLoo, 01/01/2027) : {t:'over', over: null | {type:'stats', rows:[{id, pseudo, avatar, n, l:[[emoji, fois]]}], ms}
+     | {type:'msg', ico, titre, txt, qui:{id, pseudo, avatar} | null, ms}}. Envoyé à part, pour rester affiché quand la scène change ; s'efface seul. */
+  let overT = null;
+  function showOver(o) {
+    const el = $('over'), e = TCLP.esc; clearTimeout(overT); el.className = 'hidden'; el.innerHTML = ''; if (!o) return;
+    if (o.type === 'stats') { const l = o.rows || []; el.innerHTML = `<h2>📊 Qui réagit le plus ?</h2><div class="ov-l ${l.length > 6 ? 'deux' : ''}">` + l.map((p, i) => `<div class="ov-r"><img src="${srcOf(p.avatar, p.id)}" alt=""><b>${i === 0 ? '🏆 ' : ''}${e(p.pseudo)}</b><span>${p.l.slice(0, 6).map(([x, n]) => `<i>${e(x)} ${n}</i>`).join('')}</span><em>${p.n}</em></div>`).join('') + '</div>'; }
+    else el.innerHTML = `<div class="ov-i">${e(o.ico || '📣')}</div>${o.titre ? `<h2>${e(o.titre)}</h2>` : ''}${o.qui ? `<div class="ov-q"><img src="${srcOf(o.qui.avatar, o.qui.id)}" alt=""><b>${e(o.qui.pseudo)}</b></div>` : ''}<p>${e(o.txt)}</p>`;
+    el.className = o.type === 'stats' ? 'ov stats' : 'ov msg';
+    overT = setTimeout(() => showOver(null), Math.max(3000, o.ms || 15000));
   }
 
   /* Buzzer du blind test (P17, revu en P21) : scene.blind.buzz = {cur, left, sec, ft, fa, art, last, cool, nob} décidé par l'animateur.
@@ -773,8 +786,10 @@
       const sig = id + ':' + st + ':' + txt;
       if (el.dataset.sig !== sig) {
         el.dataset.sig = sig; el.className = st;
-        el.innerHTML = `<img src="${srcOf(p.avatar, id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${txt}</span><i class="bz-chrono"></i>`;
+        el.innerHTML = `<img src="${srcOf(p.avatar, id)}" alt=""><b>${TCLP.esc(p.pseudo)}</b><span>${txt}</span><i class="bz-chrono"></i><p class="bz-file"></p>`;
       }
+      const f = (z.file || []).map(who).filter(Boolean), fh = f.length ? '⏳ Ensuite : ' + f.slice(0, 4).map((q, i) => `<span class="qui">${i + 1}. <img src="${srcOf(q.avatar, q.id)}" alt="">${TCLP.esc(q.pseudo)}</span>`).join('') + (f.length > 4 ? ' + ' + (f.length - 4) : '') : '';
+      const fe = el.querySelector('.bz-file'); if (fe.dataset.h !== fh) { fe.dataset.h = fh; fe.innerHTML = fh; }
     }
     tickBuzz();
     const re = $('buzz-reste'), une = z && (z.ft || z.fa);
@@ -797,6 +812,13 @@
   /* TCLP « chacun pour soi » : scene.multi = {sur, rep: [ids], on, res: null | [{id, t, win, pts}]}. Avant « Vérifier » : seulement le nombre de
      réponses (✓ sur les pastilles du bas) ; après : la réponse de chacun, verte ou rouge. */
   const imgDe = id => { const p = roster.get(id) || (scene.players || []).find(q => q.id === id); return p ? `<span class="qui"><img src="${srcOf(p.avatar, id)}" alt="">${TCLP.esc(p.pseudo)}</span>` : ''; };
+  // TCLP, avant les mises : scene.choix = {l: [{title, artist} × 2], votes: {pid: 0 | 1}, n, sur, gagne}
+  function renderChoix() {
+    const c = scene.mode === 'choix' && scene.choix, el = $('choix'), e = TCLP.esc; el.classList.toggle('hidden', !c); if (!c) { el.innerHTML = ''; return; }
+    el.innerHTML = `<h2>🎵 ${c.gagne != null ? 'C\'est choisi !' : 'Quelle chanson ?'}</h2><div class="cg">` + c.l.map((s, i) => { const q = Object.keys(c.votes).filter(id => c.votes[id] === i);
+      return (i ? '<i class="ou">ou</i>' : '') + `<div class="cc c${i} ${c.gagne == null ? '' : c.gagne === i ? 'gagne' : 'perdu'}"><b>${e(s.title)}</b><em>${e(s.artist)}</em><div class="mq ${q.length > 4 ? 'many' : ''}">${q.map(imgDe).join('')}</div></div>`; }).join('')
+      + `</div><p class="mf">${c.gagne != null ? '🎲 Préparez vos mises…' : `📱 Votez sur votre téléphone : ${c.n} vote${c.n > 1 ? 's' : ''} sur ${c.sur}`}</p>`;
+  }
   // TCLP, avant la chanson : scene.mises = {title, artist, niv: [{nom, pts, mots}], bets: {pid: niveau}, n, sur}
   function renderMises() {
     const m = scene.mode === 'lyrics' && scene.mises, el = $('mises'), e = TCLP.esc;
@@ -864,11 +886,28 @@
     el.className = c.done ? 'fini' : r <= 10 && c.running ? 'urgent' : '';
   }
 
+  /* « Tic, tac » pendant les 5 dernières secondes pour répondre (demande de LiLoo, 01/01/2027) : minuteur et quiz du TCLP, joueur qui a la main
+     au buzzer, et limite de révélation du blind test. Un battement toutes les demi-secondes ; rien en pause. */
+  let ticN = 0;
+  function resteRepondre() {
+    const t = performance.now(), l = [];
+    const c = scene.mode === 'lyrics' && scene.lyrics && scene.lyrics.chrono; if (c && c.running && !c.done) l.push((chronoFin - t) / 1000);
+    if (scene.quiz && scene.quiz.open) l.push((quizEnd - t) / 1000);
+    const b = scene.mode === 'blind' && scene.blind;
+    if (b && !b.revealed) { if (bzFin) l.push((bzFin - t) / 1000); else if (b.limit && isPlaying() && t - blindKeyAt > 3000) l.push((b.start || 0) + Math.max(b.limit, b.duration || 0) - now()); }
+    return l.length ? Math.min(...l) : null;
+  }
+  function tickTac() {
+    const r = resteRepondre(), n = r != null && r > 0 && r <= 5 ? Math.ceil(r * 2) : 0;
+    if (n === ticN) return; ticN = n; if (!n) return;
+    const a = audioCtx(); if (a) TCLP.sons.play(n % 2 ? 'tac' : 'tic', a);
+  }
+
   /* Note du karaoké (P26) : scene.kvote = {open, singer, pseudo, left (ms), n, sur}. Temps restant et nombre de notes, jamais les notes
      elles-mêmes ; la moyenne arrive ensuite dans le bandeau. Le temps est recalé à chaque scène reçue. */
   let knFin = 0;
   function renderKNote() {
-    const k = scene.mode === 'karaoke' && scene.kvote, el = $('knote');
+    const k = scene.kvote, el = $('knote');
     if (!k || !k.open) { el.className = 'hidden'; el.innerHTML = ''; return; }
     knFin = performance.now() + (k.left || 0);
     const p = roster.get(k.singer) || (scene.players || []).find(q => q.id === k.singer);
@@ -958,6 +997,7 @@
   const ZONES = { karaoke: '🎤 Karaoké', blind: '🎧 Blind test', lyrics: '📝 Tu connais les paroles ?', scores: '🏆 Scores' };
   function setZone() {
     let z = scene.showScores ? 'scores' : scene.mode;
+    if (scene.mode === 'choix') z = 'lyrics';
     if (scene.mode === 'themes') z = (scene.themes || {}).game;
     if (scene.mode === 'recap') z = { 'Karaoké': 'karaoke', 'Blind test': 'blind', 'Paroles': 'lyrics' }[(scene.recap || {}).game] || 'scores';
     $('stage').dataset.zone = ZONES[z] ? z : 'home';
@@ -965,6 +1005,7 @@
     levelTag();
   }
 
+  const signe = n => (n < 0 ? '−' : '+') + TCLP.fmtPts(Math.abs(n));
   function renderScores() {
     const pl = scene.players || [], teams = scene.teams || [];
     const entries = pl.length ? pl : teams.map(t => ({ pseudo: t.name, score: t.score }));
@@ -993,7 +1034,9 @@
       const rc = scene.recap, rows = rc.rows || [], cols = rows.length > 16 ? 3 : rows.length > 6 ? 2 : 1;
       $('scores').className = 'layer cols' + cols;
       $('scores').innerHTML = `<h2>${rc.pause ? '⏸ Bilan provisoire' : '🏁 Fin de la session'}</h2><div class="rsub">${TCLP.esc(rc.name)}</div>` + (rows.length ? `<div class="board" style="grid-template-rows:repeat(${Math.ceil(rows.length / cols)},auto)">` + rows.map((t, i) =>
-        `<div class="row">${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 && t.delta > 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span><b>+${TCLP.fmtPts(t.delta)}</b><i class="tot">${TCLP.fmtPts(t.score)}</i></div>`).join('') + '</div><p class="rleg">+ points de la session · total de la soirée en gris</p>' : '<p>Aucun joueur</p>');
+        `<div class="row">${rc.pause && t.rang ? `<em class="rg">${t.rang}</em>` : ''}${t.avatar ? `<img src="${srcOf(t.avatar, t.id)}" alt="">` : ''}<span>${i === 0 && (rc.pause && t.rang ? t.score : t.delta) > 0 ? '👑 ' : ''}${TCLP.esc(t.pseudo)}</span>` + (rc.pause && t.rang
+          ? `<u class="mv ${t.mv > 0 ? 'up' : t.mv < 0 ? 'dn' : ''}">${t.mv > 0 ? '▲ ' + t.mv : t.mv < 0 ? '▼ ' + -t.mv : t.mv === 0 ? '=' : ''}</u><b>${TCLP.fmtPts(t.score)}</b><i class="tot">${signe(t.delta)}</i></div>`
+          : `<b>${signe(t.delta)}</b><i class="tot">${TCLP.fmtPts(t.score)}</i></div>`)).join('') + `</div><p class="rleg">${rc.pause ? 'Classement de la soirée · points de la session en gris' + (rows.some(t => t.mv) ? ' · <span class="up">▲ places gagnées</span> · <span class="dn">▼ places perdues</span>' : '') : '+ points de la session · total de la soirée en gris'}</p>` : '<p>Aucun joueur</p>');
       show('scores');
     } else if (scene.showScores) {
       const sorted = [...entries].sort((a, b) => b.score - a.score);
@@ -1031,7 +1074,7 @@
       const prop = TCLP.tokens(ly.proposal || ''), n = Math.min(ly.hints || 0, truth.length - 1);   // jamais toute la réponse en indice
       cells = truth.map((w, i) => prop[i] ? `<span class="w prop${glue(prop, i)}">${TCLP.esc(prop[i])}</span>`
         : i < n ? `<span class="w good${glue(truth, i)}">${TCLP.esc(w)}</span>`
-        : `<span class="w blank" style="width:${Math.max(2, w.length * 1.6)}vw"></span>`);
+        : `<span class="w blank${ly.ini ? ' ini' + glue(truth, i) : ''}" style="width:${Math.max(2, w.length * 1.6)}vw">${ly.ini ? TCLP.esc(TCLP.initiale(w)) : ''}</span>`);
       for (let i = truth.length; i < prop.length; i++) cells.push(`<span class="w extra">${TCLP.esc(prop[i])}</span>`);
     }
     // Finale : les cases de la 1re ligne, puis celles de la 2e (les mots en trop vont à la fin de la dernière)
@@ -1141,6 +1184,7 @@
     renderLyrics();
     tickQuiz();
     tickChrono();
+    tickTac();
     tickKNote();
     tickBuzz();
     if (performance.now() - lastStatus > 500) { lastStatus = performance.now(); sendStatus(); }

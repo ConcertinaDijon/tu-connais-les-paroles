@@ -240,7 +240,7 @@ function scenePlayers() {
   return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: p.score, sc: scOf(p), eq: (eqJoue(p.id, gameNow()) || {}).coul }));
 }
 function sendScene() {
-  if (scene.mode !== 'karaoke') closeKVote(true);        // on quitte le karaoké pendant la notation : les notes reçues comptent
+  if (!kvChanson()) closeKVote(true);                    // on quitte la chanson chantée pendant la notation : les notes reçues comptent
   laterStep(); renderHideBtn();
   scene.teams = equipesVue();
   scene.players = scenePlayers(); prepAvant();
@@ -250,6 +250,7 @@ function sendScene() {
   scene.cand = cands.length && !chacun() ? { id: cands[0], ids: cands, eq: lmode() === 'equipe' && (equipe(data.lteq) || {}).name || '', v: L.verdict || null } : null;
   scene.multi = cands.length && chacun() ? multiVue(cands) : null;
   scene.mises = scene.mode === 'lyrics' && L && L.mises && L.mises.open ? misesVue() : null;
+  if (scene.mode === 'choix') scene.choix = choixVue();
   if (scene.mode !== 'lyrics') cancelQuiz();
   if (scene.mode === 'lyrics' && scene.lyrics) scene.lyrics.chrono = chronoVue();
   scene.kvote = kvVue();

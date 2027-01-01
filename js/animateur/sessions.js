@@ -199,12 +199,13 @@ function startSession(game, name) {
   const list = data[game].filter(s => !name || estDans(s, name));
   if (!list.length) { alert('Aucune chanson dans cette session.'); return; }
   const base = {}; playersArr().forEach(p => base[p.id] = scOf(p)[game]);
-  sessions()[game] = { name, base, active: true, startedAt: Date.now() };
+  sessions()[game] = { name, base, active: true, startedAt: Date.now(), rangs: playersArr().some(p => p.score) ? rangsNow() : null, rangsN: -1 };
   if (name) delete demandesDe(game)[name];                                  // catégorie demandée par un joueur : la voilà
   themesInfo(game)[name || ''] = { at: Date.now(), played: [] };            // avancement du thème (tuiles)
   if (game !== 'lyrics') list.forEach(s => s.done = false);
   else data.lv = { i: 0, played: [] };
   data.cur[game] = null; lancee[game] = null;
+  if (game === 'lyrics') { oublierChoix(); L = null; }
   if (game === 'blind') espacerBlind(s => !name || estDans(s, name));
   save();
   send({ t: 'pause' });
@@ -253,11 +254,21 @@ function sessionRows(game, c) {
   return playersArr().filter(p => p.pseudo && (p.online || p.score > 0)).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, score: scOf(p)[game], delta: game === 'karaoke' ? sur100(notesKar(p, c.startedAt)) : r2(scOf(p)[game] - ((c.base || {})[p.id] || 0)) }))      // karaoké : moyenne des notes de la session, sur 100
     .sort((a, b) => b.delta - a.delta || b.score - a.score);
 }
+/* Bilan provisoire (demande de LiLoo, 01/01/2027) : classement général, avec les places gagnées (flèche verte) ou perdues (rouge) depuis le bilan
+   précédent, ou depuis le début de la session au premier. c.rangs = {pid: place} au dernier bilan, c.rangsN = chansons jouées à ce moment-là,
+   c.rangsAv = places auxquelles on compare (gardées si le bilan est réaffiché sans nouvelle chanson). Pas de flèche pour un nouveau joueur. */
+function rangsNow() { const l = playersArr().filter(p => p.pseudo); return Object.fromEntries(l.map(p => [p.id, 1 + l.filter(q => r2(q.score || 0) > r2(p.score || 0)).length])); }
+function bilanRows(game, c) {
+  const n = (c.played || []).length, rangs = rangsNow();
+  if (c.rangsN !== n) { c.rangsAv = c.rangs || null; c.rangs = rangs; c.rangsN = n; }
+  const av = c.rangsAv || {};
+  return sessionRows(game, c).map(r => Object.assign(r, { score: r2(data.players[r.id].score || 0) })).sort((a, b) => b.score - a.score || b.delta - a.delta).map(r => Object.assign(r, { rang: rangs[r.id], mv: av[r.id] ? av[r.id] - rangs[r.id] : null }));
+}
 // Pause : les scores s'affichent sur la TV, la session continue
 function showPause(game) {
   const c = sessions()[game]; if (!c || !c.active) return;
   closeKVote(true);
-  const rows = sessionRows(game, c);
+  const rows = bilanRows(game, c);
   c.pauseAt = (c.played || []).length; save();
   send({ t: 'pause' });
   setScene({ mode: 'recap', recap: { name: c.name || SGAMES[game], game: SGAMES[game], rows, pause: true } });
@@ -337,6 +348,13 @@ function renderPropos() {
     el.dataset.h = h; el.innerHTML = h;
   }
 }
+// Une proposition retirée, par l'animateur (🗑) ou par le joueur qui l'a faite (onglet « Proposer », « Mes propositions »)
+function retirerProposition(g, i) {
+  const s = data[g][i]; if (!dejaJouee(g, s)) stat(s.suggestedBy, 'pr', -1);
+  if (s.rattachee) { ['suggestedBy', 'proposePar', 'singers', 'tous', 'rattachee'].forEach(k => delete s[k]); if (g === 'karaoke') s.singer = ''; }      // chanson de l'animateur : elle reste dans la liste
+  else { rangerBase(g, data[g].splice(i, 1)); if (data.cur[g] === i) data.cur[g] = null; else if (data.cur[g] > i) data.cur[g]--; }
+  save(); render();
+}
 function clicPropos(g, e) {
   const b = e.target.closest('button'), d = e.target.closest('.prop'); if (!b || !d) return;
   const id = d.dataset.id, i = data[g].findIndex(x => x.id === id), s = data[g][i]; if (!s) return;
@@ -348,9 +366,7 @@ function clicPropos(g, e) {
   else if ('pplay' in k) { setMode(g, 'anim'); play(g, i); }
   else if ('pedit' in k) openSong(g, i);
   else if ('pdel' in k && confirm('Retirer « ' + (g === 'blind' && hostHides(s) ? 'cette chanson' : songLine(s)) + ' » des propositions ?')) {
-    if (s.rattachee) { ['suggestedBy', 'proposePar', 'singers', 'tous', 'rattachee'].forEach(k => delete s[k]); if (g === 'karaoke') s.singer = ''; }      // chanson de l'animateur : elle reste dans la liste
-    else { synchro.ranger(g, data[g].splice(i, 1)); if (data.cur[g] === i) data.cur[g] = null; else if (data.cur[g] > i) data.cur[g]--; }
-    save(); render();
+    retirerProposition(g, i);
   }
 }
 function lienColle(g, id, t, dire) {
@@ -405,7 +421,7 @@ function archiver(id) {
   data.parties = [{ id, vue }].concat((data.parties || []).filter(x => x.id !== id)).slice(0, 20);
 }
 function scoresAZero() {
-  playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; delete p.st; delete p.kar; }); delete data.joues; kPass = TCLP.uid();
+  playersArr().forEach(p => { p.score = 0; p.sc = { blind: 0, lyrics: 0, karaoke: 0 }; delete p.jokers; delete p.st; delete p.kar; delete p.rx; }); delete data.joues; kPass = TCLP.uid();
   data.teams.forEach(t => { if (t.sc) { t.score = 0; t.sc = {}; } });
   if (B) { const m = blindCalcul().m; B.applied = m.j; B.apEq = m.eq; } data.lv = { i: 0, played: [] };
 }

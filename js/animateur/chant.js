@@ -1,6 +1,6 @@
 /* Blind test : « 🎤 Chanter la suite » (P38, demande de LiLoo, 30/12/2026). Après la révélation, la chanson continue et la TV affiche les
-   paroles synchronisées comme au karaoké (scene.blind.chant + scene.lyrics, envoyées à la TV seulement, jamais aux téléphones). Ni points ni note ;
-   « Suivant » reprend le blind test. Les paroles viennent de la même chanson au karaoké ou au TCLP, sinon des sources habituelles
+   paroles synchronisées comme au karaoké (scene.blind.chant + scene.lyrics, envoyées à la TV seulement, jamais aux téléphones). Pas de points
+   de blind test, mais on peut noter les chanteurs sur 20 comme au karaoké (demande de LiLoo, 01/01/2027 ; kvChanson dans joueurs.js) ; « Suivant » reprend le blind test. Les paroles viennent de la même chanson au karaoké ou au TCLP, sinon des sources habituelles
    (js/paroles.js), cherchées dès le lancement du titre. Le blind test n'a pas de paroles dans sa liste (voir aligner) : celles trouvées ici
    restent sur cet appareil (tclp-chant-v1, 60 chansons), hors export et hors dépôt. */
 const CHANT_CLE = 'tclp-chant-v1';
@@ -38,12 +38,14 @@ const blindRevele = () => scene.mode === 'blind' && !!scene.blind && !!scene.bli
 function chanter(refrain) {
   const s = blindRevele(); if (!s || needTv() || !chant || chant.id !== s.id || chant.etat !== 'ok') return;
   cancelAutoNext(); renderHost();                                 // animateur joueur : l'extrait suivant ne coupe pas la chanson
-  scene.blind.chant = true; scene.banner = null; scene.lyrics = chantScene(s); sendScene();
+  if (!scene.blind.chant) kvNouveau();
+  scene.blind.chant = true; scene.banner = null; scene.lyrics = chantScene(s); sendScene(); renderKNote();
   if (refrain && s.chorus) send({ t: 'seek', s: s.chorus });
   send({ t: 'play' });
   $('now-label').innerHTML = '🎤 On chante : <b>' + esc(songLine(s)) + '</b>';
 }
 function renderChant() {
+  if ((scene.mode === 'blind' && !!kvChanson()) !== $('b-chant-note').contains($('k-note'))) renderKNote();
   const s = blindRevele(), el = $('b-chant'); el.classList.toggle('hidden', !s); if (!s) return;
   if (!chant || chant.id !== s.id) { chercherChant(s); return; }        // télécommande rechargée
   const on = !!scene.blind.chant, ok = chant.etat === 'ok';
@@ -52,7 +54,7 @@ function renderChant() {
   $('b-chant-deca').classList.toggle('hidden', !on);
   $('b-chant-offset').textContent = (chant.offset > 0 ? '+' : '') + String(chant.offset || 0).replace('.', ',') + ' s';
   $('b-chant-re').classList.toggle('hidden', chant.etat !== 'erreur' && chant.etat !== 'rien');
-  $('b-chant-etat').textContent = on ? 'Sans points ni note. « ⏭ Suivant » reprend le blind test.' : ok ? '' : chant.etat === 'cherche' ? '⏳ Recherche des paroles…'
+  $('b-chant-etat').textContent = on ? 'Qui chante ? Lancez la notation ci-dessous. « ⏭ Suivant » reprend le blind test.' : ok ? '' : chant.etat === 'cherche' ? '⏳ Recherche des paroles…'
     : chant.etat === 'erreur' ? '⚠ Recherche des paroles impossible (Internet ?).' : '📝 Paroles synchronisées introuvables pour ce titre.';
 }
 $('b-chanter').onclick = () => chanter(false);

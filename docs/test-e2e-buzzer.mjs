@@ -78,7 +78,7 @@ const premier = /Bea a buzzé/.test(await host.textContent('#b-buzz-etat')) ? 'B
 const idP = premier === 'Bea' ? bea : cali, idS = premier === 'Bea' ? cali : bea;
 ok(await until(async () => /Tu as la main/.test(await P[premier].textContent('#bz-status'))), premier + ' : « Tu as la main »');
 ok(await until(async () => /⏱ [1-8]/.test(await P[premier].textContent('#bz-chrono'))), premier + ' : compte à rebours sur son téléphone', await P[premier].textContent('#bz-chrono'));
-ok(await until(async () => /a buzzé/.test(await P[second].textContent('#bz-status')) && await P[second].$eval('#a-buzz', e => e.disabled)), second + ' : refusé, bouton bloqué', await P[second].textContent('#bz-status'));
+ok(await until(async () => /le prochain à répondre/.test(await P[second].textContent('#bz-status')) && await P[second].$eval('#a-buzz', e => e.disabled)), second + ' : dans la file, bouton bloqué', await P[second].textContent('#bz-status'));
 const c1 = await cmds();
 ok(c1.includes('pause'), 'la musique est mise en pause');
 ok(await until(() => tv.evaluate(() => window.__sons.includes('buzzer'))), 'TV : son du buzzer');
@@ -90,9 +90,12 @@ ok(vis.length === 4 && vis.every(Boolean), 'animateur : les 4 boutons de jugemen
 await tv.waitForTimeout(500); await tv.screenshot({ path: '/tmp/p21-tv-buzz.png' });
 await P[premier].screenshot({ path: '/tmp/p21-tel-main.png' });
 await host.screenshot({ path: '/tmp/p21-animateur.png' });
+ok(await until(async () => (await tv.textContent('#buzz .bz-file')).includes(second)), 'TV : « Ensuite : ' + second + ' »');
 // rechargement de l'animateur pendant le buzz : il est toujours à juger
 await host.reload(); ok(await until(() => host.$('#dot.on')), 'animateur rechargé'); await host.$eval('nav [data-tab=blind]', e => e.click());
 ok(await until(async () => new RegExp(premier + ' a buzzé').test(await host.textContent('#b-buzz-etat'))), 'rechargement : le buzz attend toujours le verdict');
+ok((await host.textContent('.bz-file')).includes(second), 'rechargement : la file est gardée');
+await host.$eval('[data-bzf]', e => e.click()); ok(await until(async () => !(await host.$('[data-bzf]')) && /Buzze pour répondre après/.test(await P[second].textContent('#bz-status'))), 'animateur : ✖ retire ' + second + ' de la file');
 // faux sur les deux
 await cmds();
 await host.$eval('[data-bzj=t][data-v="0"]', e => e.click());
@@ -107,21 +110,17 @@ ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled))
 // buzz simultanés : priorité à qui n'a pas encore eu la main
 await P[premier].$eval('#a-buzz', e => e.click()); await P[second].waitForTimeout(150); await P[second].$eval('#a-buzz', e => e.click());
 ok(await until(async () => new RegExp(second + ' a buzzé').test(await host.textContent('#b-buzz-etat'))), 'buzz en même temps : ' + second + ' (pas encore eu la main) passe devant');
-ok(await until(async () => /priorité/.test(await P[premier].textContent('#bz-status'))), premier + ' : prévenu de la priorité', await P[premier].textContent('#bz-status'));
-// titre juste, artiste faux : points du titre, l'artiste reste à prendre
+ok(await until(async () => /le prochain à répondre/.test(await P[premier].textContent('#bz-status'))), premier + ' : placé dans la file', await P[premier].textContent('#bz-status'));
+// titre juste, artiste faux : points du titre, l'artiste reste à prendre ; le suivant de la file a la main tout de suite (durée ramenée à 4 s)
+await host.$eval('#b-buzzsec', e => { e.value = 4; e.dispatchEvent(new Event('change')); }); await cmds();
 await host.$eval('[data-bzj=t][data-v="1"]', e => e.click()); await host.$eval('[data-bzj=a][data-v="0"]', e => e.click());
 ok(await until(() => tv.$eval('#buzz', (e, n) => e.className === 'ok part' && /titre trouvé/.test(e.textContent), second)), 'titre seul : verdict vert « titre trouvé »');
 ok(await until(async () => (await blindPts(idS)) === 4), 'titre seul : 1 point + bonus du 1er (3) = 4', await blindPts(idS));
 ok(await until(() => tv.$eval('#buzz-reste', e => !e.classList.contains('hidden') && /Titre ✔/.test(e.textContent) && /Artiste à trouver/.test(e.textContent))), 'TV : « Titre ✔ / Artiste à trouver »');
 await tv.waitForTimeout(300); await tv.screenshot({ path: '/tmp/p21-tv-titre.png' });
-ok(await until(() => tv.$eval('#buzz', e => e.classList.contains('hidden')), 4000), 'reprise : l\'avatar disparaît');
+ok(await until(async () => new RegExp(premier + ' a buzzé').test(await host.textContent('#b-buzz-etat')), 4000), 'file : ' + premier + ' a la main à son tour');
+ok(!(await cmds()).includes('play'), 'file : la musique reste en pause entre les deux');
 ok(!(await tv.evaluate(() => document.getElementById('mask').classList.contains('gone'))), 'pas encore de révélation (artiste à trouver)');
-ok(await until(async () => /Reste à trouver : 🎤 l'artiste/.test(await P.Proposeur.textContent('body')) || /artiste/.test(await P[premier].textContent('#bz-status')), 6000), 'téléphones : ce qui reste à trouver');
-// temps écoulé sans jugement (durée ramenée à 4 s)
-await host.$eval('#b-buzzsec', e => { e.value = 4; e.dispatchEvent(new Event('change')); });
-ok(await until(async () => !(await P[premier].$eval('#a-buzz', e => e.disabled)), 6000), premier + ' peut rebuzzer');
-await P[premier].$eval('#a-buzz', e => e.click());
-ok(await until(async () => new RegExp(premier + ' a buzzé').test(await host.textContent('#b-buzz-etat')), 3000), premier + ' a la main');
 ok(!(await host.$('[data-bzj=t]')) && await host.isVisible('[data-bzj=a]'), 'animateur : seul l\'artiste reste à juger');
 await cmds();
 ok(await until(() => tv.$eval('#buzz', e => e.className === 'ko' && /Temps écoulé/.test(e.textContent)), 7000), 'à zéro : « Temps écoulé » sur la TV');

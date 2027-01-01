@@ -109,7 +109,8 @@ function pushPlayers() {
     lown: scene.mode === 'lyrics' ? ownerOf('lyrics') : null,
     lcand: scene.mode === 'lyrics' && L && candIds().length && L.hideIndex != null && !(chacun() && Q) ? { pid: candIds()[0], ids: candIds(), mode: chacun() ? 'tous' : lmode(), mise: L.mises ? L.level : '', key: candKey(), lang: langDe(cours('lyrics')), open: !L.check && !L.revealAll && !L.continued, chrono: chronoVue(),
       prop: lmode() === 'equipe' ? L.propDe || null : null, res: chacun() && multiRes() || null, eq: lmode() === 'equipe' && (equipe(data.lteq) || {}).name || '', ...lcandSize() } : null,
-    mises: scene.mode === 'lyrics' && L && L.mises ? misesVue() : null, kvote: kvVue(), partie: partieVue(), fin: scene.mode === 'fin' ? scene.fin : null } });
+    mises: scene.mode === 'lyrics' && L && L.mises ? misesVue() : null, choix: scene.mode === 'choix' ? choixVue() : null, kvote: kvVue(), partie: partieVue(), fin: scene.mode === 'fin' ? scene.fin : null } });
+  joueursTel().forEach(p => envoyerProps(p.id));
 }
 
 let noticeTimer = null;
@@ -128,6 +129,7 @@ function onPlayer(pid, m) {
   if (m.t === 'prep') { onPrep(pid, m); return; }
   if (m.t === 'equipe' || m.t === 'eqMode') { onEquipe(pid, m); return; }
   if (m.t === 'mise') { onMise(pid, m); return; }
+  if (m.t === 'choix') { onChoix(pid, m); return; }
   if ((m.t === 'answer' || m.t === 'voice') && buzzOn() && B && B.open) {   // mode buzzer : on buzze puis on répond à voix haute
     if (m.t === 'answer') toPlayer(pid, { t: 'ackAnswer', ok: false, key: B.key, reason: 'Mode buzzer : touche 🔔 puis réponds à voix haute.' });
     return;
@@ -166,6 +168,8 @@ function onPlayer(pid, m) {
   if (m.t === 'kvote') { onKVote(pid, m); return; }
   if (m.t === 'cat') { onCat(pid, m); return; }
   if (m.t === 'suggestCat') { onSuggestCat(pid, p, m); return; }
+  if (m.t === 'mesProps') { envoyerProps(pid, true); return; }
+  if (m.t === 'suggestDel') { onSuggestDel(pid, p, m); return; }
   if (m.t === 'suggest') {
     const title = clip(m.title), artist = clip(m.artist);
     const game = SGAMES[m.game] ? m.game : 'karaoke';
@@ -220,10 +224,39 @@ function proposerDiscret(pid, p, m, { game, title, artist, yt, deja, nak }) {
   let s = null;
   if (!deja) s = ajouterProposition(pid, p, m, { game, title, artist, yt }).s;
   else if (deja !== cur && !deja.suggestedBy && !dejaJouee(game, deja)) { deja.suggestedBy = pid; deja.proposePar = p.pseudo; deja.rattachee = true; stat(pid, 'pr'); s = deja; save(); render(); }
-  l.push({ game, title, artist, id: s ? s.id : '' });
+  l.push({ game, title, artist, id: s ? s.id : '', cle: TCLP.uid() });
   toPlayer(pid, { t: 'ackSuggest', ok: true, jeu: SGAMES[game], discret: true });
   notice(hostOn() ? `🙋 ${p.pseudo} propose une chanson (${SGAMES[game]}).` : `🙋 ${p.pseudo} propose « ${title}${artist ? ' — ' + artist : ''} » (${SGAMES[game]})${deja ? ' : déjà dans la liste, on ne le lui dit pas pendant la manche' : ''}.`);
   if (s && incomplete(game, s)) aCompleter(game, s.id, null);
+}
+
+/* Mes propositions (demande de LiLoo, 01/01/2027) : chaque joueur voit les siennes, pas encore jouées, et peut les retirer.
+   {t:'mesProps'} (demande) → {t:'mesProps', l:[{id, jeu, title, artist, etat, cat}]}, renvoyé à lui seul à chaque changement ; {t:'suggestDel', id}.
+   Proposée pendant une manche : titre tel que tapé, sans état, pour ne rien dire de la liste de l'animateur (voir discretes). */
+const propsVues = {};                                   // pid → dernière liste envoyée (texte)
+function propsDe(pid) {
+  const l = [], dis = discretesDe(pid);
+  for (const g of Object.keys(SGAMES)) {
+    for (const s of data[g]) if (s.suggestedBy === pid && !dejaJouee(g, s) && s !== cours(g) && !dis.some(x => x.id === s.id)) l.push({ id: s.id, jeu: SGAMES[g], title: s.title, artist: s.artist || '', etat: incomplete(g, s) ? 'à compléter' : 'prête' });
+    for (const [n, d] of demandes(g)) if (d.pid === pid) l.push({ id: 'cat:' + g + ':' + n, jeu: SGAMES[g], title: n, artist: '', etat: '', cat: true });
+  }
+  dis.forEach(x => l.push({ id: x.cle, jeu: SGAMES[x.game], title: x.title, artist: x.artist, etat: '' }));
+  return l;
+}
+function envoyerProps(pid, force) {
+  const l = propsDe(pid), h = JSON.stringify(l); if (!force && (propsVues[pid] || '[]') === h) return;
+  propsVues[pid] = h; toPlayer(pid, { t: 'mesProps', l });
+}
+function onSuggestDel(pid, p, m) {
+  const id = String(m.id || ''), dis = discretesDe(pid), k = dis.findIndex(x => x.cle === id);
+  const oter = sid => { for (const g of Object.keys(SGAMES)) { const i = data[g].findIndex(s => s.id === sid && s.suggestedBy === pid && !dejaJouee(g, s) && s !== cours(g)); if (i >= 0) { retirerProposition(g, i); return true; } } return false; };
+  let titre = '';
+  if (k >= 0) { const x = dis.splice(k, 1)[0]; if (x.id) oter(x.id); titre = x.title; }
+  else if (id.startsWith('cat:')) { const [, g, ...n] = id.split(':'), nom = n.join(':'), d = SGAMES[g] && demandesDe(g)[nom]; if (d && d.pid === pid) { delete demandesDe(g)[nom]; titre = nom; save(); render(); } }
+  else { const x = propsDe(pid).find(y => y.id === id); if (x && oter(id)) titre = x.title; }
+  toPlayer(pid, { t: 'ackSuggestDel', ok: !!titre, title: titre });
+  if (titre) notice(hostOn() && enManche() ? '🙋 ' + p.pseudo + ' retire une proposition.' : '🙋 ' + p.pseudo + ' retire sa proposition « ' + titre + ' ».');
+  envoyerProps(pid, true);
 }
 
 /* ---------- Catalogue pour proposer (P27) ----------
@@ -381,6 +414,9 @@ function themesALancer(game) {
    gardé dans tclp-session-v1. kPass = passage en cours : noter à nouveau le même chanteur remplace sa note (p.kar[kPass], noterKar). */
 let KV = null, kPass = TCLP.uid(), kvT = null, kvTick = null;
 let kChoix = null, kPlusieurs = false;                  // {song, pids} : chanteurs choisis à la main pour cette chanson ; liste à cocher ouverte
+// Chanson chantée : au karaoké, ou au blind test quand la TV affiche la suite des paroles (demande de LiLoo, 01/01/2027)
+const kvChanson = () => scene.mode === 'karaoke' ? cours('karaoke') : scene.mode === 'blind' && scene.blind && scene.blind.chant && blindRevele() || null;
+function kvNouveau() { closeKVote(true); KV = null; kPass = TCLP.uid(); kChoix = null; }      // nouveau passage : la notation est lancée par l'animateur (P26)
 const kvS = () => KV ? KV.singers || [KV.singer] : [];  // un ou plusieurs chanteurs, chacun sa note
 const KV_GRACE = 700;                                   // une note touchée à la dernière seconde a le temps d'arriver
 const kvSec = () => Math.max(10, Math.min(180, Math.round(Number(data.settings.kvSec)) || 30));
@@ -396,12 +432,12 @@ const kvVotants = () => KV ? [...new Set([...playersArr().filter(p => p.pseudo &
 const kvNom = pid => (data.players[pid] || {}).pseudo || (pid === HOST ? 'Animateur' : '?');
 const kvNoms = () => kvS().map(kvNom).join(' + ');
 function kvChoisis() {                                  // choix de l'animateur, sinon les chanteurs de la chanson qui sont connectés
-  const s = cours('karaoke'); if (!s) return [];
-  const ids = kChoix && kChoix.song === s.id ? kChoix.pids : chanteursDe(s), ok = kvChanteurs().map(p => p.id);
+  const s = kvChanson(); if (!s) return [];
+  const ids = kChoix && kChoix.song === s.id ? kChoix.pids : scene.mode === 'karaoke' ? chanteursDe(s) : [], ok = kvChanteurs().map(p => p.id);
   return ids.filter(id => ok.includes(id));
 }
 function kvVue() {                                      // pour la TV et les joueurs : jamais les notes de chacun
-  if (!KV || scene.mode !== 'karaoke') return null;
+  if (!KV || !kvChanson()) return null;
   const v = kvVotants();
   return { key: KV.key, open: KV.open, singer: KV.singer, singers: kvS(), pseudo: kvNoms(), left: kvReste(), dur: KV.dur,
     noms: Object.fromEntries(kvS().map(id => [id, kvNom(id)])), n: Object.keys(KV.votes).filter(kvFini).length, sur: new Set([...v, ...Object.keys(KV.votes)]).size, result: KV.result };
@@ -410,10 +446,10 @@ const kvFini = id => kvS().every(x => (KV.votes[id] || {})[x] != null);      // 
 const kvDit = r => kvS().filter(id => r.par[id]).map(id => (kvS().length > 1 ? kvNom(id) + ' ' : '') + fmt(r.par[id].avg)).join(' · ') + ' / 20';
 function kvArme() { clearTimeout(kvT); if (KV && KV.open) kvT = setTimeout(() => closeKVote(false), Math.max(0, KV.fin + KV_GRACE - Date.now())); }
 function openKVote() {
-  const s = cours('karaoke'), pids = kvChoisis();
-  if (scene.mode !== 'karaoke' || !s || !pids.length || (KV && KV.open)) return;
+  const s = kvChanson(), pids = kvChoisis();
+  if (!s || !pids.length || (KV && KV.open)) return;
   const dur = kvSec();
-  KV = { key: TCLP.uid(), song: s.id, singer: pids[0], singers: pids, open: true, dur, fin: Date.now() + dur * 1000, votes: {}, result: null };
+  KV = { key: TCLP.uid(), song: s.id, titre: s.title || '', singer: pids[0], singers: pids, open: true, dur, fin: Date.now() + dur * 1000, votes: {}, result: null };
   J.log('info', 'Karaoké : notation lancée (' + dur + ' s)');
   kvArme(); sendScene(); render();
 }
@@ -421,12 +457,12 @@ function openKVote() {
 function closeKVote(silent) {
   if (!KV || !KV.open) return;
   clearTimeout(kvT); KV.open = false;
-  const V = Object.values(KV.votes), sp = data.players[kvS()[0]], ch = cours('karaoke') || {}, par = {};
+  const V = Object.values(KV.votes), sp = data.players[kvS()[0]], par = {};
   for (const id of kvS().filter(x => data.players[x])) {
     const v = V.map(x => x[id]).filter(n => n != null); if (!v.length) continue;
     const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length * 2) / 2; par[id] = { avg, n: v.length };
     noterKar(id, avg, kPass);
-    const st = data.players[id].st || (data.players[id].st = {}); (st.kn || (st.kn = {}))[KV.song] = { n: avg, t: ch.id === KV.song ? ch.title || '' : '' };
+    const st = data.players[id].st || (data.players[id].st = {}); (st.kn || (st.kn = {}))[KV.song] = { n: avg, t: KV.titre || '' };
   }
   if (Object.keys(par).length) {
     const n = V.length, l = Object.keys(par), nn = n + ' note' + (n > 1 ? 's' : '');
@@ -451,7 +487,8 @@ function onKVote(pid, m) {
   sendScene(); renderKNote();
 }
 function renderKNote() {
-  const s = scene.mode === 'karaoke' ? cours('karaoke') : null, open = !!(KV && KV.open);
+  const s = kvChanson(), open = !!(KV && KV.open), carte = $('k-note'), ici = s && scene.mode === 'blind' ? $('b-chant-note') : $('k-note-place');
+  if (carte.parentNode !== ici) ici.appendChild(carte);          // une seule carte, déplacée dans l'onglet où l'on chante
   const pl = kvChanteurs(), pids = kvChoisis(), pid = pids[0], sel = $('k-chanteur');
   $('k-note-prep').classList.toggle('hidden', open); $('k-note-live').classList.toggle('hidden', !open);
   clearInterval(kvTick); kvTick = null;

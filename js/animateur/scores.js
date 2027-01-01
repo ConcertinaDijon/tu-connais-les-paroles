@@ -7,24 +7,30 @@ function teamButtons(el) {
   const pl = playersArr().filter(p => p.pseudo && p.online && p.id !== own);          // blind test : pas de bouton pour celui qui a proposé la chanson
   const nOf = pid => lyr ? ptsFor(pid, n) : n;
   if (pl.length) {
-    const btns = pl.map(p => `<button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${fmt(nOf(p.id))} ${esc(p.pseudo)} (${fmt(p.score)})</button>`).join('');
+    const btns = pl.map(p => `<span class="pp"><button class="btn s ko" data-pm="${p.id}" aria-label="Retirer ${fmt(nOf(p.id))} à ${esc(p.pseudo)}">−${fmt(nOf(p.id))}</button><button class="btn s ok" data-pp="${p.id}"><img class="av s" src="${pSrc(p)}" alt=""> +${fmt(nOf(p.id))} ${esc(p.pseudo)} (${fmt(p.score)})</button></span>`).join('');
     // blind test avec joueurs connectés : les points sont automatiques, les +1 sont repliés (risque de points en double)
-    if (el.id === 'b-teams') { const op = el.querySelector('details') && el.querySelector('details').open; el.innerHTML = `<details class="manual-pts" ${op ? 'open' : ''}><summary class="muted">➕ Points à la main (déjà automatiques avec les téléphones)</summary><div class="row">${btns}</div></details>`; }
+    if (el.id === 'b-teams') { const op = el.querySelector('details') && el.querySelector('details').open; el.innerHTML = `<details class="manual-pts" ${op ? 'open' : ''}><summary class="muted">➕➖ Points à la main (déjà automatiques avec les téléphones)</summary><div class="row">${btns}</div></details>`; }
     else el.innerHTML = btns;
-    el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { addPts(b.dataset.pp, gameNow(), gameNow() === 'lyrics' ? ptsFor(b.dataset.pp, n) : n); save(); sendScene(); render(); });
+    const donne = (pid, sens) => { addPts(pid, gameNow(), sens * (gameNow() === 'lyrics' ? ptsFor(pid, n) : n)); save(); sendScene(); render(); };
+    el.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => donne(b.dataset.pp, 1));
+    el.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => donne(b.dataset.pm, -1));
     return;
   }
-  el.innerHTML = data.teams.map((t, i) => `<button class="btn s ok" data-pt="${i}">+${n} ${esc(t.name)} (${t.score})</button>`).join('');
-  el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.pt)].score += n; save(); sendScene(); render(); });
+  el.innerHTML = data.teams.map((t, i) => `<span class="pp"><button class="btn s ko" data-pt="${i}" data-v="-1" aria-label="Retirer ${n} à ${esc(t.name)}">−${n}</button><button class="btn s ok" data-pt="${i}" data-v="1">+${n} ${esc(t.name)} (${t.score})</button></span>`).join('');
+  el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.pt)].score += n * Number(b.dataset.v); save(); sendScene(); render(); });
 }
+// Onglet Scores : points ajoutés ou retirés à chaque toucher (demande de LiLoo, 01/01/2027)
+const ptsPas = () => [.5, 1, 2, 5, 10].includes(Number(data.settings.ptsPas)) ? Number(data.settings.ptsPas) : 1;
+document.querySelectorAll('[data-pas]').forEach(b => b.onclick = () => { data.settings.ptsPas = Number(b.dataset.pas); save(); render(); });
 function renderPlayers() {
+  document.querySelectorAll('[data-pas]').forEach(b => { const on = Number(b.dataset.pas) === ptsPas(); b.classList.toggle('ok', on); b.setAttribute('aria-pressed', on); });
   renderPartie();
   const pl = playersArr().filter(p => p.pseudo).sort((a, b) => b.score - a.score);
   $('players').innerHTML = pl.length ? pl.map(p => `
     <div class="team"><img class="av" src="${pSrc(p)}" alt=""><span style="flex:1;min-width:0"><b>${esc(p.pseudo)}</b> <span class="dot ${p.online ? 'on' : ''}" style="width:8px;height:8px"></span></span>
-      <button class="btn s" data-ps="${p.id}" data-v="-1">−</button><span class="sc">${fmt(p.score)}</span><button class="btn s ok" data-ps="${p.id}" data-v="1">+</button><button class="btn s" data-prm="${p.id}">🗑</button></div>`).join('')
+      <button class="btn s ko" data-ps="${p.id}" data-v="-1">−${fmt(ptsPas())}</button><span class="sc">${fmt(p.score)}</span><button class="btn s ok" data-ps="${p.id}" data-v="1">+${fmt(ptsPas())}</button><button class="btn s" data-prm="${p.id}">🗑</button></div>`).join('')
     : '<p class="muted">Aucun joueur pour l\'instant. Affichez le QR code sur la TV : les joueurs le scannent avec leur téléphone.</p>';
-  $('players').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { data.players[b.dataset.ps].score += Number(b.dataset.v); save(); sendScene(); render(); });
+  $('players').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const p = data.players[b.dataset.ps]; p.score = r2((p.score || 0) + Number(b.dataset.v) * ptsPas()); save(); sendScene(); render(); });
   $('players').querySelectorAll('[data-prm]').forEach(b => b.onclick = () => {
     const p = data.players[b.dataset.prm];
     if (!confirm('Retirer ' + p.pseudo + ' de la partie (et son score) ?')) return;
@@ -35,9 +41,9 @@ $('p-qr').onclick = () => { if (needTv()) return; send({ t: 'pause' }); setScene
 $('p-reset').onclick = () => { if (!confirm('Remettre les scores des joueurs à zéro ?')) return; scoresAZero(); save(); sendScene(); render(); };
 function renderTeams() {
   $('teams').innerHTML = equipes().map((t, i) => `
-    <div class="team"><i class="eq-pt" style="--eq:${t.coul}"></i><input value="${esc(t.name)}" data-name="${i}" aria-label="Nom de l'équipe"><button class="btn s" data-sc="${i}" data-v="-1">−</button><span class="sc">${fmt(scoreEq(t))}</span><button class="btn s ok" data-sc="${i}" data-v="1">+</button><button class="btn s" data-rm="${i}" aria-label="Supprimer l'équipe">🗑</button></div>${membres(t.id).length ? `<p class="muted eq-m">${esc(nomsDe(membres(t.id)))}</p>` : ''}`).join('') || '<p class="muted">Aucune équipe.</p>';
+    <div class="team"><i class="eq-pt" style="--eq:${t.coul}"></i><input value="${esc(t.name)}" data-name="${i}" aria-label="Nom de l'équipe"><button class="btn s ko" data-sc="${i}" data-v="-1">−${fmt(ptsPas())}</button><span class="sc">${fmt(scoreEq(t))}</span><button class="btn s ok" data-sc="${i}" data-v="1">+${fmt(ptsPas())}</button><button class="btn s" data-rm="${i}" aria-label="Supprimer l'équipe">🗑</button></div>${membres(t.id).length ? `<p class="muted eq-m">${esc(nomsDe(membres(t.id)))}</p>` : ''}`).join('') || '<p class="muted">Aucune équipe.</p>';
   $('teams').querySelectorAll('[data-name]').forEach(inp => inp.onchange = () => { data.teams[Number(inp.dataset.name)].name = inp.value; save(); sendScene(); });
-  $('teams').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { data.teams[Number(b.dataset.sc)].score += Number(b.dataset.v); save(); sendScene(); renderTeams(); });
+  $('teams').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { const t = data.teams[Number(b.dataset.sc)]; t.score = r2((t.score || 0) + Number(b.dataset.v) * ptsPas()); save(); sendScene(); renderTeams(); });
   $('teams').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const t = data.teams[Number(b.dataset.rm)], l = membres(t.id); if ((t.score || l.length) && !confirm('Supprimer l\'équipe « ' + t.name + ' » et son score ? Les joueurs gardent leurs points.')) return; l.forEach(id => { delete data.players[id].eq; delete data.players[id].em; }); data.teams = data.teams.filter(x => x !== t); save(); sendScene(); render(); });
   $('bin-tirer').classList.toggle('hidden', modeP() !== 'binomes');
   $('t-show').textContent = scene.showScores ? '📺 Masquer les scores' : '📺 Afficher sur la TV';

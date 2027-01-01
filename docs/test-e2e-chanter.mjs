@@ -40,10 +40,18 @@ await go('#b-chanter'); ok(await until(async () => /numéro 4/.test(await cur())
 ok(!(await tv.evaluate(n => __yt.slice(n).some(x => /seek|load/.test(x)), n0)), 'la chanson continue, sans saut'); if (DIR) { await tv.bringToFront(); await tv.waitForTimeout(600); await tv.screenshot({ path: DIR + '/chanter-tv.png' }); await host.bringToFront(); await host.screenshot({ path: DIR + '/chanter-animateur.png' }); }
 await go('[data-boff="-5"]'); ok(await until(async () => /numéro [56]/.test(await cur())), 'décalage −5 s : une ligne plus loin', await cur());
 await go('#b-chanter-refrain'); ok(await until(async () => await tv.evaluate(() => __yt.includes('seek 60')) && /numéro 13/.test(await cur())), 'depuis le refrain (60 s)', await cur());
-ok(await host.evaluate(() => scene.mode === 'blind' && !kvVue()) && pts === await host.evaluate(() => JSON.stringify(Object.values(data.players).map(p => p.score))), 'ni points ni note');
+ok(await host.evaluate(() => scene.mode === 'blind' && !kvVue()) && pts === await host.evaluate(() => JSON.stringify(Object.values(data.players).map(p => p.score))), 'pas de points de blind test en plus');
 ok(!/Ligne inventée/.test(await p1.evaluate(() => document.body.innerText + __recu)), 'aucune parole sur le téléphone du joueur');
 ok(!(await host.evaluate(() => JSON.stringify(data.blind))).includes('Ligne inventée'), 'pas dans la liste du blind test');
-await go('#b-next'); ok(await until(() => tv.evaluate(() => !document.getElementById('lyrics').textContent.trim() && !document.getElementById('mask').classList.contains('gone'))), '« Suivant » : blind test normal, paroles retirées');
+// Session 100 : noter le chanteur comme au karaoké
+ok(await host.$eval('#b-chant-note #k-note', e => !!e.offsetWidth), 'carte « Noter le chanteur » dans le blind test');
+await host.evaluate(() => { data.players.z = { id: 'z', pseudo: 'Zoé', avatar: 'mj', score: 0, sc: { blind: 0, lyrics: 0, karaoke: 0 }, online: true }; render(); });
+await host.evaluate(() => { kChoix = { song: 'bl0', pids: ['z'] }; render(); }); await go('#k-note-go');
+ok(await until(() => tv.evaluate(() => /Notez Zoé/.test(document.getElementById('knote').textContent))), 'TV : « Notez Zoé » pendant le blind test');
+ok(await until(() => p1.$eval('#kv-box', e => !!e.offsetWidth)), 'téléphone : on peut noter'); if (DIR) { await tv.bringToFront(); await tv.waitForTimeout(500); await tv.screenshot({ path: DIR + '/note-tv.png' }); await p1.bringToFront(); await p1.screenshot({ path: DIR + '/note-joueur.png' }); await host.bringToFront(); await host.screenshot({ path: DIR + '/note-animateur.png' }); }
+await p1.evaluate(() => [...document.querySelectorAll('#kv-notes button')].find(x => x.textContent.trim() === '16').click()); await until(() => host.evaluate(() => Object.keys(KV.votes).length === 1)); await go('#k-note-end');
+ok(await host.evaluate(() => KV.result.par.z.avg === 16 && data.players.z.sc.karaoke === 80), 'note 16 / 20 comptée au karaoké (80 / 100)');
+await go('#b-next'); ok(await host.evaluate(() => !kvVue() && !document.querySelector('#b-chant-note #k-note')), 'titre suivant : carte rendue au karaoké'); ok(await until(() => tv.evaluate(() => !document.getElementById('lyrics').textContent.trim() && !document.getElementById('mask').classList.contains('gone'))), '« Suivant » : blind test normal, paroles retirées');
 ok(await until(() => host.evaluate(() => chant.id === 'bl1' && chant.etat === 'rien'), 15000), 'aucune source'); await go('#b-reveal'); ok(await host.$eval('#b-chanter', e => e.disabled) && /introuvables/.test(await host.textContent('#b-chant-etat')), 'bouton grisé avec l\'explication');
 if (DIR) await host.screenshot({ path: DIR + '/chanter-introuvable.png' });
 await go('#b-next'); ok(await until(() => host.evaluate(() => chant.id === 'bl2' && chant.etat === 'ok' && chant.offset === 1)), 'paroles et décalage repris du karaoké'); await go('#b-reveal'); await go('#b-chanter'); await until(async () => /numéro/.test(await cur())); await go('[data-boff="0.25"]');

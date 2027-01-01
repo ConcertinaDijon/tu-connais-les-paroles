@@ -39,6 +39,44 @@ $('btn-verrou').onclick = () => { $('dlg-verrou').showModal(); $('verrou-l').dat
 $('verrou-fermer').onclick = () => $('dlg-verrou').close();
 setInterval(() => { if ($('dlg-verrou').open) renderVerrous(); }, 1000);
 
+/* ---------- Statistiques, avertissements et sanctions (demande de LiLoo, 01/01/2027) ----------
+   p.rx = {réaction: nombre de fois} : réactions acceptées, vers la TV ou vers un joueur ; remis à zéro avec les scores. Affichage sur la TV par-dessus
+   la scène : {t:'over', over} (voir showOver dans js/tv.js), retiré tout seul ou avec « Retirer de la TV ». */
+function compterReact(p, k) { const r = p.rx || (p.rx = {}); r[k] = (r[k] || 0) + 1; persist(); if ($('dlg-rx').open) renderRx(); }
+const rxRows = () => playersArr().filter(p => p.pseudo && p.rx).map(p => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, n: Object.values(p.rx).reduce((a, b) => a + b, 0),
+  l: Object.entries(p.rx).filter(([k]) => REACTS[k]).sort((a, b) => b[1] - a[1]).map(([k, n]) => [REACTS[k].emo, n]) })).filter(r => r.n).sort((a, b) => b.n - a.n || a.pseudo.localeCompare(b.pseudo, 'fr'));
+const RX_MSG = [['⚠️', 'Avertissement', 'Encore une réaction et c\'est toi qui fais la vaisselle !'], ['🤫', 'Chuuut !', 'On écoute la chanson, pas tes prouts !'], ['🟨', 'Carton jaune', 'Abus de Wizz caractérisé. L\'arbitre t\'a à l\'œil !'],
+  ['🟥', 'Carton rouge', 'Réactions coupées : va te calmer 5 minutes !', true], ['🎤', 'Sanction', 'Un refrain a cappella, debout, devant tout le monde !'], ['🕺', 'Sanction', '30 secondes de danse, tout de suite !'],
+  ['🥤', 'Sanction', 'Tu sers à boire à tout le monde !'], ['🐔', 'Sanction', 'Imite la poule jusqu\'à la prochaine chanson !'], ['🧽', 'Sanction', 'Corvée de vaisselle ce soir, sans discuter !']];
+let rxIco = '⚠️', rxTitre = 'Avertissement';
+function renderRx() {
+  const l = rxRows(), max = l.length ? l[0].n : 1;
+  $('rx-l').innerHTML = l.length ? l.map(p => `<button type="button" class="rx-r" data-rx="${esc(p.id)}" title="Écrire à ${esc(p.pseudo)}"><img class="av" src="${pSrc(data.players[p.id])}" alt=""><span><b>${esc(p.pseudo)}</b><i class="rx-b" style="width:${Math.round(100 * p.n / max)}%"></i><small>${p.l.map(([e, n]) => e + ' ' + n).join(' · ')}</small></span><strong>${p.n}</strong></button>`).join('') : '<p class="muted">Aucune réaction pour l\'instant.</p>';
+  $('rx-l').querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { $('rx-qui').value = b.dataset.rx; $('rx-txt').focus(); });
+  $('rx-tv').disabled = $('rx-zero').disabled = !l.length;
+  const h = '<option value="">📣 Tout le monde</option>' + playersArr().filter(p => p.pseudo && p.online).map(p => `<option value="${esc(p.id)}">${esc(p.pseudo)}</option>`).join(''), sel = $('rx-qui');
+  if (sel.dataset.h !== h) { const v = sel.value; sel.innerHTML = h; sel.dataset.h = h; sel.value = v; if (sel.selectedIndex < 0) sel.value = ''; }
+}
+$('rx-modeles').innerHTML = RX_MSG.map(([e, t, x], i) => `<button type="button" class="btn s" data-rxm="${i}">${e} ${esc(x)}</button>`).join('');
+$('rx-modeles').onclick = e => { const b = e.target.closest('[data-rxm]'); if (!b) return; const [ico, t, x, verrou] = RX_MSG[Number(b.dataset.rxm)]; rxIco = ico; rxTitre = t; $('rx-txt').value = x; $('rx-verrou').checked = !!verrou; };
+$('btn-rx').onclick = () => { $('rx-etat').textContent = ''; $('rx-pts').value = '0'; $('rx-verrou').checked = false; renderRx(); $('dlg-rx').showModal(); };
+$('rx-fermer').onclick = () => $('dlg-rx').close();
+$('rx-tv').onclick = () => { if (needTv()) return; send({ t: 'over', over: { type: 'stats', rows: rxRows().slice(0, 12), ms: 30000 } }); $('rx-etat').textContent = '📺 Statistiques affichées sur la TV (30 s).'; };
+$('rx-off').onclick = () => { send({ t: 'over', over: null }); $('rx-etat').textContent = 'Retiré de la TV.'; };
+$('rx-zero').onclick = () => { if (!confirm('Remettre les statistiques des réactions à zéro ?')) return; playersArr().forEach(p => delete p.rx); save(); renderRx(); };
+$('rx-envoi').onclick = () => {
+  const txt = $('rx-txt').value.trim(), p = data.players[$('rx-qui').value], pts = Number($('rx-pts').value) || 0, verrou = $('rx-verrou').checked;
+  if (!txt) { $('rx-etat').textContent = 'Écrivez un message ou choisissez un modèle.'; $('rx-txt').focus(); return; }
+  if (!p && (pts || verrou)) { $('rx-etat').textContent = 'Choisissez un joueur pour retirer des points ou couper ses réactions.'; return; }
+  if (needTv()) return;
+  if (p && pts) { p.score = r2((p.score || 0) - pts); save(); sendScene(); render(); }
+  if (p && verrou) verrouiller(p.id, true);
+  send({ t: 'over', over: { type: 'msg', ico: rxIco, titre: rxTitre, txt: txt + (p && pts ? ' (−' + fmt(pts) + ' point' + (pts > 1 ? 's' : '') + ')' : ''), qui: p ? { id: p.id, pseudo: p.pseudo, avatar: p.avatar } : null, ms: 15000 } });
+  if (!blindListening() && Date.now() > sfxBusy) playSfx('trombone');
+  $('rx-etat').textContent = '📺 Affiché sur la TV (15 s)' + (p && pts ? ', ' + fmt(pts) + ' point(s) retiré(s) à ' + p.pseudo : '') + (p && verrou ? ', réactions coupées 5 min' : '') + '.';
+  $('rx-pts').value = '0'; $('rx-verrou').checked = false;
+};
+
 /* ---------- Mes sons (P35) ----------
    Enregistrés au micro de ce téléphone (3 s au plus) ou choisis parmi ses fichiers audio, gardés ici dans localStorage « tclp-sons-perso » : {kind: 'data:audio/…'}.
    Envoyés à la TV à chaque connexion ({t:'sonsPerso', map}) ; ni dans l'export JSON, ni dans la synchro, ni dans le dépôt. */
